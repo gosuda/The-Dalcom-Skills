@@ -19,11 +19,11 @@ When checking a postcondition, verify all interdependent properties of the state
 
 The standard Cargo test harness compiles and runs unit tests, integration tests, and doc-tests across the workspace:
 
-- Substring filtering: `cargo test <filter>` executes tests whose qualified module or function path matches the filter string, such as `cargo test parsing::`.
-- Doc-test execution: `cargo test --doc` compiles and runs code blocks embedded in doc comments.
-- Integration test filtering: `cargo test --test <integration_name>` runs only the specified integration test binary.
-- Output capture: `cargo test -- --no-capture` lets stdout and stderr bypass the harness; `--nocapture` is a deprecated alias.
-- Ignored tests: `cargo test -- --ignored` runs tests marked with `#[ignore]`.
+- Substring filtering: `forge test <filter>` executes tests whose qualified module or function path matches the filter string, such as `forge test parsing::`.
+- Doc-test execution: `forge test --doc` compiles and runs code blocks embedded in doc comments.
+- Integration test filtering: `forge test --test <integration_name>` runs only the specified integration test binary.
+- Output capture: `forge test -- --no-capture` lets stdout and stderr bypass the harness; `--nocapture` is a deprecated alias.
+- Ignored tests: `forge test -- --ignored` runs tests marked with `#[ignore]`.
 
 ## Concurrency, process state, and environment isolation
 
@@ -52,7 +52,7 @@ Integration tests reside in separate files in the top-level `tests/` directory a
 
 ### Documentation tests
 
-Documentation tests are executable examples embedded in doc comments (`///`) and executed via `cargo test --doc`:
+Documentation tests are executable examples embedded in doc comments (`///`) and executed via `forge test --doc`:
 
 - Setup line hiding: Lines prefixed with `# ` execute during testing but are omitted from rendered documentation, keeping API presentations focused on the interface.
 - Execution attributes:
@@ -83,7 +83,7 @@ Rather than duplicating production code or inventing artificial token parsers wi
 
 ## Snapshot testing boundaries and verification oracles
 
-Snapshot testing tools (such as `cargo insta`) capture serialized data, terminal outputs, or rendered markup to snapshot files for human review of presentation changes. Snapshots must never serve as automated correctness oracles:
+Snapshot testing tools (such as `forge insta`) capture serialized data, terminal outputs, or rendered markup to snapshot files for human review of presentation changes. Snapshots must never serve as automated correctness oracles:
 
 - Snapshots are not proofs: Matching a recorded snapshot proves only that output has not changed; it does not prove that output is correct.
 - Blind approvals codify regressions: Running snapshot review commands to accept modified output risks overwriting reference baselines, turning regressions into accepted truth.

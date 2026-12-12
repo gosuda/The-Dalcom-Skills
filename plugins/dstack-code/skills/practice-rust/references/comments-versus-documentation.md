@@ -1,7 +1,7 @@
 # Code commentary and documentation standards
 Grounded on 2026-12-12.
 
-Clear code expresses its own structure through types, naming, and semantic function boundaries. Ordinary implementation comments (whether explaining why, documenting workarounds, offering rationale, or tracking TODOs) are prohibited. There is no `// CONTEXT:` or `// TODO:` exemption. Implementation comments are restricted to the minimum required `// SAFETY:` justifications where actual repository lints require them, and necessary compiler directives. Public documentation (`///` and `//!`) forms the published interface contract, defining necessary public and module invariants and caller safety obligations. Rustdoc checks link resolution and doc-test code, not the truth of prose explanations; documentation warnings must be fatal in the repository's configured docs gate, as plain `cargo doc` does not guarantee failure on warnings.
+Clear code expresses its own structure through types, naming, and semantic function boundaries. Ordinary implementation comments (whether explaining why, documenting workarounds, offering rationale, or tracking TODOs) are prohibited. There is no `// CONTEXT:` or `// TODO:` exemption. Implementation comments are restricted to the minimum required `// SAFETY:` justifications where actual repository lints require them, and necessary compiler directives. Public documentation (`///` and `//!`) forms the published interface contract, defining necessary public and module invariants and caller safety obligations. Rustdoc checks link resolution and doc-test code, not the truth of prose explanations; documentation warnings must be fatal in the repository's configured docs gate, as plain `forge doc` does not guarantee failure on warnings.
 
 ## Distinction between comments and documentation
 
@@ -10,7 +10,7 @@ Clear code expresses its own structure through types, naming, and semantic funct
 | Primary purpose | Prohibited for ordinary reasoning, workarounds, rationale, or TODOs; restricted to minimum required // SAFETY: justifications where lint-mandated, and compiler directives | Document public API contracts, necessary module/type invariants, error conditions, and caller safety obligations |
 | Tooling verification | Unchecked by compiler; fragile and subject to drift | Rustdoc checks links and compiles doc-tests, but cannot verify the truth of prose; documentation warnings must be fatal in the repository's configured docs gate |
 | Scope | Private implementation details | Public interfaces across crates and modules |
-| Target audience | Maintainers modifying internal implementation | Consumers using the crate interface via `cargo doc` |
+| Target audience | Maintainers modifying internal implementation | Consumers using the crate interface via `forge doc` |
 
 ## Safety justifications for unsafe code
 
@@ -51,7 +51,7 @@ Rust provides module and crate doc comments (`//!`) placed at the root of `lib.r
 
 - Subsystem architecture: Explain module responsibilities, boundary relationships, and system invariants at the module boundary rather than scattering fragmented explanations across individual private functions.
 - Quickstart workflows: Provide a high-level usage flow demonstrating how the exported types integrate into a complete operational sequence.
-- Boilerplate hiding: Lines prefixed with `# ` in doc-test blocks execute during `cargo test --doc` but are omitted from rendered documentation, keeping examples concise while ensuring end-to-end type safety and compilation.
+- Boilerplate hiding: Lines prefixed with `# ` in doc-test blocks execute during `forge test --doc` but are omitted from rendered documentation, keeping examples concise while ensuring end-to-end type safety and compilation.
 
 ## Alignment with repository lint policies
 
@@ -67,8 +67,8 @@ Ensure documentation enforcement focuses on genuine soundness and contract requi
 
 Review public interfaces to ensure documentation reflects actual runtime behavior:
 
-- Enforce fatal documentation warnings in CI: Documentation warnings must be fatal in the repository's configured docs gate (e.g., `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps`). Plain `cargo doc` does not fail on warnings and cannot guarantee clean documentation.
-- Tooling verification boundaries: Rustdoc checks link targets, syntax, and doc-test code compilation via `cargo test --doc`, but does not check the truth of prose explanations. Rely on semantic code structure, tests, and types to prove invariants.
+- Enforce fatal documentation warnings in CI: Documentation warnings must be fatal in the repository's configured docs gate (e.g., `RUSTDOCFLAGS="-D warnings" forge doc --no-deps`). Plain `forge doc` does not fail on warnings and cannot guarantee clean documentation.
+- Tooling verification boundaries: Rustdoc checks link targets, syntax, and doc-test code compilation via `forge test --doc`, but does not check the truth of prose explanations. Rely on semantic code structure, tests, and types to prove invariants.
 - Focus review on invariant accuracy: Ensure documented error conditions match real `Result` variants, safety sections exhaustively cover caller obligations and undefined behavior risks, and structural refactoring preserves public contracts without leaving stale commentary.
 
 ## Sources

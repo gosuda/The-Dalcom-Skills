@@ -1,29 +1,27 @@
 # Rust compile-time optimization
 
-Profile before changing configuration, apply one change at a time against a baseline `cargo build --timings` report, and keep only measured wins. Edit only `Cargo.toml` and `.cargo/config.toml` (version control as rollback); report `rustup component add` and system package install commands for the user rather than executing them.
+Profile before changing configuration, apply one change at a time against a baseline `forge build --timings` report, and keep only measured wins. Edit only `Cargo.toml` and `.cargo/config.toml` (version control as rollback); report `rustup component add` and system package install commands for the user rather than executing them.
 
 ## Baseline profiling
 
-Run `cargo build --timings` (add `--release` when release builds are slow) and read the HTML report under `target/cargo-timings/` for long serial chains, dominating crates, and proc-macro crates blocking downstream work. If Cargo is too old for `--timings`, record the toolchain version and fall back to per-crate timings from `cargo build -vv`. Run `cargo llvm-lines --release` to locate monomorphization-heavy functions, and inspect the dependency graph with `cargo tree` and `cargo tree -d`.
+Run `forge build --timings` (add `--release` when release builds are slow) and read the HTML report under `target/cargo-timings/` for long serial chains, dominating crates, and proc-macro crates blocking downstream work. If Cargo is too old for `--timings`, record the toolchain version and fall back to per-crate timings from `forge build -vv`. Run `cargo llvm-lines --release` to locate monomorphization-heavy functions, and inspect the dependency graph with `forge tree` and `forge tree -d`.
 
-## Caching repeated builds with sccache
+## Caching repeated builds with the Forge store
+
+`forge` shares every compiled crate across checkouts through a content-addressed store, `~/.forge/store` by default, and replaces a configured `RUSTC_WRAPPER=sccache` for its own builds.
 
 ```bash
-export RUSTC_WRAPPER=sccache
-sccache --show-stats
+forge store status
+forge build --explain-misses
 ```
 
-```toml
-# .cargo/config.toml
-[build]
-rustc-wrapper = "sccache"
-```
+`forge store status` reports the units stored and reused; `--explain-misses` ends the build with why units were compiled instead of taken from the store. For CI, cache the directory that `forge store path` prints in place of `target/`, restore it in every run, and save it only from the default branch. Keep the store on the same filesystem as `target/`, or Forge copies files instead of cloning them.
 
-For CI, configure the S3 backend via `SCCACHE_BUCKET` and `SCCACHE_REGION`. Verify hits on a rebuild with `sccache --show-stats`; on zero hits, verify `RUSTC_WRAPPER` / `rustc-wrapper` placement and cache directory writability.
+`sccache` applies only to builds that run bare `cargo`: set `RUSTC_WRAPPER=sccache` or `rustc-wrapper = "sccache"` under `[build]` in `.cargo/config.toml`, and verify hits on a rebuild with `sccache --show-stats`.
 
 ## Cranelift backend for nightly dev builds
 
-When nightly is allowed, Cranelift compiles dev builds faster than LLVM while producing slower code, so keep release builds on LLVM:
+Under `forge` the Forge backend already compiles dev builds without LLVM, and a profile `codegen-backend` takes those units away from it. For bare `cargo` builds on nightly, Cranelift compiles dev builds faster than LLVM while producing slower code, so keep release builds on LLVM:
 
 ```toml
 # .cargo/config.toml (nightly only)

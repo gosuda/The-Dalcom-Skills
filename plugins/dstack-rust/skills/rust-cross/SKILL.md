@@ -26,8 +26,8 @@ Match CPU, vendor, OS, and ABI to the platform. Look the triple up in `reference
 Three routes cover the common cases:
 
 - `cross build --target <triple>` for hermetic Docker based builds; add a `Cross.toml` when the image needs extra packages.
-- `cargo zigbuild --target <triple>` to avoid a system cross-linker; this needs `cargo-zigbuild` and a Zig toolchain.
-- `cargo build --target <triple>` with a linker set in `.cargo/config.toml` for direct builds.
+- `forge zigbuild --target <triple>` to avoid a system cross-linker; this needs `cargo-zigbuild` and a Zig toolchain.
+- `forge build --target <triple>` with a linker set in `.cargo/config.toml` for direct builds.
 
 The driver is settled when a sample command runs without linker errors. A GNU Windows target is not MSVC coverage. For `cargo-xwin`, check the installed driver interface and prerequisites first and get owner acceptance of the SDK/CRT license before any download.
 

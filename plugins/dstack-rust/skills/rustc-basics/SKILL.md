@@ -15,7 +15,7 @@ Read `rustc --version`, the target triple, and any existing profile or rustflags
 
 ## Picking the build mode
 
-Use `cargo build` for debug, `cargo build --release` for optimized, `cargo check` for the fastest type check pass, and `--target` for cross builds. The step is done when the mode matches the goal.
+Use `forge build` for debug, `forge build --release` for optimized, `forge check` for the fastest type check pass, and `--target` for cross builds. The step is done when the mode matches the goal.
 
 ## Tuning the profile
 
@@ -46,7 +46,7 @@ The step is done when the recommended profile block is complete.
 `-C` flags apply per build. Persist them in `.cargo/config.toml` only when they should be permanent.
 
 ```bash
-RUSTFLAGS="-C target-cpu=native" cargo build --release
+RUSTFLAGS="-C target-cpu=native" forge build --release
 ```
 
 ```toml
@@ -61,12 +61,12 @@ rustflags = ["-C", "target-cpu=native"]
 
 | Wanted output | Command |
 |---|---|
-| Annotated assembly for one function | `cargo install cargo-show-asm`, then `cargo asm --release 'myapp::module::function'` |
+| Annotated assembly for one function | `forge install cargo-show-asm`, then `cargo asm --release 'myapp::module::function'` |
 | Whole-crate assembly | `rustc --emit=asm -C opt-level=3 src/lib.rs` (`.s` assembly) |
 | Mid-level IR | `rustc --emit=mir -C opt-level=3 src/lib.rs` (MIR text) |
 | Low-level IR | `rustc --emit=llvm-ir -C opt-level=3 src/lib.rs` (LLVM IR) |
 
-The step is done when the command produces the requested representation. When rustc writes an `--emit` artifact somewhere unexpected, look next to the input or under `target/`; for locating a single function, `cargo-show-asm` is the easier path.
+The step is done when the command produces the requested representation. When rustc writes an `--emit` artifact somewhere unexpected, look next to the input or under `target/`; for locating a single function, `cargo-show-asm` is the easier path. These commands show what LLVM generates, so they run plain `cargo`. A default `forge build` generates code with the Forge backend, so build with plain `cargo` as well when the inspected code must be the shipped code.
 
 ## When generics bloat the binary or slow the build
 
@@ -83,7 +83,7 @@ panic = "abort"
 strip = "symbols"
 ```
 
-Measure with `cargo bloat --release --crates` for per-crate size and `cargo bloat --release -n 20` for the largest functions. The step is done when the profile and the measurement commands are given.
+Measure with `forge bloat --release --crates` for per-crate size and `forge bloat --release -n 20` for the largest functions. The step is done when the profile and the measurement commands are given.
 
 ## Reading a compilation error
 

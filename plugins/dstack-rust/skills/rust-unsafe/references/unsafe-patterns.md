@@ -177,11 +177,11 @@ Prefer the named conversion in the last column wherever one exists; it states th
 Run the unsafe tests under Miri to catch provenance and aliasing faults the normal test harness cannot see. A Miri error is a soundness fault even when every assertion passes. Use strict provenance for aliasing-sensitive code and isolate a single test while debugging.
 
 ```bash
-cargo +nightly miri test
+forge +nightly miri test
 
-MIRIFLAGS="-Zmiri-strict-provenance" cargo +nightly miri test
+MIRIFLAGS="-Zmiri-strict-provenance" forge +nightly miri test
 
-cargo +nightly miri test test_my_unsafe_fn
+forge +nightly miri test test_my_unsafe_fn
 ```
 
 Prove the aliasing invariant, not saved values. The first test states that the returned view covers exactly the backing allocation: same length, same base address. The second probes the zero-length edge the slice contract allows: a dangling but aligned pointer with length zero is a valid empty slice through `from_raw_parts`. That edge never extends to the allocator: passing a zero-size `Layout` to `alloc`, `alloc_zeroed`, or `dealloc` is undefined behavior. Never rely on a field-only oracle that checks struct fields without observing allocation operations. Instead, verify empty-buffer behavior via a self-contained allocator-observation, fault-injection, and Miri procedure: place an explicit zero-size guard before forwarding any request to the allocator, enforce matching `Layout` (identical size and alignment) between allocation and deallocation, and ensure the negative control trips (via an instrumented test allocator or panic hook) before any allocator undefined behavior can occur. The third test proves writes through the raw pointer reach the safe owner. Invalid inputs (null with nonzero length, length past the allocation) are caller obligations from the `# Safety` section above; never execute them to observe behavior, since Miri reports undefined behavior rather than a test failure. Run these under Miri; a Miri error is a soundness fault even when every assertion passes. No Miri outcome is claimed here.
@@ -223,7 +223,7 @@ mod tests {
 Enable the unsafe-focused lints during development, and deny undocumented unsafe blocks in shipped code so every new block must state its contract. That deny lint requires a `// SAFETY:` note on each `unsafe` block; keep that minimum note and no further inline explanation. Existing gates stay as they are: nothing here weakens them or adds new lint requirements.
 
 ```bash
-cargo clippy -- -W clippy::undocumented-unsafe-blocks \
+forge clippy -- -W clippy::undocumented-unsafe-blocks \
                -W clippy::multiple-unsafe-ops-per-block \
                -W clippy::transmute-undefined-repr \
                -W clippy::ptr-as-ptr

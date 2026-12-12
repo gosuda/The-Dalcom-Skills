@@ -6,7 +6,7 @@ Clippy provides static analysis beyond standard compiler diagnostics, identifyin
 Verify that Clippy is installed for the active toolchain:
 
 ```shell
-cargo clippy -V
+forge clippy -V
 ```
 
 A successful version query confirms the component is present, not that the codebase passes its lints. If the component is missing from your toolchain, install it:
@@ -19,7 +19,7 @@ Official reference documentation is available at the [Clippy Usage Guide](https:
 
 ## Standard Clippy invocations
 
-Prefer the repository's native verification gate (e.g., `cargo xtask lint`, `just lint`, or project-specific CI check scripts) whenever available to exercise the exact targets and feature flags tested in continuous integration.
+Prefer the repository's native verification gate (e.g., `forge xtask lint`, `just lint`, or project-specific CI check scripts) whenever available to exercise the exact targets and feature flags tested in continuous integration.
 
 When invoking Clippy directly, each flag of the fallback command in SKILL.md does one job:
 

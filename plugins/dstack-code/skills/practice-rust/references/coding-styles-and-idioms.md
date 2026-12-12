@@ -213,7 +213,7 @@ imports_granularity = "Crate"
 group_imports = "StdExternalCrate"
 ```
 
-The rustfmt configuration reference marks `imports_granularity` and `group_imports` as `Stable: No`, so both need a nightly toolchain (`cargo +nightly fmt`); `reorder_imports` is stable and defaults to `true`.
+The rustfmt configuration reference marks `imports_granularity` and `group_imports` as `Stable: No`, so both need a nightly toolchain (`forge +nightly fmt`); `reorder_imports` is stable and defaults to `true`.
 
 ## Function extraction and abstraction boundaries
 

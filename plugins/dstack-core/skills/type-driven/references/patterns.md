@@ -17,7 +17,7 @@
 
 | Language | Check Command | Hole Markers | Escape Hatches to Audit |
 |----------|--------------|--------------|------------------------|
-| Rust | `cargo check` | `todo!()`, `unimplemented!()` | `unsafe`, `as` casts |
+| Rust | `forge check` | `todo!()`, `unimplemented!()` | `unsafe`, `as` casts |
 | TypeScript | `npx tsc --noEmit --strict` | `any`, `unknown` casts, `// @ts-ignore` | `as any`, `as unknown` |
 | Python | `pyright --strict` | `...` (ellipsis body), `pass`, `# type: ignore` | `cast()`, `Any` |
 | Kotlin | `./gradlew compileKotlin` | `TODO()`, `NotImplementedError` | `!!`, unscoped `lateinit` |

@@ -1,6 +1,6 @@
-# Rust, cargo test deletion patterns
+# Rust, forge test deletion patterns
 
-Rust checks ownership and lifetimes, requires exhaustive matching, and has no implicit conversions or null. **A test that asserts a plain struct has the fields the compiler proved it has, without validation or fallible work in construction, catches nothing.** The compiler is the test for structure; `cargo test` is for behavior at boundaries.
+Rust checks ownership and lifetimes, requires exhaustive matching, and has no implicit conversions or null. **A test that asserts a plain struct has the fields the compiler proved it has, without validation or fallible work in construction, catches nothing.** The compiler is the test for structure; `forge test` is for behavior at boundaries.
 
 ## Delete
 

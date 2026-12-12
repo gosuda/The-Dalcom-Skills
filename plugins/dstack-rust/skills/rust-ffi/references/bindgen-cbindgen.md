@@ -41,7 +41,7 @@ bindgen::Builder::default()
 Install the CLI, then generate bindings directly. Pass allowlists as flags and forward include paths to Clang after `--`.
 
 ```bash
-cargo install bindgen-cli
+forge install bindgen-cli
 
 bindgen wrapper.h \
     --allowlist-function 'mylib_.*' \

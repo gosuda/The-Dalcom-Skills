@@ -10,7 +10,15 @@ This skill supplies the Rust facts newer than an agent writes from memory: the 1
 
 Read the project's pins first: `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, and `.cargo/config.toml`. The pinned toolchain and edition win: never raise either unasked, and work inside the pinned behavior.
 
-Grounded on 2026-12-12 against Rust 1.100.1, Edition 2024, cargo-nextest 0.9.152.
+Grounded on 2026-12-12 against Rust 1.100.1, Edition 2024, cargo-nextest 0.9.152. Forge 0.2.0 grounded on 2026-12-13.
+
+## Run Cargo through forge
+
+Type `forge` wherever you would type `cargo`. `forge` runs the real Cargo with the Forge backend and a shared build store, takes the same arguments, and passes `cargo-*` plugins through unchanged. `Cargo.toml`, `Cargo.lock`, and `.cargo/config.toml` keep their names and meaning.
+
+`forge` is the default, not a requirement. Use plain `cargo` whenever `forge` does not work well for the task: it is not installed, `forge doctor` fails, a build or a test fails or behaves differently under it, or one of its built-ins (`audit`, `outdated`, `watch`, `bloat`, `dist`) shadows the Cargo plugin you need. Use plain `cargo` as well whenever the build needs LLVM: sanitizers, `cargo-fuzz`, control-flow protection flags, or an inspection of LLVM's own output.
+
+Commands you run and commands you write into new scripts follow this default. An existing script or CI job that pins `cargo` changes only on request.
 
 ## Picks for new code
 
@@ -18,7 +26,7 @@ Grounded on 2026-12-12 against Rust 1.100.1, Edition 2024, cargo-nextest 0.9.152
 |---|---|---|
 | Error handling | `anyhow` everywhere in a binary | `thiserror` in libraries, a typed error at each framework boundary, `anyhow` elsewhere in binaries; the boundary type is what `IntoResponse` (Axum) and `Serialize` (Tauri) require; `practice-axum` and `practice-tauri` own the boundary rows |
 | `jiff` 1.1.1 for date and time | `chrono` 0.4 | `chrono` has no 1.x line; `jiff` is the maintained stable 1.x line |
-| `cargo nextest run` plus `cargo test --doc` | `cargo test` alone | per-test processes with timeout tracking; `nextest` does not run doc tests |
+| `forge nextest run` plus `forge test --doc` | `forge test` alone | per-test processes with timeout tracking; `nextest` does not run doc tests |
 | `serde` derive with `sonic-rs` | `serde_json`, hand-rolled parsers | owner default: `sonic-rs` keeps the `serde` derive types and the `from_str`, `to_string`, and `json!` shapes, so write `sonic_rs::` paths and never `serde_json::` in new code |
 
 Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
@@ -31,7 +39,7 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 | Ignoring a `Result` from a generic function on a pre-2024 edition | Check the call. The never-type fallback changed from `()` to `!` | 1.100 |
 | A hand-rolled rollback guard, or a struct with a manual `Drop` impl | `std::mem::DropGuard` over all-or-nothing mutation; call `DropGuard::dismiss` on success | 1.100 |
 | Building a zero-sized value in `unsafe` code by hand | `std::mem::conjure_zst` | 1.100 |
-| A new project with no publish cooldown | Set `global-min-publish-age` in `.cargo/config.toml`. Cargo skips versions published inside the window and reports what it held back. `cargo install` ignores it, so pin install versions | 1.100 |
+| A new project with no publish cooldown | Set `global-min-publish-age` in `.cargo/config.toml`. Cargo skips versions published inside the window and reports what it held back. `forge install` ignores it, so pin install versions | 1.100 |
 | Reading `Cargo.toml` as the list of used dependencies | `cargo::unused_dependencies` warns by default | 1.100 |
 | No way to define a C-variadic function in Rust | `unsafe extern "C" fn f(args: ...)` with `VaList`; read arguments through `VaArgSafe` | 1.99 |
 | `strip_prefix` paired with `strip_suffix` | `str::strip_circumfix` and `[T]::strip_circumfix` | 1.98 |
@@ -40,7 +48,7 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 | Matching `to_string()` output to assert an enum variant | `std::assert_matches!`, which also binds payloads | 1.96 |
 | `extern "C" { ... }` | `unsafe extern "C" { ... }` | edition 2024 |
 | `#[no_mangle]` | `#[unsafe(no_mangle)]` | edition 2024 |
-| `let gen = 1;` | `let r#gen = 1;` or rename. Run `cargo fix --edition` first; `keyword_idents_2024` rewrites `gen` for both editions | edition 2024 reserves `gen` |
+| `let gen = 1;` | `let r#gen = 1;` or rename. Run `forge fix --edition` first; `keyword_idents_2024` rewrites `gen` for both editions | edition 2024 reserves `gen` |
 
 ## Check the work
 
@@ -48,9 +56,9 @@ On a checkout you do not trust, such as a contributor pull request, read the bui
 
 Run the project scripts (`just`, `xtask`) when they exist. Otherwise each command must pass before the work is called done:
 
-- `timeout 300 cargo fmt --check`
-- `timeout 600 cargo clippy --workspace --all-targets --locked -- -D warnings`
-- `timeout 900 cargo nextest run` and `timeout 600 cargo test --doc`
+- `timeout 300 forge fmt --check`
+- `timeout 600 forge clippy --workspace --all-targets --locked -- -D warnings`
+- `timeout 900 forge nextest run` and `timeout 600 forge test --doc`
 
 ## Keep this skill current
 

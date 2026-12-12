@@ -39,7 +39,7 @@ Apply the checklist from `references/unsafe-patterns.md` to every `unsafe` block
 
 ## Planning Miri tests
 
-Suggest `cargo +nightly miri test` for the unsafe code, with `MIRIFLAGS="-Zmiri-strict-provenance"` for pointer-heavy code. The step is done when a test plan names its commands.
+Suggest `forge +nightly miri test` for the unsafe code, with `MIRIFLAGS="-Zmiri-strict-provenance"` for pointer-heavy code. The step is done when a test plan names its commands.
 
 ## What you hand back
 

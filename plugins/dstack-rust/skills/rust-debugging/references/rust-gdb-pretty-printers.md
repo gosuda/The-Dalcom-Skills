@@ -201,7 +201,7 @@ rust-gdb target/thumbv7em-none-eabihf/debug/firmware \
     --ex "target remote localhost:3333"
 
 # Or use probe-rs
-cargo install probe-run
+forge install probe-run
 probe-run --chip STM32F411CE target/thumbv7em-none-eabihf/debug/firmware
 ```
 
@@ -213,7 +213,7 @@ echo '_ZN4core4fmt9Formatter9write_fmt17hb4f5d866d07ffa27E' | rustfilt
 # core::fmt::Formatter::write_fmt
 
 # Install rustfilt
-cargo install rustfilt
+forge install rustfilt
 
 # Or use c++filt
 echo '_ZN4core4fmt9Formatter9write_fmt17hb4f5d866d07ffa27E' | c++filt

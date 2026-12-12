@@ -70,7 +70,7 @@ The graph's shape is the cost. Rebuild the structure instead of patching around 
 
 Each note names the timing command for the measure step, the graph command for the classify walk, and the flags the moves use.
 
-Rust: load `references/rust.md` when profiling or tuning Rust builds (`cargo build --timings`, `cargo llvm-lines`, `sccache`, Cranelift nightly dev backend, workspace splitting, LTO, `mold`/`lld`, `debug = 1`, `split-debuginfo`, `CARGO_INCREMENTAL=0`). `cargo tree` and `cargo tree -d` expose dependency chains and duplicate crate versions.
+Rust: load `references/rust.md` when profiling or tuning Rust builds (`forge build --timings`, `cargo llvm-lines`, the Forge store, `sccache` and the Cranelift nightly dev backend for bare `cargo` builds, workspace splitting, LTO, `mold`/`lld`, `debug = 1`, `split-debuginfo`, `CARGO_INCREMENTAL=0`). `forge tree` and `forge tree -d` expose dependency chains and duplicate crate versions.
 
 C and C++: Ninja records each command's start and end in `.ninja_log`; `ninjatracing <build-dir>/.ninja_log > trace.json` turns that log into a trace for chrome tracing or speedscope. Use `ccache` through CMake's `CMAKE_C_COMPILER_LAUNCHER` and `CMAKE_CXX_COMPILER_LAUNCHER`, compile with `-g1` or split debug info with `-gsplit-dwarf`, and size `ninja -j N` to memory.
 

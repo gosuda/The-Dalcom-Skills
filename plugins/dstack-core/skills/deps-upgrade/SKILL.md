@@ -31,7 +31,7 @@ Scan outdated dependencies with the per-family commands and capture each report 
 
 | Family | Outdated scan | Upgrade command | Lockfile |
 |---|---|---|---|
-| Rust | `cargo outdated`, `cargo audit` | `cargo update`, `cargo upgrade` | `Cargo.lock` |
+| Rust | `forge outdated`, `forge audit` | `forge update`, `forge upgrade` | `Cargo.lock` |
 | Python (Poetry) | `poetry show --outdated` | `poetry update`, `poetry add <pkg>@latest` | `poetry.lock` |
 | Python (pip-tools) | `pip list --outdated`, `pip-audit` | `pip-compile --upgrade`, `pip-sync` | `requirements.txt` |
 | JS/TS (pnpm) | `pnpm outdated`, `pnpm audit` | `pnpm update`, `pnpm up --latest` | `pnpm-lock.yaml` |
@@ -53,7 +53,7 @@ A major whose migration would propagate API breaks across the codebase beyond co
 
 ## Audit, re-scan, and the final report
 
-Compare the pre- and post-campaign snapshots with a structural diff (for example `difft`; lockfiles are machine-generated and coarser line diffs misread them). Watch the transitive churn: a surface can look clean while a transitive bump carries the CVE fix, or a new transitive CVE. Then run the CVE scanner again per family (`cargo audit`, `pip-audit`, `pnpm audit` / `npm audit`, `govulncheck`), read the output, and record it. Auto-fix flags that bypass reading (`npm audit fix --force`) are forbidden. New CVEs the re-scan surfaces are recorded, not remediated, inside this campaign. For a cadence-driven or vulnerability-triggered sweep, every update gets one disposition in the sweep report: classified, verified, or deferred with a reason.
+Compare the pre- and post-campaign snapshots with a structural diff (for example `difft`; lockfiles are machine-generated and coarser line diffs misread them). Watch the transitive churn: a surface can look clean while a transitive bump carries the CVE fix, or a new transitive CVE. Then run the CVE scanner again per family (`forge audit`, `pip-audit`, `pnpm audit` / `npm audit`, `govulncheck`), read the output, and record it. Auto-fix flags that bypass reading (`npm audit fix --force`) are forbidden. New CVEs the re-scan surfaces are recorded, not remediated, inside this campaign. For a cadence-driven or vulnerability-triggered sweep, every update gets one disposition in the sweep report: classified, verified, or deferred with a reason.
 
 When a patch or minor batch fails its tests, restore the last green state (`git revert` the batch commit if committed, otherwise `git restore` the touched paths), then re-run the batch one package at a time to isolate the offender, or drop that package and record it. Never leave a partial bin failing or uncommitted. A failed major is reverted and recorded with its migration blockers; a missing migration guide or a failing codemod gets the same treatment (revert and record, never improvise an unreviewed migration). A major without explicit approval is deferred with a recorded reason, not applied. If the test suite cannot run at all, every unverified update is deferred as non-converged with a recorded reason; the done state is not claimed. Every committed bin is a green, self-consistent state, so recovery always lands on a bin boundary, and operator work outside campaign commits is never discarded. A blocked result reports the failing gate, the SHA reverted to, and the remaining unprocessed candidates.
 

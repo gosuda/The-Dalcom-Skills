@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "dstack-rust",
   "displayName": "DStack Rust",
-  "version": "2.2.12",
+  "version": "2.2.13",
   "description": "DStack workflows for Rust development: cargo, async, FFI, cross-compilation, debugging, and unsafe review.",
   "author": {
     "name": "gosuda",

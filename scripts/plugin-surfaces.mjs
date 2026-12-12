@@ -168,6 +168,16 @@ export function renderDevinPluginManifest(catalog, entry) {
   return manifest;
 }
 
+export function renderDevinRootManifest(catalog) {
+  return {
+    name: catalog.marketplace_name,
+    version: catalog.releaseVersion,
+    description: "DStack skill plugins for agentic engineering workflows.",
+    skills: [],
+    requiredPlugins: catalog.entries.map((entry) => `./${entry.directory}`),
+  };
+}
+
 export function renderHermesPluginManifest(catalog, entry) {
   const q = (value) => JSON.stringify(value);
   return [
@@ -513,6 +523,7 @@ export function surfacePlan(catalog) {
   files.set(".kimi-plugin/marketplace.json", renderKimiMarketplace(catalog));
   files.set(".antigravity-plugin/marketplace.json", renderAntigravityMarketplace(catalog));
   files.set(".omp-plugin/marketplace.json", renderOmpMarketplace(catalog));
+  files.set(".devin-plugin/plugin.json", renderDevinRootManifest(catalog));
   for (const entry of catalog.entries) {
     files.set(
       `${entry.directory}/.claude-plugin/plugin.json`,

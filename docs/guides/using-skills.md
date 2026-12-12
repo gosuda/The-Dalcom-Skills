@@ -65,10 +65,10 @@ claude plugin install dstack-run@dstack
 claude plugin install dstack-knowledge@dstack
 ```
 
-Devin has no marketplace step; install each plugin subdirectory directly:
+Devin has no marketplace step; install the repository root once and its meta-plugin installs every module:
 
 ```shell
-devin plugins install gosuda/The-Dalcom-Skills#plugins/dstack-core --yes
+devin plugins install gosuda/The-Dalcom-Skills --yes
 ```
 
 To install a single skill without installing an entire plugin, use `gh skill install` with the exact repository path in `gosuda/The-Dalcom-Skills`:

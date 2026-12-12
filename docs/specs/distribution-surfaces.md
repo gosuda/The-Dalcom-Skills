@@ -14,7 +14,7 @@ This repository dropped npm distribution. It now ships one skill tree through ex
 6. Hermes Agent native plugins, installed per plugin directory
 7. Antigravity (AGY) plugins, installed via `.antigravity-plugin/` manifests
 8. The omp plugin marketplace, installed via `.omp-plugin/` manifests
-9. Devin native plugins, installed per plugin directory through `.devin-plugin/` manifests
+9. Devin native plugins, installed through the repository-root meta-plugin or per plugin directory through `.devin-plugin/` manifests
 
 The Agent Plugins standard surface was retired on 2026-09-03; no root `plugins/<id>/plugin.json` ships anymore. This document records what each surface requires, the repository layout that satisfies all nine at once, and the toolchain versions the gates run on.
 
@@ -327,7 +327,7 @@ Devin plugin support verified 2026-12-13 against the official plugin and plugin-
 
 `.devin-plugin/plugin.json` describes one plugin. Only `name` is required; the generated manifests also carry `version` and `description`. Skills are ordinary `skills/<slug>/SKILL.md` directories at the plugin root, so the manifest declares no skills path (Tier 2, source: plugin overview, verified).
 
-Devin treats one repository or one `git-subdir` folder as one plugin. This repository hosts many plugins as sibling folders, and the install source selects one with a fragment: `devin plugins install gosuda/The-Dalcom-Skills#plugins/<plugin>`. Passing `--yes` accepts the install prompt non-interactively. Devin CLI 3000.17.16 confirms both the fragment form and `--yes` in `devin plugins install --help` (Tier 1, source: local command run 2026-12-13, verified). Without `--local`, the CLI records the install in the user's personal manifest in Devin Cloud, so the same plugins load in cloud sessions (Tier 2, source: plugin overview, verified).
+Devin treats one repository or one `git-subdir` folder as one plugin. This repository is both: the root `.devin-plugin/plugin.json` is a meta-plugin whose `requiredPlugins` list names every `./plugins/<plugin>` directory, and each subdirectory remains independently installable. Install the whole tree with `devin plugins install gosuda/The-Dalcom-Skills --yes`; select one module with the fragment form `devin plugins install gosuda/The-Dalcom-Skills#plugins/<plugin>`. Passing `--yes` accepts the install prompt non-interactively. Devin CLI 3000.17.16 confirms both the fragment form and `--yes` in `devin plugins install --help` (Tier 1, source: local command run 2026-12-13, verified). Without `--local`, the CLI records the install in the user's personal manifest in Devin Cloud, so the same plugins load in cloud sessions (Tier 2, source: plugin overview, verified).
 
 ### MCP configuration
 
@@ -348,6 +348,7 @@ The current layout satisfies all nine surfaces from one tree (Tier 1, source: re
 ├── .kimi-plugin/marketplace.json        # Kimi: 20 entries, ../plugins/<module>
 ├── .antigravity-plugin/marketplace.json # AGY: 20 entries, ./plugins/<module>
 ├── .omp-plugin/marketplace.json         # omp: 20 entries, ./plugins/<module>
+├── .devin-plugin/plugin.json            # Devin root meta-plugin, requires all 20 modules
 ├── plugins/
 │   └── <module>/                        # 20 modules
 │       ├── .claude-plugin/plugin.json   # Claude Code manifest
@@ -377,7 +378,7 @@ Why this shape works for each surface:
 - Kimi reads `.kimi-plugin/marketplace.json` from a local clone; each `../plugins/<module>` source resolves against the registry's own directory.
 - Antigravity reads `.antigravity-plugin/marketplace.json`; each `./plugins/<module>` source resolves from the repository root; skills default to `skills/`.
 - omp reads `.omp-plugin/marketplace.json` before `.claude-plugin/marketplace.json`; each `./plugins/<module>` source resolves from the repository root; each `.omp-plugin/plugin.json` points `mcpServers` at the dotless `mcp.json`; skills load one level deep under `skills/`.
-- Devin installs each `plugins/<module>` directory as a `git-subdir` plugin, reads `.devin-plugin/plugin.json`, loads ordinary one-level `skills/<slug>/SKILL.md` directories, and follows the manifest's `mcpServers` declaration to the shared dotless `mcp.json`.
+- Devin installs the repository root as a meta-plugin, follows each relative `requiredPlugins` entry into `plugins/<module>`, reads that module's `.devin-plugin/plugin.json`, loads ordinary one-level `skills/<slug>/SKILL.md` directories, and follows the module manifest's `mcpServers` declaration to the shared dotless `mcp.json`. Each `plugins/<module>` directory also remains directly installable as a `git-subdir` plugin.
 - Hermes Agent installs each `plugins/<module>` directory on its own, reads `plugin.yaml`, and imports `__init__.py`, which registers every `skills/<slug>/SKILL.md` as `<module>:<slug>`.
 - `gh skill` discovers the fourth convention `plugins/{scope}/skills/*/SKILL.md`, so per-skill install works without any manifest.
 

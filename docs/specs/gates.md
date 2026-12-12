@@ -92,6 +92,7 @@ which the checks import too, so one module defines both what is generated and wh
 | `.grok-plugin/marketplace.json` | tree | Local source spelled `{"type": "local", "path"}` |
 | `.kimi-plugin/marketplace.json` | tree | Sources read `../plugins/<id>`, resolved against `.kimi-plugin/` |
 | `.omp-plugin/marketplace.json` | tree | Same field set as Cursor; omp reads it before `.claude-plugin/` |
+| `.devin-plugin/plugin.json` | tree | Devin root meta-plugin; disables direct skill loading and requires every catalog plugin |
 | `.claude-plugin/plugin.json` | plugin | Adds `mcpServers` when `mcp.json` exists and `outputStyles` when `output-styles/` exists |
 | `.codex-plugin/plugin.json` | plugin | No `$schema`; adds `mcpServers: "./mcp.json"` when `mcp.json` exists |
 | `.cursor-plugin/plugin.json` | plugin | Identity only |
@@ -181,6 +182,7 @@ this script holds the invariants no renderer can restate.
 | Every plugin carries the Hermes `plugin.yaml` and `__init__.py`, and `plugin.yaml` names the catalog `id` | `<id>: missing Hermes <file>` or `plugin.yaml name does not match the catalog id` |
 | Every skill directory holds `SKILL.md` and no nested `SKILL.md` one level down | `missing SKILL.md` or `nested SKILL.md at <dir>/ never loads` |
 | All seven registries exist, list exactly as many plugins as the catalog, and every source starts with `./plugins/` (`../plugins/` for Kimi) | `missing registry`, `N plugins, catalog has M`, or `source is not a repository path` |
+| The root Devin meta-plugin exists, carries the release version, disables direct skills, names no MCP servers, and requires every catalog plugin in catalog order | `missing root .devin-plugin/plugin.json`, `must disable direct skill loading`, or `requiredPlugins does not list every catalog plugin in order` |
 
 The name-parity rule exists because Codex resolves a plugin's namespace from the dotdir manifest list
 alone. Eight dotdir manifests with different names load one plugin's components under another's namespace,
@@ -378,15 +380,16 @@ Install one Hermes plugin with `hermes plugins install <repo>/plugins/<id>`.
 | Kimi | `.kimi-plugin/marketplace.json` | `plugins/<id>/.kimi-plugin/plugin.json` |
 | Antigravity | `.antigravity-plugin/marketplace.json` | `plugins/<id>/.antigravity-plugin/plugin.json` |
 | omp | `.omp-plugin/marketplace.json` | `plugins/<id>/.omp-plugin/plugin.json` |
-| Devin | none | `plugins/<id>/.devin-plugin/plugin.json` |
+| Devin | `.devin-plugin/plugin.json` | `plugins/<id>/.devin-plugin/plugin.json` |
 | Hermes | none | `plugins/<id>/plugin.yaml` plus `plugins/<id>/__init__.py` |
 
 A dotdir manifest declares only what the harness default does not resolve.
 Kimi defaults to a root `SKILL.md` fallback, so `skills` is mandatory there.
 Codex and Grok default to the dotted `.mcp.json`, so `mcpServers` is explicit there.
 omp defaults to `skills/` and the dotted `.mcp.json`, so `mcpServers` is explicit there too.
-Devin defaults to `skills/`; its dotless `mcp.json` convention applies only to Agent Plugins root
-manifests, so `mcpServers` is explicit there.
+Devin defaults to `skills/` inside each module, while the root meta-plugin declares `skills: []`
+because its skills arrive through dependencies; its dotless `mcp.json` convention applies only to
+Agent Plugins root manifests, so `mcpServers` is explicit in each module.
 Claude Code defaults to `skills/`, Codex defaults to `./skills`, and Grok defaults
 to `skills/`.
 Cursor discovers `skills/` and the dotless `mcp.json` by default.
@@ -417,7 +420,7 @@ Diverged names load one plugin's components under another plugin's namespace.
 | Kimi | Always declare `skills: "./skills"`. Inline the `mcpServers` map from `mcp.json`. Carry name only in `author`. | Without `skills` Kimi loads zero skills from `skills/`. Kimi's schema strips the non-standard `alwaysLoad` key instead of erroring. Kimi's `readAuthor` accepts no `url` field. |
 | Antigravity | Omit `skills`. Set `mcpServers` to `./mcp.json` where `mcp.json` exists. | Skills default to `skills/`. |
 | omp | Omit `skills` and `outputStyles`. Set `mcpServers` to `./mcp.json` where `mcp.json` exists. | omp reads `.omp-plugin/plugin.json` before `.claude-plugin/plugin.json`, and a declared `mcpServers` replaces the dotted `.mcp.json` default. omp has no output-style component. |
-| Devin | Omit `skills`. Set `mcpServers` to `mcp.json` where `mcp.json` exists. | Skills default to `skills/`. Devin accepts declaration-file paths in `mcpServers`; its dotless `mcp.json` convention applies only to Agent Plugins root manifests. Devin has no output-style component. |
+| Devin | In each module, omit `skills` and set `mcpServers` to `mcp.json` where `mcp.json` exists. In the root meta-plugin, set `skills` to `[]` and `requiredPlugins` to every module path. | Module skills default to `skills/`. Devin accepts declaration-file paths in `mcpServers`; its dotless `mcp.json` convention applies only to Agent Plugins root manifests. Devin has no output-style component. |
 | Hermes `plugin.yaml` | Skip the harness dotdirs. Express every scalar as a JSON string. | A root Agent Plugins `plugin.json` flips Codex and Cursor into the retired portable format. YAML reads a JSON string as a double-quoted scalar. |
 
 The Hermes entry point is identical in every plugin.

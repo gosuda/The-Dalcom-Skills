@@ -20,11 +20,10 @@ codex plugin add dstack-core@dstack
 codex plugin add dstack-code@dstack
 ```
 
-In Devin, install each plugin directory as a native plugin:
+In Devin, install the repository root once; its meta-plugin requires every plugin module:
 
 ```shell
-devin plugins install gosuda/The-Dalcom-Skills#plugins/dstack-core --yes
-devin plugins install gosuda/The-Dalcom-Skills#plugins/dstack-code --yes
+devin plugins install gosuda/The-Dalcom-Skills --yes
 ```
 
 For specialized workflows, install the companion plugins `dstack-planning`, `dstack-run`, and `dstack-knowledge`:

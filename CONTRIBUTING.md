@@ -59,7 +59,7 @@ Leave managed-source libraries unchanged and promote general lessons into DStack
 
 ## Distribution surfaces
 
-Keep distribution limited to Claude Code, Codex, Cursor, Grok, Kimi, Hermes Agent, Antigravity, omp, and Devin; do not add package-registry publication or npm artifacts. Devin installs each plugin subdirectory through its native `.devin-plugin/plugin.json` manifest. [Tony Hoare]
+Keep distribution limited to Claude Code, Codex, Cursor, Grok, Kimi, Hermes Agent, Antigravity, omp, and Devin; do not add package-registry publication or npm artifacts. Devin installs the repository root as a meta-plugin whose generated `.devin-plugin/plugin.json` requires every plugin subdirectory. [Tony Hoare]
 
 Change plugin identity in `catalog/plugins.json`, not generated manifests or registries. [Tony Hoare]
 
@@ -71,7 +71,7 @@ Change generated output through its generator or catalog input, regenerate with 
 
 Declare only harness components that defaults do not resolve: Kimi needs inline `mcpServers` and `skills`, and Claude Code, Codex, Grok, Antigravity, omp, and Devin need `mcpServers` where a plugin ships dotless `mcp.json`. [Tony Hoare]
 
-Keep every plugin and marketplace version aligned with `releaseVersion`, currently `2.2.12`, whose authored literal lives in this file. [Tony Hoare]
+Keep every plugin and marketplace version aligned with `releaseVersion`, currently `2.2.13`, whose authored literal lives in this file. [Tony Hoare]
 
 Bump `releaseVersion` by one patch when shipping a skill, output style, manifest, or attribution change; bump the minor version only on explicit request. [Tony Hoare]
 

@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "dstack-writing",
   "displayName": "DStack Writing",
-  "version": "2.2.12",
+  "version": "2.2.13",
   "description": "DStack workflows for documentation, editorial prose, and copy.",
   "author": {
     "name": "gosuda",

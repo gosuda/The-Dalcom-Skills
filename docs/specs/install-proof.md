@@ -163,6 +163,18 @@ declaration loading were the surfaces under test.
   command. This proves the documented `mcpServers: "mcp.json"` declaration resolves the shared dotless
   file in the Devin-native layout.
 
+Root meta-plugin run 2026-12-13 with the same CLI, credential fixture, and isolation at `releaseVersion`
+2.2.13:
+
+- Before the fix, `devin plugins install --local . --yes` exited 1 and reported that the checkout was a
+  plugin marketplace, not a plugin.
+- After generating root `.devin-plugin/plugin.json`, the same command exited 0 and installed `dstack`
+  at `v2.2.13`.
+- `devin plugins list` printed `Plugins  21 installed`: the root `dstack` meta-plugin plus all 20 module
+  plugins, each at `v2.2.13`.
+- Reading `devin plugins info <plugin>` for every module produced 330 `<plugin>:<slug>` skill lines in
+  total, with no module reporting zero skills.
+
 ## Manifest name parity
 
 Codex resolves a plugin's namespace from the dotdir manifest list only, never from a root file. If the eight dotdir manifests under one plugin carry different names, Codex namespaces the plugin under one name and loads its components under another. With no root manifests, every plugin resolves through `.codex-plugin/plugin.json`, first in `DISCOVERABLE_PLUGIN_MANIFEST_PATHS`, in Legacy format.

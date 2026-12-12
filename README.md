@@ -172,17 +172,17 @@ same arguments; run `/reload-plugins` or start a new session to load the new ski
 
 ### Devin
 
-Each plugin directory is a native Devin plugin. Install one through the Devin CLI by appending the
-plugin subdirectory to the repository source:
+The repository root is a native Devin meta-plugin. Install it once to install all 20 plugin modules
+and every skill:
 
 ```shell
-devin plugins install gosuda/The-Dalcom-Skills#plugins/dstack-core --yes
-devin plugins install gosuda/The-Dalcom-Skills#plugins/dstack-code --yes
+devin plugins install gosuda/The-Dalcom-Skills --yes
 ```
 
 The install is recorded in the personal Devin plugin manifest by default, so the same plugins load in
 cloud sessions. In the web app, open Customize, then the Plugins tab, choose Add plugin and From
-repository, then enter `gosuda/The-Dalcom-Skills` and the same `plugins/<plugin>` subdirectory.
+repository, then enter `gosuda/The-Dalcom-Skills` with no subdirectory. To install one module instead,
+use the `plugins/<plugin>` subdirectory.
 
 ### One skill with gh skill
 
@@ -236,7 +236,7 @@ sentence in its `description` field.
 
 `catalog/plugins.json` is the single record of plugin identity: it holds each plugin's name, description, category,
 and tags, and every manifest and registry is generated from it. Every plugin manifest and every
-marketplace entry the harnesses read ships at one `releaseVersion`, currently 2.2.12, held in
+marketplace entry the harnesses read ships at one `releaseVersion`, currently 2.2.13, held in
 `catalog/plugins.json`; the `"2"` at the top of `.kimi-plugin/marketplace.json`
 is the registry schema version, not the release. The inert `.codex-plugin/marketplace.json`
 forward-compat copy carries no per-entry version; Codex reads `.claude-plugin/marketplace.json`.

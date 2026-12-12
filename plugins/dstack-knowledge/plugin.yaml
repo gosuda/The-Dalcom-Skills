@@ -1,5 +1,5 @@
 name: "dstack-knowledge"
-version: "2.2.13"
+version: "2.2.14"
 description: "DStack workflows for memory, session continuity, decision records, and retrospectives."
 author: "gosuda"
 manifest_version: 2

@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "dstack-native",
   "displayName": "DStack Native",
-  "version": "2.2.13",
+  "version": "2.2.14",
   "description": "DStack workflows for native systems, toolchains, and performance.",
   "author": {
     "name": "gosuda",

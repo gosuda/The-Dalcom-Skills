@@ -5,7 +5,7 @@
       "id": "dstack-core",
       "displayName": "DStack Core",
       "description": "Cross-project workflows for planning, implementation, review, verification, and delivery.",
-      "version": "2.2.13",
+      "version": "2.2.14",
       "homepage": "https://github.com/gosuda/The-Dalcom-Skills",
       "source": "../plugins/dstack-core"
     },
@@ -13,7 +13,7 @@
       "id": "dstack-planning",
       "displayName": "DStack Planning",
       "description": "DStack workflows for shaping intent into approved plans, specs, and task lists.",
-      "version": "2.2.13",
+      "version": "2.2.14",
       "homepage": "https://github.com/gosuda/The-Dalcom-Skills",
       "source": "../plugins/dstack-planning"
     },
@@ -21,7 +21,7 @@
       "id": "dstack-code",
       "displayName": "DStack Code",
       "description": "DStack workflows for writing, changing, and simplifying code.",
-      "version": "2.2.13",
+      "version": "2.2.14",
       "homepage": "https://github.com/gosuda/The-Dalcom-Skills",
       "source": "../plugins/dstack-code"
     },
@@ -29,7 +29,7 @@
       "id": "dstack-review",
       "displayName": "DStack Review",
       "description": "DStack workflows for reviewing diffs, branches, and implementations against their specs.",
-      "version": "2.2.13",
+      "version": "2.2.14",
       "homepage": "https://github.com/gosuda/The-Dalcom-Skills",
       "source": "../plugins/dstack-review"
     },
@@ -37,7 +37,7 @@
       "id": "dstack-testing",
       "displayName": "DStack Testing",
       "description": "DStack workflows for tests, properties, mutation, and behavioral verification.",
-      "version": "2.2.13",
+      "version": "2.2.14",
       "homepage": "https://github.com/gosuda/The-Dalcom-Skills",
       "source": "../plugins/dstack-testing"
     },
@@ -45,7 +45,7 @@
       "id": "dstack-git",
       "displayName": "DStack Git",
       "description": "Git workflows for commits, branches, GitHub pull requests, GitLab merge requests, review feedback, and issues.",
-      "version": "2.2.13",
+      "version": "2.2.14",
       "homepage": "https://github.com/gosuda/The-Dalcom-Skills",
       "source": "../plugins/dstack-git"
     },
@@ -53,7 +53,7 @@
       "id": "dstack-run",
       "displayName": "DStack Run",
       "description": "DStack workflows for executing plans, orchestrating subagents, and bounded autonomous loops.",
-      "version": "2.2.13",
+      "version": "2.2.14",
       "homepage": "https://github.com/gosuda/The-Dalcom-Skills",
       "source": "../plugins/dstack-run"
     },
@@ -61,7 +61,7 @@
       "id": "dstack-infra",
       "displayName": "DStack Infra",
       "description": "DStack workflows for CI, deployment, observability, cost, and infrastructure tooling.",
-      "version": "2.2.13",
+      "version": "2.2.14",
       "homepage": "https://github.com/gosuda/The-Dalcom-Skills",
       "source": "../plugins/dstack-infra"
     },
@@ -69,7 +69,7 @@
       "id": "dstack-security",
       "displayName": "DStack Security",
       "description": "DStack workflows for security review, vulnerability triage, and defensive implementation.",
-      "version": "2.2.13",
+      "version": "2.2.14",
       "homepage": "https://github.com/gosuda/The-Dalcom-Skills",
       "source": "../plugins/dstack-security"
     },
@@ -77,7 +77,7 @@
       "id": "dstack-research",
       "displayName": "DStack Research",
       "description": "DStack workflows for source-backed investigation, verification, and design rationale.",
-      "version": "2.2.13",
+      "version": "2.2.14",
       "homepage": "https://github.com/gosuda/The-Dalcom-Skills",
       "source": "../plugins/dstack-research"
     },
@@ -85,7 +85,7 @@
       "id": "dstack-knowledge",
       "displayName": "DStack Knowledge",
       "description": "DStack workflows for memory, session continuity, decision records, and retrospectives.",
-      "version": "2.2.13",
+      "version": "2.2.14",
       "homepage": "https://github.com/gosuda/The-Dalcom-Skills",
       "source": "../plugins/dstack-knowledge"
     },
@@ -93,7 +93,7 @@
       "id": "dstack-learn",
       "displayName": "DStack Learn",
       "description": "DStack workflows for teaching, explaining, and onboarding.",
-      "version": "2.2.13",
+      "version": "2.2.14",
       "homepage": "https://github.com/gosuda/The-Dalcom-Skills",
       "source": "../plugins/dstack-learn"
     },
@@ -101,7 +101,7 @@
       "id": "dstack-skills",
       "displayName": "DStack Skills",
       "description": "DStack workflows for authoring, auditing, benchmarking, and publishing agent skills.",
-      "version": "2.2.13",
+      "version": "2.2.14",
       "homepage": "https://github.com/gosuda/The-Dalcom-Skills",
       "source": "../plugins/dstack-skills"
     },
@@ -109,7 +109,7 @@
       "id": "dstack-writing",
       "displayName": "DStack Writing",
       "description": "DStack workflows for documentation, editorial prose, and copy.",
-      "version": "2.2.13",
+      "version": "2.2.14",
       "homepage": "https://github.com/gosuda/The-Dalcom-Skills",
       "source": "../plugins/dstack-writing"
     },
@@ -117,7 +117,7 @@
       "id": "dstack-design",
       "displayName": "DStack Design",
       "description": "DStack workflows for interface design, prototypes, and visual fidelity.",
-      "version": "2.2.13",
+      "version": "2.2.14",
       "homepage": "https://github.com/gosuda/The-Dalcom-Skills",
       "source": "../plugins/dstack-design"
     },
@@ -125,7 +125,7 @@
       "id": "dstack-typescript",
       "displayName": "DStack TypeScript",
       "description": "DStack workflows for modern TypeScript development.",
-      "version": "2.2.13",
+      "version": "2.2.14",
       "homepage": "https://github.com/gosuda/The-Dalcom-Skills",
       "source": "../plugins/dstack-typescript"
     },
@@ -133,7 +133,7 @@
       "id": "dstack-native",
       "displayName": "DStack Native",
       "description": "DStack workflows for native systems, toolchains, and performance.",
-      "version": "2.2.13",
+      "version": "2.2.14",
       "homepage": "https://github.com/gosuda/The-Dalcom-Skills",
       "source": "../plugins/dstack-native"
     },
@@ -141,7 +141,7 @@
       "id": "dstack-rust",
       "displayName": "DStack Rust",
       "description": "DStack workflows for Rust development: cargo, async, FFI, cross-compilation, debugging, and unsafe review.",
-      "version": "2.2.13",
+      "version": "2.2.14",
       "homepage": "https://github.com/gosuda/The-Dalcom-Skills",
       "source": "../plugins/dstack-rust"
     },
@@ -149,7 +149,7 @@
       "id": "dstack-performance",
       "displayName": "DStack Performance",
       "description": "DStack workflows for measured performance: hardware kernels, profilers, byte budgets, and optimization proof.",
-      "version": "2.2.13",
+      "version": "2.2.14",
       "homepage": "https://github.com/gosuda/The-Dalcom-Skills",
       "source": "../plugins/dstack-performance"
     },
@@ -157,7 +157,7 @@
       "id": "dstack-marketing",
       "displayName": "DStack Marketing",
       "description": "DStack workflows for marketing and viral growth, from audience research to opportunity scouting.",
-      "version": "2.2.13",
+      "version": "2.2.14",
       "homepage": "https://github.com/gosuda/The-Dalcom-Skills",
       "source": "../plugins/dstack-marketing"
     }

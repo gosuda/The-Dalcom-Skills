@@ -1,6 +1,6 @@
 {
   "name": "dstack-performance",
-  "version": "2.2.13",
+  "version": "2.2.14",
   "description": "DStack workflows for measured performance: hardware kernels, profilers, byte budgets, and optimization proof.",
   "author": {
     "name": "gosuda",

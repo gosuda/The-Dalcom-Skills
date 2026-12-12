@@ -15,7 +15,6 @@ order or their membership, because a second copy of that list drifted twice befo
 | `just render` | `render-skill-manifests.mjs`, then `node scripts/sync-knowledge-copies.mjs`, then `render-plugin-surfaces.mjs`, then `render-skill-index.mjs`, then `python3 scripts/sync-baseline.py`, in that order |
 | `just check` | `prek run --all-files`: every hook in `.pre-commit-config.yaml` |
 | `just verify` | `just check`, then `gh skill publish --dry-run` |
-| `just sync-outline` | `sync-outline-skills.mjs`, writing into the sibling outline checkout |
 | `just sync-carriers` | `sync-carriers.py`, rewriting each external carrier's shared sections from the baseline |
 | `just sync-carriers-check` | `sync-carriers.py --check`: the planned rewrites plus the `check-carriers` audit |
 
@@ -99,6 +98,7 @@ which the checks import too, so one module defines both what is generated and wh
 | `.grok-plugin/plugin.json` | plugin | Adds `mcpServers: "./mcp.json"` when `mcp.json` exists |
 | `.kimi-plugin/plugin.json` | plugin | Always declares `skills: "./skills"`; inlines the `mcpServers` map from `mcp.json` |
 | `.omp-plugin/plugin.json` | plugin | Adds `mcpServers: "./mcp.json"` when `mcp.json` exists; no `outputStyles` |
+| `.devin-plugin/plugin.json` | plugin | Devin manifest; declares `mcpServers: "mcp.json"` when `mcp.json` exists |
 | `plugin.yaml`, `__init__.py` | plugin | Hermes Agent manifest and entry point; `__init__.py` is identical across plugins |
 | `README.md`, `LICENSE`, `NOTICE` | plugin | README lists the skills; LICENSE and NOTICE are byte copies of the root `LICENSE` and `licenses/NOTICE` |
 | The table under `## Plugins` in the root `README.md` | tree | The only generated region of that file; the prose around it is authored |
@@ -140,46 +140,6 @@ being handed every staged path.
 A crashed run exits 2. It must not share the rewrite exit 1. The render recipe treats exit
 1 as success.
 
-### sync-outline-skills.mjs
-
-Mirrors every skill into `.devin/skills/<slug>/` in the outline repository, the project-scope path
-Devin reads. The default target is the sibling checkout `../dstack`; pass
-`--target <path>` for a clone elsewhere.
-
-The mirror carries exactly the files `git ls-files` tracks under each skill directory, including the
-generated `agents/openai.yaml`, with executable bits preserved. A recursive copy was rejected because
-`plugins/.gitignore` excludes eval and workspace directories that exist locally, and re-encoding
-those patterns would be a second model of the ignore rules. Beside the slug directories it writes
-`LICENSE`, `NOTICE`, a `README.md` naming the source, and an `index.json` recording which plugin each
-slug came from, since flattening drops that.
-
-Devin does not read `agents/openai.yaml`. The mirror keeps it so each skill directory stays
-byte identical to its source. An exclusion list drifts when a second per-host manifest
-appears. Root files sit beside the slug directories. Agent Skills discovery ignores plain
-files there.
-
-The run prunes: anything under `.devin/skills/` that the plugin tree no longer carries is deleted.
-Deletion never leaves that prefix. Because the run prunes, the target is validated first and must
-hold both `manifest.json` and `.git`.
-
-A retired slug must not keep answering `/slug` in Devin. Deletion stays inside
-`.devin/skills/`. Every deleted file is generated. Git restore in the outline repository
-recovers a committed file. A resync recovers the rest.
-
-| Condition | Result |
-|---|---|
-| Target absent, `--check` | `outline mirror target absent, skipped`, exit 0, so the hook passes on a machine without the checkout |
-| Target absent, `--check --require-target` | Exit 2, failing closed when a caller or CI job requires the checkout to be present |
-| Target absent, write mode | Exit 2 |
-| Target present but not the outline checkout | Exit 2 |
-| Two plugins claim one slug | Exit 1; the flat mirror needs one directory per slug |
-| A skill's `SKILL.md` is untracked | Exit 1; add the file to git first |
-| Drift under `--check` | Exit 1, listing up to 20 paths |
-| `--self-test` | Exercises absent-target skip, `--require-target` fail-closed exit, target validation, stale-file pruning, and byte-drift detection in a temporary directory; exit 0 on pass |
-
-Commit the mirror in the outline repository, in its own commit. Never edit it in place; the next run
-reverts the edit.
-
 ### sync-carriers.py
 
 Rewrites each external harness carrier's shared doctrine sections from `system-prompt-baseline.md`
@@ -211,19 +171,19 @@ this script holds the invariants no renderer can restate.
 
 | Invariant | Failure text |
 |---|---|
-| No retired surface exists: `package.json`, `catalog/skill-membership.json`, `plugins/<id>/plugin.json`, the retired package and distribution generators under `scripts/`, a root `skills/` or `packages/` directory, and `.agents/` | `retired surface present: <path>` |
+| No retired surface exists: `package.json`, `catalog/skill-membership.json`, `plugins/<id>/plugin.json`, the retired package, distribution, and mirror generators under `scripts/`, a root `skills/` or `packages/` directory, and `.agents/` | `retired surface present: <path>` |
 | Every `plugins/` directory is a catalog entry and every entry has a directory | `catalog entries without a directory` or `plugin directories without a catalog entry` |
 | Every plugin has at least one skill | `<id>: no skills` |
-| All seven dotdir manifests exist, parse, and carry `name` equal to the catalog `id` | `<id>: missing <dotdir>/plugin.json` or `name is X, catalog id is Y` |
+| All eight dotdir manifests exist, parse, and carry `name` equal to the catalog `id` | `<id>: missing <dotdir>/plugin.json` or `name is X, catalog id is Y` |
 | `.codex-plugin/plugin.json` declares no `$schema` | `must not declare $schema` |
 | `.kimi-plugin/plugin.json` declares `skills` | `must declare skills` |
-| A plugin shipping `mcp.json` declares `mcpServers: "./mcp.json"` in its Codex, Grok, and omp manifests | `must declare mcpServers "./mcp.json"` |
+| A plugin shipping `mcp.json` declares `mcpServers: "./mcp.json"` in its Codex, Grok, and omp manifests and `mcpServers: "mcp.json"` in its Devin manifest | `must declare mcpServers` |
 | Every plugin carries the Hermes `plugin.yaml` and `__init__.py`, and `plugin.yaml` names the catalog `id` | `<id>: missing Hermes <file>` or `plugin.yaml name does not match the catalog id` |
 | Every skill directory holds `SKILL.md` and no nested `SKILL.md` one level down | `missing SKILL.md` or `nested SKILL.md at <dir>/ never loads` |
 | All seven registries exist, list exactly as many plugins as the catalog, and every source starts with `./plugins/` (`../plugins/` for Kimi) | `missing registry`, `N plugins, catalog has M`, or `source is not a repository path` |
 
 The name-parity rule exists because Codex resolves a plugin's namespace from the dotdir manifest list
-alone. Seven dotdir manifests with different names load one plugin's components under another's namespace,
+alone. Eight dotdir manifests with different names load one plugin's components under another's namespace,
 and nothing else reports it.
 
 Retired surfaces stay listed because each one regrew at least once from a generator that outlived its purpose.
@@ -418,12 +378,15 @@ Install one Hermes plugin with `hermes plugins install <repo>/plugins/<id>`.
 | Kimi | `.kimi-plugin/marketplace.json` | `plugins/<id>/.kimi-plugin/plugin.json` |
 | Antigravity | `.antigravity-plugin/marketplace.json` | `plugins/<id>/.antigravity-plugin/plugin.json` |
 | omp | `.omp-plugin/marketplace.json` | `plugins/<id>/.omp-plugin/plugin.json` |
+| Devin | none | `plugins/<id>/.devin-plugin/plugin.json` |
 | Hermes | none | `plugins/<id>/plugin.yaml` plus `plugins/<id>/__init__.py` |
 
 A dotdir manifest declares only what the harness default does not resolve.
 Kimi defaults to a root `SKILL.md` fallback, so `skills` is mandatory there.
 Codex and Grok default to the dotted `.mcp.json`, so `mcpServers` is explicit there.
 omp defaults to `skills/` and the dotted `.mcp.json`, so `mcpServers` is explicit there too.
+Devin defaults to `skills/`; its dotless `mcp.json` convention applies only to Agent Plugins root
+manifests, so `mcpServers` is explicit there.
 Claude Code defaults to `skills/`, Codex defaults to `./skills`, and Grok defaults
 to `skills/`.
 Cursor discovers `skills/` and the dotless `mcp.json` by default.
@@ -454,6 +417,7 @@ Diverged names load one plugin's components under another plugin's namespace.
 | Kimi | Always declare `skills: "./skills"`. Inline the `mcpServers` map from `mcp.json`. Carry name only in `author`. | Without `skills` Kimi loads zero skills from `skills/`. Kimi's schema strips the non-standard `alwaysLoad` key instead of erroring. Kimi's `readAuthor` accepts no `url` field. |
 | Antigravity | Omit `skills`. Set `mcpServers` to `./mcp.json` where `mcp.json` exists. | Skills default to `skills/`. |
 | omp | Omit `skills` and `outputStyles`. Set `mcpServers` to `./mcp.json` where `mcp.json` exists. | omp reads `.omp-plugin/plugin.json` before `.claude-plugin/plugin.json`, and a declared `mcpServers` replaces the dotted `.mcp.json` default. omp has no output-style component. |
+| Devin | Omit `skills`. Set `mcpServers` to `mcp.json` where `mcp.json` exists. | Skills default to `skills/`. Devin accepts declaration-file paths in `mcpServers`; its dotless `mcp.json` convention applies only to Agent Plugins root manifests. Devin has no output-style component. |
 | Hermes `plugin.yaml` | Skip the harness dotdirs. Express every scalar as a JSON string. | A root Agent Plugins `plugin.json` flips Codex and Cursor into the retired portable format. YAML reads a JSON string as a double-quoted scalar. |
 
 The Hermes entry point is identical in every plugin.
@@ -511,7 +475,6 @@ needs another location takes it as an argument. It must not add a third copy of 
 | `sync-knowledge-copies.mjs` | Written, or matched under `--check` | Drift under `--check`, or an unreadable file | Bad arguments |
 | `render-plugin-surfaces.mjs` | Written, or matched | Drift under `--check`; catalog failed to load | |
 | `sync-baseline.py` | Clean | Drift; also after repairing in write mode | Canonical file or two-`<role>` layout missing |
-| `sync-outline-skills.mjs` | Written, matched, self-test passed, or target absent under `--check` without `--require-target` | Slug collision, untracked `SKILL.md`, drift, or self-test failure | Bad arguments, an unusable target, or target absent under write mode or `--require-target` |
 | `render-skill-index.mjs` | Written, or matched under `--check` | Drift | |
 | `sync-carriers.py` | Written, in sync, skipped missing, or self-test passed | Would change, audit failure, not a file, or self-test failure | Bad arguments |
 | `check-plugin-surfaces.mjs` | Clean | Any invariant broken | |
@@ -529,7 +492,7 @@ Nothing else records membership; the directory is the registry.
 
 Adding a plugin: append an entry to `catalog/plugins.json` with the next `index`, an `id` in the
 shared name grammar, and `directory` equal to `plugins/<id>`. Create at least one skill under it, run
-`just render` to write its seven dotdir manifests, Hermes files, README, LICENSE, and NOTICE and to extend every registry
+`just render` to write its eight dotdir manifests, Hermes files, README, LICENSE, and NOTICE and to extend every registry
 and the root README table, then `just check`.
 
 Changing doctrine: edit `system-prompt-baseline.md`, run `python3 scripts/sync-baseline.py`, confirm

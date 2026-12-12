@@ -1,10 +1,10 @@
 # Distribution surfaces
 
-Verified 2026-09-01 against vendor specifications, vendor source code, vendor documentation, and the tools installed on this machine; the Codex manifest, Grok, and Kimi rows were verified 2026-09-03. Re-verify any row older than one release cycle. The omp rows were verified 2026-12-04.
+Verified 2026-09-01 against vendor specifications, vendor source code, vendor documentation, and the tools installed on this machine; the Codex manifest, Grok, and Kimi rows were verified 2026-09-03. Re-verify any row older than one release cycle. The omp rows were verified 2026-12-04. The Devin rows were verified 2026-12-13 against official Devin documentation.
 
 ## Purpose
 
-This repository dropped npm distribution. It now ships one skill tree through exactly eight harness surfaces, plus per-skill install:
+This repository dropped npm distribution. It now ships one skill tree through exactly nine harness surfaces, plus per-skill install:
 
 1. The Claude Code plugin marketplace
 2. The OpenAI Codex plugin marketplace
@@ -14,8 +14,9 @@ This repository dropped npm distribution. It now ships one skill tree through ex
 6. Hermes Agent native plugins, installed per plugin directory
 7. Antigravity (AGY) plugins, installed via `.antigravity-plugin/` manifests
 8. The omp plugin marketplace, installed via `.omp-plugin/` manifests
+9. Devin native plugins, installed per plugin directory through `.devin-plugin/` manifests
 
-The Agent Plugins standard surface was retired on 2026-09-03; no root `plugins/<id>/plugin.json` ships anymore. This document records what each surface requires, the repository layout that satisfies all eight at once, and the toolchain versions the gates run on.
+The Agent Plugins standard surface was retired on 2026-09-03; no root `plugins/<id>/plugin.json` ships anymore. This document records what each surface requires, the repository layout that satisfies all nine at once, and the toolchain versions the gates run on.
 
 ## How to read the evidence
 
@@ -122,9 +123,9 @@ Claude Code reads plugin MCP configuration from `.mcp.json` at the plugin root b
 
 The manifest `mcpServers` field accepts a path: type `string|array|object`, described as "MCP config paths or inline config", example `"./my-extra-mcp-config.json"` (Tier 2, source: plugins-reference, "Component path fields" table, verified).
 
-Shared-file claim, stated precisely: one shared `mcp.json` serves Claude Code, Codex, and Grok, but only through an explicit `mcpServers` entry, because all three default to the dotted `.mcp.json`. Without the manifest entry, none of the three loads the dotless file. Kimi takes the servers inline instead: its `mcpServers` is a server map, not a path, so the generator reads `mcp.json` and inlines its `mcpServers` value verbatim. Mechanism verified at Tier 2 for Claude Code and Tier 1 for Codex and Grok.
+Shared-file claim, stated precisely: one shared `mcp.json` serves every MCP-capable plugin surface. Claude Code, Codex, Grok, Antigravity, omp, and Devin load it only through an explicit `mcpServers` entry: the first five otherwise default to the dotted `.mcp.json` or their own manifest format, and Devin's dotless-file convention applies only to Agent Plugins root manifests. Cursor discovers the dotless file by default. Kimi takes the servers inline instead: its `mcpServers` is a server map, not a path, so the generator reads `mcp.json` and inlines its `mcpServers` value verbatim. Mechanism verified at Tier 2 for Claude Code and Devin and Tier 1 for Codex and Grok.
 
-Repository state as read 2026-09-03: `plugins/dstack-core/.claude-plugin/plugin.json`, `plugins/dstack-core/.codex-plugin/plugin.json`, and `plugins/dstack-core/.grok-plugin/plugin.json` all declare `"mcpServers": "./mcp.json"`, and `plugins/dstack-core/.kimi-plugin/plugin.json` carries the inlined server map. No other plugin ships `mcp.json`, so the other 21 manifests omit the key (re-verified against the 2.1.7 tree). The renderers add the entry whenever a plugin ships an `mcp.json` (Tier 1, source: repository files and `scripts/plugin-surfaces.mjs`, verified 2026-09-03).
+Repository state as read 2026-12-13: the Claude Code, Codex, Grok, Antigravity, and omp manifests for `dstack-core` declare `"mcpServers": "./mcp.json"`, while the Devin manifest declares `"mcpServers": "mcp.json"`, and `plugins/dstack-core/.kimi-plugin/plugin.json` carries the inlined server map. Cursor relies on its dotless-file default. No other plugin ships `mcp.json`, so the other 19 plugin directories omit the key. The renderers add the entry whenever a plugin ships an `mcp.json` (Tier 1, source: repository files and `scripts/plugin-surfaces.mjs`, verified 2026-12-13).
 
 ### Skill discovery
 
@@ -225,7 +226,7 @@ From a local clone (Tier 1, sources: `source.ts` and `marketplace.ts`, verified 
 - `*/SKILL.md` at root level
 - `plugins/{scope}/skills/*/SKILL.md`
 
-`gh skill install --help` states discovery follows the agentskills.io `skills/*/SKILL.md` convention "including when the `skills/` directory is nested under a prefix", and that an exact repository path "avoids a full tree traversal of the repository" (Tier 1, source: `gh skill install --help`, verified). The traversal shortcut matters for a repository with 276 skills.
+`gh skill install --help` states discovery follows the agentskills.io `skills/*/SKILL.md` convention "including when the `skills/` directory is nested under a prefix", and that an exact repository path "avoids a full tree traversal of the repository" (Tier 1, source: `gh skill install --help`, verified). The traversal shortcut matters for a repository with 330 skills.
 
 ### Publish validation
 
@@ -267,7 +268,7 @@ The 543 license warnings from that run are advisory and do not fail the run.
 
 Hermes discovers a plugin directory by a root `plugin.yaml` and imports its `__init__.py`; `register(ctx)` then calls `ctx.register_skill(name, path, description)` for each `skills/<slug>/SKILL.md`. Registered skills are read-only, namespaced `<plugin>:<slug>`, listed in the skill index while the plugin is enabled, and never copied into `~/.hermes/skills/` (Tier 1, source: NousResearch/hermes-agent `hermes_cli/plugins_content.py` and `hermes_cli/plugins_discovery.py` at `6337f1f22fe282636165c24568fa6da018653d30`, verified 2026-10-30).
 
-Hermes also reads a root Agent Plugins `plugin.json`, but this tree does not ship one. Codex resolves a root `plugin.json` with an Agent Plugins `$schema` before any dotdir manifest, and Cursor treats it as a second format, so a root manifest would bring back the surface retired on 2026-09-03. Hermes discovery skips `.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`, and `.kimi-plugin/` (`_FOREIGN_HARNESS_MANIFEST_DIRS` in `hermes_cli/plugins_discovery.py`), so the native pair coexists with the other five surfaces (Tier 1, same source, verified 2026-10-30).
+Hermes also reads a root Agent Plugins `plugin.json`, but this tree does not ship one. Codex resolves a root `plugin.json` with an Agent Plugins `$schema` before any dotdir manifest, and Cursor treats it as a second format, so a root manifest would bring back the surface retired on 2026-09-03. Hermes discovery skips `.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`, and `.kimi-plugin/` (`_FOREIGN_HARNESS_MANIFEST_DIRS` in `hermes_cli/plugins_discovery.py`), so the native pair coexists with the other marketplace surfaces (Tier 1, same source, verified 2026-10-30).
 
 There is no registry file. Each plugin installs from its subdirectory with `hermes plugins install gosuda/The-Dalcom-Skills/plugins/<id> --enable`, and the installer clones only that folder. Plugins are opt-in: discovery lists them, and nothing loads until the plugin is in `plugins.enabled` (Tier 2, source: https://hermes-agent.nousresearch.com/docs/user-guide/features/plugins, verified 2026-10-30).
 
@@ -318,9 +319,25 @@ The registry is `.omp-plugin/marketplace.json` at the repository root. omp reads
 - omp loads a plugin skill under its bare slug. Invoke it as `/skill:<slug>` (Tier 2, source: `omp://skills.md`, verified).
 - User-scope state lives in `~/.omp/marketplaces.json` and `~/.omp/plugins/installed_plugins.json` (Tier 1, source: local install run, verified 2026-12-04).
 
+## Devin plugins
+
+Devin plugin support verified 2026-12-13 against the official plugin and plugin-MCP documentation (Tier 2, sources: https://docs.devin.ai/cli/extensibility/plugins/overview and https://docs.devin.ai/product-guides/plugin-mcp-setups, verified).
+
+### Per-plugin manifest
+
+`.devin-plugin/plugin.json` describes one plugin. Only `name` is required; the generated manifests also carry `version` and `description`. Skills are ordinary `skills/<slug>/SKILL.md` directories at the plugin root, so the manifest declares no skills path (Tier 2, source: plugin overview, verified).
+
+Devin treats one repository or one `git-subdir` folder as one plugin. This repository hosts many plugins as sibling folders, and the install source selects one with a fragment: `devin plugins install gosuda/The-Dalcom-Skills#plugins/<plugin>`. Passing `--yes` accepts the install prompt non-interactively. Devin CLI 3000.17.16 confirms both the fragment form and `--yes` in `devin plugins install --help` (Tier 1, source: local command run 2026-12-13, verified). Without `--local`, the CLI records the install in the user's personal manifest in Devin Cloud, so the same plugins load in cloud sessions (Tier 2, source: plugin overview, verified).
+
+### MCP configuration
+
+Devin reads root `.mcp.json` by default. Its manifest `mcpServers` field also accepts one declaration-file path, a path list, an exclusive path object, or an inline server map. This tree ships dotless `mcp.json` for the other harnesses, so the renderer declares `"mcpServers": "mcp.json"` in `.devin-plugin/plugin.json`; the alternative would be a second copy of the same server definition. Plugin MCP configuration may use `${NAME}` credential placeholders and must not carry an OAuth client secret (Tier 2, source: plugin overview and plugin MCP documentation, verified).
+
+Devin has no output-style component. The `output-styles/` tree remains declared only in the Claude Code manifest.
+
 ## Repository layout
 
-The current layout satisfies all eight surfaces from one tree (Tier 1, source: repository files and `catalog/plugins.json`; eight-surface shape verified 2026-12-04):
+The current layout satisfies all nine surfaces from one tree (Tier 1, source: repository files and `catalog/plugins.json`; nine-surface shape verified 2026-12-13):
 
 ```
 .
@@ -340,10 +357,11 @@ The current layout satisfies all eight surfaces from one tree (Tier 1, source: r
 │       ├── .kimi-plugin/plugin.json     # Kimi manifest, skills declared
 │       ├── .antigravity-plugin/plugin.json  # AGY manifest
 │       ├── .omp-plugin/plugin.json      # omp manifest, mcpServers declared
+│       ├── .devin-plugin/plugin.json    # Devin manifest, mcpServers declared
 │       ├── plugin.yaml                  # Hermes Agent manifest
 │       ├── __init__.py                  # Hermes Agent register(), registers skills/
 │       ├── mcp.json                     # optional; only dstack-core ships one
-│       └── skills/<slug>/SKILL.md       # 276 skills total; see the generated docs/specs/skill-index.md
+│       └── skills/<slug>/SKILL.md       # 330 skills total; see the generated docs/specs/skill-index.md
 ├── catalog/                             # registry and membership data
 ├── scripts/                             # dependency-free Node ESM and stdlib Python
 ├── Justfile                             # render, check, validate-skills, verify
@@ -359,6 +377,7 @@ Why this shape works for each surface:
 - Kimi reads `.kimi-plugin/marketplace.json` from a local clone; each `../plugins/<module>` source resolves against the registry's own directory.
 - Antigravity reads `.antigravity-plugin/marketplace.json`; each `./plugins/<module>` source resolves from the repository root; skills default to `skills/`.
 - omp reads `.omp-plugin/marketplace.json` before `.claude-plugin/marketplace.json`; each `./plugins/<module>` source resolves from the repository root; each `.omp-plugin/plugin.json` points `mcpServers` at the dotless `mcp.json`; skills load one level deep under `skills/`.
+- Devin installs each `plugins/<module>` directory as a `git-subdir` plugin, reads `.devin-plugin/plugin.json`, loads ordinary one-level `skills/<slug>/SKILL.md` directories, and follows the manifest's `mcpServers` declaration to the shared dotless `mcp.json`.
 - Hermes Agent installs each `plugins/<module>` directory on its own, reads `plugin.yaml`, and imports `__init__.py`, which registers every `skills/<slug>/SKILL.md` as `<module>:<slug>`.
 - `gh skill` discovers the fourth convention `plugins/{scope}/skills/*/SKILL.md`, so per-skill install works without any manifest.
 

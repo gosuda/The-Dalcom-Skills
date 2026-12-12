@@ -10,6 +10,7 @@ Type the skill's name before a request, in the form your harness uses:
 | Codex | `$<slug>`, or `/skills` to pick from a list | `$todos-update`, `$minimap`, `$ast-grep`, `$diamond-task`, `$mutual-sync` |
 | Cursor | Type `/` and pick the skill by name | `/todos-update`, `/minimap`, `/ast-grep`, `/diamond-task`, `/mutual-sync` |
 | omp | `/skill:<slug>`; plugin skills load under their bare slug | `/skill:todos-update`, `/skill:minimap`, `/skill:ast-grep`, `/skill:diamond-task`, `/skill:mutual-sync` |
+| Devin | `/<plugin>:<slug>`; plugin skills are namespaced by plugin id | `/dstack-core:todos-update`, `/dstack-planning:minimap`, `/dstack-code:ast-grep`, `/dstack-run:diamond-task`, `/dstack-knowledge:mutual-sync` |
 
 Grok and Kimi load the same skill tree; each harness's own documentation gives its explicit-invocation form. Hermes Agent loads a plugin's skills as `<plugin>:<slug>`, for example `skill_view("dstack-writing:humanizer-plain")`. The guides in this directory write a step as `/skill:<slug>` when the harness does not matter.
 
@@ -62,6 +63,12 @@ claude plugin install dstack-planning@dstack
 claude plugin install dstack-code@dstack
 claude plugin install dstack-run@dstack
 claude plugin install dstack-knowledge@dstack
+```
+
+Devin has no marketplace step; install each plugin subdirectory directly:
+
+```shell
+devin plugins install gosuda/The-Dalcom-Skills#plugins/dstack-core --yes
 ```
 
 To install a single skill without installing an entire plugin, use `gh skill install` with the exact repository path in `gosuda/The-Dalcom-Skills`:

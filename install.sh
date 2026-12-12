@@ -3,7 +3,7 @@ set -euo pipefail
 
 repository=gosuda/The-Dalcom-Skills
 marketplace=dstack
-supported_agents=(claude codex omp grok agy hermes)
+supported_agents=(claude codex omp grok agy hermes devin)
 
 die() {
   printf 'dstack-skills install: %s\n' "$*" >&2
@@ -91,6 +91,7 @@ install_plugin() {
     grok) install_grok_plugin "$plugin" ;;
     agy) run agy plugin install "https://github.com/$repository/tree/main/plugins/$plugin" ;;
     hermes) run hermes plugins install "$repository/plugins/$plugin" --enable --force ;;
+    devin) run devin plugins install "$repository#plugins/$plugin" --yes ;;
   esac
 }
 

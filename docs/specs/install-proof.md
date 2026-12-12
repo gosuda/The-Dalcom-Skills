@@ -147,9 +147,25 @@ merge was a fast-forward, so the pin is stale rather than broken. Re-indexing is
 `cursor-agent plugin marketplace update dstack`, and it belongs to whoever owns the
 machine: it mutates a consumer cache outside this repository, so no gate here runs it.
 
+## Devin native plugins
+
+Run 2026-12-13 with Devin CLI 3000.17.16 against this tree at `releaseVersion` 2.2.12. The run used
+an isolated `HOME`, a local credential fixture, and `--local`, so neither a real user configuration nor
+the personal cloud plugin manifest changed. The fixture was not a real organization login, so organization
+policy verification was outside this proof; plugin discovery, manifest parsing, skill loading, and MCP
+declaration loading were the surfaces under test.
+
+- `devin plugins install --local ./plugins/dstack-core --yes` succeeded. Its preview listed all 85
+  `/dstack-core:<slug>` skills and `mcp: repomix` with `npx -y repomix@1.19.0 --mcp --compress`.
+- The same command succeeded for every `./plugins/dstack-*` directory. `devin plugins list` then printed
+  `Plugins  20 installed`, with every plugin at `v2.2.12` and its local source path.
+- `devin plugins info dstack-core` printed 85 `/dstack-core:` skill lines and the `repomix` MCP server
+  command. This proves the documented `mcpServers: "mcp.json"` declaration resolves the shared dotless
+  file in the Devin-native layout.
+
 ## Manifest name parity
 
-Codex resolves a plugin's namespace from the dotdir manifest list only, never from a root file. If the seven dotdir manifests under one plugin carry different names, Codex namespaces the plugin under one name and loads its components under another. With no root manifests, every plugin resolves through `.codex-plugin/plugin.json`, first in `DISCOVERABLE_PLUGIN_MANIFEST_PATHS`, in Legacy format.
+Codex resolves a plugin's namespace from the dotdir manifest list only, never from a root file. If the eight dotdir manifests under one plugin carry different names, Codex namespaces the plugin under one name and loads its components under another. With no root manifests, every plugin resolves through `.codex-plugin/plugin.json`, first in `DISCOVERABLE_PLUGIN_MANIFEST_PATHS`, in Legacy format.
 
 `check-plugin-surfaces` asserts the parity. The assertion is mutation-verified: changing one
 plugin's `.claude-plugin/plugin.json` name produced exactly one `name differs` error, and

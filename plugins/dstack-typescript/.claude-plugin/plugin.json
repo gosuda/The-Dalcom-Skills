@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "dstack-typescript",
   "displayName": "DStack TypeScript",
-  "version": "2.2.11",
+  "version": "2.2.12",
   "description": "DStack workflows for modern TypeScript development.",
   "author": {
     "name": "gosuda",

@@ -56,9 +56,9 @@ Rust tier 1 targets have project CI and host-tooling support.
 
 ```bash
 # Format: <target>.<glibc_major>.<glibc_minor>
-cargo zigbuild --target aarch64-unknown-linux-gnu.2.17   # Very compatible
-cargo zigbuild --target x86_64-unknown-linux-gnu.2.28    # Modern systems
-cargo zigbuild --target aarch64-unknown-linux-gnu.2.35   # Ubuntu 22.04+
+forge zigbuild --target aarch64-unknown-linux-gnu.2.17   # Very compatible
+forge zigbuild --target x86_64-unknown-linux-gnu.2.28    # Modern systems
+forge zigbuild --target aarch64-unknown-linux-gnu.2.35   # Ubuntu 22.04+
 
 # Check required glibc version of a binary
 objdump -T ./myapp | grep GLIBC
@@ -95,7 +95,7 @@ OpenSSL is the most common pain point in cross-compilation:
 # pre-build = ["apt-get install -y libssl-dev:arm64"]
 
 # Option 3: cargo-zigbuild with vendored OpenSSL
-OPENSSL_STATIC=1 cargo zigbuild --target aarch64-unknown-linux-gnu
+OPENSSL_STATIC=1 forge zigbuild --target aarch64-unknown-linux-gnu
 
 # Option 4: openssl-src crate (builds from source)
 # [dependencies]

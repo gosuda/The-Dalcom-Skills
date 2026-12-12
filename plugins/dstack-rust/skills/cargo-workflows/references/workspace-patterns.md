@@ -93,20 +93,20 @@ serde = { path = "../my-serde-fork" }
 
 ```bash
 # Build only specific workspace member
-cargo build -p myapp-core
-cargo build -p myapp-cli --release
+forge build -p myapp-core
+forge build -p myapp-cli --release
 
 # Test specific member
-cargo test -p myapp-core
+forge test -p myapp-core
 
 # Test all members
-cargo test --workspace
+forge test --workspace
 
 # Build all members
-cargo build --workspace
+forge build --workspace
 
 # Exclude member
-cargo build --workspace --exclude myapp-codegen
+forge build --workspace --exclude myapp-codegen
 ```
 
 ## Cargo.lock management
@@ -116,13 +116,13 @@ cargo build --workspace --exclude myapp-codegen
 # Applications: Cargo.lock in version control (reproducible builds)
 
 # Generate deterministic lock file
-cargo generate-lockfile
+forge generate-lockfile
 
 # Update single dep
-cargo update -p tokio --precise 1.35.1
+forge update -p tokio --precise 1.35.1
 
 # Show what would change
-cargo update --dry-run
+forge update --dry-run
 ```
 
 ## CI configuration patterns
@@ -143,10 +143,10 @@ steps:
 
   - uses: Swatinem/rust-cache@v2
 
-  - run: cargo check --workspace --all-features
-  - run: cargo test --workspace
-  - run: cargo clippy --workspace -- -D warnings
-  - run: cargo fmt --check
+  - run: forge check --workspace --all-features
+  - run: forge test --workspace
+  - run: forge clippy --workspace -- -D warnings
+  - run: forge fmt --check
 ```
 
 ### MSRV (minimum supported Rust version)
@@ -162,7 +162,7 @@ rust-version = "1.85"
 ```bash
 # Test against MSRV
 rustup install 1.85
-cargo +1.85 check --workspace
+forge +1.85 check --workspace
 ```
 
 ## Published crate checklist
@@ -184,11 +184,11 @@ exclude = ["tests/fixtures/**", ".github/**"]
 
 ```bash
 # Verify what will be published
-cargo package --list
+forge package --list
 
 # Dry run publish
-cargo publish --dry-run
+forge publish --dry-run
 
 # Publish to crates.io
-cargo publish
+forge publish
 ```

@@ -2,7 +2,7 @@
 
 | Family | CVE scanner | Secrets / history | SBOM |
 |---|---|---|---|
-| Rust | `cargo audit`, `cargo deny check advisories` | `gitleaks`, `trufflehog` | `cargo cyclonedx`, `syft` |
+| Rust | `forge audit`, `forge deny check advisories` | `gitleaks`, `trufflehog` | `forge cyclonedx`, `syft` |
 | Python | `pip-audit`, `safety check` | `gitleaks`, `detect-secrets` | `cyclonedx-py`, `syft` |
 | JavaScript/TypeScript | `npm audit`, `pnpm audit`, `bun audit` | `gitleaks`, `trufflehog` | `cyclonedx-bom`, `syft` |
 | Go | `govulncheck`, `nancy` | `gitleaks`, `trufflehog` | `cyclonedx-gomod`, `syft` |

@@ -8,6 +8,7 @@ Grounded on 2026-12-12.
 | Rust stable | 1.100.1 | 2026-11-27 | until the next stable release | Rust blog 1.100.1 notes, Rust security policy |
 | Edition | 2024, shipped in 1.85.0 | 2025-02-20 | current edition | Edition Guide |
 | `cargo`, `rustfmt`, `clippy` | ship with 1.100.1 | 2026-11-27 | with the toolchain | rustup channels page |
+| `forge` | 0.2.0 | 2026-12-11 | unconfirmed on 2026-12-13; prebuilt backends match Rust 1.100.1, 1.99.1, and nightly-2026-11-13 only | GitHub releases API, Forge README and CLI reference, read on 2026-12-13 |
 | `cargo-nextest` | 0.9.152 | 2026-11-13 | unconfirmed on 2026-12-12 | crates.io API |
 | `thiserror` | 2.0.21 | 2026-09-23 | unconfirmed on 2026-12-12 | crates.io API |
 | `anyhow` | 1.0.105 | 2026-11-23 | unconfirmed on 2026-12-12 | crates.io API |
@@ -45,6 +46,8 @@ Checked 2026-12-12: each pick is the `max_stable_version` of its crate on crates
 - https://doc.rust-lang.org/edition-guide/rust-2024/gen-keyword.html
 - https://doc.rust-lang.org/std/macro.assert_matches.html
 - https://doc.rust-lang.org/cargo/
+- https://github.com/0xtlt/forge
+- https://github.com/0xtlt/forge/blob/main/docs/cli.md
 - https://doc.rust-lang.org/clippy/index.html
 - https://doc.rust-lang.org/stable/clippy/lints.html
 - https://rust-lang.github.io/rustup/concepts/channels.html

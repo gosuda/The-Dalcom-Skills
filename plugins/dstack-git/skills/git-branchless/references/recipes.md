@@ -134,25 +134,25 @@ Anti-pattern this replaces: `git branch -D` to discard work, or
 The revset is a positional argument to `git test run`, not a flag.
 
 ```
-git test run --exec 'cargo test' 'stack()'
+git test run --exec 'forge test' 'stack()'
 ```
 
 Find the first failing commit fast:
 
 ```
-git test run --exec 'cargo test' --search binary 'stack()'
+git test run --exec 'forge test' --search binary 'stack()'
 ```
 
 Parallelize over CPUs:
 
 ```
-git test run --exec 'cargo test' --jobs 0 'stack()'
+git test run --exec 'forge test' --jobs 0 'stack()'
 ```
 
 Inspect cached results:
 
 ```
-git test show -c 'cargo test' 'stack()'
+git test show -c 'forge test' 'stack()'
 ```
 
 Environment available to the command: `BRANCHLESS_TEST_COMMIT`,

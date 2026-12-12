@@ -5,6 +5,11 @@ All notable changes to The Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.14] - 2026-12-13
+### Changed
+- Rust now runs Cargo through `forge` by default. The baseline, the six output styles, `practice-rust`, `cargo-workflows`, and the Rust commands in the other skills say `forge build`, `forge test`, `forge clippy`, and so on. Plain `cargo` stays the fallback whenever `forge` does not work well or the build needs LLVM, such as a sanitizer or a fuzzing build.
+- `rust-security` audits with the built-in `forge audit`, and `reduce-compile-time` caches with the Forge store in place of `sccache`.
+
 ## [2.2.13] - 2026-12-13
 ### Fixed
 - Added the repository-root Devin meta-plugin: installing `gosuda/The-Dalcom-Skills` now resolves a generated root `.devin-plugin/plugin.json` that requires all 20 plugin modules, so every skill is installable from the repository root instead of only through `plugins/<plugin>` subdirectories.

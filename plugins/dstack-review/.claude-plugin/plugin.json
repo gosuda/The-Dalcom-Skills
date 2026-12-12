@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "dstack-review",
   "displayName": "DStack Review",
-  "version": "2.2.13",
+  "version": "2.2.14",
   "description": "DStack workflows for reviewing diffs, branches, and implementations against their specs.",
   "author": {
     "name": "gosuda",

@@ -7,7 +7,7 @@ This matrix pairs profiling and location tools with benchmark harness templates.
 
 | Language | CPU profiler | Memory/alloc profiler | Benchmark / differential |
 |---|---|---|---|
-| Rust | `samply record`, `perf record` + `flamegraph`, `cargo flamegraph` | `heaptrack`, `dhat`, `valgrind --tool=massif` | `criterion`, `iai-callgrind`, `hyperfine` |
+| Rust | `samply record`, `perf record` + `flamegraph`, `forge flamegraph` | `heaptrack`, `dhat`, `valgrind --tool=massif` | `criterion`, `iai-callgrind`, `hyperfine` |
 | C / C++ | `perf record` + `flamegraph`, `valgrind --tool=callgrind`, `samply` | `valgrind --tool=massif`, `heaptrack`, `dhat` | `hyperfine`, `google/benchmark`, `criterion.rs` (C via cbindgen) |
 | Python | `py-spy record --format flamegraph`, `scalene`, `cProfile` + `snakeviz` | `scalene` (memory mode), `tracemalloc`, `memray` | `pytest-benchmark`, `asv` (airspeed velocity), `hyperfine` |
 | Go | `go tool pprof` (CPU profile via `runtime/pprof`), `go test -cpuprofile` | `go tool pprof` (heap), `runtime.MemStats` | `go test -bench -benchmem`, `benchstat`, `hyperfine` |
@@ -31,7 +31,7 @@ inputs. Delete it after the campaign run unless the user asks to keep it as a re
 
 - Python, TypeScript, OCaml: toolchain-agnostic runners discover files by path argument;
   write the harness directly to `.outline/optimize/<target>/` and invoke it from there.
-- Rust (`cargo bench`): `cargo` discovers benches only under the project `benches/`
+- Rust (`forge bench`): `cargo` discovers benches only under the project `benches/`
   directory (registered in `Cargo.toml` or auto-discovered by convention). Write the harness to
   `<project-root>/benches/bench_<target>.rs`. Run from `<project-root>` as shown. Remove after
   the run.
@@ -62,7 +62,7 @@ criterion_group!(benches, bench);
 criterion_main!(benches);
 ```
 
-Run: `cargo bench --bench bench_<target> -- --save-baseline before`
+Run: `forge bench --bench bench_<target> -- --save-baseline before`
 
 ### Python: pytest-benchmark
 

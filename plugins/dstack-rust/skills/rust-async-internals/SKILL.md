@@ -17,9 +17,9 @@ What you need before starting:
 
 ## Tracing poll and wakeup
 
-First pin down the executor: run `rustc --version` and `cargo tree -i tokio` and confirm whether the project runs on `tokio` or something else. Then describe the `Future` trait the way it executes (`poll` returning `Poll::Ready` or `Poll::Pending`, the `Context` waker the executor parks, the loop that re-polls on wakeup) so the reader can map every `.await` to poll calls and wakeups.
+First pin down the executor: run `rustc --version` and `forge tree -i tokio` and confirm whether the project runs on `tokio` or something else. Then describe the `Future` trait the way it executes (`poll` returning `Poll::Ready` or `Poll::Pending`, the `Context` waker the executor parks, the loop that re-polls on wakeup) so the reader can map every `.await` to poll calls and wakeups.
 
-When asked for a custom `Future`, write a type that holds its state, returns `Poll::Pending` until its event arrives, and clones and wakes the waker to schedule the re-poll. It is done when it compiles and runs under `cargo test` or the example binary.
+When asked for a custom `Future`, write a type that holds its state, returns `Poll::Pending` until its event arrives, and clones and wakes the waker to schedule the re-poll. It is done when it compiles and runs under `forge test` or the example binary.
 
 ## Pinning self-referential futures
 
@@ -33,7 +33,7 @@ For a factory that starts background work before returning, define who owns clea
 
 ## Watching live tasks
 
-When asked, add `console-subscriber` to `Cargo.toml`, initialize it before the runtime starts, build with `RUSTFLAGS="--cfg tokio_unstable" cargo run`, and run `tokio-console` in another terminal. It is working when task lists and poll times appear. If no tasks appear, the subscriber was initialized too late or `tokio_unstable` is missing.
+When asked, add `console-subscriber` to `Cargo.toml`, initialize it before the runtime starts, build with `RUSTFLAGS="--cfg tokio_unstable" forge run`, and run `tokio-console` in another terminal. It is working when task lists and poll times appear. If no tasks appear, the subscriber was initialized too late or `tokio_unstable` is missing.
 
 ## Surviving select and join
 

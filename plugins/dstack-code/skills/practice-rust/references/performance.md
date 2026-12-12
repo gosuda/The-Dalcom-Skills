@@ -8,8 +8,8 @@ Performance optimization requires empirical measurement. Speculative optimizatio
 Establish reproducible measurement practices before altering code structures:
 
 - Always benchmark and profile in release mode (`--release`). Debug builds omit inlining, dead code elimination, and loop optimizations, generating misleading execution profiles.
-- Run `cargo clippy -- -D clippy::perf` to catch static performance hazards such as accidental copies and suboptimal collection patterns.
-- Benchmark with `cargo bench` or dedicated benchmarking harnesses such as Criterion. Measure statistical distributions across multiple iterations rather than single execution timings. Accept performance refactors only when statistically significant improvements are demonstrated.
+- Run `forge clippy -- -D clippy::perf` to catch static performance hazards such as accidental copies and suboptimal collection patterns.
+- Benchmark with `forge bench` or dedicated benchmarking harnesses such as Criterion. Measure statistical distributions across multiple iterations rather than single execution timings. Accept performance refactors only when statistically significant improvements are demonstrated.
 - Use dedicated profilers:
   - Linux and Unix targets: `cargo-flamegraph`, driving `perf` or `dtrace`.
   - macOS targets: `samply`, an interactive sampling profiler with browser-based timeline inspection.
@@ -21,29 +21,29 @@ Establish reproducible measurement practices before altering code structures:
 Install the tool:
 
 ```shell
-cargo install flamegraph
+forge install flamegraph
 ```
 
 Run flamegraph across different targets:
 
 ```shell
 # Profile the default binary in release mode
-cargo flamegraph
+forge flamegraph
 
 # Profile a specific binary target
-cargo flamegraph --bin stress_target
+forge flamegraph --bin stress_target
 
 # Profile unit tests within a crate
-cargo flamegraph --unit-test crate_name -- test_filter
+forge flamegraph --unit-test crate_name -- test_filter
 
 # Profile an integration test
-cargo flamegraph --test integration_suite
+forge flamegraph --test integration_suite
 
 # Profile a Criterion benchmark harness
-cargo flamegraph --bench benchmark_name -- --bench
+forge flamegraph --bench benchmark_name -- --bench
 
 # Profile a workspace example
-cargo flamegraph --example workflow_example
+forge flamegraph --example workflow_example
 ```
 
 ### Interpreting flamegraphs

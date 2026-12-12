@@ -172,12 +172,12 @@ Broadwell and newer cover most cloud VMs; Cascade Lake and newer add AVX-512. Pr
 
 ```bash
 # Broadwell and newer (most cloud VMs)
-RUSTFLAGS="-C target-cpu=x86-64-v3" cargo build --release
+RUSTFLAGS="-C target-cpu=x86-64-v3" forge build --release
 
 # Cascade Lake and newer (AVX-512)
-RUSTFLAGS="-C target-cpu=x86-64-v4" cargo build --release
+RUSTFLAGS="-C target-cpu=x86-64-v4" forge build --release
 
 # Specific CPUs
-RUSTFLAGS="-C target-cpu=skylake" cargo build --release
-RUSTFLAGS="-C target-cpu=znver3" cargo build --release  # AMD Zen3
+RUSTFLAGS="-C target-cpu=skylake" forge build --release
+RUSTFLAGS="-C target-cpu=znver3" forge build --release  # AMD Zen3
 ```

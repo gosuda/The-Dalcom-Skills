@@ -18,7 +18,7 @@ What you need before starting:
 
 ## Building with symbols the debugger can read
 
-Use `cargo build` for a debug build. For release, add a `release-with-debug` profile in `Cargo.toml`. Separate debug symbols on Linux/ELF by building release, then `objcopy --only-keep-debug`, `strip --strip-debug`, and `objcopy --add-gnu-debuglink`. Move on when the binary carries symbols the chosen debugger reads.
+Use `forge build` for a debug build. For release, add a `release-with-debug` profile in `Cargo.toml`. Separate debug symbols on Linux/ELF by building release, then `objcopy --only-keep-debug`, `strip --strip-debug`, and `objcopy --add-gnu-debuglink`. Move on when the binary carries symbols the chosen debugger reads.
 
 ## Loading pretty-printers
 

@@ -12,7 +12,7 @@ Rust tooling follows the project's Rust setup and `practice-rust`; frontend tool
 
 Grounded on 2026-12-12 against Tauri 2.13.0, Tauri CLI 2.13.0, @tauri-apps/api 2.13.0.
 
-Scaffold with `create-tauri-app` (`pnpm create tauri-app`, or `cargo install create-tauri-app --locked`). `tauri add <plugin>` wires the Cargo dependency, the JS binding, and the capability permission together. Custom permissions are TOML under `src-tauri/permissions/` (unconfirmed on 2026-12-12) with `commands.allow` plus `scope.allow` and `scope.deny`; keep filesystem scopes to the smallest subtree the feature needs.
+Scaffold with `create-tauri-app` (`pnpm create tauri-app`, or `forge install create-tauri-app --locked`). `tauri add <plugin>` wires the Cargo dependency, the JS binding, and the capability permission together. Custom permissions are TOML under `src-tauri/permissions/` (unconfirmed on 2026-12-12) with `commands.allow` plus `scope.allow` and `scope.deny`; keep filesystem scopes to the smallest subtree the feature needs.
 
 ## Picks for new code
 

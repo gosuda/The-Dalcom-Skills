@@ -58,7 +58,7 @@ The `macros` feature gives `#[derive(FromRef)]` for state substates. The `Unrele
 
 On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
 
-Run the `practice-rust` checks, each under its timeout: `cargo fmt --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo nextest run`, and `cargo test --doc`. Axum adds no command of its own.
+Run the `practice-rust` checks, each under its timeout: `forge fmt --check`, `forge clippy --workspace --all-targets --locked -- -D warnings`, `forge nextest run`, and `forge test --doc`. Axum adds no command of its own.
 
 ## Keep this skill current
 

@@ -6,8 +6,8 @@ Tools with exact commands, and the smells specific to this stack. Build and runt
 
 | Tool | Command | What it covers |
 |---|---|---|
-| `cargo nextest` in `src-tauri` | `cargo nextest run` | Rust unit tests with the mock runtime; no webview needed |
-| `cargo test --doc` in `src-tauri` | `cargo test --doc` | Doc tests on `pub` items |
+| `forge nextest` in `src-tauri` | `forge nextest run` | Rust unit tests with the mock runtime; no webview needed |
+| `forge test --doc` in `src-tauri` | `forge test --doc` | Doc tests on `pub` items |
 | Frontend unit tests with the Tauri mocks | `vitest run` with `@tauri-apps/api/mocks` (`mockIPC`, `clearMocks`) | IPC without a running app; mock the command, assert on the result |
 | WebdriverIO with `@wdio/tauri-service` | The frontend E2E suite per the WebDriver guide | Full-app smoke through a real webview |
 

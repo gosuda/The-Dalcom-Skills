@@ -1,6 +1,6 @@
 # The Dalcom Skills (dstack)
 
-Agent skills for agentic engineering, installable as plugin modules in Claude Code, Codex, Cursor, Grok, Kimi Code, Hermes Agent, Antigravity, and omp.
+Agent skills for agentic engineering, installable as plugin modules in Claude Code, Codex, Cursor, Grok, Kimi Code, Hermes Agent, Antigravity, omp, and Devin.
 
 Each skill is a `SKILL.md` file authored once under `plugins/<plugin>/skills/<slug>/`; every supported
 agent reads that same tree, so a fix reaches every agent without a second copy or a registry release.
@@ -17,7 +17,7 @@ exist first. It recommends and runs none of it.
 ## Why use it
 
 - Skills are organized by working domain; install `dstack-core` and `dstack-code`, then add only the domains you use.
-- One authored tree serves eight agents through fixed manifests, so skills do not drift between copies.
+- One authored tree serves nine agents through fixed manifests, so skills do not drift between copies.
 - Skills ship as reviewable Markdown with named triggers; nothing is fetched from a package registry at install time beyond the repository itself.
 - `dstack-core` includes six output styles and one MCP server configuration (`repomix`); `dstack-guide` routes you to the right skill when you do not know the name.
 - The maintenance scripts are dependency-free Node ESM and standard-library Python; `just check` runs every tree gate.
@@ -36,7 +36,7 @@ On Windows, in PowerShell:
 irm https://raw.githubusercontent.com/gosuda/The-Dalcom-Skills/main/install.ps1 | iex
 ```
 
-The script looks for `claude`, `codex`, `omp`, `grok`, `agy`, and `hermes` on your `PATH` and installs `dstack-core` and `dstack-code` in each one with the commands under [Installation](#installation). It is safe to run again: plugins that are already installed are skipped or refreshed. Set `DSTACK_PLUGINS` and `DSTACK_AGENTS` to choose plugins and agents:
+The script looks for `claude`, `codex`, `omp`, `grok`, `agy`, `hermes`, and `devin` on your `PATH` and installs `dstack-core` and `dstack-code` in each one with the commands under [Installation](#installation). Marketplace plugin installs are skipped or refreshed when already present. Set `DSTACK_PLUGINS` and `DSTACK_AGENTS` to choose plugins and agents:
 
 ```shell
 curl -fsSL https://raw.githubusercontent.com/gosuda/The-Dalcom-Skills/main/install.sh | DSTACK_PLUGINS="dstack-core dstack-code dstack-planning" DSTACK_AGENTS="claude omp" bash
@@ -170,6 +170,20 @@ omp reads `.omp-plugin/marketplace.json` and each plugin's `.omp-plugin/plugin.j
 core MCP configuration path. Inside a session, `/marketplace add` and `/marketplace install` take the
 same arguments; run `/reload-plugins` or start a new session to load the new skills.
 
+### Devin
+
+Each plugin directory is a native Devin plugin. Install one through the Devin CLI by appending the
+plugin subdirectory to the repository source:
+
+```shell
+devin plugins install gosuda/The-Dalcom-Skills#plugins/dstack-core --yes
+devin plugins install gosuda/The-Dalcom-Skills#plugins/dstack-code --yes
+```
+
+The install is recorded in the personal Devin plugin manifest by default, so the same plugins load in
+cloud sessions. In the web app, open Customize, then the Plugins tab, choose Add plugin and From
+repository, then enter `gosuda/The-Dalcom-Skills` and the same `plugins/<plugin>` subdirectory.
+
 ### One skill with gh skill
 
 The GitHub CLI's `gh skill` installs a single skill for many agents. Passing the exact path skips a
@@ -198,6 +212,7 @@ Invoke a skill by name in the form your agent uses:
 | Cursor | `/` then pick the skill by name | `/dstack-guide` |
 | Hermes Agent | `<plugin>:<slug>` | `dstack-core:dstack-guide` |
 | omp | `/skill:<slug>` | `/skill:dstack-guide` |
+| Devin | `/<plugin>:<slug>` | `/dstack-core:dstack-guide` |
 | Antigravity | `/` then pick the skill by name | `/dstack-guide` |
 
 Grok and Kimi load the same skill tree; use each agent's own invocation form. Skill names are exact:
@@ -221,7 +236,7 @@ sentence in its `description` field.
 
 `catalog/plugins.json` is the single record of plugin identity: it holds each plugin's name, description, category,
 and tags, and every manifest and registry is generated from it. Every plugin manifest and every
-marketplace entry the harnesses read ships at one `releaseVersion`, currently 2.2.11, held in
+marketplace entry the harnesses read ships at one `releaseVersion`, currently 2.2.12, held in
 `catalog/plugins.json`; the `"2"` at the top of `.kimi-plugin/marketplace.json`
 is the registry schema version, not the release. The inert `.codex-plugin/marketplace.json`
 forward-compat copy carries no per-entry version; Codex reads `.claude-plugin/marketplace.json`.

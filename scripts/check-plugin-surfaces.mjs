@@ -24,6 +24,7 @@ const RETIRED = [
   "scripts/render-package-provenance.mjs",
   "scripts/render-package-surfaces.mjs",
   "scripts/skill-membership.mjs",
+  "scripts/sync-outline-skills.mjs",
   "skills",
   "packages",
   ".agents",
@@ -54,6 +55,7 @@ const DOTDIRS = [
   ".kimi-plugin",
   ".antigravity-plugin",
   ".omp-plugin",
+  ".devin-plugin",
 ];
 let skillTotal = 0;
 for (const entry of catalog.entries) {
@@ -77,7 +79,20 @@ for (const entry of catalog.entries) {
     errors.push(`${entry.id}: .codex-plugin/plugin.json must not declare $schema`);
   if (manifests[".kimi-plugin"] && !manifests[".kimi-plugin"].skills)
     errors.push(`${entry.id}: .kimi-plugin/plugin.json must declare skills`);
-  if (existsSync(join(ROOT, entry.directory, "mcp.json")))
+  const devin = manifests[".devin-plugin"];
+  const mcpPath = join(ROOT, entry.directory, "mcp.json");
+  if (devin) {
+    if (devin.version !== catalog.releaseVersion)
+      errors.push(`${entry.id}: .devin-plugin/plugin.json version does not match releaseVersion`);
+    if (devin.description !== entry.description)
+      errors.push(`${entry.id}: .devin-plugin/plugin.json description does not match the catalog`);
+    if (existsSync(mcpPath)) {
+      if (devin.mcpServers !== "mcp.json")
+        errors.push(`${entry.id}: .devin-plugin/plugin.json must declare mcpServers "mcp.json"`);
+    } else if ("mcpServers" in devin)
+      errors.push(`${entry.id}: .devin-plugin/plugin.json declares mcpServers without mcp.json`);
+  }
+  if (existsSync(mcpPath))
     for (const dotdir of [".codex-plugin", ".grok-plugin", ".omp-plugin"]) {
       const manifest = manifests[dotdir];
       if (manifest && manifest.mcpServers !== "./mcp.json")

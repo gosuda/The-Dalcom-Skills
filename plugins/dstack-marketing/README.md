@@ -19,6 +19,9 @@ codex plugin add dstack-marketing@dstack
 omp plugin marketplace add gosuda/The-Dalcom-Skills
 omp plugin install dstack-marketing@dstack
 
+# Devin
+devin plugins install gosuda/The-Dalcom-Skills#plugins/dstack-marketing --yes
+
 # Hermes Agent
 hermes plugins install gosuda/The-Dalcom-Skills/plugins/dstack-marketing --enable
 
@@ -36,11 +39,11 @@ gh skill install gosuda/The-Dalcom-Skills plugins/dstack-marketing/skills/<skill
 
 `<agent>` is `claude-code`, `codex`, `cursor`, `grok`, `kimi-cli`, or `antigravity`.
 
-Cursor, Grok, Kimi, Hermes Agent, and Antigravity install from this same tree. The repository README gives each command.
+Cursor, Grok, Kimi, Devin, Hermes Agent, and Antigravity install from this same tree. The repository README gives each command.
 
 ## Skills
 
-Each row states when to reach for the skill. Invoke one as `/dstack-marketing:<name>` in Claude Code, `$<name>` in Codex, `/skill:<name>` in omp, `dstack-marketing:<name>` in Hermes Agent, or type `/` and pick it in Cursor.
+Each row states when to reach for the skill. Invoke one as `/dstack-marketing:<name>` in Claude Code or Devin, `$<name>` in Codex, `/skill:<name>` in omp, `dstack-marketing:<name>` in Hermes Agent, or type `/` and pick it in Cursor.
 
 | Skill | Trigger |
 |---|---|

@@ -10,10 +10,6 @@ render:
     node scripts/render-skill-index.mjs
     python3 scripts/sync-baseline.py || [ $? -eq 1 ]
 
-# Mirror every skill into the outline repository as a flat Devin skill tree.
-sync-outline:
-    node scripts/sync-outline-skills.mjs
-
 # Run every gate over the whole tree.
 check:
     prek run --all-files

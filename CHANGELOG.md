@@ -5,6 +5,10 @@ All notable changes to The Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.12] - 2026-12-13
+### Added
+- Added native Devin plugin support: every plugin now carries a generated `.devin-plugin/plugin.json`, `dstack-core` declares its shared MCP file for Devin, the install scripts and guides install Devin plugins with `devin plugins install gosuda/The-Dalcom-Skills#plugins/<plugin>`, and the retired flat Devin mirror generator is removed.
+
 ## [2.2.11] - 2026-12-13
 ### Changed
 - The project is now The Dalcom Skills and the repository moved to `gosuda/The-Dalcom-Skills`. Install commands changed: `plugin marketplace add gosuda/The-Dalcom-Skills`. The marketplace name `dstack` and every plugin name stay the same.

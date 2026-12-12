@@ -20,6 +20,13 @@ codex plugin add dstack-core@dstack
 codex plugin add dstack-code@dstack
 ```
 
+In Devin, install each plugin directory as a native plugin:
+
+```shell
+devin plugins install gosuda/The-Dalcom-Skills#plugins/dstack-core --yes
+devin plugins install gosuda/The-Dalcom-Skills#plugins/dstack-code --yes
+```
+
 For specialized workflows, install the companion plugins `dstack-planning`, `dstack-run`, and `dstack-knowledge`:
 
 ```shell
@@ -40,7 +47,7 @@ Type a skill invocation with a request after it:
 /dstack-core:dstack-guide I want to add a feature to this repository. Where do I start?
 ```
 
-That is the Claude Code spelling; in Codex type `$dstack-guide` and the same request.
+That is the Claude Code and Devin spelling; in Codex type `$dstack-guide` and the same request.
 
 `dstack-guide` maps your situation to the skills that fit it, the order to run them in, and what to have ready, so it is the right first run when you do not know which skill to use. It recommends a route and runs none of it.
 

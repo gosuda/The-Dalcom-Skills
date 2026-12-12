@@ -5,7 +5,7 @@ function Install-DstackSkills {
 
     $repository = 'gosuda/The-Dalcom-Skills'
     $marketplace = 'dstack'
-    $supportedAgents = @('claude', 'codex', 'omp', 'grok', 'agy', 'hermes')
+    $supportedAgents = @('claude', 'codex', 'omp', 'grok', 'agy', 'hermes', 'devin')
 
     function Find-Agent([string]$Agent) {
         Get-Command $Agent -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -50,6 +50,7 @@ function Install-DstackSkills {
             'grok' { Install-GrokPlugin $Plugin }
             'agy' { Invoke-Agent agy @('plugin', 'install', "https://github.com/$repository/tree/main/plugins/$Plugin") }
             'hermes' { Invoke-Agent hermes @('plugins', 'install', "$repository/plugins/$Plugin", '--enable', '--force') }
+            'devin' { Invoke-Agent devin @('plugins', 'install', "$repository#plugins/$Plugin", '--yes') }
         }
     }
 

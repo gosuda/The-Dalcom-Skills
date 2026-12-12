@@ -19,7 +19,7 @@ noticed. The gates themselves live in `.pre-commit-config.yaml`.
 | Routable | The voice contract and the route gate both pass, and any licensed upstream carries its notice | ship, quarantine |
 | Quarantined | A gate reports red, and the skill is held out of the release rather than shipped broken | reenter |
 | Restored | A write verification failed and the checkpoint bytes are back in place | resume |
-| Shipped | The skill is reachable through its plugin's seven dotdir manifests, Hermes files, and all seven registries | terminal |
+| Shipped | The skill is reachable through its plugin's eight dotdir manifests, Hermes files, and all seven registries | terminal |
 | Merged | Its content is folded into a named survivor, its slug is retired, and provenance is kept | terminal |
 | Purged | Its slug is retired with no survivor | terminal |
 

@@ -158,6 +158,16 @@ export function renderOmpPluginManifest(catalog, entry) {
   return manifest;
 }
 
+export function renderDevinPluginManifest(catalog, entry) {
+  const manifest = {
+    name: entry.id,
+    version: catalog.releaseVersion,
+    description: entry.description,
+  };
+  if (hasMcp(entry)) manifest.mcpServers = "mcp.json";
+  return manifest;
+}
+
 export function renderHermesPluginManifest(catalog, entry) {
   const q = (value) => JSON.stringify(value);
   return [
@@ -412,6 +422,9 @@ export function renderPluginReadme(catalog, entry, skills) {
     `omp plugin marketplace add gosuda/The-Dalcom-Skills`,
     `omp plugin install ${entry.id}@${catalog.marketplace_name}`,
     "",
+    `# Devin`,
+    `devin plugins install ${repoSlug(catalog)}#${entry.directory} --yes`,
+    "",
     `# Hermes Agent`,
     `hermes plugins install ${repoSlug(catalog)}/${entry.directory} --enable`,
     "",
@@ -429,11 +442,11 @@ export function renderPluginReadme(catalog, entry, skills) {
     "",
     "`<agent>` is `claude-code`, `codex`, `cursor`, `grok`, `kimi-cli`, or `antigravity`.",
     "",
-    "Cursor, Grok, Kimi, Hermes Agent, and Antigravity install from this same tree. The repository README gives each command.",
+    "Cursor, Grok, Kimi, Devin, Hermes Agent, and Antigravity install from this same tree. The repository README gives each command.",
     "",
     "## Skills",
     "",
-    `Each row states when to reach for the skill. Invoke one as \`/${entry.id}:<name>\` in Claude Code, \`$<name>\` in Codex, \`/skill:<name>\` in omp, \`${entry.id}:<name>\` in Hermes Agent, or type \`/\` and pick it in Cursor.`,
+    `Each row states when to reach for the skill. Invoke one as \`/${entry.id}:<name>\` in Claude Code or Devin, \`$<name>\` in Codex, \`/skill:<name>\` in omp, \`${entry.id}:<name>\` in Hermes Agent, or type \`/\` and pick it in Cursor.`,
     "",
     "| Skill | Trigger |",
     "|---|---|",
@@ -528,6 +541,10 @@ export function surfacePlan(catalog) {
     files.set(
       `${entry.directory}/.omp-plugin/plugin.json`,
       renderOmpPluginManifest(catalog, entry),
+    );
+    files.set(
+      `${entry.directory}/.devin-plugin/plugin.json`,
+      renderDevinPluginManifest(catalog, entry),
     );
   }
   return files;

@@ -59,7 +59,7 @@ Leave managed-source libraries unchanged and promote general lessons into DStack
 
 ## Distribution surfaces
 
-Keep distribution limited to Claude Code, Codex, Cursor, Grok, Kimi, Hermes Agent, Antigravity, and omp; do not add package-registry publication or npm artifacts. A flat Devin mirror of these same skills is exported to the outline repository, which publishes nothing and installs nothing; it is not a ninth distribution surface. [Tony Hoare]
+Keep distribution limited to Claude Code, Codex, Cursor, Grok, Kimi, Hermes Agent, Antigravity, omp, and Devin; do not add package-registry publication or npm artifacts. Devin installs each plugin subdirectory through its native `.devin-plugin/plugin.json` manifest. [Tony Hoare]
 
 Change plugin identity in `catalog/plugins.json`, not generated manifests or registries. [Tony Hoare]
 
@@ -69,9 +69,9 @@ In the root `README.md`, leave only these spans to the generator: the plugin tab
 
 Change generated output through its generator or catalog input, regenerate with `just render`, and commit input and output together. [Tony Hoare]
 
-Declare only harness components that defaults do not resolve: Kimi needs `skills` and inline `mcpServers`, and Claude Code, Codex, Grok, Antigravity, and omp need `mcpServers` where a plugin ships dotless `mcp.json`. [Tony Hoare]
+Declare only harness components that defaults do not resolve: Kimi needs inline `mcpServers` and `skills`, and Claude Code, Codex, Grok, Antigravity, omp, and Devin need `mcpServers` where a plugin ships dotless `mcp.json`. [Tony Hoare]
 
-Keep every plugin and marketplace version aligned with `releaseVersion`, currently `2.2.11`, whose authored literal lives in this file. [Tony Hoare]
+Keep every plugin and marketplace version aligned with `releaseVersion`, currently `2.2.12`, whose authored literal lives in this file. [Tony Hoare]
 
 Bump `releaseVersion` by one patch when shipping a skill, output style, manifest, or attribution change; bump the minor version only on explicit request. [Tony Hoare]
 
@@ -82,16 +82,6 @@ Do not bump for tooling-only changes or edits to `AGENTS.md` or this file alone.
 Do not add or backfill changelog entries for routine version work; give a bump shipping a skill or behavior change one entry. [J.R.R. Tolkien]
 
 Name plugins for a job or stack, not a tier such as `-advanced` or a miscellaneous collection. [J.R.R. Tolkien]
-
-## Devin skill mirror
-
-Never hand-edit the outline repository's `.devin/skills/<slug>/` mirror; edit the owning DStack skill and regenerate the export. [Tony Hoare]
-
-From a clone under `.outline/worktree/`, give the mirror script an explicit `--target` pointing to the real outline checkout; its default sibling path is not that checkout. [Tony Hoare]
-
-Track a new `SKILL.md` before syncing; an untracked skill is a sync error, not an omission to accept. [Tony Hoare]
-
-Commit mirror changes separately in the outline repository, never from this repository. [Tony Hoare]
 
 ## Skill metadata
 

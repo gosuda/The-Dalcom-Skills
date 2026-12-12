@@ -1,0 +1,28 @@
+{
+  "name": "dstack",
+  "version": "2.2.13",
+  "description": "DStack skill plugins for agentic engineering workflows.",
+  "skills": [],
+  "requiredPlugins": [
+    "./plugins/dstack-core",
+    "./plugins/dstack-planning",
+    "./plugins/dstack-code",
+    "./plugins/dstack-review",
+    "./plugins/dstack-testing",
+    "./plugins/dstack-git",
+    "./plugins/dstack-run",
+    "./plugins/dstack-infra",
+    "./plugins/dstack-security",
+    "./plugins/dstack-research",
+    "./plugins/dstack-knowledge",
+    "./plugins/dstack-learn",
+    "./plugins/dstack-skills",
+    "./plugins/dstack-writing",
+    "./plugins/dstack-design",
+    "./plugins/dstack-typescript",
+    "./plugins/dstack-native",
+    "./plugins/dstack-rust",
+    "./plugins/dstack-performance",
+    "./plugins/dstack-marketing"
+  ]
+}

@@ -1,5 +1,5 @@
 name: "dstack-rust"
-version: "2.2.12"
+version: "2.2.13"
 description: "DStack workflows for Rust development: cargo, async, FFI, cross-compilation, debugging, and unsafe review."
 author: "gosuda"
 manifest_version: 2

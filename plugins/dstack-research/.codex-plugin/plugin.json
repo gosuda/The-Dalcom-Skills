@@ -1,6 +1,6 @@
 {
   "name": "dstack-research",
-  "version": "2.2.12",
+  "version": "2.2.13",
   "description": "DStack workflows for source-backed investigation, verification, and design rationale.",
   "keywords": [
     "dstack",

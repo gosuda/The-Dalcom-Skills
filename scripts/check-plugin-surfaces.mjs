@@ -47,6 +47,24 @@ if (extra.length) errors.push(`plugin directories without a catalog entry: ${ext
 const tiered = ids.filter((id) => id.endsWith("-advanced"));
 if (tiered.length) errors.push(`plugin id names a tier, not a job: ${tiered.join(", ")}`);
 
+const devinRootPath = join(ROOT, ".devin-plugin/plugin.json");
+if (!existsSync(devinRootPath)) {
+  errors.push("missing root .devin-plugin/plugin.json");
+} else {
+  const rootDevin = JSON.parse(readFileSync(devinRootPath, "utf8"));
+  if (rootDevin.name !== catalog.marketplace_name)
+    errors.push("root .devin-plugin/plugin.json name does not match marketplace_name");
+  if (rootDevin.version !== catalog.releaseVersion)
+    errors.push("root .devin-plugin/plugin.json version does not match releaseVersion");
+  if (!Array.isArray(rootDevin.skills) || rootDevin.skills.length !== 0)
+    errors.push("root .devin-plugin/plugin.json must disable direct skill loading with skills []");
+  const expectedRequired = ids.map((id) => `./plugins/${id}`);
+  if (JSON.stringify(rootDevin.requiredPlugins) !== JSON.stringify(expectedRequired))
+    errors.push("root .devin-plugin/plugin.json requiredPlugins does not list every catalog plugin in order");
+  if ("mcpServers" in rootDevin)
+    errors.push("root .devin-plugin/plugin.json must not declare MCP servers");
+}
+
 const DOTDIRS = [
   ".claude-plugin",
   ".codex-plugin",

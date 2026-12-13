@@ -23,7 +23,8 @@ A concern earns its own agent only when it shares no mutable target, shared type
 
 1. Record every batch's named local targets and capture prior content or an exact undo before any mutation.
 2. Give every batch a shared context (`# Goal`, `# Constraints`, `# Contract`), a success-threshold circuit breaker, a liveness interval, and a cut rule.
-3. Give each agent one self-contained brief (`# Target`, `# Change`, `# Acceptance`) with complete context, bounded writable paths, and a result file path under the repository (never relying on shared memory or pasted blobs). Workers skip repo-wide formatters, linters, and full suites; the parent runs the shared proof pass once after each wave.
+3. Give each agent one self-contained brief (`# Target`, `# Change`, `# Acceptance`) with complete context, the absolute root of its assigned tree, bounded writable paths, and a result file path under that root (never relying on shared memory or pasted blobs). Tell workers to run repository commands and resolve all paths, refs, and baselines from that root, not from their starting directory or the parent checkout. Outside the root, allow only reads of shared inputs listed in the brief by absolute path as read-only. Tell workers to append partial results to their result file as they go. Workers skip repo-wide formatters, linters, and full suites; the parent runs the shared proof pass once after each wave.
+4. Before dispatch, refresh inputs changed by earlier waves. Confirm each assigned tree is checked out at the intended revision. Check every path, line range, symbol, command, revision, and premise in the worker's brief and assigned plan sections against that tree. Correct or remove mismatches. Verify that the worker can load each required skill by the name or absolute path in the brief.
 
 Cap each concurrent wave at 3 to 5 lanes unless the request names a width or a standing width is active. Width requests change the cap:
 
@@ -33,7 +34,7 @@ Cap each concurrent wave at 3 to 5 lanes unless the request names a width or a s
 
 No cap exceeds the harness concurrent-agent limit or the number of disjoint write scopes; when either bound cuts the cap, state the count. A standing width holds until `normal width`. Record each change in the run's evidence ledger as one `width: <number>` or `width: max` line, and remove the line on `normal width`. After context compaction, restore the width from that ledger only, cut to the current bounds. Announce each width change once, and keep quick lookups inline.
 
-This step is done when every path in the current wave has at most one writer and each brief is self-contained.
+This step is done when every path in the current wave has at most one writer and each brief is self-contained and checked against its tree.
 
 ## 3. Dispatch, verify, and integrate
 
@@ -55,7 +56,7 @@ For final integration, merge non-conflicting results, reconcile overlaps against
 - Batch falls below its success-threshold circuit breaker: stop the workflow and rediagnose instead of advancing phases.
 - Coverage cap drops units: state what was dropped and why before acting on partial evidence.
 - Conflicting results or failed review: never claim completion; return `non-converged` with failed criteria, usable partial results, and targeted follow-up.
-- Unauthorized or partial mutation: stop dispatching, restore changed local targets from captured prior content or exact undo, and report restoration status.
+- Unauthorized or partial mutation: stop dispatching. Copy any partial results from the affected lanes' result files to the run's evidence ledger. Then restore changed local targets from captured prior content or exact undo. Report restoration status.
 
 ## What you hand back
 

@@ -59,6 +59,8 @@ Derive regression expectations from the governing behavior. Snapshot bytes befor
 
 ## 5. Land commits, stage writes, and verify identity
 
+If write approval is missing, follow the missing-authority rule under "When to stop instead" in `SKILL.md` before any commit or outward write.
+
 Verify the full 40-hex head OID before workspace use, commit, push, and outward write (comparing full OIDs, never prefixes). On head move or push rejection under human approval, stop and re-adjudicate, re-anchoring cited commits with full objects and patches and renewing exact-text approval. Ordinary landing is fast-forward only; never overwrite author or bot commits.
 
 Before posting, record the authorized target, acting account, exact reply bodies (quoting the specific original feedback; interactive replies begin with `[DStack Agent]`), resolution choices, full expected head OID, and evidence per item. Validate the whole batch before the first write.

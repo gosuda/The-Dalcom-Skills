@@ -28,7 +28,7 @@ Finish when every field above holds one value.
 
 ## 2. Pass the release gate
 
-Run the repository's release preflight on the exact candidate SHA: build, tests, packaging and checksums, migration and environment checks. A failing check stops the release. Do not skip or weaken it.
+Run the repository's release preflight on the exact candidate SHA: build, tests, packaging and checksums, migration and environment checks. For binary releases, list the repository's supported release targets from that SHA. During preflight, verify that the packaged files include a build and matching checksum for every listed target. A failing check stops the release. Do not skip or weaken it.
 
 Require a passing user-surface verdict (`PASS`, or `PASS with notes` with no release-blocking notes) recorded by someone other than the author after running the change the way users consume it (the real CLI, API, UI, or installed package) against the current base. A `FAIL` verdict or a missing verdict stops the release. Green CI and an approving bot review do not count.
 
@@ -73,6 +73,8 @@ Read back the authoritative state using the target's read-only CLI or HTTP clien
 - Forge: the merge record shows state merged, base equal to the release base, and the release tag with its assets and checksums. A queued merge or armed auto-merge is not landed.
 - Registry: the published version resolves for consumers, and its checksum matches the built artifact.
 - Live service: the running revision, tag, or digest equals the shipped build. The health path and a user-facing smoke check pass on the live endpoint. Errors, latency, and restarts stay within the stage's criteria across the observation window.
+
+For binary releases, verify that the published assets include a build and matching checksum for every target listed in step 2.
 
 Finish when read-back matches the intended artifact and health criteria, a failed check is recorded with live evidence for step 6, or an unreachable source stops the run as `blocked`.
 

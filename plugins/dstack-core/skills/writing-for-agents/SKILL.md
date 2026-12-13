@@ -1,6 +1,6 @@
 ---
 name: writing-for-agents
-description: 'Use when authoring or restructuring an agent-consumed document, a SKILL.md or skill directory, an AGENTS.md, CLAUDE.md, or rules file, writing skills, or deciding a skill split-or-monolith disclosure question. Not for prose style: use unslop.'
+description: 'Use when creating or editing a skill (its SKILL.md, directory, contents, or routing), writing skills, authoring or restructuring another agent-consumed document such as an AGENTS.md, CLAUDE.md, or rules file, or deciding a skill split-or-monolith disclosure question. Not for prose style: use unslop. Not for folding or deduplicating a skill tree: use dedup-skills.'
 ---
 
 # Writing for agents

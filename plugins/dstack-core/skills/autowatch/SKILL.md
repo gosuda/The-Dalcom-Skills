@@ -1,6 +1,6 @@
 ---
 name: autowatch
-description: 'Use when the user asks for autonomous end-to-end work from request to an open PR or MR, or asks to watch and iteratively or continuously resolve PR comments, PR CIs, PR conflicts, and Main CI across one PR, all open PRs, or a repository. Not for step-by-step supervised work and never as an alias for lfg.'
+description: 'Use when the user asks for autonomous end-to-end work from request to an open PR or MR, or asks to watch and iteratively or continuously resolve PR comments, PR CIs, PR conflicts, and Main CI across one PR, all open PRs, or a repository. Not for resolving feedback on open PRs in repeated waves without a watch request: use review-fix-loop. Not for step-by-step supervised work and never as an alias for lfg.'
 ---
 
 # Autowatch

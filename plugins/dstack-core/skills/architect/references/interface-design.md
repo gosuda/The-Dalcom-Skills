@@ -16,6 +16,8 @@ Show this to the user, then start the passes. The user reads while the passes ru
 
 ## Run competing passes
 
+Read the relevant code in each supplied reference implementation. Ask each pass to weigh those mechanisms against the candidate's constraints when designing interface alternatives.
+
 Spawn two or more passes in parallel; two is the floor. Add a third pass, designed around ports and adapters, when a seam crosses a process or team bound. Each pass must produce a radically different interface for the deepened module. Give each pass its own brief (file paths, coupling detail, dependency category, what sits behind the seam) and a different design constraint:
 
 - Cut the interface down: fewest entry points, most behavior per entry point.

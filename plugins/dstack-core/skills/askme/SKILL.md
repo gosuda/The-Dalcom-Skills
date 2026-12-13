@@ -13,6 +13,8 @@ The neighbors stay distinct. A request to scan a stated task or conversation for
 
 An explicit mode argument always wins, even over words inside the material being examined. Keep that mode until the user changes it. `mode:batch` followed by "grill me" still runs neutral batch. An explicit `mode:scan` is not executable: explain that independent ambiguity scanning belongs to clarify and do not run a duplicate scan here. If the caller supplies several conflicting explicit modes without saying which governs, ask one mode-selector question and start neither procedure. Never resolve that conflict by argument order or by assuming a default.
 
+Treat a standing instruction to ask before every decision as an explicit selection of pairing.
+
 Without an explicit mode, listen for these selectors in the user's operative request (not in quoted examples or in the material under review), preferring the specific grill phrasing over the generic adversarial or neutral-batch phrasing:
 
 | What you hear | Mode |
@@ -21,6 +23,7 @@ Without an explicit mode, listen for these selectors in the user's operative req
 | "poke holes", "stress-test", "find weaknesses", or an otherwise unqualified "grill" | adversarial, one fork at a time |
 | "batch ask me", "clarify the design space", or neutral multi-fork elicitation | batch |
 | "help me refine", "walk through with me", "let's brainstorm", "share tips" | collaborative |
+| A request for exhaustive questioning, even with recommendations | exhaustive |
 | "interview me", "define requirements", "choose between options" | interview |
 | Handed-over material with no sufficiently formed ask | proposal |
 | Long, bundled, high-stakes, or hard-to-undo instruction; ambiguous scope or referents; a request to verify understanding | gate |
@@ -98,7 +101,9 @@ In batch, seed the design-tree roots and initial frontier from the surviving hyp
 
 ## Wide search: exhaustive
 
-Deliberately seek unconventional, underexplored, and edge-case possibilities around the objective, drawing on context and plausible but non-obvious requirements. Include at least 3 edge cases (at least 5 when architectural) and stop expanding once additional cases no longer change decisions. Broaden sampling if no clear leader emerges; if none emerges after broadening, surface the decision point with concrete options and trade-offs rather than picking silently. Synthesize surviving hypotheses into one consolidated direction before responding.
+Deliberately seek unconventional, underexplored, and edge-case possibilities around the objective, drawing on context and plausible but non-obvious requirements. Include at least 3 edge cases (at least 5 when architectural) and stop expanding once additional cases no longer change decisions. Broaden sampling if no clear leader emerges; if none emerges after broadening, surface the decision point with concrete options and trade-offs rather than picking silently.
+
+When the user requests exhaustive questioning, ask about every material open choice, even when one option leads. Include the goal, unclear assumptions, proposed additions, and edge cases. Within each broad discovery round, send as many sequential batches of up to four questions as needed. Use the answers to synthesize surviving hypotheses into one consolidated direction before the terminal summary.
 
 ## Trading tips: collaborative
 
@@ -132,7 +137,7 @@ Grill stops honestly rather than succeeding falsely: an empty ready frontier cau
 
 ## Staying with the user: pairing
 
-Pairing is an explicitly selected persistent posture, never auto-detected. While active, meaningful forks return to elicitation until the user disengages ("go ahead on your own", "full autonomy", "you drive", "/duet off", or similar). Settled picks survive disengagement as load-bearing decisions. On rubber-stamping (two consecutive unengaged accepts) or answer fatigue, coarsen: ask fewer, bigger-stakes questions and raise the fork threshold. This mode elicits only; it executes nothing and authorizes no irreversible action. It reuses the batch frontier, preview, dependency, and harness-mapping rules.
+Pairing is an explicitly selected persistent posture, never auto-detected. Ask before settling any decision the standing instruction covers. While active, meaningful forks return to elicitation until the user disengages ("go ahead on your own", "full autonomy", "you drive", "/duet off", or similar). Settled picks survive disengagement as load-bearing decisions. On rubber-stamping (two consecutive unengaged accepts) or answer fatigue, group covered questions without dropping any. Only then raise the fork threshold for uncovered decisions and ask fewer, bigger-stakes questions about them. This mode elicits only; it executes nothing and authorizes no irreversible action. It reuses the batch frontier, preview, dependency, and harness-mapping rules.
 
 ## Changing gear mid-session
 

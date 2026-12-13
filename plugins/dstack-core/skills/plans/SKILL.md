@@ -34,6 +34,7 @@ Reuse a valid existing spec or plan: resume or deepen it in place, keep its stab
 - Evidence that invalidates a settled decision stops the write. Return the invalidation with its reason instead of quietly resolving it.
 - Ask only for a decision that blocks progress. Never interrogate by default, and never route an explicit planning request away as not a planning task.
 - Prefer inline over a new file. When the plan needs a durable artifact, give it a human readable semantic name with no identifiers or date prefixes.
+- If the plan is too large to open reliably, split it into smaller files until each opens reliably. Link every part from the main plan. Check that the main plan and its parts together preserve every obligation and verification step from the unsplit plan.
 
 ## When you stop instead of finishing
 

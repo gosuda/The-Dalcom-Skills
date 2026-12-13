@@ -79,6 +79,8 @@ In persist mode, produce a preview the user can react to (mockups or a self-cont
 - Color is an input, never a default. Derive a custom OKLCH palette from the picked direction, never the default Tailwind, Material, or Bootstrap ramp.
 - The spacing scale is 4/8/12/16/24/32/48/64. Pick a subset matching the density target, commit to it, and hold it. A new value mid-build signals drift.
 - Use at most two type families: display plus text. A third signals drift unless the direction explicitly demands it (for example a mono accent for code).
+- On multilingual surfaces, render real text from two supported languages in one string. Mix scripts when the surface supports more than one. Include emoji and uncommon symbols in the test string. Check for missing or clipped glyphs. Watch for unexpected font changes and layout shifts as fonts load.
+- In fields that accept multilingual text, type a version of the sample that fits the field's format and length limits. Mix scripts when the field allows it. Verify that the field preserves the full sample.
 - Budget motion in milliseconds with one easing curve per surface. Name the transitioned properties (for example `transition: opacity 120ms ease, transform 120ms ease`) so layout and paint never animate together. A blanket `transition: all` is forbidden.
 - Put semantic structure before class names: `nav`, `main`, and `article` first, utility classes second. Class soup over weak structure is slop.
 

@@ -5,7 +5,7 @@ description: 'Use when the user runs /autoplan on a plan or idea. Reviews, amend
 
 # Autoplan
 
-An idea or plan goes in; an amended plan and an appended task ledger come out, presented at a final approval gate where you stop for the human decision. Nothing here executes, publishes, or reaches the network. All effects are reversible local artifacts, discarded to recover the pre-run state.
+An idea or plan goes in; an amended plan and an appended task ledger come out. Standalone runs stop for human approval. Paired runs hand the plan to autopilot. Nothing here executes, publishes, or reaches the network. All effects are reversible local artifacts, discarded to recover the pre-run state.
 
 ## Read the invocation
 
@@ -16,9 +16,15 @@ With no free-text subject, take the first source that yields exactly one candida
 Print `subject: <what> (<how found>)` as the first output line.
 When no source yields one, stop before any write with one line: `autoplan needs a plan or idea: pass a path or inline text.`
 
+A paired run is one request that invokes autoplan together with `autopilot`, or that asks autoplan to plan and then execute. For a paired run outside plan mode, use the plan path the user named or, if none, a new `local://<slug>-plan.md`.
+
+## Read-only until approval
+
+If the user reserves writes until plan approval, defer every write, including the plan, ledger, and TODOs. This overrides all write instructions below, even in plan mode and paired runs. Keep the register in chat. Present the reviewed plan, tasks, and proposed paths there for approval. Wait for the user's approval before writing or handing off. Leaving plan mode does not grant approval. After approval, follow the artifact rules for the current mode.
+
 ## The ledger and task naming
 
-The ledger file carries the task list. Resolve its path once per run and use the first rule that applies: a path the invocation names; a directory for plans, tasks, or working documents that the project instruction file (`AGENTS.md` or `CLAUDE.md`) names, holding `autoplan-ledger.jsonl`; an existing `autoplan-ledger.jsonl` anywhere in the repository; otherwise `tasks/autoplan-ledger.jsonl`. State the resolved path at the approval gate. Create the file when missing. Otherwise append new tasks to the end, never overwriting or truncating existing entries. Each run appends only the tasks it produces.
+The ledger file carries the task list. Resolve its path once per run and use the first rule that applies: a path the invocation names; a directory for plans, tasks, or working documents that the project instruction file (`AGENTS.md` or `CLAUDE.md`) names, holding `autoplan-ledger.jsonl`; an existing `autoplan-ledger.jsonl` anywhere in the repository; otherwise `tasks/autoplan-ledger.jsonl`. State the resolved path with the plan. Outside plan mode, create the file if missing or append new tasks to the end if it exists. Never overwrite or truncate existing entries. Each run appends only the tasks it produces.
 
 Internally, preserve existing stored ledger `id`, `description`, and `phase` fields and values, and never migrate user records. Each ledger line is a JSON object with `id`, `description`, and `phase` keys. For internal sequencing and tracking, each task ID joins its reviewing phase prefix (`CEO`, `DES`, `DX`, `ENG`) to a zero-padded sequence number within that phase:
 
@@ -39,11 +45,17 @@ Plan mode makes the repository read-only and leaves the plan file writable. Writ
 
 ## How the review runs
 
-Read the subject as the Read the invocation section defines. Ground only in the paths the subject names. A file subject is read in full, every line, and the report states the line count. Before launching the review phases, run a deterministic baseline check over existing linters, schemas, or git-state facts in the subject's target tree so reviews start from verified state. Then run the four review phases: CEO, design, DX, and engineering. Each phase judges the idea against clarity, impact, audience, risk, sequencing, and reversibility, recording its decisions in the register. A phase that cannot reach a decision records the open question and the remaining phases continue. If subagents are unavailable or a phase has not settled after one health check, run that phase inline and record `coverage: inline` in the register. Settle all four review phases before consolidating decisions into the amended plan and presenting the single human approval gate.
+Read the subject as the Read the invocation section defines. Ground only in the paths the subject names. A file subject is read in full, every line, and the report states the line count. Before launching the review phases, run a deterministic baseline check over existing linters, schemas, or git-state facts in the subject's target tree so reviews start from verified state. Then run the four review phases: CEO, design, DX, and engineering. Each phase judges the idea against clarity, impact, audience, risk, sequencing, and reversibility, recording its decisions in the register. A phase that cannot reach a decision records the open question and the remaining phases continue. If subagents are unavailable or a phase has not settled after one health check, run that phase inline and record `coverage: inline` in the register. Settle all four review phases before consolidating decisions into the amended plan.
 
-From the four phases come implementation tasks. Assign internal deterministic IDs per the rules above, append one JSON line per task to the ledger, and update TODOs to reflect the aggregated tasks using their actual purpose and semantic description.
+From the four phases come implementation tasks. Assign internal deterministic IDs per the rules above. Append one JSON line per task to the ledger or, in plan mode, to the plan file's `jsonl` block. Update TODOs to reflect the aggregated tasks using their actual purpose and semantic description.
 
-Present the amended plan and aggregated tasks at a final approval gate, naming tasks and headings by their actual purpose without opaque coded labels. Quote the plan file path at the gate. Autoplan records no approval and never executes. End the report with one line: `Run: /autopilot <plan path>`. Invoking autopilot with that path approves its local work, and its gate still fires for outward, irreversible, credential, paid, and data-at-rest acts.
+Present the amended plan and aggregated tasks, naming tasks and headings by their actual purpose without opaque coded labels. Quote the plan file path. Autoplan records no approval and never executes.
+
+In a standalone run, stop at the final human approval gate. End the report with one line: `Run: /autopilot <plan path>`.
+
+In a paired run, skip the usual approval stop. Ask only the questions the review phases left open. Once those questions are resolved and the user has granted any required plan approval, save the amended plan at the quoted path. Pass that path directly to autopilot.
+
+Invoking autopilot with that path approves its local work, and its gate still fires for outward, irreversible, credential, paid, and data-at-rest acts.
 
 ## Requirements added later
 
@@ -51,4 +63,4 @@ When the user adds requirements to a plan already in this conversation, amend th
 
 ## When the run stops instead
 
-A missing subject stops everything before any write. An undecided phase never blocks the others: its open question lands in the register, the rest continue, and the question surfaces at the approval gate. A ledger write failure discards the partial append, and the result is reported as blocked with the phase reached rather than done. Until the approval gate is reached and presented, the outcome is blocked, never done.
+A missing subject stops everything before any write. An undecided phase never blocks the others: its open question lands in the register, the rest continue, and the question surfaces with the amended plan. A ledger write failure discards the partial append, and the result is reported as blocked with the phase reached rather than done. Until a standalone run presents the approval gate or a paired run hands the plan to autopilot, the outcome is blocked, never done.

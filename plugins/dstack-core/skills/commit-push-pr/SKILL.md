@@ -40,7 +40,17 @@ Finish condition: forge, active account (when remote writes apply), branch state
 
 ## 2. Check for an existing pull request or merge request
 
-Skip this step in `no-pull-request` and local `review-prep` modes, or on a detached HEAD until a branch exists.
+Skip this step in local `review-prep` mode or on a detached HEAD until a branch exists.
+
+Check the state of any known prior PR/MR for the current head by project and number, even in `no-pull-request` mode. Stop on unknown state.
+
+If it has merged, never push the old head. Instead:
+
+1. Resolve the follow-up target as in step 3, but default to the target repository and base branch from the merged PR/MR's forge record. Fetch the resolved base.
+2. Compare the work with the fetched base. Check for an existing follow-up. If a follow-up exists or nothing remains, report the match or empty diff and stop.
+3. Unless the user requested a new follow-up, report what remains and stop. Otherwise, start a separate run on a fresh branch from that base with only the outstanding changes. Repeat verification and obtain explicit approval of the new preview before pushing.
+
+In `no-pull-request` mode, skip the rest of this step.
 
 - On GitHub, run `gh pr list --head <branch> --state open --json number,url,title,body,state,isDraft,headRefName,headRepositoryOwner`. On a fork checkout, target the base repository with `-R <base-owner>/<repo>` and pass the bare branch name; `--head <owner>:<branch>` silently returns `[]` and causes duplicate PRs.
 - On GitLab, run `glab mr list --source-branch <branch> -F json` and enumerate all pages with `-P` / `--per-page` and `-p` / `--page` before concluding. On a GitLab fork, `glab mr list` has no head-repository flag. Run `glab mr list -R <target-group>/<target-project> --source-branch <branch> -F json` and match each returned MR's source project and branch to the current head before concluding. Never treat another fork's MR as this branch's.
@@ -100,7 +110,7 @@ Finish condition: local commits are complete, tree hash and commit range against
 
 Skip this step in `description-only`, `description-update`, and local `review-prep` modes.
 
-Run fresh verification commands for the exact tree about to be pushed and confirm exit status 0 in this session, unless fresh verification output for that exact tree hash already exists in this session. A failing check stops the run before any push and reports the exact failure.
+Run fresh verification commands for the exact tree about to be pushed and confirm exit status 0 in this session, unless fresh verification output for that exact tree hash already exists in this session. A failing check stops the run before any push and reports the exact failure. Keep every required check before the push even if the user asks to publish first.
 
 State the exact push set:
 
@@ -153,7 +163,7 @@ Compose the title and body against the resolved base:
 - Purpose: one short paragraph stating what changes and why.
 - Risk map: put the riskiest areas first, mapping each active risk to its paths and real evidence (and naming any unverified claim).
 - Reviewer path: short ordered walkthrough across commits or key files so a reviewer reads the change in dependency order.
-- Evidence: the section chosen in step 7 plus a concise validation note stating what was exercised and its result (or why no run was possible).
+- Evidence: the section chosen in step 7 plus a concise validation note stating what was exercised and its result (or why no run was possible). In every proposed PR/MR body, list supplemental checks scheduled after publication as `not run`.
 - Trailers: preserve any existing `Related:` or `Fixes` trailer on rewrites.
 
 In `description-only` mode (or local `review-prep`), print the drafted title, body, reviewer path, and risk table here and stop with no remote mutation unless the user asks to apply it. Return `annotated` if history was not rewritten or `ready-local` if step 5 completed an approved tree-identical rewrite.
@@ -165,6 +175,7 @@ Finish condition: the drafted title and body cover purpose, ordered risks with p
 Preview the exact remote mutations and wait for explicit human approval. Show:
 
 - Push target (`origin/<branch>`) and exact commit list.
+- Supplemental checks scheduled after publication, marked `not run`.
 - Authenticated GitHub login from `gh api user --jq .login` (on GitHub).
 - In `pull-request` and `description-update` modes: forge, host, target project, base branch, head branch, title, the first two sentences of the body, and every media file with its size and exact storage location (GitHub `user-attachments` via `gh --attach`, GitLab project uploads via `POST /projects/:id/uploads`, committed branch path and commit SHA, or local file awaiting user browser drag-and-drop).
 
@@ -174,7 +185,7 @@ After approval, re-run the push-set listing; if anything changed since the previ
 
 Execute the approved remote writes:
 
-1. In `pull-request` and `no-pull-request` modes, push with `git push -u origin HEAD`; never force-push.
+1. In `pull-request` and `no-pull-request` modes only: repeat step 2's prior PR/MR check immediately before pushing. Stop on unknown state. If the request has merged, follow step 2 instead of pushing. Otherwise push with `git push -u origin HEAD`; never force-push.
 2. In `no-pull-request` mode, go straight to step 10.
 3. Re-verify PR/MR presence with the step 2 read immediately before create: a matching open item takes the update path, exit-0 `[]` takes the create path, and nonzero blocks.
 4. On GitLab, upload each file to the target project first with `glab api`, then write the returned Markdown into the body file. On GitHub, keep local paths in the body and pass `--attach` at create or edit. Before any GitHub `--attach`, run `gh repo view <target-slug> --json viewerPermission` and continue only when the value is `WRITE`, `MAINTAIN`, or `ADMIN` on github.com or a ghe.com tenant. Otherwise use the fallback in `references/review-evidence.md` and name it in the preview. Before GitLab uploads, a 403 or a blocked upload also triggers that fallback. Write the body to a temp file and pass `--body-file "$BODY_FILE"` (`gh`) or `--description-file "$BODY_FILE"` (`glab`), never inline `--body` / `-m` or stdin. Escape `"`, backticks, `$`, and `\` in the title.

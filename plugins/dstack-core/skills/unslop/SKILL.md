@@ -15,6 +15,8 @@ Korean and other non-English text get the same full-mode treatment: where a chec
 
 ## A full pass
 
+For a directory, first list every prose file in scope, including those in subdirectories. Run steps 1 through 7 separately for every file on the list. If a rule says to stop, report that file's result and continue with the next. Report each file's verdict and totals by verdict. List each skipped file with the reason.
+
 Work the steps in order:
 
 1. Read the prose file end to end. If it is missing or empty, stop and report `source file missing or empty`. Never create a file to have something to edit.

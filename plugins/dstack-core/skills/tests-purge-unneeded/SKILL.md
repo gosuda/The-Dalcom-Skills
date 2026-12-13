@@ -46,6 +46,7 @@ A test whose matched proof failed is load-bearing: keep it. A test whose failure
 |---|---|
 | Framework not detected (no test runner or language identified) | Abort and report that manual identification is needed. No classification attempted. |
 | Production sources unreadable | Block and report. No classification attempted. |
+| Caller requests classification only or a read-only audit without proof runs | Stop after step 4. Keep all tests. Instead of a deletion report, return each proposed cut with its file path, test name, failure sentence, and proposed proof class. List the remaining tests with reasons to keep them. A proposal is not proof. |
 | Bug articulation failed after reading the code | Keep the test pending human review; its failure mode is unclear. |
 | Static guarantee unclear (mixed codebase, `any` or `unknown`, unchecked-parse leaks, untyped mode) | Keep the test; the boundary shape may be a real-bug test. |
 | Matched proof failed (mutant caught, subsumption gap found, tautology or compiler claim false) | Revert any mutation and keep the test as load-bearing. |

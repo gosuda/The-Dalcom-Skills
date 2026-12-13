@@ -35,7 +35,7 @@ A few shapes of conflict need extra care:
 
 ## Regenerate, stage, check, and finish in that order
 
-When a lockfile is among the conflicted files, regenerate it with the project package manager rather than hand-editing it; if regeneration fails, leave it unresolved and report the failure.
+Regenerate each conflicted generated file from the resolved inputs with the project's generator rather than hand-editing it. For lockfiles, use the project package manager. If regeneration fails, leave the file unresolved and report the failure.
 
 Stage each resolved file with `git add <file>` and confirm `git status` shows zero unmerged paths. A file with a failed check or an unresolvable hunk stays unstaged: leave logically incompatible hunks marked and report the hunk with its competing intent rather than staging something incorrect. If any `<<<<<<<` marker turns up after staging, stop and report its path and line range.
 

@@ -39,6 +39,8 @@ Pick the convention in this order: repo conventions already in context first, th
 
 ## Making the commits
 
+At each major phase boundary where the user requests a commit, run the full `create` procedure for that phase's completed work.
+
 When `git status` shows no staged, modified, or untracked files, report nothing to commit and stop. Do not use `git diff HEAD` alone; it misses untracked files.
 
 On detached HEAD, ask whether to create a feature branch (use the platform blocking question tool). On yes, derive a typed name as below, run `git checkout -b <branch-name>`, and re-read the branch. On no, continue detached with the commit.

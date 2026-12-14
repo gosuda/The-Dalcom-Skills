@@ -25,11 +25,13 @@ You need the current task list and the codebase state (file reads plus test or c
    - blocked: cannot proceed until something external clears.
    - newly-discovered: not on the list, found during the work.
 5. Keep every landed claim attached to its proof (the test, the command output, or the `path:line` that demonstrates it). An unproven completion stays still-open; record the proof gap in the report.
-6. Never reinitialize an existing list. Use the todo tool's current identifiers or matching contract, not stale display text or assumed ordering. Apply the patches the tool supports in place, in this order:
+6. Use the todo tool's current identifiers or matching contract, not stale display text or assumed ordering. When the tool has patch operations, never reinitialize an existing list. Apply the patches in place, in this order:
    - Restore recovered items unless overtaken. Append missing items to their phase and amend overwritten items in place.
    - Append newly-discovered items to their phase.
    - Mark landed items done.
    - Remove overtaken items.
+
+   When the tool can only replace the whole list, take a fresh full snapshot first. Capture the identity, text, completion, and in-progress state of each item. Do not write a replacement that cannot keep a required state. Otherwise write one replacement that carries the reconciled changes.
 
    Leave every other item untouched. Retagging does not reopen completed work. Read back the tracker. Verify that every landed item is done and no overtaken item remains. Check that each recovered or new item still required appears exactly once in its phase with the correct text and reconciled state. Verify that unaffected items retain their text and state.
 7. Record a one-line reason for each overtaken item in the report. Never drop one silently. A dropped item with no recorded reason is indistinguishable from a forgotten item.

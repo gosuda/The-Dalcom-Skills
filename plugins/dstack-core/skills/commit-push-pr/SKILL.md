@@ -42,11 +42,11 @@ Finish condition: forge, active account (when remote writes apply), branch state
 
 Skip this step in local `review-prep` mode or on a detached HEAD until a branch exists. On a detached HEAD, the `description-only` and `description-update` rules below still apply to a pasted PR/MR ref.
 
-Check the state of any known prior PR/MR for the current head by project and number, even in `no-pull-request` mode. Stop on unknown state.
+Check the state of any known prior PR/MR for the current head by project and number, even in `no-pull-request` mode. In `description-only` or `description-update` mode with a pasted PR/MR ref, check that ref instead: it is the sole target, and a PR/MR for the current head does not govern it. Stop on unknown state.
 
 In `description-only` mode, when the PR/MR to describe has merged, draft it from its forge record alone. Take its target repository, base branch, commit list, and diff from that record, and go straight to steps 7 and 8. The state of the local checkout, a clean tree included, does not end this route. Commit and upload nothing for evidence: name the local artifact or state what is missing. Print the draft and stop. Never apply it, because this skill writes a description only to an open PR/MR.
 
-In `description-update` mode, stop when the PR/MR to update has merged, or when a known prior PR/MR for the current head has merged. Report which one merged, and start no follow-up.
+In `description-update` mode, use the pasted PR/MR ref as the sole target when one was supplied; otherwise use the PR/MR identified for the current head. If that target has merged, report which PR/MR merged, stop, and start no follow-up.
 
 In `pull-request` and `no-pull-request` modes, if the prior PR/MR has merged, never push the old head. Instead:
 

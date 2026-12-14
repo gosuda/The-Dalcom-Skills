@@ -34,6 +34,10 @@ Keep orchestration depth at one: only you spawn subagents, and every subagent ge
 
 For concurrent work, issue every subagent call in one orchestrator turn; for ordered work, issue one call, verify its artifact, and only then issue the dependent call. Every subagent gets its role, bounded input, concrete goal, allowed tools, forbidden writes, output path or schema, and done predicate.
 
+Name the skills each subagent needs. Tell it: "Match skill triggers against your bounded assignment, not the parent task. Never let a broader workflow replace or expand your assignment."
+
+Before dispatch, check that each cited skill, reference, and input path resolves in the subagent's workspace and fits its assignment. Apply each model, version, and effort choice only to the roles the user named for it. If a choice is unavailable, report it and wait for the user to choose a replacement for that role.
+
 ## Verify every artifact yourself, then reconcile
 
 Inspect each actual artifact rather than trusting a reported path or summary, and confirm all six: it exists, it covers the assigned input, it follows the required schema, it stays within authority, it cites evidence for factual claims, and it satisfies the task's done predicate. A missing or invalid artifact is a failed unit.

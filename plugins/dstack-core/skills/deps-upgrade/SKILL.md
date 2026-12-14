@@ -1,6 +1,6 @@
 ---
 name: deps-upgrade
-description: 'Use when dependency upgrades need batching for CVEs, a major release, forced compatibility, a scheduled or vulnerability-triggered sweep.'
+description: 'Use when dependency versions in manifests and lockfiles must be selected and landed: batching upgrades for CVEs, a major release, forced compatibility, or a scheduled or vulnerability-triggered sweep. Not for repairing open PRs (conflicts, review comments, CI failures, or security fixes already on the branch): use grill-core.'
 ---
 
 # Batching dependency upgrades

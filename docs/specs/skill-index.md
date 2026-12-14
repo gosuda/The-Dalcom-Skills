@@ -63,7 +63,7 @@
 | dedup-skills | dstack-skills | Productivity | Use when asked to deduplicate a skill tree, fold overlapping skills, or cut the skill count: analyze, gate per family, then fold. |
 | deep-research | dstack-research | Research | Use when the user asks to research a topic and produce a thorough sourced report. |
 | define-goalstate | dstack-planning | Productivity | Use when the user wants the finished-system contract for a piece of work: behavior, protocols, allowed, forbidden, and impossible states with a state-space proof. |
-| deps-upgrade | dstack-core | Coding | Use when dependency upgrades need batching for CVEs, a major release, forced compatibility, a scheduled or vulnerability-triggered sweep. |
+| deps-upgrade | dstack-core | Coding | Use when dependency versions in manifests and lockfiles must be selected and landed: batching upgrades for CVEs, a major release, forced compatibility, or a scheduled or vulnerability-triggered sweep. |
 | design | dstack-design | Design | Use when starting UI work, defining palettes or tokens, fixing AI-generic UI, or persisting a design system to DESIGN.md (modes: implement, persist). |
 | design-gate-brainstorming | dstack-planning | Productivity | Use when creative work is requested with no approved design, or a raw idea or repository must be developed into an approved design document. |
 | developer-advocacy | dstack-marketing | Marketing | Use when preparing a conference talk, workshop, demo, podcast appearance, or building-in-public brief. |
@@ -182,7 +182,7 @@
 | parallel-launch | dstack-core | Coding | Use when work splits into independent sub-tasks or cross-domain research, or decomposes across phased waves (audits, migrations, research sweeps, or scale one context cannot hold), or the user says orchestrate, orchestrate more, fan out, workflowz, workflow DAG, or orchestrate max. |
 | partition-scopes-to-subagents | dstack-run | Coding | Use when asked to partition non-overlapping scopes across subagents and drive each to completion. |
 | perspective-complete-review | dstack-review | Coding | Use when one named review viewpoint must run fix cycles until a fresh reviewer finds nothing. |
-| plans | dstack-core | Coding | Use when multi-step work needs a structured implementation plan that preserves outcomes and constraints. |
+| plans | dstack-core | Coding | Use when multi-step work needs a structured implementation plan, new or revised, that preserves outcomes and constraints. |
 | plans-complete | dstack-core | Coding | Use when an implemented plan must be proven complete against the working tree before closing, shipping, or reporting done. |
 | possible-worlds | dstack-planning | Productivity | Use when a design dispute has at least two live interpretations and the caller wants worlds made explicit or a plain-language recommendation. |
 | post-merge-cleanup | dstack-git | Coding | Use when a landed merge, release, or completed change leaves loose ends to clean up. |
@@ -249,7 +249,7 @@
 | retro | dstack-core | Coding | Use when finished work needs an evidence-backed look-back (a session, period, milestone, or cycle), when session history or skill invocations should be mined for friction, repeated workflows, preferences, or skill gaps, when a task needs proof that a skill does or does not cover it, or when skills, instructions, or setup should be improved from that evidence. |
 | reverse-engineering | dstack-native | Coding | Use when triaging an unknown binary, decompiling with Ghidra, scripting radare2, or diffing two builds for patched functions. |
 | review | dstack-core | Coding | Use when asked to review a named diff, pull request, merge request, code changes, snippet, or branch for bugs, regressions, tests, standards, or a deep multi-pass audit (standard or depth mode). |
-| review-fix-loop | dstack-core | Coding | Use when review and repair must repeat iteratively or continuously until green across local diffs, open GitHub PRs or GitLab MRs (comments, CIs, conflicts), Main CI, or auto-followup PRs for merged PRs. |
+| review-fix-loop | dstack-core | Coding | Use when review and repair must repeat iteratively or continuously until green across local diffs, open GitHub PRs or GitLab MRs (comments, CIs, conflicts), Main CI, or auto-followup PRs for merged PRs, including requests to resolve comments, conflicts, and CI failures on all open PRs together or to fetch and resolve the latest ones again after a wave. |
 | review-plugin-submission | dstack-skills | Productivity | Use when asked to review a plugin for marketplace readiness via a read-only audit of published quality gates. |
 | rewrite-clean-v0 | dstack-writing | Writing | Use when a document or file has been edited piecemeal and reads as sediment. |
 | rhythmic-taste | dstack-writing | Writing | Use when the user says "give this rhythm", "vary the structure", or "the sections all read the same". |
@@ -326,7 +326,7 @@
 | wizard | dstack-run | Coding | Use when a human must perform steps only they can, such as provisioning infrastructure, entering credentials or CI secrets, walking an unfamiliar third-party dashboard, or running a one-off migration or cutover. |
 | work-records-summary | dstack-knowledge | Productivity | Use when the user asks to discover, group, and summarize work records across multiple systems for a given period or project. |
 | worktree | dstack-git | Coding | Use when work needs an isolated git worktree: new work, an existing ref, a gated feature workspace, a manifest-tracked loop run, or a candidate patch captured without touching the current checkout. |
-| writing-for-agents | dstack-core | Coding | Use when authoring or restructuring an agent-consumed document, a SKILL.md or skill directory, an AGENTS.md, CLAUDE.md, or rules file, writing skills, or deciding a skill split-or-monolith disclosure question. |
+| writing-for-agents | dstack-core | Coding | Use when creating or editing a skill (its SKILL.md, directory, contents, or routing), writing skills, authoring or restructuring another agent-consumed document such as an AGENTS.md, CLAUDE.md, or rules file, or deciding a skill split-or-monolith disclosure question. |
 | writing-tla-plus-specs | dstack-testing | Coding | Use when a protocol, concurrent algorithm, or design needs a model-checked TLA+ or Alloy spec, split into modules that check inside a complexity and compute budget, or a TLC or Apalache trace needs reading. |
 | yara-rule-authoring | dstack-security | Security | Use when writing, reviewing, optimizing, validating, or migrating YARA or YARA-X malware-detection rules, including CRX or DEX rules. |
 | zeroize-audit | dstack-security | Security | Use when auditing C, C++, or Rust secret-handling code to verify zeroization survives compiler optimization. |

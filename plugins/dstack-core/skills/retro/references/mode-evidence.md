@@ -10,7 +10,7 @@ Apply the shared evidence rules in `SKILL.md`, then follow the routed mode below
 - The ranked friction candidates are the verdict; no separate breakdown is needed. A verdict is a judgment with evidence, never a score.
 - No artifact supplied: report "No session artifact supplied." and stop.
 - No friction observed: report "No environment friction detected." with zero candidates. Do not fabricate candidates.
-- Skill check: add one skill verdict row per skill the session invoked (runs, keep, fix, or unclear, evidence). Count runs from skill invocations in the transcript, never from the agent's own report.
+- Skill check: add one skill verdict row per skill the session invoked (runs, keep, fix, or unclear, evidence). Count runs from skill invocations in the transcript, never from the agent's own report. Count a `/skill:` token that the user issues as a command even when the harness loaded no body for it. Do not count a token that the user only quotes or asks about. A load that the agent makes on its own adds nothing to the count. When the agent loaded a skill and the transcript holds no countable invocation of it, give that skill a row with zero runs that says so.
 - Instruction check: when the same user correction appears in two or more places, record one instruction finding with the correction quoted and each place cited. Count only the user's own turns.
 - Setup check: when a tool-failure or slow-retry candidate has a configuration cause (a tool not connected, a failing hook, a missing local command), name the configuration file and the setting as part of the finding.
 

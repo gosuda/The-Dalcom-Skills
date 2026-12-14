@@ -16,6 +16,7 @@ Keep a scan read-only unless the request authorizes repairs. Installation, polic
 3. Resolve the root. `--root DIR` pins it. Otherwise, `--config FILE` supplies its directory. Without either, the nearest ancestor containing `sloplint.toml` or `.git` supplies the root, then the current directory.
 4. Read the selected config. Without `--config`, the root's `sloplint.toml` applies. Read the configured strictness, mode, failure severity, minimum confidence, skipped-file policy, exclusions, and baseline before choosing flags. Do not create a config merely because none exists.
 5. Run `sloplint rules` to inspect effective rules. Use `sloplint rules ID` for a reported rule's rationale and presets. Preserve the check's root, config, and strictness flags in these queries.
+6. Check the installed version's help or rules before declaring a language unsupported. Within the requested paths, lint supported formal specifications and proofs alongside implementation files. Respect configured exclusions.
 
 ## Run and interpret
 

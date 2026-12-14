@@ -2,7 +2,15 @@
 
 Grounded on 2026-12-12.
 
-Load this file when reviewing existing code or designing a public API. Everyday writing defaults stay in `SKILL.md`.
+Load this file when reviewing existing code, designing a public API, or confirming a lemma name, a projection path, or a planned intermediate lemma. Everyday writing defaults stay in `SKILL.md`.
+
+## Confirm before a proof relies on it
+
+Checked on 2026-12-14. Run each applicable check on the pinned toolchain. None requires Mathlib.
+
+- For a lemma name, run `#check <name>` and compare the printed type with the statement you need. If the name is unknown, try `exact?` or `apply?` on the exact goal, or search Loogle. Then `#check` the candidate locally.
+- For a projection, use `have projected : <expected type> := h.<path>` inside the proof. Alternatively, run `#check h.<path>` where `h` is in scope and compare the printed type with the expected type.
+- State the planned intermediate lemma as an `example` with every hypothesis. If Plausible is imported, you may use `plausible` to search for counterexamples. Revise the statement if you find one. Prove the full `example` before relying on the lemma. For a closed goal with a computable decision procedure, try `by decide`.
 
 ## Public API, modules, and type classes
 
@@ -48,3 +56,9 @@ termination_by structural n => n
 - https://lean-lang.org/doc/reference/4.36.0/The-Simplifier/Terminal-vs-Non-Terminal-Positions/ (non-terminal `simp`, `simp?`, `simp only`)
 - https://lean-lang.org/doc/reference/4.36.0/Definitions/Recursive-Definitions/ (`termination_by structural`, well-founded fallback, `partial_fixpoint`, `partial` opacity)
 - https://lean-lang.org/doc/reference/4.36.0/IO/Processes/ (`Child.takeStdin`, `IO.Process.run` vs `output` vs `spawn`, ignored stdio fields)
+- https://lean-lang.org/doc/reference/latest/Interacting-with-Lean (`#check`, `#print`; opened 2026-12-14)
+- https://lean-lang.org/doc/reference/latest/Definitions/Example-Declarations (`example`; opened 2026-12-14)
+- https://lean-lang.org/doc/reference/latest/Tactic-Proofs/Tactic-Reference (`have`, `decide`; opened 2026-12-14)
+- https://lean-lang.org/doc/api/Lean/Meta/Tactic/LibrarySearch.html (`exact?`, `apply?`; opened 2026-12-14)
+- https://loogle.lean-lang.org/ (declaration search; opened 2026-12-14)
+- https://github.com/leanprover-community/plausible/blob/main/README.md (`plausible` as a counterexample search; opened 2026-12-14)

@@ -37,7 +37,7 @@ Minimal:
 - Write the fewest workflows, jobs, and steps that run every applicable gate. A gate with nothing to check in this project, such as bundle size for a library that ships no bundle, gets no job; list it as not applicable with the reason.
 - Add each action, service, cache, and matrix entry only for a requirement you can name in one sentence. Prefer a plain command over a third-party action.
 - Trigger each run once: a pull request and its push must not start the same jobs twice.
-- When you change a pipeline, delete the jobs, steps, and variables the change makes dead.
+- When you change a pipeline, delete the jobs, steps, and variables the change makes dead. Before retiring a workflow or runner, verify locally which replacement job and runner cover each required trigger and check. Scan the remaining configuration for obsolete runner references and duplicate runs.
 
 Fast:
 

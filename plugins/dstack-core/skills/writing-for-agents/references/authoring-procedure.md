@@ -13,7 +13,7 @@ The ordered path that creates or changes a skill directory on disk. The levers i
 
 Follow these in order. Each builds on the last, from naming the job to proving the result.
 
-1. Name the change: create, port, rephrase, upgrade, merge, or split. Say in plain words whose job this is, what good looks like, and what stays out. When those facts do not define one coherent operation, stop.
+1. Name the change: create, port, rephrase, upgrade, merge, or split. Say in plain words whose job this is, what good looks like, and what stays out. Unless the request limits the job to the instance at hand, such as one project, engine, dialect, platform, or format, describe the general job and use that instance as an example. When those facts do not define one coherent operation, stop.
 2. Search the local skill set by trigger, promised result, and method. Deepen or merge into the skill that already owns the job. Open a new directory only when both the job and the procedure are distinct.
 3. Read the repository's skill conventions, one strong neighboring skill, and every live route to or from the target. Honor repository-owned schema and registration rules, and leave the neighbor's domain language where it is. Call every document, phase, and task by the request's own semantic names.
 4. For a port, read the upstream skill and its license at a pinned revision. Separate portable method from vendor names, harness syntax, obsolete paths, and promotional framing. Record required credit in the repository's canonical notice or attribution source. Never invent a per-skill provenance file when the repository owns attribution elsewhere, and open no side record beyond what the work genuinely generalizes.

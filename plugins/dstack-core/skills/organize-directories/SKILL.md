@@ -9,6 +9,8 @@ A directory layout is a contract with its consumers: which features change toget
 
 ## State the consumer contract
 
+Before gathering contract evidence or taking inventory, exclude secret files by path or pattern, even if the user names none. Never read, move, or delete them. Honor the user's no-read and no-move restrictions. Apply these limits to every search, move, deletion, and post-move check, including operations on parent directories. If an exclusion prevents a required check, stop before moving the affected subtree and name the missing proof.
+
 Write the contract before touching the tree. Source each clause from evidence, never from the old layout:
 
 - Change sets: which files change together. Read `git log --name-only` over recent months and group the paths that land in the same commits.
@@ -52,9 +54,9 @@ Make the top level say what the system is and each directory name say what it ho
 
 ## Test reachability
 
-Keep entry points and frequently opened files near the top, with predictable paths and no pass-through directories. From the repository root, find the five files changed most often in recent months within the scope under review:
+Keep entry points and frequently opened files near the top, with predictable paths and no pass-through directories. For both runs, set the environment variable `EXCLUDE` to a Perl pattern for repository-relative secret and no-read paths. Write the pattern to match each path from the repository root, such as `(?:[^/]*/)*\.env[^/]*` for a file name at any depth. When the scope holds no such path, set `EXCLUDE` to `(?!)`, which matches no path. Skip matching paths and their descendants before testing file existence or counting changes. From the repository root, find the five files changed most often in recent months within the scope under review:
 
-`git --literal-pathspecs log --since='6 months ago' --name-only -z --pretty=format: -- "<scope>" | perl -C0 -0ne 'chomp; $c{$_}++ if length && -f; END { for (sort { $c{$b} <=> $c{$a} || $a cmp $b } keys %c) { last if ++$n > 5; (my $d = $_) =~ s/([^\x20-\x7e]|\\)/sprintf("\\x%02x", ord $1)/ge; printf "%7d %s\n", $c{$_}, $d } }'`
+`git --literal-pathspecs log --since='6 months ago' --name-only -z --pretty=format: -- "<scope>" | perl -C0 -0ne 'BEGIN { die "Set EXCLUDE\n" unless length $ENV{EXCLUDE} } chomp; next if m{\A(?:$ENV{EXCLUDE})(?:/|\z)}; $c{$_}++ if length && -f; END { for (sort { $c{$b} <=> $c{$a} || $a cmp $b } keys %c) { last if ++$n > 5; (my $d = $_) =~ s/([^\x20-\x7e]|\\)/sprintf("\\x%02x", ord $1)/ge; printf "%7d %s\n", $c{$_}, $d } }'`
 
 Use the requested subtree for `<scope>`, or `.` for a repository-wide review. Both runs keep only paths that name files still present in the current tree. The command counts each path as one whole record in any shell and prints a byte outside printable ASCII as `\xNN`. If the scoped log yields no such file, rerun it without `--since`; if the scope still yields none, test the entry points the consumer contract names and record the substitution.
 
@@ -66,12 +68,12 @@ Explain every placement with the smallest set of grouping, naming, and fixed-kin
 
 ## Classify every old directory
 
-Walk the old tree directory by directory against the target tree and record each verdict with a one-line reason:
+Mark each no-read directory as excluded without entering it or classifying its contents. Walk the rest of the old tree directory by directory against the target tree and record each verdict with a one-line reason:
 
 - Essential: it has a home in the target tree. Name the target path.
 - Residue: it has no home. Kind-named bins, pass-through levels below the mandated prefix, dead or duplicate directories, stale generated output, and single-child levels below the mandated prefix are residue. Residue is deleted, not moved. Prefix components stay.
 
-The walk covers every directory, not a sample: a directory never read is a file lost by accident.
+The walk covers every directory outside no-read subtrees, not a sample.
 
 ## Separate interior paths from boundary paths
 

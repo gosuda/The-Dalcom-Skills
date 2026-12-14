@@ -9,6 +9,8 @@ Some work cannot share the current checkout: a fresh task that needs isolation, 
 
 When concurrent actors might write the same branch, file, key, or state object, eliminate the sharing before adding locks: give each actor its own worktree, branch, file, or state directory and merge only when reading. Two workers writing separate fields into one shared file is still shared mutation. Serialize access structurally (exclusive lockfile, single writer, sequential phases, or compare-and-swap) only when one shared write target is a real invariant, such as the loop manifest below; instructions alone are not concurrency control.
 
+Do not use `git stash` for unfinished work. All worktrees of one repository share `refs/stash` ([git-worktree, REFS](https://git-scm.com/docs/git-worktree#_refs), checked 2026-12-14), so one worker can pop another's stash.
+
 Everything here is reversible and local: the worktree directory, `.worktrees/` or `.loop-worktrees/` entries, the gitignore entry, symlinked hooks, manifest bookkeeping, or a fresh temporary worktree plus a binary safe patch. Rollback is removing the worktree and reverting those entries. Capture mode never writes the original checkout. Loop runs never pass `--force` to `git worktree remove`. There is no remote mutation.
 
 This skill owns isolation placement, gitignore tracking, hook linkage, loop manifest discipline, and ephemeral capture. It does not choose branch semantics, author commits (`commit`), push or open PRs (`commit-push-pr`), or watch PRs (`watch-and-repair-pr`).

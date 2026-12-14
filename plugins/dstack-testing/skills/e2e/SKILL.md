@@ -47,10 +47,12 @@ Before the first start, run a read-only environment check: the runtime and toolc
 ## Write and run the journeys
 
 1. Drive each journey through handles a user has: roles, labels, visible text, public endpoints, and documented commands. Internal state and private selectors stay out of the test.
-2. Let each test create the state it needs through a seed step or the public interface, and leave nothing another test reads. Tests pass alone, in any order, and beside each other.
-3. Wait on conditions with a timeout, never on fixed sleeps.
-4. See each journey fail once before trusting it. Drop its decisive step, for example do not submit the order, and confirm the verdict assertion fails for that reason. A journey that still passes proves nothing: sharpen its verdict inside the repair budget, or cut it.
-5. Run each new journey alone as you write it. When all of them are written, spend one full-suite run; a later full-suite run follows only a repair.
+2. Exercise every live interface that shows the journey's progress or outcome. Record what each shows separately. Count the journey once across all interfaces.
+3. When the journey updates a live view, make several changes in rapid succession. Capture and check each view's redraws during the changes as well as the final outcome.
+4. Let each test create the state it needs through a seed step or the public interface, and leave nothing another test reads. Tests pass alone, in any order, and beside each other.
+5. Wait on conditions with a timeout, never on fixed sleeps.
+6. See each journey fail once before trusting it. Drop its decisive step, for example do not submit the order, and confirm the verdict assertion fails for that reason. A journey that still passes proves nothing: sharpen its verdict inside the repair budget, or cut it.
+7. Run each new journey alone as you write it. When all of them are written, spend one full-suite run; a later full-suite run follows only a repair.
 
 This step is done when every budgeted journey is passing with its failing-once evidence, classified below, or cut.
 

@@ -9,7 +9,7 @@ A stopped integration is git waiting on you: a merge, rebase, cherry-pick, or st
 
 This is text-conflict work in tracked files only. It has nothing to do with disagreements between people; the shared word "conflict" is the only overlap, and team or interpersonal disputes are out of scope.
 
-Everything here is reversible and local: editing conflicted files, staging resolutions, regenerating lockfiles with the project's own package manager, running scoped checks, and completing the in-progress operation (committing a merge, `git rebase --continue`, `git cherry-pick --continue`, `git stash drop` only after the resolution is committed). There is no push, no tag, no force-push, no remote mutation of any kind. If the human asks to roll back before anything is committed, that means `git merge --abort`, `git rebase --abort`, `git cherry-pick --abort`, or `git checkout -- <file>` for a single file. A hard `git reset --hard` is never offered as a recovery path; it stays the user's own action if they choose it.
+Everything here is reversible and local: editing conflicted files, staging resolutions, regenerating conflicted generated files with the project's own generator or package manager, running scoped checks, and completing the in-progress operation (committing a merge, `git rebase --continue`, `git cherry-pick --continue`, `git stash drop` only after the resolution is committed). There is no push, no tag, no force-push, no remote mutation of any kind. If the human asks to roll back before anything is committed, that means `git merge --abort`, `git rebase --abort`, `git cherry-pick --abort`, or `git checkout -- <file>` for a single file. A hard `git reset --hard` is never offered as a recovery path; it stays the user's own action if they choose it.
 
 ## Start from the conflict stop, not from a guess
 
@@ -35,7 +35,7 @@ A few shapes of conflict need extra care:
 
 ## Regenerate, stage, check, and finish in that order
 
-When a lockfile is among the conflicted files, regenerate it with the project package manager rather than hand-editing it; if regeneration fails, leave it unresolved and report the failure.
+Regenerate each conflicted generated file from the resolved inputs with the project's generator rather than hand-editing it. For lockfiles, use the project package manager. Generators, package managers, and checks run code from the tree. When either side is the head of a cross-repository fork, or a same-repository contributor head without trust for that exact SHA, run them only inside a credential-free, network-denied process sandbox. A git worktree is not a process sandbox. Without that sandbox, run none of them. If regeneration fails, leave the file unresolved and report the failure.
 
 Stage each resolved file with `git add <file>` and confirm `git status` shows zero unmerged paths. A file with a failed check or an unresolvable hunk stays unstaged: leave logically incompatible hunks marked and report the hunk with its competing intent rather than staging something incorrect. If any `<<<<<<<` marker turns up after staging, stop and report its path and line range.
 
@@ -47,8 +47,8 @@ If two resolution attempts produce the same check failure, stop: report the conf
 
 ## When to stop instead
 
-Stop with the tree left unstaged and uncommitted, and say plainly which failure holds and where: no unmerged paths, so there was nothing to resolve; a hunk whose sides are logically incompatible without introducing incorrect behavior; a lockfile the package manager cannot regenerate; a check failure the integration introduced that you cannot fix, or a pre-existing failure blocking progress; a marker surviving after staging; an intent neither side's sources express; scope creep beyond the conflicted hunks; or two attempts converging on the same failure. If fewer than all conflicted files are resolved, the run is incomplete: do not commit, do not claim success, and report every unresolved hunk by file and line range.
+Stop with the tree left unstaged and uncommitted, and say plainly which failure holds and where: no unmerged paths, so there was nothing to resolve; a hunk whose sides are logically incompatible without introducing incorrect behavior; a generated file or lockfile you cannot regenerate; an untrusted head whose generator, package manager, or checks need a process sandbox that this run does not have; a check failure the integration introduced that you cannot fix, or a pre-existing failure blocking progress; a marker surviving after staging; an intent neither side's sources express; scope creep beyond the conflicted hunks; or two attempts converging on the same failure. If fewer than all conflicted files are resolved, the run is incomplete: do not commit, do not claim success, and report every unresolved hunk by file and line range.
 
 ## What you hand back
 
-A per-file report listing each resolved hunk with its chosen resolution and any unresolved remainder; the lockfile regeneration result; the scoped-check outcome, pass or named failure; and the final `git status` summary showing the integration complete.
+A per-file report listing each resolved hunk with its chosen resolution and any unresolved remainder; the regeneration result for each generated file and lockfile; the scoped-check outcome, pass or named failure; and the final `git status` summary showing the integration complete.

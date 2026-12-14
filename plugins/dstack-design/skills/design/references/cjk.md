@@ -73,6 +73,8 @@ Critical OpenType features for CJK composition:
 
 (learn.microsoft.com/typography/opentype/spec/featurelist)
 
+For the mixed-script check, pair CJK text with another supported script, such as Latin. For each supported CJK input method, compose a sample in its script in a field that accepts it. If the method offers candidates, confirm one. Verify that committing the composition inserts the text exactly once without submitting the form.
+
 ## 7. Locale-specific glyph variation
 
 Han Unification means a single Unicode codepoint renders different glyph shapes across SC / TC / HK / JP / KR; the font's `locl` table swaps the regional form based on `lang`. Examples at the **same** codepoint: **U+9AA8** (骨), top component flips orientation between SC and JP; **U+76F4** (直), middle stroke configuration differs SC vs JP; **U+9EC4** (黄), internal proportions differ SC vs JP. Separately, semantically equivalent characters often have **distinct codepoints** across regions: 边 U+8FB9 (SC) / 邊 U+908A (TC) / 辺 U+8FBA (JP) are three encoded characters, not one codepoint with three glyphs. Both axes matter: pick the right codepoint at content time, then let `lang` + `locl` pick the right regional glyph at render time (en.wikipedia.org/wiki/Han_unification).

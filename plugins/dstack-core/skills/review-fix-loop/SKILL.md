@@ -1,6 +1,6 @@
 ---
 name: review-fix-loop
-description: 'Use when review and repair must repeat iteratively or continuously until green across local diffs, open GitHub PRs or GitLab MRs (comments, CIs, conflicts), Main CI, or auto-followup PRs for merged PRs. Coordinates batches, topology, and convergence. Not for a single feedback batch, a review-only report, or merge-queue policy.'
+description: 'Use when review and repair must repeat iteratively or continuously until green across local diffs, open GitHub PRs or GitLab MRs (comments, CIs, conflicts), Main CI, or auto-followup PRs for merged PRs, including requests to resolve comments, conflicts, and CI failures on all open PRs together or to fetch and resolve the latest ones again after a wave. Coordinates batches, topology, and convergence. Not for a single feedback batch, a review-only report, or merge-queue policy. Not for watching PRs between events or end-to-end delivery from a request: use autowatch.'
 ---
 
 # Repeat review and repair until the evidence closes

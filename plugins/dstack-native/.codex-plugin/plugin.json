@@ -1,6 +1,6 @@
 {
   "name": "dstack-native",
-  "version": "2.2.14",
+  "version": "2.2.15",
   "description": "DStack workflows for native systems, toolchains, and performance.",
   "keywords": [
     "dstack",

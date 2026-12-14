@@ -25,7 +25,7 @@ These terms stay fixed so designs, reviews, and follow-ups mean the same thing. 
 
 ## Designing something new
 
-Bound the unit first: name the code, its callers, inputs, failure paths, and trust boundary. Sketch the usage surface before any implementation talk: the call plan, types, call sites, data shapes, invariants, and observable errors. Produce at least two competing sketches that each satisfy that surface and differ in structure or tradeoff, and test each against hidden complexity, leaky interfaces, unbounded scope, speculative generality, missing error and edge handling, seam placement, and testability. When every sketch has a blocking flaw, return to the usage surface and sketch again; stop once one coherent sketch has no blocking flaw. Before writing logic, choose the core types and data structures first, sequence setup work that every later phase needs before feature work, and ask what concurrent actors share. Get the data structures right so downstream code becomes obvious. State the choice, what it costs, and which alternatives were rejected, then derive the plan: modules, interfaces, control flow, failure paths, migration, and what proof the implementation will need. Implement only when the request and authority permit; otherwise hand over the design package.
+Bound the unit first: name the code, its callers, inputs, failure paths, and trust boundary. Sketch the usage surface before any implementation talk: the call plan, types, call sites, data shapes, invariants, and observable errors. Read the relevant code in each supplied reference implementation. Weigh its mechanisms against the usage surface. Produce at least two competing sketches that each satisfy that surface and differ in structure or tradeoff, and test each against hidden complexity, leaky interfaces, unbounded scope, speculative generality, missing error and edge handling, seam placement, and testability. When every sketch has a blocking flaw, return to the usage surface and sketch again; stop once one coherent sketch has no blocking flaw. Before writing logic, choose the core types and data structures first, sequence setup work that every later phase needs before feature work, and ask what concurrent actors share. Get the data structures right so downstream code becomes obvious. State the choice, what it costs, and which alternatives were rejected, then derive the plan: modules, interfaces, control flow, failure paths, migration, and what proof the implementation will need. Implement only when the request and authority permit; otherwise hand over the design package.
 
 ## Surveying what exists
 
@@ -71,7 +71,7 @@ Wire the boundary check into the repo's own verification: use the existing check
 
 ## When to stop instead of pushing through
 
-- `blocked`: code, callers, tests, glossary, decision records, or required behavioral evidence cannot be read; report what is missing and stop.
+- `blocked`: code, callers, tests, glossary, decision records, supplied reference implementations, or required behavioral evidence cannot be read; report what is missing and stop. If a reference implementation requires remote access, ask for a local copy before stopping.
 - `blocked-by-decision`: a decision record, user decision, or scope boundary conflicts with the candidate and no reopening is accepted; preserve the record and stop.
 - `scope-drift`: the work widens past the named module, candidate, or file set; report the widening and change nothing outside the named artifacts.
 - `ambiguous-mode`: the request does not distinguish designing new, surveying, or fixing one module; ask before proceeding.
@@ -86,7 +86,7 @@ Wire the boundary check into the repo's own verification: use the existing check
 
 ## What gets handed back
 
-Hand back, in the reply rather than a file unless the user asks for one, a design package with the bounded scope; the usage surface or candidate findings with the smallest visual; competing sketches or the targeted-module recommendation; depth, deletion-test, seam, adapter, dependency, and testability findings; the chosen design and rejected alternatives; implementation sequence, failure paths, migration, and proof requirements; changed-file bounds and rollback; and one terminal label: `done`, `no-design-needed`, `no-candidate`, `blocked`, `blocked-by-decision`, `failed-edit`, `non-converged-interface`, or `partial-result`.
+Hand back, in the reply rather than a file unless the user asks for one, a design package with the bounded scope; the usage surface or candidate findings with the smallest visual; competing sketches or the targeted-module recommendation; depth, deletion-test, seam, adapter, dependency, and testability findings; the chosen design and rejected alternatives; which mechanisms from supplied reference implementations you adopted or rejected and why; implementation sequence, failure paths, migration, and proof requirements; changed-file bounds and rollback; and one terminal label: `done`, `no-design-needed`, `no-candidate`, `blocked`, `blocked-by-decision`, `failed-edit`, `non-converged-interface`, or `partial-result`.
 
 Record only material that a future reader needs to reuse or avoid repeating the work: established domain terms in the local glossary, and a decision record only when the rejection reason is load-bearing. Never invent a mandatory report or log for its own sake.
 

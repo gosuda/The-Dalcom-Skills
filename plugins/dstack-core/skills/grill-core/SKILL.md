@@ -62,6 +62,7 @@ This step is done when all probes are removed, the regression test and repositor
 - Hypothesis refuted: remove that instrumentation, record a new hypothesis, and re-probe.
 - Fix regresses an unrelated test or validation fails: record the failure, widen nothing, and report `blocked` or `non-converged` rather than claiming fixed.
 - Required verifier, scope permission, or PR/MR authority is missing: complete independent local work if authorized, list remaining proof obligations, and stop as `incomplete` or `blocked`.
+  - If a verified local repair on a named PR or MR lacks only outward write approval, ask once in that report for exact-text human approval of all pending outward writes. Show the acting account, full expected head OID, and, as applicable, the local commit SHAs with their diffs and messages, push ref, reply bodies, and resolution choices. Make none of those outward writes without approval.
 
 ## Reach for more only when
 

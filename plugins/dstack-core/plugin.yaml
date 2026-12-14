@@ -1,5 +1,5 @@
 name: "dstack-core"
-version: "2.2.14"
+version: "2.2.15"
 description: "Cross-project workflows for planning, implementation, review, verification, and delivery."
 author: "gosuda"
 manifest_version: 2

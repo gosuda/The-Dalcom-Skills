@@ -9,10 +9,12 @@ You run a delivery plan from first edit to observed close-out under phase gates 
 
 ## Read the invocation
 
-Control tokens come off first: `mode:local` selects the local-only finalize, `mode:idea` enables idea-to-plan review before execution, `mode:stack` runs ordered contract layers or stacked changes bottom-up and locks the run to stop at verified handoff without merging, and `workflowz` is a harness keyword. None of them names a subject. The free-text arguments that remain are the subject: a plan file path, a `local://` reference, inline plan text, or (with `mode:idea`) inline idea text.
-`/skill:<name>` tokens in the arguments are routing hints; drop them before reading the subject.
+When one request invokes `autoplan` and `autopilot`, use only the plan `autoplan` writes in that request as the plan subject.
+
+Control tokens come off first: `mode:local` selects the local-only finalize, `mode:idea` enables idea-to-plan review before execution, `mode:stack` runs ordered contract layers or stacked changes bottom-up and locks the run to stop at verified handoff without merging, and `workflowz` is a harness keyword. None of them names a subject.
+Remember any requested decision method. Drop the phrase invoking it and routing hints such as `/skill:<name>` before reading the subject.
 `orchestrate`, `continue`, `go`, and `do it now` resume the current run and never restart it.
-With no free-text subject, take the first source that yields exactly one candidate: a plan approved (an accepted harness plan-mode exit such as `ExitPlanMode`, or an approval message) or written in this session, then a plan file path named earlier in this session.
+For requests without `autoplan`, the free-text arguments that remain are the subject: a plan file path, a `local://` reference, inline plan text, or (with `mode:idea`) inline idea text. With no free-text subject, take the first source that yields exactly one candidate: a plan approved (an accepted harness plan-mode exit such as `ExitPlanMode`, or an approval message) or written in this session, then a plan file path named earlier in this session.
 Print `subject: <what> (<how found>)` as the first output line.
 When no source yields one, stop at plan intake with one line: `autopilot needs a plan or idea: pass a plan path, or run with mode:idea and your idea.`
 
@@ -28,7 +30,11 @@ The gate fires for an outward, irreversible, credential, paid, or data-at-rest a
 
 ## Bind every step to the repository
 
-Before changing anything, gather enough repository evidence to tie each plan step to a concrete artifact (a file, directory, or remote target) and to the behavior, verification, and remote destination behind it. State the scope boundary plainly: what is inside the campaign and what is excluded from it. Everything after this point stays inside that boundary. Then record the preflight from `references/pipeline-gates.md`: the verifier commands, the host tools they need checked against repository pins, and the baseline failure set. A missing tool or a pin mismatch halts here; only the baseline set can make a failure inherited.
+Before changing anything, gather enough repository evidence to tie each plan step to a concrete artifact (a file, directory, or remote target) and to the behavior, verification, and remote destination behind it. State the scope boundary plainly: what is inside the campaign and what is excluded from it. Everything after this point stays inside that boundary.
+
+After confirming plan approval, record any requested decision method in the run ledger. Apply its constraints during execution. Include the relevant constraints in each worker's brief.
+
+Then record the preflight from `references/pipeline-gates.md`: the verifier commands, the host tools they need checked against repository pins, and the baseline failure set. A missing tool or a pin mismatch halts here; only the baseline set can make a failure inherited.
 
 In `mode:stack`, or when the approved plan specifies ordered layers or stacked changes, map the ordered layers and each layer's boundary contract before editing. Stacked branches require local commit authority; if neither the approved plan nor the invocation authorizes local commits, halt before execute and ask for local commit authority. Keep independent units off the default branch in parallel; stack a layer or pull request onto another branch only when it builds on that earlier layer's contract or code.
 
@@ -56,7 +62,7 @@ After close-out is authorized and observed, route any supported in-scope fix thr
 
 ## Resume
 
-On re-entry, whether a new invocation or `continue`, rebuild state from three sources in this order: the todo list, the ledger and execution receipts for this plan, and the working tree. Then continue from the first pending step. Do not re-plan. Do not re-run a gate that is green on the current tree. Do not restate a prior `BLOCKED` block unless its gate is still red; then state only that gate's current result. A task is done only when a receipt exists for its ID and its contracted state still holds in the tree; otherwise it is pending. In `mode:stack`, every resumed turn or audit tick preserves the no-merge and post-handoff no-push lock until the operator gives fresh explicit approval naming the exact target and action.
+On re-entry, whether a new invocation or `continue`, rebuild state from three sources in this order: the todo list, the ledger and execution receipts for this plan, and the working tree. Restore any recorded decision method from the ledger. Then continue from the first pending step. Do not re-plan. Do not re-run a gate that is green on the current tree. Do not restate a prior `BLOCKED` block unless its gate is still red; then state only that gate's current result. A task is done only when a receipt exists for its ID and its contracted state still holds in the tree; otherwise it is pending. In `mode:stack`, every resumed turn or audit tick preserves the no-merge and post-handoff no-push lock until the operator gives fresh explicit approval naming the exact target and action.
 
 ## A halt hands off, never hides
 

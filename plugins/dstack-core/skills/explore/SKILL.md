@@ -13,6 +13,8 @@ You start with the task text (the orientation question or concern), read-only ac
 
 Parse the task, identify the files, directories, and concerns in scope, and state the scope explicitly before any dispatch or read.
 
+For comparisons, compare each design choice in scope across every requested implementation. If you cannot examine an implementation, name it and explain why.
+
 ## Answer small questions compactly
 
 When the task is a single bounded question, use compact question and answer mode and skip the 8-section report. This mode switch runs before any dispatch or synthesis. In this mode, emit an answer with per-claim code, docs, or inference labels plus file and line or URL citations, state contradictory sources explicitly, and list gaps and caveats. State why the 8-section form does not apply. The dispatch, synthesis, and output section rules below do not apply in this mode.

@@ -12,6 +12,7 @@ This skill keeps Lean 4 code on the project's pinned toolchain, replaces depreca
 Grounded on 2026-12-12 against Lean `4.36.0`.
 
 - Read `lean-toolchain`, `lakefile.toml` or `lakefile.lean`, `lake-manifest.json`, and the module header (`import` and `open` lines) before editing.
+- Before a proof relies on a lemma name, a projection path, or a planned intermediate lemma, confirm it on the pinned toolchain with the corresponding check in `references/practices.md`.
 - The project's pinned version and existing tools win; never raise a toolchain pin or migrate a project to a pick unless asked. Run `lake +<version> <command>` only when targeting an explicit toolchain.
 - Keep proofs modular and split large developments across modules with explicit compute budgets (command timeouts and heartbeat limits) so proof elaboration stays bounded and fast.
 
@@ -91,7 +92,7 @@ These facts age. When the grounding date is more than 90 days old, or a command 
 
 | File | Load when |
 |---|---|
-| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/practices.md` | the task reviews existing code, designs a public API, or needs to confirm a lemma name, a projection path, or a planned intermediate lemma |
 | `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
 | `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
 | `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |

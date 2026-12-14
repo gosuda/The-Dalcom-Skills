@@ -33,7 +33,9 @@ Explainer requests may also name an interaction model (spatial, sequential, stat
 
 Never emit more than two views. If the topic is too broad for that, ask the user to narrow the scope first instead of producing a gallery.
 
-For an ordinary diagram or code-view request, pick the smallest view that carries the point:
+Use the diagram language the user requests. Never use a diagram language the user excludes, even as a default. When the user asks for only the diagram source, return just the requested fenced block. Put the closing fence on its own line.
+
+For an ordinary diagram or code-view request, pick the smallest view that carries the point. The formats below are defaults:
 
 | The point is | View |
 |---|---|

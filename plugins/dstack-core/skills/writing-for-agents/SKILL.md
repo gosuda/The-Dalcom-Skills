@@ -1,6 +1,6 @@
 ---
 name: writing-for-agents
-description: 'Use when authoring or restructuring an agent-consumed document, a SKILL.md or skill directory, an AGENTS.md, CLAUDE.md, or rules file, writing skills, or deciding a skill split-or-monolith disclosure question. Not for prose style: use unslop.'
+description: 'Use when creating or editing a skill (its SKILL.md, directory, contents, or routing), writing skills, authoring or restructuring another agent-consumed document such as an AGENTS.md, CLAUDE.md, or rules file, or deciding a skill split-or-monolith disclosure question. Not for prose style: use unslop. Not for folding or deduplicating a skill tree: use dedup-skills.'
 ---
 
 # Writing for agents
@@ -20,6 +20,8 @@ Every shape stays local and reversible: the target document, its skill directory
 Read the whole target before editing. Decide what it contains (ordered actions, consulted definitions and facts, or both) and what kind of document it is: skill, AGENTS.md/CLAUDE.md, or pointer-reached doc.
 
 When the caller hands you a completed-task bundle with the exact skill slugs it invoked, treat those slugs as the boundary: reshape only the named skill directories, present each finding as a one-skill proposal, and wait for explicit approval of each proposal before editing. Log a backlog item only where the caller names an authorized destination; otherwise record it as rejected or deferred with the reason.
+
+Before you show proposed text to the user for approval, check it against the rules in this document and against every part of the skill that it touches, including the frontmatter description. When later work changes text that the user approved, include the final text in a new request for approval.
 
 When the request preserves wording (a rename, a port, a carryover), write down the source baseline, the exact permitted rename pairs, and the regions that must stay byte-identical before you rewrite. Keep headings and their order, anchors, list and numbered-step nesting, table shape, code, commands, paths, URLs, identifiers, quoted triggers, and machine-consumed literals exactly as they are unless the request names a permitted change. Judge the result against an ordered structural model that includes numbered steps, and map every obligation to its subject, condition, exception, order, and proof. A positive rephrasing must carry the full force of an explicit ban; never soften a hard prohibition into a preference. Equal lengths, matching token sets, and modal counts prove nothing. Compare the exact regions byte for byte, report every permitted difference and every unresolved obligation, and recheck changed headings, link targets, anchors, and reachable references before claiming preservation.
 

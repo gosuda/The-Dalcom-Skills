@@ -38,7 +38,7 @@ Before presenting a spec or plan for human approval (or when asked to review an 
 
 1. Zoom-out: evaluate simplicity, YAGNI, and existing-code reuse verified via code search; reject speculative abstractions, premature optimization, and low-level weeds in high-level specs.
 2. Paraphrase-first comprehension: the reviewer paraphrases each section independently before listing findings; an unparaphrasable section is a blocker, and a wrong paraphrase is a finding.
-3. Design critic: stress-test edge cases, hidden coupling, missing failure modes, and unstated assumptions against considered alternatives.
+3. Design critic: stress-test edge cases, hidden coupling, missing failure modes, and unstated assumptions against considered alternatives. Compare each new or amended clause under review with all other clauses on the same subject. If changes are unmarked, compare all clauses on each subject under review. Flag contradictions for resolution before approval.
 4. Re-zoom-out on review additions: re-check everything added while resolving stages 1 through 3 so review fixes do not bloat the design.
 5. Implementation readiness: verify referenced paths, symbols, signatures, and test seams against real code so no design choice stays open for the implementer; once approved, the plan's file list becomes the write boundary for implementation.
 

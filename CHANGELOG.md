@@ -5,6 +5,15 @@ All notable changes to The Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.15] - 2026-12-14
+### Changed
+- Thirty-four skills gained rules that past agent sessions showed were missing. Each rule was checked against the skill's existing text and reviewed in place before it landed.
+- Delegation: `parallel-launch` gives each worker the absolute root of its tree, checks every brief against that tree before dispatch, and keeps partial results when a lane fails. `orchestration-patterns` checks that cited skills and paths resolve for the subagent and applies model choices per named role. `worktree` keeps unfinished work out of `git stash`, which all worktrees of a repository share.
+- Autonomy: `do-it-now` dispatches ready work up to host capacity and budget, and asks when you ask to be consulted. `autoplan` writes nothing when you reserve writes until approval. A request that invokes `autoplan` together with `autopilot` hands the plan to `autopilot` without a second approval stop; the gate for outward and irreversible acts still fires.
+- Pull requests: `commit-push-pr` moves leftover work to a follow-up once the original request merged. `resolve-pr-comments` restates staged writes after an approval request times out and reports mergeability and CI on the final head. `autowatch` keeps a watch on a named set of pull requests inside that set.
+- Evidence: `verification-before-completion` and `no-excuses` count only text the agent saw, and an exact total needs a computed, uncapped count.
+- Sharper triggers: `review-fix-loop` now loads for requests to resolve comments, conflicts, and CI failures on all open pull requests in repeated waves. `deps-upgrade` and `plans-complete` no longer load for open pull request repair or for a plan that is still being written. `writing-for-agents` loads for short requests to edit a skill. `autowatch` and `plans` carry the matching boundary.
+
 ## [2.2.14] - 2026-12-13
 ### Changed
 - Rust now runs Cargo through `forge` by default. The baseline, the six output styles, `practice-rust`, `cargo-workflows`, and the Rust commands in the other skills say `forge build`, `forge test`, `forge clippy`, and so on. Plain `cargo` stays the fallback whenever `forge` does not work well or the build needs LLVM, such as a sanitizer or a fuzzing build.

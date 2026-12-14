@@ -17,7 +17,9 @@ Resolve from evidence first by searching and reading the codebase. Never ask wha
 
 ## Frame one single-select per axis
 
-If the fork has more than about five real options or no knowable criteria yet, hold the resolution: enumerate the field or surface the criteria first, then resolve the shortlist after. Otherwise give two to four options with the recommended one first, marked `(Recommended)`, each option naming what the code looks like afterward and carrying its consequence in the description. Where two options differ visibly, show the difference in `preview` as a diff or tree. Never use `multiSelect` for override semantics. A stated user preference becomes the recommended default only if the evidence supports it.
+If the fork has more than about five real options or no knowable criteria yet, hold the resolution: enumerate the field or surface the criteria first, then resolve the shortlist after. Otherwise give two to four options with the recommended one first, marked `(Recommended)`, each option naming what the code looks like afterward and carrying its consequence in the description. Where two options differ visibly, show the difference in `preview` as a diff or tree. Never use `multiSelect` for override semantics.
+
+Rank the options against the user's applicable standing rules. If none apply or the rules leave a tie, say which task criteria guide your pick. Explain the tradeoffs behind your recommendation. A stated user preference becomes the recommended default only if the evidence supports it.
 
 ## Take the pick and act in the same turn
 

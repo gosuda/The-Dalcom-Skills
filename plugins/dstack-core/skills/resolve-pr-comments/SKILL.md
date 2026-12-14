@@ -17,7 +17,9 @@ Every outward write (fast-forward push of repair commits, 1:1 follow-up PR/MR cr
 - Explicit human invocation of `autonomous`, or of `parallel:open` or `parallel:merged` when not scoped to `summary` or `interactive`, naming the mode and target.
 - A standing review grant when the caller packet names a `watch-and-repair-pr` or `autowatch` invocation for that PR or MR.
 
-A configured remote, timeout, or auto-selected option is never consent. Never force-push, rewrite history, merge, close, reopen, approve, change base branches, toggle draft status, recreate deleted merged branches, open empty or duplicate follow-up PRs/MRs, or change credentials.
+A configured remote, timeout, or auto-selected option is never consent. If an approval request times out, end the turn with one compact list of the staged writes for the human to approve or decline.
+
+Never force-push, rewrite history, merge, close, reopen, approve, change base branches, toggle draft status, recreate deleted merged branches, open empty or duplicate follow-up PRs/MRs, or change credentials.
 
 ## 1. Bind the PR or MR target
 
@@ -62,3 +64,5 @@ This step is done when all items are adjudicated, valid repairs are verified on 
 Post replies first and resolve threads second, only after confirming the fast-forward push landed on the remote head (and any 1:1 follow-up PR/MR was created in `parallel:merged`) for `fixed` and `fixed-differently` items. Verify parsed JSON receipts and read-back for thread or discussion writes, and prove top-level comments or notes through an author-inclusive paginated pre/post delta.
 
 Rerun the full census to confirm the observed open set matches the intended open set, leave `declined` and `needs-human` unresolved, and return one record per item with IDs, verdicts, code evidence, proofs, receipts, commit SHAs, follow-up PR/MR URLs when created, and any new findings as next-batch input.
+
+After thread closure, report mergeability and CI status for the final head of each open PR/MR, including any follow-up. List conflicts and failing checks as next-batch work. Repair neither here.

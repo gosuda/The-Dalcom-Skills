@@ -1,6 +1,6 @@
 {
   "name": "dstack-knowledge",
-  "version": "2.2.14",
+  "version": "2.2.15",
   "description": "DStack workflows for memory, session continuity, decision records, and retrospectives.",
   "author": {
     "name": "gosuda",

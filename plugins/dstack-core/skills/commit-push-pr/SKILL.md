@@ -44,7 +44,9 @@ Skip this step in local `review-prep` mode or on a detached HEAD until a branch 
 
 Check the state of any known prior PR/MR for the current head by project and number, even in `no-pull-request` mode. Stop on unknown state.
 
-If it has merged, never push the old head. Instead:
+In `description-only` mode, when that PR/MR has merged, keep it as the subject of the draft. Read its diff and commit list from its forge record wherever a later step reads the local range `<merge-base>..HEAD`.
+
+In every other mode, if it has merged, never push the old head. Instead:
 
 1. Resolve the follow-up target as in step 3, but default to the target repository and base branch from the merged PR/MR's forge record. Fetch the resolved base.
 2. Compare the work with the fetched base. Check for an existing follow-up. If a follow-up exists or nothing remains, report the match or empty diff and stop.

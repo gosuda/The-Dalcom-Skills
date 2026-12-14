@@ -40,13 +40,15 @@ Finish condition: forge, active account (when remote writes apply), branch state
 
 ## 2. Check for an existing pull request or merge request
 
-Skip this step in local `review-prep` mode or on a detached HEAD until a branch exists.
+Skip this step in local `review-prep` mode or on a detached HEAD until a branch exists. On a detached HEAD, the `description-only` and `description-update` rules below still apply to a pasted PR/MR ref.
 
 Check the state of any known prior PR/MR for the current head by project and number, even in `no-pull-request` mode. Stop on unknown state.
 
-In `description-only` mode, when that PR/MR has merged, keep it as the subject of the draft. Read its diff and commit list from its forge record wherever a later step reads the local range `<merge-base>..HEAD`.
+In `description-only` mode, when the PR/MR to describe has merged, draft it from its forge record alone. Take its target repository, base branch, commit list, and diff from that record, and go straight to steps 7 and 8. The state of the local checkout, a clean tree included, does not end this route. Commit and upload nothing for evidence: name the local artifact or state what is missing. Print the draft and stop. Never apply it, because this skill writes a description only to an open PR/MR.
 
-In every other mode, if it has merged, never push the old head. Instead:
+In `description-update` mode, stop when the PR/MR to update has merged, or when a known prior PR/MR for the current head has merged. Report which one merged, and start no follow-up.
+
+In `pull-request` and `no-pull-request` modes, if the prior PR/MR has merged, never push the old head. Instead:
 
 1. Resolve the follow-up target as in step 3, but default to the target repository and base branch from the merged PR/MR's forge record. Fetch the resolved base.
 2. Compare the work with the fetched base. Check for an existing follow-up. If a follow-up exists or nothing remains, report the match or empty diff and stop.

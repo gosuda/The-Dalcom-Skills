@@ -81,6 +81,8 @@ These changes wait for the user's word and are listed as proposals:
 - Widening what the agent may do: a permission, an allowlist, automatic approval, network access, or a credential.
 - Anything outside the local machine.
 
+Give each proposal and each recommendation its exact change: the text to add, replace, or remove, with the file and place where it goes, or the act and its target when no text changes. State the condition under which the change applies. When the text holds a credential or a token, describe the change instead, as `references/improvements.md` requires for an applied change. When the source cannot be read, describe the intended change and record the missing detail as a gap. When you ask the user to decide several, ask about each one separately.
+
 Load `references/improvements.md` before the first edit and follow its write rules for the target.
 
 ## Stop honestly when the run cannot proceed

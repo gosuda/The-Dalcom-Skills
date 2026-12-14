@@ -143,10 +143,14 @@ Applied:
 Proposed, waiting for the user:
 
 - [Change, one line]: [why it waits: a deletion, a removed or weakened rule, an executable, a wider permission, or outside the local machine]
+  Exact change: [the text and its place, or the act and its target]
+  Applies when: [the condition under which the change applies]
 
 Recommended, not applied:
 
 - [Change, one line]
+  Exact change: [the text and its place, or the act and its target]
+  Applies when: [the condition under which the change applies]
   Removes: [the cost or friction]
   Evidence: [the finding and its standing]
   Not applied because: [inferred or unverified, a single instance, report-only, source not writable, or a failed write or check with its output]

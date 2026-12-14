@@ -54,7 +54,7 @@ Make the top level say what the system is and each directory name say what it ho
 
 ## Test reachability
 
-Keep entry points and frequently opened files near the top, with predictable paths and no pass-through directories. For both runs, set the environment variable `EXCLUDE` to a Perl pattern for repository-relative secret and no-read paths. Skip matching paths and their descendants before testing file existence or counting changes. From the repository root, find the five files changed most often in recent months within the scope under review:
+Keep entry points and frequently opened files near the top, with predictable paths and no pass-through directories. For both runs, set the environment variable `EXCLUDE` to a Perl pattern for repository-relative secret and no-read paths. Write the pattern to match each path from the repository root, such as `(?:[^/]*/)*\.env[^/]*` for a file name at any depth. When the scope holds no such path, set `EXCLUDE` to `(?!)`, which matches no path. Skip matching paths and their descendants before testing file existence or counting changes. From the repository root, find the five files changed most often in recent months within the scope under review:
 
 `git --literal-pathspecs log --since='6 months ago' --name-only -z --pretty=format: -- "<scope>" | perl -C0 -0ne 'BEGIN { die "Set EXCLUDE\n" unless length $ENV{EXCLUDE} } chomp; next if m{\A(?:$ENV{EXCLUDE})(?:/|\z)}; $c{$_}++ if length && -f; END { for (sort { $c{$b} <=> $c{$a} || $a cmp $b } keys %c) { last if ++$n > 5; (my $d = $_) =~ s/([^\x20-\x7e]|\\)/sprintf("\\x%02x", ord $1)/ge; printf "%7d %s\n", $c{$_}, $d } }'`
 

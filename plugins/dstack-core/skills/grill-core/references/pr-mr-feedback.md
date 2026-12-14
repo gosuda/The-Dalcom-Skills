@@ -59,7 +59,7 @@ Derive regression expectations from the governing behavior. Snapshot bytes befor
 
 ## 5. Land commits, stage writes, and verify identity
 
-If write approval is missing, follow the missing-authority rule under "When to stop instead" in `SKILL.md` before any commit or outward write.
+In remote repair modes, confirm that the mode or the user authorizes local commits. When that authority is missing, ask for it alone, showing the exact diffs and messages. Then land the verified repair as local commits before the approval request, so that the request can name their SHAs and the replies can cite them. If outward write approval is missing, follow the missing-authority rule under "When to stop instead" in `SKILL.md` before any outward write.
 
 Verify the full 40-hex head OID before workspace use, commit, push, and outward write (comparing full OIDs, never prefixes). On head move or push rejection under human approval, stop and re-adjudicate, re-anchoring cited commits with full objects and patches and renewing exact-text approval. Ordinary landing is fast-forward only; never overwrite author or bot commits.
 

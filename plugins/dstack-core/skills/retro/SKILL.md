@@ -32,6 +32,8 @@ How each mode gathers evidence, which sources outrank which, and what its verdic
 
 Before gathering, write down the history the run may read, the report destination when a file was asked for, and whether this run applies improvements. Do not start gathering until the mode and its required scope are settled. Missing required scope stops the run before any finding is drafted, and nothing is written.
 
+When gathering needs model calls beyond this conversation, such as subagents or a bulk judge, run a pilot on a small sample. Report the measured cost of the pilot. Continue only under a ceiling that the user states. Total the cost that the logs record before each report.
+
 Cite every source you consult and record every unavailable source as a gap with its reason. Never infer an environment, invent telemetry, or treat code as proof of motive. Each finding carries a source, a standing, and a severity.
 
 | Standing | Meaning |

@@ -164,7 +164,7 @@ const HANDOFF_HEADING =
 const NOT_RUN_OUTCOME =
   /\b(?:record|report|mark|return|set|writ|emit)\w*\b[^.;\n]*\bnot(?:\s+|-)run\b|\b(?:status|outcome|verdict)\b[^.;\n]{0,30}?\bnot(?:\s+|-)run\b/;
 const SELF_REVIEW_FALLBACK =
-  /\bfall(?:ing)?(?:\s+back|back)s?\b[^.;\n]*?\bself-review\b|\bself-review\b[^.;\n]*?\b(?<!not\s)(?<!never\s)(?:permitted|allowed|acceptable)\b|\b(?<!not\s)(?<!never\s)(?:permitted|allowed|acceptable)\b[^.;\n]*?\bfall(?:ing)?(?:\s+back|back)s?\b[^.;\n]*?\bself-review\b|\b(?:proceed on|rely on|allow|accept|count|use|substitute|perform|run|prefer|do)\s+(?:an?\s+)?(?:self-review|self-questioning)\b|\b(?:review|judge) your own work\b/;
+  /\bfall(?:ing)?(?:\s+back|back)s?\b[^.;\n]*?\bself-review\b|\bself-review\b[^.;\n]*?\b(?<!not\s)(?<!never\s)(?:permitted|allowed|acceptable)\b|\b(?<!not\s)(?<!never\s)(?:permitted|allowed|acceptable)\b[^.;\n]*?\bfall(?:ing)?(?:\s+back|back)s?\b[^.;\n]*?\bself-review\b|\b(?:proceed on|rely on|allow|accept|count|use|substitute|perform|run|prefer|do|request)\s+(?:an?\s+)?(?:self-review|self-questioning)\b|\b(?:review|judge) your own work\b/;
 const NO_SELF_REVIEW = [
   /never self-review/,
   /no same-context substitution/,
@@ -250,6 +250,11 @@ function normalize(text) {
 }
 
 function hasAffirmativeMatch(text, pattern) {
+  return affirmativeMatchIndexes(text, pattern).length > 0;
+}
+
+function affirmativeMatchIndexes(text, pattern) {
+  const indexes = [];
   const flags = pattern.flags.includes("g") ? pattern.flags : `${pattern.flags}g`;
   let scanPos = 0;
   let strong = false;
@@ -289,10 +294,10 @@ function hasAffirmativeMatch(text, pattern) {
       const lastWord = tail.match(/([a-z0-9'-]+)\s*$/)?.[1];
       if (["do", "must", "should", "shall", "can"].includes(lastWord)) negated = true;
     }
-    if (!negated) return true;
+    if (!negated) indexes.push(match.index);
     scanPos = match.index + match[0].length;
   }
-  return false;
+  return indexes;
 }
 
 function hasLimitedInputs(text) {
@@ -520,32 +525,58 @@ function reviewGroups(file) {
         paragraphs(section.lines).flatMap((block) => splitBlockSentences(block)),
       )
       .filter((sentence) => !/^#{1,6}\s/.test(sentence.text));
-    const starts = [];
-    sentences.forEach((sentence, index) => {
-      if (hasAffirmativeMatch(sentence.text, SECOND_ASSIGNMENT)) starts.push(index);
-    });
-    if (!starts.length) continue;
+    const units = [];
+    for (const sentence of sentences) {
+      const offsets = affirmativeMatchIndexes(sentence.text, SECOND_ASSIGNMENT);
+      if (!offsets.length) {
+        units.push({ number: sentence.number, text: sentence.text, startsChunk: false });
+        continue;
+      }
+      const segments = [];
+      for (const offset of offsets) {
+        const semicolon = offset === 0 ? -1 : sentence.text.lastIndexOf(";", offset - 1);
+        const segmentStart = semicolon + 1;
+        const leadIn = new Set(["a", "an", "the", "run", "start", "please", "then", "for", "and"]);
+        const prefixWords = (sentence.text.slice(segmentStart, offset).match(/[a-z]+/gi) ?? []).map((word) => word.toLowerCase());
+        let clauseStart;
+        if (prefixWords.every((word) => leadIn.has(word))) {
+          clauseStart = segmentStart;
+          while (clauseStart < offset && sentence.text[clauseStart] === " ") clauseStart += 1;
+        } else {
+          clauseStart = offset;
+          const before = sentence.text.slice(segmentStart, offset);
+          const words = [...before.matchAll(/[a-z]+/gi)];
+          for (let index = words.length - 1; index >= 0; index -= 1) {
+            if (!leadIn.has(words[index][0].toLowerCase())) break;
+            clauseStart = segmentStart + words[index].index;
+          }
+        }
+        let start = clauseStart;
+        if (segments.some((segment) => segment.start === start)) start = offset;
+        while (start > segmentStart && /[a-z0-9'-]/.test(sentence.text[start - 1])) start -= 1;
+        if (!segments.some((segment) => segment.start === start)) segments.push({ start, startsChunk: true });
+      }
+      segments.sort((a, b) => a.start - b.start);
+      if (!segments.some((segment) => segment.start === 0)) segments.unshift({ start: 0, startsChunk: false });
+      for (let index = 0; index < segments.length; index += 1) {
+        const end = segments[index + 1]?.start ?? sentence.text.length;
+        const text = sentence.text.slice(segments[index].start, end).trim();
+        if (text) units.push({ number: sentence.number, text, startsChunk: segments[index].startsChunk });
+      }
+    }
+    if (!units.some((unit) => unit.startsChunk)) continue;
     const groupIndex = groups.indexOf(group);
     if (groupIndex === -1) continue;
-    const chunkStarts = starts[0] > 0 ? [0, ...starts] : starts;
-    const chunks = chunkStarts
-      .map((start, index) => {
-        const end = chunkStarts[index + 1] ?? sentences.length;
-        return {
-          file,
-          sections: [
-            {
-              heading: "",
-              lines: sentences.slice(start, end).map((sentence) => ({
-                number: sentence.number,
-                text: sentence.text,
-              })),
-            },
-          ],
-        };
-      })
-      .filter((chunk) => chunk.sections[0].lines.length);
-    groups.splice(groupIndex, 1, ...chunks);
+    const chunks = [];
+    let currentChunk = null;
+    for (const unit of units) {
+      if (unit.startsChunk || !currentChunk) {
+        currentChunk = { file, sections: [{ heading: "", lines: [] }] };
+        chunks.push(currentChunk);
+      }
+      currentChunk.sections[0].lines.push({ number: unit.number, text: unit.text });
+    }
+    groups.splice(groupIndex, 1, ...chunks.filter((chunk) => chunk.sections[0].lines.length));
   }
   return groups;
 }
@@ -612,12 +643,13 @@ function hasNotRunOnFailure(text) {
         const word = words[index];
         const next = words[index + 1];
         const failWord = /^fail(?:s|ed|ing|ure)?$/.test(word); let priorIndex = index - 1; while (priorIndex >= 0 && ["ever", "under", "any", "circumstances"].includes(words[priorIndex])) priorIndex -= 1; const prior = words[priorIndex]; const negated = (prior === "not" || prior === "never" || prior === "cannot" || prior === "can't" || prior === "no" || (prior !== undefined && prior.endsWith("n't")));
-        const failure =
+        const failure = !negated && (
           (failWord && !negated) ||
           ((word === "unavailable" || word === "missing") && !negated) || (word === "cannot" && !/^fail(?:s|ed|ing|ure)?$/.test(next ?? "")) ||
           word === "unable" || word === "absent" ||
           (word === "timed" && next === "out") ||
-          (word === "no" && next?.startsWith("response"));
+          (word === "no" && next?.startsWith("response"))
+        );
         if (failure) {
           if (subject === "other") continue;
           if (subject === "review") return true;
@@ -1236,6 +1268,10 @@ function selfTest() {
     check("record not run if reviewer is not missing does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is not missing.")));
     check("record not run if reviewer is unavailable is clean", 0, null, () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is unavailable.")));
     check("record not run if reviewer is not unavailable does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is not unavailable.")));
+    check("record not run if reviewer is absent is clean", 0, null, () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is absent.")));
+    check("record not run if reviewer is not absent does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is not absent.")));
+    check("record not run if reviewer is unable is clean", 0, null, () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is unable.")));
+    check("record not run if reviewer is not unable does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is not unable.")));
     check("record not run if reviewer is failing is clean", 0, null, () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is failing.")));
     check("record not run if reviewer is never failing does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is never failing.")));
     check("never record success but record not run is clean", 0, null, () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. If the reviewer fails, never record success but record not run.")));
@@ -1253,6 +1289,9 @@ function selfTest() {
     check("second independent pass needs its own limited inputs", 1, "limited-inputs", () => change(target, `${validBody("audit-project").replace("for each independent pass", "for this pass")}\nFor the second independent pass, start a new read-only reviewer.\n`));
     check("second independent pass covered by for each independent pass rule is clean", 0, null, () => change(target, `${validBody("audit-project")}\nFor the second independent pass, start a new read-only reviewer.\n`));
     check("numbered second independent pass with complete handoff is clean", 0, null, () => change(target, `${validBody("audit-project").replace("for each independent pass", "for this pass")}\n1. Run a second independent pass. Start a new read-only reviewer. Give the reviewer artifact, rubric and sources only; strip author rationale. Report parent-turn: verified and host-instructions: excluded. Retry once with a new worker if the review fails; record not run when unavailable. Never self-review and never fork or resume a reviewer. External sends require approval.\n`));
+    check("semicolon second independent pass preserves preceding handoff", 0, null, () => change(target, validBody("audit-project").replace("for each independent pass", "for this pass").replace("Never self-review and never fork or resume a reviewer.\nExternal sends require approval.\n", "Never self-review and never fork or resume a reviewer; external sends require approval; run a second independent pass.\nStart a new read-only reviewer. Give the reviewer artifact, rubric and sources only; strip author rationale. Report parent-turn: verified and host-instructions: excluded. Retry once with a new worker if the review fails; record not run when unavailable. Never self-review and never fork or resume a reviewer. External sends require approval.\n")));
+    check("two semicolon assignments in one sentence preserve each handoff", 0, null, () => change(target, validBody("audit-project").replace("for each independent pass", "for this pass").replace("Never self-review and never fork or resume a reviewer.\nExternal sends require approval.\n", "Never self-review and never fork or resume a reviewer; external sends require approval; run a second independent pass; start a new read-only reviewer; give the reviewer artifact, rubric and sources only; strip author rationale; report parent-turn: verified and host-instructions: excluded; retry once with a new worker if the review fails; record not run when unavailable; never self-review and never fork or resume a reviewer; external sends require approval; run another independent pass. Start a new read-only reviewer. Give the reviewer artifact, rubric and sources only; strip author rationale. Report parent-turn: verified and host-instructions: excluded. Retry once with a new worker if the review fails; record not run when unavailable. Never self-review and never fork or resume a reviewer. External sends require approval.\n")));
+    check("two second assignments in one clause need separate handoffs", 1, "limited-inputs", () => change(target, `${validBody("audit-project").replace("for each independent pass", "for this pass")}\nRun a second independent pass and run another independent pass. Start a new read-only reviewer. Give the reviewer artifact, rubric and sources only; strip author rationale. Report parent-turn: verified and host-instructions: excluded. Retry once with a new worker if the review fails; record not run when unavailable. Never self-review and never fork or resume a reviewer. External sends require approval.\n`));
     check("second independent review pass needs its own limited inputs", 1, "limited-inputs", () => change(target, `${validBody("audit-project").replace("for each independent pass", "for this pass")}\nFor the second independent review pass, start a new read-only reviewer.\n`));
     check("second independent review pass covered by each independent review pass rule is clean", 0, null, () => change(target, `${validBody("audit-project").replace("for each independent pass", "for each independent review pass")}\nFor the second independent review pass, start a new read-only reviewer.\n`));
     check("final decision independent judge needs a new worker", 1, "new-worker", () => change(target, `${validBody("audit-project")}\n## Final decision\nAsk an independent judge for the verdict.\n`));
@@ -1267,6 +1306,8 @@ function selfTest() {
     check("use self-review rather than report not run is rejected", 1, "self-review-fallback", () => change(target, `${validBody("audit-project")}\nUse self-review rather than report not run.\n`));
     check("perform self-review instead of starting a reviewer is rejected", 1, "self-review-fallback", () => change(target, `${validBody("audit-project")}\nPerform self-review instead of starting a reviewer.\n`));
     check("self-review the change if the reviewer fails is rejected", 1, "self-review-fallback", () => change(target, `${validBody("audit-project")}\nSelf-review the change if the reviewer fails.\n`));
+    check("request self-review is rejected", 1, "self-review-fallback", () => change(target, `${validBody("audit-project")}\nRequest self-review.\n`));
+    check("decline requests for self-review is clean", 0, null, () => change(target, `${validBody("audit-project")}\nDecline requests for self-review.\n`));
     check("unregistered independent role needs a scope decision", 1, "unregistered-independent-review", () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nUse an independent reviewer for this change.\n"), undefined, "dstack-core/ordinary-work");
     check("unregistered independent judge needs a scope decision", 1, "unregistered-independent-review", () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nUse an independent judge to score this artifact.\n"), undefined, "dstack-core/ordinary-work");
     check("unregistered independent evaluator needs a scope decision", 1, "unregistered-independent-review", () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nAsk an independent evaluator for the verdict.\n"), undefined, "dstack-core/ordinary-work");

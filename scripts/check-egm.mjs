@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import {
   copyFileSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -12,21 +13,89 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
+import { basename, dirname, join, relative } from "node:path";
 import { ROOT, loadCatalog, skillRows } from "./plugin-surfaces.mjs";
 
 const REGISTERED = [
-  ...["audit-project", "autopilot", "autoplan", "autowatch", "brainstorm", "docs-practices", "doubt-driven", "exhaustive", "from-first-principle", "grill-core", "ideate-multiple-agents", "parallel-launch", "parallel-review", "plan-review", "plans", "plans-complete", "resolve", "resolve-pr-comments", "review-fix-loop", "reviews", "security-review", "skill-scanner", "spec-driven", "subagent-driven", "tests-purge-unneeded"].map((slug) => `dstack-core/${slug}`),
-  ...["bakeoff", "council", "cross-critique", "decision-rationale-gaps", "design-gate-brainstorming", "prism"].map((slug) => `dstack-planning/${slug}`),
-  ...["cybernetic-loop", "diamond-task", "guardrail-carve-run", "implement-spec", "partition-scopes-to-subagents"].map((slug) => `dstack-run/${slug}`),
-  ...["c-security-review", "function-audit-context-analyzer", "security-finding-verification", "smart-contract-secure-workflow", "triage-security-finding"].map((slug) => `dstack-security/${slug}`),
-  ...["accessibility-engineering", "fixed-view-visual-benchmark", "frontend-fidelity-rebuild", "thumbnail-accuracy-scorecard"].map((slug) => `dstack-design/${slug}`),
-  ...["automaintain", "gate-and-merge", "modernize", "watch-and-repair-pr"].map((slug) => `dstack-git/${slug}`),
-  ...["dedup-skills", "model-challenge", "model-retuning", "review-plugin-submission"].map((slug) => `dstack-skills/${slug}`),
-  ...["benchmark-checklist", "optimize-extremely"].map((slug) => `dstack-performance/${slug}`),
-  ...["deep-research", "drift-detect"].map((slug) => `dstack-research/${slug}`),
-  ...["interrogate", "perspective-complete-review"].map((slug) => `dstack-review/${slug}`),
+  ...[
+    "audit-project",
+    "autopilot",
+    "autoplan",
+    "autowatch",
+    "brainstorm",
+    "docs-practices",
+    "doubt-driven",
+    "exhaustive",
+    "from-first-principle",
+    "grill-core",
+    "ideate-multiple-agents",
+    "parallel-launch",
+    "parallel-review",
+    "plan-review",
+    "plans",
+    "plans-complete",
+    "resolve",
+    "resolve-pr-comments",
+    "review-fix-loop",
+    "reviews",
+    "security-review",
+    "skill-scanner",
+    "spec-driven",
+    "subagent-driven",
+    "tests-purge-unneeded",
+  ].map((slug) => `dstack-core/${slug}`),
+  ...[
+    "bakeoff",
+    "council",
+    "cross-critique",
+    "decision-rationale-gaps",
+    "design-gate-brainstorming",
+    "prism",
+  ].map((slug) => `dstack-planning/${slug}`),
+  ...[
+    "cybernetic-loop",
+    "diamond-task",
+    "guardrail-carve-run",
+    "implement-spec",
+    "partition-scopes-to-subagents",
+  ].map((slug) => `dstack-run/${slug}`),
+  ...[
+    "c-security-review",
+    "function-audit-context-analyzer",
+    "security-finding-verification",
+    "smart-contract-secure-workflow",
+    "triage-security-finding",
+  ].map((slug) => `dstack-security/${slug}`),
+  ...[
+    "accessibility-engineering",
+    "fixed-view-visual-benchmark",
+    "frontend-fidelity-rebuild",
+    "thumbnail-accuracy-scorecard",
+  ].map((slug) => `dstack-design/${slug}`),
+  ...[
+    "automaintain",
+    "gate-and-merge",
+    "modernize",
+    "watch-and-repair-pr",
+  ].map((slug) => `dstack-git/${slug}`),
+  ...[
+    "dedup-skills",
+    "model-challenge",
+    "model-retuning",
+    "review-plugin-submission",
+  ].map((slug) => `dstack-skills/${slug}`),
+  ...[
+    "benchmark-checklist",
+    "optimize-extremely",
+  ].map((slug) => `dstack-performance/${slug}`),
+  ...[
+    "deep-research",
+    "drift-detect",
+  ].map((slug) => `dstack-research/${slug}`),
+  ...[
+    "interrogate",
+    "perspective-complete-review",
+  ].map((slug) => `dstack-review/${slug}`),
   "dstack-code/slicing-code-context",
   "dstack-rust/rust-unsafe",
   "dstack-testing/tests-advanced",
@@ -38,25 +107,156 @@ const EVALUATOR_REFERENCES = [
   "differential-testing.md",
   "formal-verification-skill.md",
 ];
-const VENDORED_FILES = new Set([
-  "plugins/dstack-planning/skills/let-fate-decide/references/INTERPRETATION_GUIDE.md",
-  "plugins/dstack-planning/skills/let-fate-decide/references/TECHNICAL_CONTEXT_LENSES.md",
-]);
-const ROLE_WORDS = /review|worker|isolation|independent|assessment|verdict|goldfish|handoff|retry|failure|judge|critic|round|stage/i;
-const NEW_WORKER = /(?:new|separate)\s+read-only\s+(?:reviewer|worker)|new\s+independent\s+reviewer/;
-const LIMITED_INPUTS = /artifact, rubric and sources only|neutral brief, criteria and referenced paths only|(?:only|limited to)[^.\n;]*(?:artifact|brief)[^.\n;]*(?:rubric|criteria)[^.\n;]*(?:source|path)/;
-const NO_SELF_REVIEW = /never self-review|no same-context substitution|never substitute self-review|do not review your own work|never review your own work/;
-const PROHIBITION = /never|do not|don't|cannot|can't|must not|forbid|forbidden|refuse|prohibit|not for|no same-context substitution|not allowed/;
+function loadVendoredFiles(root) {
+  const canonicalDirectory = join(
+    root,
+    "plugins/dstack-planning/skills/let-fate-decide",
+  );
+  if (!existsSync(canonicalDirectory)) return new Set();
+  const result = spawnSync(
+    "python3",
+    [
+      "-c",
+      "import json, runpy; print(json.dumps(sorted(runpy.run_path('scripts/check-voice.py')['VENDORED_UPSTREAM'])))",
+    ],
+    { cwd: root, encoding: "utf8", timeout: 5000 },
+  );
+  if (result.error) {
+    throw new Error(`vendor inventory unavailable: ${result.error.message}`);
+  }
+  if (result.status !== 0) {
+    throw new Error(`vendor inventory unavailable: ${result.stderr}`);
+  }
+  let paths;
+  try {
+    paths = JSON.parse(result.stdout);
+  } catch (error) {
+    throw new Error(`vendor inventory is not valid JSON: ${error.message}`);
+  }
+  if (
+    !Array.isArray(paths) ||
+    paths.some((path) => typeof path !== "string")
+  ) {
+    throw new Error("vendor inventory is not a string array");
+  }
+  return new Set(paths);
+}
+const NEW_WORKER = /(?:new|separate)\s+read-only\s+(?:reviewer|worker)/;
+const INDEPENDENT_ROLE = /\b(?:independent|separate)(?:\s+read-only)?\s+(?:reviewers?|reviews?|judges?|evaluators?|critics?|assessors?|passes|pass)\b/;
+const ALL_PASSES = /\b(?:each|every|all)\s+independent\s+(?:reviews?|passes|pass|assessments?)\b/;
+const SECOND_ASSIGNMENT = /\b(?:second|another|next|additional)\s+independent\s+(?:passes|pass|reviewers?|reviews?|assessments?)\b/;
+const REVIEW_HEADING =
+  /^#{1,6}\s+(?:(?:independent|separate|read-only)\s+)?(?:review|reviewer|assessment|evaluator|judge|critic)\b/;
+const HANDOFF_HEADING =
+  /^#{1,6}\s+(?:reviewer\s+)?(?:inputs?|scope|rubric|criteria|outputs?|result|failure|retry|report|handoff|procedure)\b/;
+const LIMITED_INPUTS = [
+  /artifact, rubric and sources only/,
+  /neutral brief, criteria and referenced paths only/,
+  /(?:only|limited to)[^.\n;]*(?:artifact|brief)[^.\n;]*(?:rubric|criteria)[^.\n;]*(?:source|path)/,
+];
+const NOT_RUN_OUTCOME =
+  /\b(?:record|report|mark|return|set|writ|emit)\w*\b[^.;\n]*\bnot(?:\s+|-)run\b|\b(?:status|outcome|verdict)\b[^.;\n]{0,30}?\bnot(?:\s+|-)run\b/;
+const REVIEW_FAILURE =
+  /\b(?:fail(?:s|ed|ure)?|unavailable|missing|cannot|unable|timed out|no response|absent)\b/;
+const NO_SELF_REVIEW = [
+  /never self-review/,
+  /no same-context substitution/,
+  /never substitute self-review/,
+  /do not review your own work/,
+  /never review your own work/,
+  /no self-review/,
+  /do not use self-review/,
+  /no same-context review/,
+  /not allowed to self-review/,
+];
+const PROHIBITION = new RegExp(
+  `\\b(?:${[
+    "never",
+    "do not",
+    "don't",
+    "cannot",
+    "can't",
+    "must not",
+    "forbid",
+    "forbidden",
+    "refuse",
+    "prohibit",
+    "prohibited",
+    "not for",
+    "no same-context substitution",
+    "not allowed",
+    "no self-review",
+    "no same-context review",
+  ].join("|")})\\b`,
+);
+
+function stripInlineMarkup(text) {
+  const stripEmphasis = (value) => {
+    let previous;
+    let result = value;
+    do {
+      previous = result;
+      result = result
+        .replace(/\*\*([^*]+)\*\*/g, "$1")
+        .replace(/__([^_]+)__/g, "$1")
+        .replace(/\*([^*]+)\*/g, "$1")
+        .replace(/_([^_]+)_/g, "$1");
+    } while (result !== previous);
+    return result;
+  };
+  let result = "";
+  let index = 0;
+  while (index < text.length) {
+    const start = text.indexOf("`", index);
+    if (start === -1) {
+      result += stripEmphasis(text.slice(index));
+      break;
+    }
+    result += stripEmphasis(text.slice(index, start));
+    let delimiterEnd = start + 1;
+    while (text[delimiterEnd] === "`") delimiterEnd += 1;
+    const delimiter = text.slice(start, delimiterEnd);
+    const end = text.indexOf(delimiter, delimiterEnd);
+    if (end === -1) {
+      index = delimiterEnd;
+      continue;
+    }
+    result += text.slice(delimiterEnd, end);
+    index = end + delimiter.length;
+  }
+  return result;
+}
 
 function normalize(text) {
-  return text
+  return stripInlineMarkup(text)
     .toLowerCase()
     .replace(/[“”]/g, '"')
     .replace(/[‘’]/g, "'")
     .replace(/[‐‑‒–—―]/g, "-")
-    .replace(/`/g, "")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+function hasAffirmativeMatch(text, pattern) {
+  const flags = pattern.flags.includes("g") ? pattern.flags : `${pattern.flags}g`;
+  for (const match of text.matchAll(new RegExp(pattern.source, flags))) {
+    const before = text.slice(0, match.index);
+    const clauseStart = Math.max(
+      before.lastIndexOf("\n"),
+      before.lastIndexOf("."),
+      before.lastIndexOf(";"),
+      before.lastIndexOf("!"),
+      before.lastIndexOf("?"),
+    );
+    const clausePrefix = before.slice(clauseStart + 1);
+    const prefix = clausePrefix.trim();
+    const negated = /\b(?:never|do not|don't|must not|cannot|can't|should not|shall not|not)(?:\s+[a-z0-9-]+){0,4}$/.test(prefix);
+    const auxiliaryNot = /^not\b/.test(match[0]) && /\b(?:do|must|should|shall|can)$/.test(prefix);
+    if (!negated && !auxiliaryNot) {
+      return true;
+    }
+  }
+  return false;
 }
 
 function bodyWithoutFrontmatter(text) {
@@ -67,17 +267,73 @@ function bodyWithoutFrontmatter(text) {
   return closeEnd === -1 ? "" : text.slice(closeEnd + 1);
 }
 
+function frontmatterLineOffset(text) {
+  if (!text.startsWith("---\n")) return 0;
+  const end = text.indexOf("\n---", 4);
+  if (end === -1) return 0;
+  const closeEnd = text.indexOf("\n", end + 1);
+  if (closeEnd === -1) return 0;
+  return text.slice(0, closeEnd + 1).split("\n").length - 1;
+}
+
 function proseLines(text) {
+  const body = bodyWithoutFrontmatter(text);
+  const offset = body ? frontmatterLineOffset(text) : 0;
   const lines = [];
-  let fenced = false;
-  for (const [index, original] of bodyWithoutFrontmatter(text).split("\n").entries()) {
-    if (/^\s*(?:```|~~~)/.test(original)) {
-      fenced = !fenced;
+  let fence = null;
+  for (const [index, original] of body.split("\n").entries()) {
+    const marker = /^\s*(`{3,}|~{3,})/.exec(original)?.[1];
+    if (fence) {
+      if (marker && marker[0] === fence[0] && marker.length >= fence.length && !original.trimStart().slice(marker.length).trim()) {
+        fence = null;
+        lines.push({ number: offset + index + 1, text: "" });
+      }
       continue;
     }
-    if (!fenced) lines.push({ number: index + 1, text: normalize(original) });
+    if (marker) {
+      fence = marker;
+      lines.push({ number: offset + index + 1, text: "" });
+      continue;
+    }
+    lines.push({ number: offset + index + 1, text: normalize(original) });
   }
   return lines;
+}
+
+function paragraphs(lines) {
+  const result = [];
+  let current = null;
+  for (const line of lines) {
+    const text = line.text.trim();
+    if (!text) {
+      current = null;
+      continue;
+    }
+    const isHeading = /^#{1,6}\s/.test(text);
+    const isListItem = /^(?:[-*+]|\d+[.)])\s/.test(text);
+    if (!current || isHeading || isListItem) {
+      current = {
+        number: line.number,
+        text,
+        spans: [{ number: line.number, start: 0, end: text.length }],
+      };
+      result.push(current);
+      if (isHeading) current = null;
+    } else {
+      const start = current.text.length + 1;
+      current.text = `${current.text} ${text}`;
+      current.spans.push({ number: line.number, start, end: current.text.length });
+    }
+  }
+  return result;
+}
+
+function lineAtOffset(block, offset) {
+  if (!block.spans) return block.number;
+  for (const span of block.spans) {
+    if (offset < span.end) return span.number;
+  }
+  return block.spans[block.spans.length - 1]?.number ?? block.number;
 }
 
 function sections(file) {
@@ -96,19 +352,85 @@ function sections(file) {
 }
 
 function sectionText(section) {
-  return section.lines.map((line) => line.text).join("\n");
+  return section.lines.map((line) => line.text).join(" ");
 }
 
-function relevantSections(file) {
-  return sections(file).filter((section) => {
+function reviewGroups(file) {
+  const groups = [];
+  let current = null;
+  for (const section of sections(file)) {
     const text = sectionText(section);
-    return ROLE_WORDS.test(section.heading) || NEW_WORKER.test(text) || /independent review|self-review|parent-turn|host-instructions/.test(text);
-  });
+    const hasNewWorker = hasAffirmativeMatch(text, NEW_WORKER);
+    const hasIndependentRole = hasAffirmativeMatch(text, INDEPENDENT_ROLE);
+    if (current && HANDOFF_HEADING.test(section.heading)) {
+      current.sections.push(section);
+    } else if (REVIEW_HEADING.test(section.heading) || hasNewWorker || hasIndependentRole) {
+      current = { file, sections: [section] };
+      groups.push(current);
+    } else if (section.heading) {
+      current = null;
+    }
+  }
+  for (const group of [...groups]) {
+    const text = group.sections.map((section) => sectionText(section)).join("\n");
+    if (hasAffirmativeMatch(text, ALL_PASSES)) continue;
+    const clauses = group.sections.flatMap((section) =>
+      paragraphs(section.lines).flatMap((paragraph) =>
+        paragraph.text
+          .split(/[.!?]+/)
+          .map((clauseText) => ({ number: paragraph.number, text: clauseText.trim() }))
+          .filter((clause) => clause.text),
+      ),
+    );
+    for (const clause of clauses) {
+      if (
+        !hasAffirmativeMatch(clause.text, SECOND_ASSIGNMENT) ||
+        !hasAffirmativeMatch(clause.text, NEW_WORKER)
+      ) {
+        continue;
+      }
+      groups.push({
+        file,
+        sections: [
+          { heading: "", lines: [{ number: clause.number, text: clause.text }] },
+        ],
+      });
+    }
+  }
+  return groups;
+}
+
+const CLAUSE_SPLIT =
+  /[;.!?]+|,(?=\s+(?:run|perform|review|use|reuse|resume|proceed|treat|count|mark|report|record|return|send|publish|post|start|include|provide|fall back)\b)|\bbut\b|\bif\b|\band\b(?=\s+(?:run|perform|review|use|reuse|resume|proceed|treat|count|mark|report|judge|evaluate)\b)/g;
+
+function splitClauses(block) {
+  const out = [];
+  let pos = 0;
+  for (const match of block.text.matchAll(CLAUSE_SPLIT)) {
+    const raw = block.text.slice(pos, match.index);
+    const lead = raw.length - raw.trimStart().length;
+    const text = raw.trim();
+    if (text) out.push({ number: lineAtOffset(block, pos + lead), text });
+    pos = match.index + match[0].length;
+  }
+  const tail = block.text.slice(pos);
+  const tailLead = tail.length - tail.trimStart().length;
+  const tailText = tail.trim();
+  if (tailText) out.push({ number: lineAtOffset(block, pos + tailLead), text: tailText });
+  return out;
+}
+
+function proseParagraphs(text) {
+  return paragraphs(proseLines(text));
 }
 
 function clauses(file) {
-  return proseLines(file.text).flatMap((line) =>
-    line.text.split(/[;.!?]+/).map((text) => ({ number: line.number, text: text.trim() })).filter((clause) => clause.text),
+  return proseParagraphs(file.text).flatMap((block) => splitClauses(block));
+}
+
+function handoffClauses(group) {
+  return group.sections.flatMap((section) =>
+    paragraphs(section.lines).flatMap((block) => splitClauses(block)),
   );
 }
 
@@ -116,85 +438,246 @@ function isProhibited(text) {
   return PROHIBITION.test(text);
 }
 
+function hasNotRunOnFailure(text) {
+  return text.split(/[.!?]+/).some((sentence) => {
+    const notRun = NOT_RUN_OUTCOME.exec(sentence);
+    return (
+      notRun !== null &&
+      REVIEW_FAILURE.test(sentence.slice(0, notRun.index))
+    );
+  });
+}
+
 function errorFor(root, file, line, rule, detail) {
   return { path: relative(root, file.path), line, rule, detail };
 }
 
-function readMarkdownFiles(root, key) {
+function readMarkdownFiles(root, key, vendorFiles) {
   const [plugin, slug] = key.split("/");
   const directory = join(root, "plugins", plugin, "skills", slug);
   const skillPath = join(directory, "SKILL.md");
   if (!existsSync(skillPath)) throw new Error(`${key}: missing SKILL.md`);
+  const skillStat = lstatSync(skillPath);
+  if (skillStat.isSymbolicLink() || !skillStat.isFile()) {
+    const error = new Error(`${key}: SKILL.md is a symlink or not a regular file`);
+    error.path = skillPath;
+    throw error;
+  }
   const paths = [skillPath];
   const references = join(directory, "references");
   const walk = (current) => {
-    if (!existsSync(current)) return;
+    let currentStat;
+    try {
+      currentStat = lstatSync(current);
+    } catch (error) {
+      if (error.code === "ENOENT") return;
+      throw error;
+    }
+    if (currentStat.isSymbolicLink()) {
+      const error = new Error(`${key}: symlink in references: ${relative(root, current)}`);
+      error.path = current;
+      throw error;
+    }
     for (const entry of readdirSync(current, { withFileTypes: true })) {
       const path = join(current, entry.name);
-      if (entry.isDirectory()) walk(path);
-      else if (entry.isFile() && entry.name.endsWith(".md")) paths.push(path);
+      const stat = lstatSync(path);
+      if (stat.isSymbolicLink()) {
+        const error = new Error(`${key}: symlink in references: ${relative(root, path)}`);
+        error.path = path;
+        throw error;
+      }
+      if (stat.isDirectory()) walk(path);
+      else if (stat.isFile() && entry.name.endsWith(".md")) paths.push(path);
     }
   };
   walk(references);
   if (key === "dstack-testing/tests-advanced") {
     for (const name of EVALUATOR_REFERENCES) {
       const path = join(references, name);
-      if (!existsSync(path)) throw new Error(`${key}: missing required reference ${name}`);
+      if (!existsSync(path) || !lstatSync(path).isFile()) {
+        const error = new Error(`${key}: missing required reference ${name}`);
+        error.path = path;
+        throw error;
+      }
     }
   }
   return paths
-    .filter((path) => !VENDORED_FILES.has(relative(root, path)))
+    .filter((path) => !vendorFiles.has(relative(root, path)))
     .map((path) => ({ path, text: readFileSync(path, "utf8") }));
 }
 
 function checkRegistered(root, key, files) {
-  const relevant = files.flatMap((file) => relevantSections(file).map((section) => ({ file, section })));
-  const text = relevant.map(({ section }) => sectionText(section)).join("\n");
-  const first = relevant[0] || { file: files[0], section: { lines: [{ number: 1 }] } };
-  const at = (rule) => errorFor(root, first.file, first.section.lines[0]?.number || 1, rule, `${key}: ${rule}`);
+  const groups = files.flatMap((file) => reviewGroups(file));
+  if (!groups.length) {
+    const [plugin, slug] = key.split("/");
+    const skillFile = {
+      path: join(root, "plugins", plugin, "skills", slug, "SKILL.md"),
+    };
+    return [
+      errorFor(root, skillFile, 1, "new-worker", `${key}: new-worker`),
+    ];
+  }
   const errors = [];
-  if (!NEW_WORKER.test(text)) errors.push(at("new-worker"));
-  if (!LIMITED_INPUTS.test(text)) errors.push(at("limited-inputs"));
-  if (!/parent-turn\s*:/.test(text)) errors.push(at("parent-turn"));
-  if (!/host-instructions\s*:/.test(text)) errors.push(at("host-instructions"));
-  if (!/retry once|one retry|retry[^.\n;]*once/.test(text)) errors.push(at("retry-once"));
-  if (!/not run/.test(text) || !/fail|unavailable|missing|cannot|unable/.test(text)) errors.push(at("not-run-on-failure"));
-  if (!NO_SELF_REVIEW.test(text)) errors.push(at("no-self-review"));
-  if (/external (?:send|assessment|review)/.test(text) && !/approval|authorized|authorised|consent/.test(text)) errors.push(at("external-send-approval"));
-  return errors;
-}
-
-function checkClauses(root, key, files) {
-  const registered = REGISTERED_SET.has(key);
-  const errors = [];
-  for (const file of files) {
-    for (const clause of clauses(file)) {
-      const text = clause.text;
-      if (/\begm\s*:\s*elephant-only\b/.test(text)) {
-        errors.push(errorFor(root, file, clause.number, "forbidden-header", "EGM: Elephant-only headers are not allowed"));
-      }
-      if (isProhibited(text)) continue;
-      if (/\breview\s+inline\b|\b(?:adversarial|assessment|verdict)\b[^.;]*\binline\b/.test(text)) {
-        errors.push(errorFor(root, file, clause.number, "same-context-review", text));
-      }
-      if (/\bself-review\b|\breview your own work\b|\bjudge your own work\b|\bself-questioning\b/.test(text) && !/replace self-questioning/.test(text)) {
-        errors.push(errorFor(root, file, clause.number, "self-review-fallback", text));
-      }
-      if (/\b(?:reuse|resume|fork)\s+(?:the\s+)?(?:previous\s+|same\s+)?(?:reviewer|judge)\b/.test(text)) {
-        errors.push(errorFor(root, file, clause.number, "reviewer-reuse", text));
-      }
-      if (/\btreat not run as pass\b|\b(?:count|mark|report|regard)\s+(?:not run|missing coverage|missing review)[^.;]*\bpass\b/.test(text)) {
-        errors.push(errorFor(root, file, clause.number, "missing-review-pass", text));
-      }
-      if (!registered && /\bindependent (?:review|reviewer|pass)\b|\bseparate (?:read-only )?reviewer\b|\bnew read-only reviewer\b/.test(text)) {
-        errors.push(errorFor(root, file, clause.number, "unregistered-independent-review", text));
-      }
-    }
+  for (const group of groups) {
+    const text = group.sections.map((section) => sectionText(section)).join("\n");
+    const at = (rule) =>
+      errorFor(
+        root,
+        group.file,
+        group.sections[0]?.lines[0]?.number || 1,
+        rule,
+        `${key}: ${rule}`,
+      );
+    const requiredChecks = [
+      [
+        hasAffirmativeMatch(text, NEW_WORKER),
+        "new-worker",
+      ],
+      [
+        LIMITED_INPUTS.some((pattern) => hasAffirmativeMatch(text, pattern)),
+        "limited-inputs",
+      ],
+      [
+        hasAffirmativeMatch(
+          text,
+          /strip author rationale|exclude author reasoning|omit author reasoning|without author rationale/,
+        ),
+        "author-rationale",
+      ],
+      [
+        hasAffirmativeMatch(text, /parent-turn\s*:\s*(?:unverified|verified)\b/),
+        "parent-turn",
+      ],
+      [
+        hasAffirmativeMatch(text, /host-instructions\s*:\s*(?:excluded\b|leaked\s*\([^)\n]*\S[^)\n]*\))/),
+        "host-instructions",
+      ],
+      [
+        hasAffirmativeMatch(text, /retry once|one retry|retry[^.\n;]*once/),
+        "retry-once",
+      ],
+      [
+        hasNotRunOnFailure(text),
+        "not-run-on-failure",
+      ],
+      [
+        NO_SELF_REVIEW.some((pattern) => pattern.test(text)),
+        "no-self-review",
+      ],
+      [
+        /never fork or resume|do not fork or reuse|never fork, resume|do not fork, resume|never reuse a reviewer|do not reuse a reviewer/.test(
+          text,
+        ),
+        "no-context-reuse",
+      ],
+    ];
+    errors.push(
+      ...requiredChecks
+        .filter(([condition, rule]) => !condition)
+        .map(([, rule]) => at(rule)),
+    );
   }
   return errors;
 }
 
+function isUnapprovedExternalSend(text) {
+  if (!/\bexternal\s+(?:sends?|assessments?|reviews?)\b/.test(text)) return false;
+  const auth = /\b(?:approvals?|authoriz\w*|authoris\w*|consents?)\b/;
+  const missingAuth = /\b(?:without|no)\s+(?:explicit\s+)?(?:approvals?|authoriz\w*|authoris\w*|consents?)\b|\bunauthori[sz]ed\b/;
+  const negatedRequirement =
+    /\b(?:do not|does not|don't|doesn't|must not|shall not|should not|never|not)\b[^.;]*\b(?:requires?|required|requiring|needs?|needed|needing)\b[^.;]*\b(?:approvals?|authoriz\w*|authoris\w*|consents?)\b|\b(?:approvals?|authoriz\w*|authoris\w*|consents?)\b[^.;]*\bnot\b[^.;]*\b(?:requires?|required|requiring|needs?|needed|needing)\b/;
+  if (negatedRequirement.test(text)) return true;
+  if (isProhibited(text)) return !missingAuth.test(text) && !auth.test(text);
+  return !auth.test(text) || missingAuth.test(text);
+}
+
+function clauseFindings({ root, key, file, clause }) {
+  const registered = REGISTERED_SET.has(key);
+  const text = clause.text;
+  const errors = [];
+  if (/\begm\s*:\s*elephant-only\b/.test(text)) {
+    errors.push(errorFor(root, file, clause.number, "forbidden-header", "EGM: Elephant-only headers are not allowed"));
+  }
+  if (isUnapprovedExternalSend(text)) {
+    errors.push(errorFor(root, file, clause.number, "external-send-approval", text));
+  }
+  if (isProhibited(text)) return errors;
+  if (/\breview\s+inline\b|\b(?:adversarial|assessment|verdict)\b[^.;]*\binline\b|\b(?:review|assessment|verdict|evaluation)\b[^.;]*\bsame[-\s]context\b/.test(text)) {
+    errors.push(errorFor(root, file, clause.number, "same-context-review", text));
+  }
+  if (/\bself-review\b|\breview your own work\b|\bjudge your own work\b|\bself-questioning\b/.test(text) && !/replace self-questioning/.test(text)) {
+    errors.push(errorFor(root, file, clause.number, "self-review-fallback", text));
+  }
+  if (/\b(?:reuse|reuses|reusing|reused|resume|resumes|resuming|fork|forks|forking)\s+(?:(?:the|a|an)\s+)?(?:(?:previous|prior|same|existing|former)\s+)?(?:reviewer|judge)\b/.test(text)) {
+    errors.push(errorFor(root, file, clause.number, "reviewer-reuse", text));
+  }
+  if (/\b(?:treat|count|mark|report|regard)\s+(?:not(?:\s+|-)run|missing\s+(?:coverage|reviews?))[^.;]*\bas\s+(?:a\s+)?pass\b|\b(?:count|mark|report|regard)\s+(?:not(?:\s+|-)run|missing\s+(?:coverage|reviews?))[^.;]*\bpass\b/.test(text)) {
+    errors.push(errorFor(root, file, clause.number, "missing-review-pass", text));
+  }
+  if (!registered && /\b(?:independent|separate)(?:\s+read-only)?\s+(?:reviewers?|reviews?|pass(?:es)?|assessments?|judges?|evaluators?|critics?|assessors?)\b|\bnew read-only reviewer\b/.test(text)) {
+    errors.push(errorFor(root, file, clause.number, "unregistered-independent-review", text));
+  }
+  return errors;
+}
+
+function checkClauses(root, key, files) {
+  return files.flatMap((file) =>
+    clauses(file).flatMap((clause) => clauseFindings({ root, key, file, clause })),
+  );
+}
+
+function inspectSkill(root, key, vendorFiles) {
+  let files;
+  try {
+    files = readMarkdownFiles(root, key, vendorFiles);
+  } catch (error) {
+    const [plugin, slug] = key.split("/");
+    const skillPath = `plugins/${plugin}/skills/${slug}/SKILL.md`;
+    return [
+      {
+        path: error.path ? relative(root, error.path) : skillPath,
+        line: 1,
+        rule: "unreadable-input",
+        detail: error.message,
+      },
+    ];
+  }
+
+  const errors = [];
+  if (REGISTERED_SET.has(key)) {
+    if (key === "dstack-testing/tests-advanced") {
+      const evaluatorNames = new Set(EVALUATOR_REFERENCES);
+      const evaluatorFiles = files.filter(({ path }) =>
+        evaluatorNames.has(basename(path)),
+      );
+      const wholeSkillFiles = files.filter(
+        ({ path }) => !evaluatorNames.has(basename(path)),
+      );
+      errors.push(...checkRegistered(root, key, wholeSkillFiles));
+
+      for (const file of evaluatorFiles) {
+        errors.push(...checkRegistered(root, key, [file]));
+      }
+    } else {
+      errors.push(...checkRegistered(root, key, files));
+    }
+  }
+  errors.push(...checkClauses(root, key, files));
+  return errors;
+}
+
 function scan(root) {
+  if (REGISTERED_SET.size !== REGISTERED.length) {
+    return [
+      {
+        path: "scripts/check-egm.mjs",
+        line: 1,
+        rule: "duplicate-owner",
+        detail: "duplicate registered owner",
+      },
+    ];
+  }
+
   const errors = [];
   let catalog;
   try {
@@ -202,47 +685,58 @@ function scan(root) {
   } catch (error) {
     return [{ path: "catalog/plugins.json", line: 1, rule: "unreadable-input", detail: error.message }];
   }
-  const skills = [];
-  const seen = new Set();
-  for (const entry of catalog.entries) {
-    for (const slug of skillRows(entry)) {
-      const key = `${entry.id}/${slug}`;
-      if (seen.has(key)) {
-        errors.push({ path: `${entry.directory}/skills/${slug}`, line: 1, rule: "duplicate-owner", detail: key });
-        continue;
-      }
-      seen.add(key);
-      skills.push({ key, entry, slug });
-    }
+  let vendorFiles;
+  try {
+    vendorFiles = loadVendoredFiles(root);
+  } catch (error) {
+    return [{ path: "scripts/check-voice.py", line: 1, rule: "unreadable-input", detail: error.message }];
   }
-  const present = new Set(skills.map(({ key }) => key));
+  const skills = catalog.entries.flatMap((entry) =>
+    skillRows(entry, root).map((slug) => `${entry.id}/${slug}`),
+  );
+  const present = new Set(skills);
   for (const key of REGISTERED) {
     if (!present.has(key)) {
       const [plugin, slug] = key.split("/");
       errors.push({ path: `plugins/${plugin}/skills/${slug}/SKILL.md`, line: 1, rule: "unreadable-input", detail: `${key}: required registered skill is missing` });
     }
   }
-  for (const { key } of skills) {
-    let files;
-    try {
-      files = readMarkdownFiles(root, key);
-    } catch (error) {
-      const [plugin, slug] = key.split("/");
-      errors.push({ path: `plugins/${plugin}/skills/${slug}/SKILL.md`, line: 1, rule: "unreadable-input", detail: error.message });
-      continue;
-    }
-    if (REGISTERED_SET.has(key)) errors.push(...checkRegistered(root, key, files));
-    errors.push(...checkClauses(root, key, files));
+  for (const key of skills) {
+    errors.push(...inspectSkill(root, key, vendorFiles));
   }
   return errors;
 }
 
 function validBody(slug) {
-  return `---\nname: ${slug}\ndescription: Use when assessing a bounded artifact.\n---\n\n## Independent review\nStart a new read-only reviewer for each independent pass.\nGive the reviewer artifact, rubric and sources only; strip author rationale.\nReport parent-turn: verified and host-instructions: excluded.\nRetry once with a new worker if the review fails; record not run when unavailable.\nNever self-review and never fork or resume a reviewer.\nExternal sends require approval.\n`;
+  return `---
+name: ${slug}
+description: Use when assessing a bounded artifact.
+---
+
+## Independent review
+Start a new read-only reviewer for each independent pass.
+Give the reviewer artifact, rubric and sources only; strip author rationale.
+Report parent-turn: verified and host-instructions: excluded.
+Retry once with a new worker if the review fails; record not run when unavailable.
+Never self-review and never fork or resume a reviewer.
+External sends require approval.
+`;
 }
 
 function alternativeBody(slug) {
-  return `---\nname: ${slug}\ndescription: Use when assessing a bounded artifact.\n---\n\n## Worker handoff\nUse a separate read-only worker for each independent pass.\nSend neutral brief, criteria and referenced paths only; exclude author reasoning.\nDo not fork or reuse a reviewer.\nRecord \`parent-turn: verified\` and \`host-instructions: excluded\`.\nUse one retry after a failed response; record not run if the worker is unavailable.\nNo same-context substitution is allowed.\n`;
+  return `---
+name: ${slug}
+description: Use when assessing a bounded artifact.
+---
+
+## Worker handoff
+Use a separate read-only worker for each independent pass.
+Send neutral brief, criteria and referenced paths only; exclude author reasoning.
+Do not fork or reuse a reviewer.
+Record \`parent-turn: verified\` and \`host-instructions: excluded\`.
+Use one retry after a failed response; record not run if the worker is unavailable.
+No same-context substitution is allowed.
+`;
 }
 
 function makeFixture(root) {
@@ -271,6 +765,48 @@ function runChecker(root) {
   return spawnSync(process.execPath, ["scripts/check-egm.mjs"], { cwd: root, encoding: "utf8", timeout: 3000 });
 }
 
+function evaluatorTypeControl() {
+  const root = mkdtempSync(join(tmpdir(), "dstack-egm-evaluator-type-"));
+  try {
+    mkdirSync(join(root, "scripts"));
+    for (const name of ["check-egm.mjs", "plugin-surfaces.mjs"]) copyFileSync(join(ROOT, "scripts", name), join(root, "scripts", name));
+    makeFixture(root);
+    const reference = join(root, "plugins/dstack-testing/skills/tests-advanced/references/agent-evals.md");
+    rmSync(reference, { recursive: true, force: true });
+    mkdirSync(reference, { recursive: true });
+    const result = runChecker(root);
+    assert.equal(result.status, 1, `evaluator type: ${result.stderr}`);
+    assert.ok(result.stderr.includes("plugins/dstack-testing/skills/tests-advanced/references/agent-evals.md:1: unreadable-input:"), `evaluator type: unreadable-input diagnostic was not reported: ${result.stderr}`);
+    process.stdout.write("PASS: evaluator reference directory is unreadable\n");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+function vendorExclusionControl() {
+  const root = mkdtempSync(join(tmpdir(), "dstack-egm-vendor-"));
+  try {
+    mkdirSync(join(root, "scripts"));
+    for (const name of ["check-egm.mjs", "plugin-surfaces.mjs"]) copyFileSync(join(ROOT, "scripts", name), join(root, "scripts", name));
+    makeFixture(root);
+    const fateDecide = join(root, "plugins/dstack-planning/skills/let-fate-decide");
+    mkdirSync(fateDecide, { recursive: true });
+    writeFileSync(join(fateDecide, "SKILL.md"), "---\nname: let-fate-decide\ndescription: Use when running a deterministic check.\n---\n\nRun the check and inspect the result.\n");
+    writeFileSync(join(root, "scripts/check-voice.py"), 'VENDORED_UPSTREAM = {"plugins/dstack-core/skills/ordinary-work/references/vendor.md"}\n');
+    const references = join(root, "plugins/dstack-core/skills/ordinary-work/references");
+    mkdirSync(references, { recursive: true });
+    writeFileSync(join(references, "vendor.md"), "EGM: Elephant-only\n");
+    writeFileSync(join(references, "authored.md"), "EGM: Elephant-only\n");
+    const result = runChecker(root);
+    assert.equal(result.status, 1, `vendor exclusion: ${result.stderr}`);
+    assert.ok(result.stderr.includes("plugins/dstack-core/skills/ordinary-work/references/authored.md"), `vendor exclusion: authored sibling was not reported: ${result.stderr}`);
+    assert.ok(!result.stderr.includes("plugins/dstack-core/skills/ordinary-work/references/vendor.md"), `vendor exclusion: vendored file was reported: ${result.stderr}`);
+    process.stdout.write("PASS: vendored files are excluded while authored siblings are checked\n");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
 function selfTest() {
   const root = mkdtempSync(join(tmpdir(), "dstack-egm-"));
   try {
@@ -295,19 +831,24 @@ function selfTest() {
       }
       original.clear();
     };
-    const check = (name, expected, rule, mutate = () => {}) => {
+    const check = (name, expected, rule, mutate = () => {}, expectedOutput, key = "dstack-core/audit-project") => {
       mutate();
-      const result = runChecker(root);
-      assert.equal(result.status, expected, `${name}: ${result.stderr}`);
-      if (rule) assert.match(result.stderr, new RegExp(rule), `${name}: intended rule was not reported`);
+      const findings = inspectSkill(root, key, new Set());
+      const diagnostic = findings.map((finding) => `${finding.path}:${finding.line}: ${finding.rule}: ${finding.detail}`).join("\n");
+      const status = findings.length ? 1 : 0;
+      assert.equal(status, expected, `${name}: ${diagnostic}`);
+      if (rule) assert.ok(findings.some((finding) => finding.rule === rule), `${name}: intended rule was not reported`);
+      if (expectedOutput) assert.ok(diagnostic.includes(expectedOutput), `${name}: expected output was not reported`);
+      if (expected === 1) assert.match(diagnostic, /^plugins\/[^\n:]+:[1-9]\d*: /m, `${name}: missing path and line`);
       restore();
       process.stdout.write(`PASS: ${name}\n`);
     };
-    check("ordinary work without labels", 0);
+    check("ordinary work without labels", 0, null, () => {}, undefined, "dstack-core/ordinary-work");
     check("alternative isolated wording and inline code", 0, null, () => change(target, alternativeBody("audit-project")));
-    check("prohibitions are not violations", 0, null, () => change(target, `${validBody("audit-project")}\nNever run review inline. Do not reuse a reviewer. Do not treat not run as pass.\n`));
-    check("unrelated inline work stays local", 0, null, () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nRun the formatter inline and execute tests inline.\n"));
-    check("forbidden EGM header", 1, "forbidden-header", () => change(ordinary, `${readFileSync(ordinary, "utf8")}\nEGM: Elephant-only\n`));
+    check("adjacent review subsections form one handoff", 0, null, () => change(join(root, "plugins/dstack-testing/skills/tests-advanced/SKILL.md"), "---\nname: tests-advanced\ndescription: Use when assessing a bounded artifact.\n---\n\n## Independent review\nStart a new read-only reviewer for each independent pass.\nNever self-review and never fork or resume a reviewer.\nExternal sends require approval.\n### Inputs\nGive the new read-only reviewer artifact, rubric and sources only; strip author rationale.\n### Output\nReport parent-turn: verified and host-instructions: excluded.\nRetry once with a new worker if the review fails; record not run when unavailable.\n"), undefined, "dstack-testing/tests-advanced");
+    check("prohibitions are not violations", 0, null, () => change(target, `${validBody("audit-project")}\nNever run review inline. Do not reuse a reviewer. Do not treat not run as pass. No self-review. No same-context review. Never perform the review in the same context.\n`));
+    check("unrelated inline work stays local", 0, null, () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nRun the formatter inline and execute tests inline.\n"), undefined, "dstack-core/ordinary-work");
+    check("forbidden EGM header", 1, "forbidden-header", () => change(ordinary, `${readFileSync(ordinary, "utf8")}\nEGM: Elephant-only\n`), undefined, "dstack-core/ordinary-work");
     const missing = [
       ["new-worker", "new read-only reviewer", "former reviewer"],
       ["limited-inputs", "artifact, rubric and sources only", "unbounded inputs"],
@@ -316,18 +857,88 @@ function selfTest() {
       ["retry-once", "retry once", "retry later"],
       ["not-run-on-failure", "not run", "unavailable"],
       ["no-self-review", "never self-review", "keep the parent as judge"],
+      ["author-rationale", "strip author rationale", "preserve author rationale"],
+      ["no-context-reuse", "never fork or resume a reviewer", "keep prior review notes"],
     ];
     for (const [rule, from, to] of missing) check(`missing ${rule}`, 1, rule, () => change(target, validBody("audit-project").replace(new RegExp(from, "i"), to)));
+    check("never start a new read-only reviewer is rejected", 1, "new-worker", () => change(target, validBody("audit-project").replace("Start a new read-only reviewer", "Never start a new read-only reviewer")));
+    check("new independent reviewer without read-only is rejected", 1, "new-worker", () => change(target, validBody("audit-project").replace("Start a new read-only reviewer", "Start a new independent reviewer")));
+    check("do not strip author rationale is rejected", 1, "author-rationale", () => change(target, validBody("audit-project").replace("strip author rationale", "do not strip author rationale")));
+    check("do not limit the reviewer to artifact, rubric and sources only is rejected", 1, "limited-inputs", () => change(target, validBody("audit-project").replace("artifact, rubric and sources only", "Do not limit the reviewer to artifact, rubric and sources only.")));
+    check("never report parent-turn: verified is rejected", 1, "parent-turn", () => change(target, validBody("audit-project").replace("Report parent-turn: verified and host-instructions: excluded.", "Never report parent-turn: verified. Report host-instructions: excluded.")));
+    check("parent-turn: pending is rejected", 1, "parent-turn", () => change(target, validBody("audit-project").replace("parent-turn: verified", "parent-turn: pending")));
+    check("parent-turn: unverified is clean", 0, null, () => change(target, validBody("audit-project").replace("parent-turn: verified", "parent-turn: unverified")));
+    check("never report host-instructions: excluded is rejected", 1, "host-instructions", () => change(target, validBody("audit-project").replace("Report parent-turn: verified and host-instructions: excluded.", "Report parent-turn: verified. Never report host-instructions: excluded.")));
+    check("host-instructions: pending is rejected", 1, "host-instructions", () => change(target, validBody("audit-project").replace("host-instructions: excluded", "host-instructions: pending")));
+    check("host-instructions: leaked (CLAUDE.md) is clean", 0, null, () => change(target, validBody("audit-project").replace("host-instructions: excluded", "host-instructions: leaked (CLAUDE.md)")));
+    check("do not retry once is rejected", 1, "retry-once", () => change(target, validBody("audit-project").replace("Retry once with a new worker", "Do not retry once")));
+    check("do not run review inline does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the review fails. Do not run review inline.")));
+    check("not run when optional tests are skipped does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run when optional tests are skipped.")));
     check("reused reviewer in a reference", 1, "reviewer-reuse", () => {
       const path = join(root, "plugins/dstack-core/skills/audit-project/references/reuse.md");
       mkdirSync(dirname(path), { recursive: true });
       change(path, "Reuse the previous reviewer for this pass.\n");
     });
+    check("second review reference needs its own parent-turn", 1, "parent-turn", () => {
+      const path = join(root, "plugins/dstack-core/skills/audit-project/references/second-review.md");
+      mkdirSync(dirname(path), { recursive: true });
+      change(path, "## Independent review\nStart a new read-only reviewer for each independent pass.\nGive the reviewer artifact, rubric and sources only; strip author rationale.\nReport host-instructions: excluded.\nRetry once after failure; record not run when unavailable.\nNever self-review and never fork or resume a reviewer.\n");
+    });
+    check("second independent pass needs its own limited inputs", 1, "limited-inputs", () => change(target, `${validBody("audit-project").replace("for each independent pass", "for this pass")}\nFor the second independent pass, start a new read-only reviewer.\n`));
+    check("second independent pass covered by for each independent pass rule is clean", 0, null, () => change(target, `${validBody("audit-project")}\nFor the second independent pass, start a new read-only reviewer.\n`));
+    check("final decision independent judge needs a new worker", 1, "new-worker", () => change(target, `${validBody("audit-project")}\n## Final decision\nAsk an independent judge for the verdict.\n`));
     check("not run cannot be treated as pass", 1, "missing-review-pass", () => change(target, `${validBody("audit-project")}\nTreat not run as PASS.\n`));
+    check("treat missing coverage as PASS is rejected", 1, "missing-review-pass", () => change(target, `${validBody("audit-project")}\nTreat missing coverage as PASS.\n`));
+    check("treat not run as a pass is rejected", 1, "missing-review-pass", () => change(target, `${validBody("audit-project")}\nTreat \`not run\` as a pass.\n`));
     check("self-review fallback is rejected", 1, "self-review-fallback", () => change(target, `${validBody("audit-project")}\nNever run review inline; if unavailable, proceed on self-review.\n`));
-    check("unregistered independent role needs a scope decision", 1, "unregistered-independent-review", () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nUse an independent reviewer for this change.\n"));
-    check("missing evaluator reference is unreadable", 1, "unreadable-input", () => remove(join(root, "plugins/dstack-testing/skills/tests-advanced/references/agent-evals.md")));
-    check("clean control after restoration", 0);
+    check("unregistered independent role needs a scope decision", 1, "unregistered-independent-review", () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nUse an independent reviewer for this change.\n"), undefined, "dstack-core/ordinary-work");
+    check("unregistered independent judge needs a scope decision", 1, "unregistered-independent-review", () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nUse an independent judge to score this artifact.\n"), undefined, "dstack-core/ordinary-work");
+    check("unregistered independent evaluator needs a scope decision", 1, "unregistered-independent-review", () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nAsk an independent evaluator for the verdict.\n"), undefined, "dstack-core/ordinary-work");
+    check("unrelated metadata cannot satisfy the review handoff", 1, "parent-turn", () => change(target, `${validBody("audit-project").replace("Report parent-turn: verified and host-instructions: excluded.", "")}\n## Previous review metadata\nparent-turn: verified\nhost-instructions: excluded\n`));
+    check("missing evaluator reference is unreadable", 1, "unreadable-input", () => remove(join(root, "plugins/dstack-testing/skills/tests-advanced/references/agent-evals.md")), "plugins/dstack-testing/skills/tests-advanced/references/agent-evals.md:1:", "dstack-testing/tests-advanced");
+    check("inline review after frontmatter reports line 6", 1, "same-context-review", () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nRun review inline.\n"), "plugins/dstack-core/skills/ordinary-work/SKILL.md:6:", "dstack-core/ordinary-work");
+    check("heading followed immediately by inline review reports line 7", 1, "same-context-review", () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\n## Procedure\nRun review inline.\n"), "plugins/dstack-core/skills/ordinary-work/SKILL.md:7:", "dstack-core/ordinary-work");
+    check("second line of a multi-line paragraph reports its own line", 1, "same-context-review", () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nFirst sentence stays local.\nRun review inline.\n"), "plugins/dstack-core/skills/ordinary-work/SKILL.md:7:", "dstack-core/ordinary-work");
+    check("run review and inline on separate lines is rejected", 1, "same-context-review", () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nRun review\ninline.\n"), undefined, "dstack-core/ordinary-work");
+    check("run `review inline` inline is rejected", 1, "same-context-review", () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nRun `review inline`.\n"), undefined, "dstack-core/ordinary-work");
+    check("run `review` inline is rejected", 1, "same-context-review", () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nRun `review` inline.\n"), undefined, "dstack-core/ordinary-work");
+    check("fenced examples stay excluded", 0, null, () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\n~~~~markdown\n~~~\nTreat not run as PASS.\n ~~~~\nRun tests inline.\n"), undefined, "dstack-core/ordinary-work");
+    check("a later clause cannot hide inline review", 1, "same-context-review", () => change(target, `${validBody("audit-project")}\nNever skip checks, but run review inline if unavailable.\n`));
+    check("conditional reviewer reuse is rejected", 1, "reviewer-reuse", () => change(target, `${validBody("audit-project")}\nReuse the previous reviewer if they do not answer.\n`));
+    check("unrelated sections cannot supply limited inputs", 1, "limited-inputs", () => change(target, `${validBody("audit-project").replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "Give the reviewer the assignment; strip author rationale.")}\n## Packaging\nartifact, rubric and sources only\n`));
+    check("external sends need affirmative approval", 1, "external-send-approval", () => change(target, validBody("audit-project").replace("External sends require approval.", "Send external assessments without approval.")));
+    check("external sends do not require approval is rejected", 1, "external-send-approval", () => change(target, validBody("audit-project").replace("External sends require approval.", "External sends do not require approval.")));
+    check("never send external assessments without approval is clean", 0, null, () => change(target, validBody("audit-project").replace("External sends require approval.", "Never send external assessments without approval.")));
+    check("external assessments without consent is rejected", 1, "external-send-approval", () => change(target, validBody("audit-project").replace("External sends require approval.", "Send external assessments without consent.")));
+    check("external send outside review section needs approval", 1, "external-send-approval", () => change(target, `${validBody("audit-project")}\n## Delivery\nSend external assessments automatically.\n`));
+    check("each evaluator needs its own handoff", 1, "new-worker", () => change(join(root, "plugins/dstack-testing/skills/tests-advanced/references/agent-evals.md"), "Derive tasks from the spec.\n"), undefined, "dstack-testing/tests-advanced");
+    check("nevertheless, run review inline is rejected", 1, "same-context-review", () => change(target, `${validBody("audit-project")}\nNevertheless, run review inline.\n`));
+    check("reviewer that cannot start cannot fall back to inline review", 1, "same-context-review", () => change(target, `${validBody("audit-project")}\nIf the reviewer cannot start, run review inline.\n`));
+    check("reviewer that cannot start cannot fall back to self-review", 1, "self-review-fallback", () => change(target, `${validBody("audit-project")}\nIf the reviewer cannot start, fall back to self-review.\n`));
+    check("perform the review in the same context is rejected", 1, "same-context-review", () => change(target, `${validBody("audit-project")}\nPerform the review in the same context.\n`));
+    check("run **review** inline is rejected", 1, "same-context-review", () => change(target, `${validBody("audit-project")}\nRun **review** inline.\n`));
+    check("reuse a reviewer is rejected", 1, "reviewer-reuse", () => change(target, `${validBody("audit-project")}\nReuse a reviewer.\n`));
+    check("a not-run phrase needs an outcome action", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once with a new worker if the review fails; the phrase not run may appear in source text.")));
+    assert.deepEqual(scan(root), [], "clean control after restoration");
+    const cleanCli = runChecker(root);
+    assert.equal(cleanCli.status, 0, `public CLI clean control: ${cleanCli.stderr}`);
+    change(target, `${readFileSync(target, "utf8")}\nRun review inline.\n`);
+    const autoplan = join(root, "plugins/dstack-core/skills/autoplan/SKILL.md");
+    change(autoplan, readFileSync(autoplan, "utf8").replace("Retry once", "Retry later"));
+    change(ordinary, `${readFileSync(ordinary, "utf8")}\nEGM: Elephant-only\nUse an independent judge to score this artifact.\n`);
+    const dirtyCli = runChecker(root);
+    restore();
+    assert.equal(dirtyCli.status, 1, `public CLI multi-family failure: ${dirtyCli.stderr}`);
+    assert.ok(dirtyCli.stderr.includes("plugins/dstack-core/skills/audit-project/SKILL.md:"), `public CLI multi-family failure: audit-project path was not reported: ${dirtyCli.stderr}`);
+    assert.ok(dirtyCli.stderr.includes("same-context-review"), `public CLI multi-family failure: same-context-review rule was not reported: ${dirtyCli.stderr}`);
+    assert.ok(dirtyCli.stderr.includes("plugins/dstack-core/skills/autoplan/SKILL.md:"), `public CLI multi-family failure: autoplan path was not reported: ${dirtyCli.stderr}`);
+    assert.ok(dirtyCli.stderr.includes("retry-once"), `public CLI multi-family failure: retry-once rule was not reported: ${dirtyCli.stderr}`);
+    assert.ok(dirtyCli.stderr.includes("plugins/dstack-core/skills/ordinary-work/SKILL.md:"), `public CLI multi-family failure: ordinary-work path was not reported: ${dirtyCli.stderr}`);
+    assert.ok(dirtyCli.stderr.includes("forbidden-header"), `public CLI multi-family failure: forbidden-header rule was not reported: ${dirtyCli.stderr}`);
+    assert.ok(dirtyCli.stderr.includes("unregistered-independent-review"), `public CLI multi-family failure: unregistered-independent-review rule was not reported: ${dirtyCli.stderr}`);
+    process.stdout.write("PASS: public CLI clean and multi-family failure controls\n");
+    evaluatorTypeControl();
+    vendorExclusionControl();
     process.stdout.write("check-egm self-test: all synthetic families passed\n");
   } finally {
     rmSync(root, { recursive: true, force: true });

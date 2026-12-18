@@ -1,3 +1,5 @@
 interface:
   display_name: "Autopilot"
   short_description: "Use when a human has a delivery plan, or an approved one from autoplan or brainstorm, and wants the full chain run under phase gates, including a reply of approved, approve all, run it, or go on right after a plan was presented, mode:idea to review an idea from four perspectives and execute under the same gates, or mode:stack to run ordered contract layers or stacked changes bottom-up and stop at verified handoff without merging."
+policy:
+  allow_implicit_invocation: true

@@ -1,3 +1,5 @@
 interface:
   display_name: "Orchestration Patterns"
   short_description: "Use when work decomposes across subagents or role panels and needs coupling-based orchestration."
+policy:
+  allow_implicit_invocation: true

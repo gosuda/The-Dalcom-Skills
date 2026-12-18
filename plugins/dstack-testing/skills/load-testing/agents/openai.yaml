@@ -1,3 +1,5 @@
 interface:
   display_name: "Load Testing"
   short_description: "Use when a service must show how it behaves under load: its latency percentiles and error rate at a target arrival rate, the rate where it stops meeting its bar, or its behavior under a spike or a long soak, measured open-loop on a local or disposable target."
+policy:
+  allow_implicit_invocation: true

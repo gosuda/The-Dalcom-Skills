@@ -1,3 +1,5 @@
 interface:
   display_name: "Autodecide"
   short_description: "Use when the user wants every fork decided and applied without being asked, under directives they name: skills such as breaking-driven, minimalism-driven, or offensive-driven, or a goal, an agenda, or rules in their own words."
+policy:
+  allow_implicit_invocation: true

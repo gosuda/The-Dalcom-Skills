@@ -1,3 +1,5 @@
 interface:
   display_name: "Fix"
   short_description: "Use when asked to fix a local bug, make a failing verifier pass, or implement an already-adjudicated local repair, including a pasted FIX: block, traceback, or compiler error with a known local cause."
+policy:
+  allow_implicit_invocation: true

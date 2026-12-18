@@ -1,13 +1,10 @@
 #!/usr/bin/env node
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { ROOT, loadCatalog, skillRows, parseScalar, parseFrontmatter, firstSentence } from "./plugin-surfaces.mjs";
-
-const skillDirs = new Map(
-  loadCatalog().entries.flatMap((entry) =>
-    skillRows(entry).map((slug) => [slug, `${entry.directory}/skills/${slug}`]),
-  ),
-);
+import { ROOT, loadCatalog, skillRows, parseFrontmatter, firstSentence } from "./plugin-surfaces.mjs";
 
 const NAME_LITERALS = {
   "agents-md": "AGENTS.md",
@@ -89,11 +86,59 @@ function renderManifest(slug) {
   const yaml =
     `interface:\n` +
     `  display_name: ${JSON.stringify(display_name)}\n` +
-    `  short_description: ${JSON.stringify(short_description)}\n`;
+    `  short_description: ${JSON.stringify(short_description)}\n` +
+    `policy:\n` +
+    `  allow_implicit_invocation: ${fm["disable-model-invocation"] !== "true"}\n`;
   return { slug, dir, display_name, short_description, yaml };
 }
 
+function selfTest() {
+  const root = mkdtempSync(join(tmpdir(), "dstack-manifests-"));
+  try {
+    const script = "scripts/render-skill-manifests.mjs";
+    mkdirSync(join(root, "scripts"));
+    for (const file of [script, "scripts/plugin-surfaces.mjs"])
+      copyFileSync(join(ROOT, file), join(root, file));
+    const directory = "plugins/dstack-fixture";
+    mkdirSync(join(root, "catalog"));
+    writeFileSync(join(root, "catalog/plugins.json"), JSON.stringify({
+      schema: "odin-plugin-catalog/v1",
+      entries: [{ index: 1, id: "dstack-fixture", directory }],
+    }));
+    const cases = [
+      ["human-choice", "disable-model-invocation: true\n", "false"],
+      ["model-choice", "disable-model-invocation: false\n", "true"],
+      ["default-choice", "", "true"],
+    ];
+    const paths = cases.map(([slug, setting]) => {
+      const dir = join(root, directory, "skills", slug);
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, "SKILL.md"), `---\nname: ${slug}\ndescription: Use this fixture to check invocation policy.\n${setting}---\n`);
+      return join(dir, "agents", "openai.yaml");
+    });
+    const run = spawnSync(process.execPath, [script, "--only", cases.map(([slug]) => slug).join(",")], {
+      cwd: root, encoding: "utf8", timeout: 3000,
+    });
+    if (run.error) throw run.error;
+    assert.equal(run.status, 0, run.stderr);
+    for (const [i, [slug, , expected]] of cases.entries()) {
+      const manifest = readFileSync(paths[i], "utf8");
+      const fields = [...manifest.matchAll(/^policy:\n(?:  [^\n]+\n)*?  allow_implicit_invocation: (true|false)$/gm)];
+      assert.deepEqual(fields.map((field) => field[1]), [expected], `${slug}: wrong or missing invocation policy`);
+    }
+    process.stdout.write("Manifest policy: explicit disable, explicit enable, and default verified.\n");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
 const args = process.argv.slice(2);
+if (args.includes("--self-test")) { selfTest(); process.exit(0); }
+const skillDirs = new Map(
+  loadCatalog().entries.flatMap((entry) =>
+    skillRows(entry).map((slug) => [slug, `${entry.directory}/skills/${slug}`]),
+  ),
+);
 const check = args.includes("--check");
 const onlyIdx = args.indexOf("--only");
 let targets = null;

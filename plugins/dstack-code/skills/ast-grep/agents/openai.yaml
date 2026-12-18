@@ -1,3 +1,5 @@
 interface:
   display_name: "Ast Grep"
   short_description: "Use when asked to run AST-based structural search, lint, or rewrite of code when regex is too fragile."
+policy:
+  allow_implicit_invocation: true

@@ -1,3 +1,5 @@
 interface:
   display_name: "Formal Verification Skill"
   short_description: "Use when code needs a reusable project local skill that states one property over a stated scope and checks it with a model checker, prover, or code verifier plus a rerun record."
+policy:
+  allow_implicit_invocation: true

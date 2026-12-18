@@ -1,3 +1,5 @@
 interface:
   display_name: "Copywriting"
   short_description: "Use when asked to write or fix product/marketing copy, landing pages, UI strings, brand voice, AI tells, an end-of-article CTA, or a hook/lede."
+policy:
+  allow_implicit_invocation: true

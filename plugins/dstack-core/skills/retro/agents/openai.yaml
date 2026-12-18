@@ -1,3 +1,5 @@
 interface:
   display_name: "Retro"
   short_description: "Use when finished work needs an evidence-backed look-back (a session, period, milestone, or cycle), when session history or skill invocations should be mined for friction, repeated workflows, preferences, or skill gaps, when a task needs proof that a skill does or does not cover it, or when skills, instructions, or setup should be improved from that evidence."
+policy:
+  allow_implicit_invocation: true

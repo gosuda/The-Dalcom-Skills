@@ -1,3 +1,5 @@
 interface:
   display_name: "Exploratory Testing"
   short_description: "Use when a feature or build needs an unscripted search for defects under a charter: explore a target with chosen techniques to discover a named kind of problem, in one bounded session with notes and reproduced findings."
+policy:
+  allow_implicit_invocation: true

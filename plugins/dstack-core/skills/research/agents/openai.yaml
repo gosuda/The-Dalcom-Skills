@@ -1,3 +1,5 @@
 interface:
   display_name: "Research"
   short_description: "Use when researching a named library, framework, SDK, API, or service, or finding a migration guide."
+policy:
+  allow_implicit_invocation: true

@@ -376,7 +376,7 @@ export function parseFrontmatter(text) {
   if (end === -1) return null;
   const out = {};
   for (const line of text.slice(4, end).split("\n")) {
-    const m = /^([a-zA-Z_]+):(.*)$/.exec(line);
+    const m = /^([a-zA-Z0-9_-]+):(.*)$/.exec(line);
     if (m) out[m[1]] = parseScalar(m[2]);
   }
   return out;

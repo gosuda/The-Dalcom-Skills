@@ -1,3 +1,5 @@
 interface:
   display_name: "Security Model"
   short_description: "Use when creating, reviewing, resolving, or staleness-checking repository SECURITY_MODEL.md files for security review scope, trust boundaries, invariants, and exclusions."
+policy:
+  allow_implicit_invocation: true

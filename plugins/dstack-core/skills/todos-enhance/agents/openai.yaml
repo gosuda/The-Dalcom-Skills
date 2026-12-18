@@ -1,3 +1,5 @@
 interface:
   display_name: "Todos Enhance"
   short_description: "Use when tasks are too vague, read as headings, or the user asks to sophisticate the todos."
+policy:
+  allow_implicit_invocation: true

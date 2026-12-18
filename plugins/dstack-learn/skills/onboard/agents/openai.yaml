@@ -1,3 +1,5 @@
 interface:
   display_name: "Onboard"
   short_description: "Use when the user asks for onboarding, orientation, a repository tour, or where to start."
+policy:
+  allow_implicit_invocation: true

@@ -1,3 +1,5 @@
 interface:
   display_name: "Commit"
   short_description: "Use when asked to commit working-tree changes as typed atomic local commits."
+policy:
+  allow_implicit_invocation: true

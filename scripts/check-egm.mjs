@@ -639,7 +639,8 @@ function hasNotRunOnFailure(text) {
     for (const part of parts) {
       for (const index of affirmativeMatchIndexes(part, NOT_RUN_OUTCOME)) {
         const outcome = part.slice(index).match(NOT_RUN_OUTCOME)[0];
-        const subject = outcome.split(/\b(?:of|in|on|for|from|during|within|by|under|with|as|after|before)\b/)
+        const assignment = outcome.split(/(?:,|\b(?:and|but|then)\b)\s*/).at(-1);
+        const subject = assignment.split(/\b(?:of|in|on|for|from|during|within|by|under|with|as|after|before)\b/)
           .map(phrase => {
             const words = phrase.match(/[a-z0-9'-]+/g) ?? [];
             if (words.includes("optional")) return "optional";
@@ -1304,13 +1305,20 @@ function selfTest() {
     check("not run when optional tests are skipped does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run when optional tests are skipped.")));
     check("never record not run does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "If the reviewer fails, never record not run.")));
     check("not run bound to optional tests during review is rejected", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if optional tests fail during review.")));
+    for (const [condition, expected] of [["that worker fails", 0], ["optional tests fail", 1]]) {
+      const body = validBody("audit-project").replace(
+        "Retry once with a new worker if the review fails; record not run when unavailable.",
+        "If the first attempt fails, retry once with a new worker, then if " + condition + ", record not run.",
+      );
+      check("fronted condition: " + condition, expected, expected ? "not-run-on-failure" : null, () => change(target, body));
+    }
     for (const [outcome, expected] of [
+      ["record the tests as skipped and the review as not run if the retry fails", 0],
+      ["record the review as blocked and the tests as not run if the retry fails", 1],
       ["record not run before the retry if the reviewer fails on the first attempt", 1],
       ["record not run if the reviewer fails again on the retry after the first attempt", 0],
       ["record not run if the reviewer returns empty on the first attempt", 1],
       ["record not run if the initial attempt fails", 1],
-      ["if the first attempt fails, retry with a new worker, then if that worker fails, record not run", 0],
-      ["if the first attempt fails, retry with a new worker, then if optional tests fail, record not run", 1],
       ["record not run if the retry fails after the first attempt times out", 0],
       ["record not run if the retry succeeds after the first attempt times out", 1],
       ["record not run if the first attempt and the retry fail", 0],

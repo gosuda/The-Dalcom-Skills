@@ -1,17 +1,14 @@
 # The Dalcom Skills (dstack)
 
-Find the next step for a coding task without memorizing skill names. Dstack is a set of skills for coding agents (Claude Code, Codex, Cursor, Grok, Kimi Code, Hermes Agent, Antigravity, omp, and Devin), each handling one kind of task, such as reviewing a bounded change or fixing a red PR.
+A CI check failed. Where do you start?
 
-Each skill is a `SKILL.md` file authored once under `plugins/<plugin>/skills/<slug>/` in this
-repository; per-agent manifests point to that tree, so the repository holds no second authored copy.
-Changing the authored file does not by itself change an already-installed copy: reinstall or refresh
-through that agent's flow under [Installation](#installation) to update an installed copy.
+DStack provides Markdown workflows for coding agents. `dstack-guide` recommends one without running it.
 
 328 skills in 20 plugins.
 
-- **Start** Install `dstack-core` and `dstack-code`.
-- **Route** `dstack-guide` recommends one route and runs none of it.
-- **Add** Install the plugin first when a skill lives outside the base plugins.
+- **Install** `dstack-core` and `dstack-code` for your agent (see [Installation](#installation)).
+- **Describe** the failure to `dstack-guide`.
+- **Add** any missing plugins before running their skills.
 
 Illustrative example, not a transcript:
 
@@ -65,7 +62,7 @@ The expected result is a recommendation of which skills to use, in which order, 
 ### Why use it
 
 - Skills are organized by working domain, so you can start from the domain that matches the task instead of scanning the whole catalog.
-- One authored tree serves nine agents through manifests in this repository, so you change one source and refresh each installed copy when it should update.
+- Each skill has one authored copy, `SKILL.md` under `plugins/<plugin>/skills/<slug>/`. The manifests for all nine agents point to that tree. Source changes don't update installed copies. Refresh or reinstall the plugin in each agent to get the changes.
 - Skills ship as reviewable Markdown with named triggers, so you can read what a workflow will do before you run it.
 - dstack-core adds six output styles and one MCP server (repomix).
 - Review skills cover different scopes: `reviews` assesses a single change, `plan-review` assesses a plan, and `parallel-review` reviews multiple issues, PRs, or MRs.

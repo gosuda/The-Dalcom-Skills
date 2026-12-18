@@ -635,37 +635,37 @@ function hasFindingMatch(text, pattern, firstProhibition) {
 
 function hasNotRunOnFailure(text) {
   for (const sentence of text.split(/[.!?]+/)) {
-    const actions = /\b(?:record|report|mark|return|set|writ|emit)\w*\b/g;
-    const affirmative = new Set(affirmativeMatchIndexes(sentence, actions));
-    for (const match of sentence.matchAll(new RegExp(NOT_RUN_OUTCOME.source, "g"))) {
-      const action = [...match[0].matchAll(actions)].at(-1);
-      if (action && !affirmative.has(match.index + action.index)) continue;
-      if (!action && !affirmativeMatchIndexes(sentence, NOT_RUN_OUTCOME).includes(match.index)) continue;
-      const outcome = match[0].slice(action?.index ?? 0);
-      const assignment = outcome.split(/\bas\s+[^,]*?(?:,|\b(?:and|but|then)\b)\s*/).at(-1);
-      const subject = assignment.split(/\b(?:of|in|on|for|from|during|within|by|under|with|as|after|before)\b/)
-        .map(phrase => {
-          const words = phrase.match(/[a-z0-9'-]+/g) ?? [];
-          if (words.includes("optional")) return "optional";
-          return words.findLast(isFailureSubject);
-        })
-        .find(Boolean);
-      if (subject && !REVIEW_SUBJECTS.has(subject)) continue;
-      const tail = sentence.slice(match.index + match[0].length);
-      const condition = tail.match(/^\s+(?:only\s+)?(?:if|when|whenever)\b([^;]*)/);
-      const prefix = sentence.slice(0, match.index);
-      const preceding = prefix.match(/\b(?:if|when|whenever)\b([^,;]+),?\s*$/);
-      const trigger = condition?.[1] ?? preceding?.[1] ?? sentence;
-      if (/\bbefore (?:the )?(?:retry|second attempt)\b/.test(trigger)) continue;
-      if (/\b(?:first|initial|1st) (?:attempt|pass|try|run|review)\b/.test(trigger)) {
-        const clauses = trigger.split(/[,;]|\b(?:after|then|but|while|because)\b/);
-        const coversRetry = clauses.some(clause =>
-          /\b(?:retry|second attempt)\b/.test(clause) && hasReviewFailure(clause)
-        );
-        if (coversRetry) return true;
-        continue;
+    const boundary = /\b(?:and|but|then)\b(?=\s+(?:(?:do not|must not|should not|never|cannot|don't)\s+)?(?:record|report|mark|return|set|write|emit)\b)/g;
+    const instructions = sentence.split(boundary);
+    const sharedCondition = instructions[0].match(/(?:^|;)\s*(?:if|when|whenever)\b([^,;]+),\s*(?:record|report|mark|return|set|write|emit)\b/)?.[1];
+    for (const instruction of instructions) {
+      for (const index of affirmativeMatchIndexes(instruction, NOT_RUN_OUTCOME)) {
+        const outcome = instruction.slice(index).match(NOT_RUN_OUTCOME)[0];
+        const assignment = outcome.split(/\bas\s+[^,]*?(?:,|\b(?:and|but|then)\b)\s*/).at(-1);
+        const subject = assignment.split(/\b(?:of|in|on|for|from|during|within|by|under|with|as|after|before)\b/)
+          .map(phrase => {
+            const words = phrase.match(/[a-z0-9'-]+/g) ?? [];
+            if (words.includes("optional")) return "optional";
+            return words.findLast(isFailureSubject);
+          })
+          .find(Boolean);
+        if (subject && !REVIEW_SUBJECTS.has(subject)) continue;
+        const tail = instruction.slice(index + outcome.length);
+        const condition = tail.match(/^\s+(?:only\s+)?(?:if|when|whenever)\b([^;]*)/);
+        const prefix = instruction.slice(0, index);
+        const preceding = prefix.match(/\b(?:if|when|whenever)\b([^,;]+),?\s*$/);
+        const trigger = condition?.[1] ?? preceding?.[1] ?? sharedCondition ?? sentence;
+        if (/\bbefore (?:the )?(?:retry|second attempt)\b/.test(trigger)) continue;
+        if (/\b(?:first|initial|1st) (?:attempt|pass|try|run|review)\b/.test(trigger)) {
+          const clauses = trigger.split(/[,;]|\b(?:after|then|but|while|because)\b/);
+          const coversRetry = clauses.some(clause =>
+            /\b(?:retry|second attempt)\b/.test(clause) && hasReviewFailure(clause)
+          );
+          if (coversRetry) return true;
+          continue;
+        }
+        if (hasReviewFailure(trigger)) return true;
       }
-      if (hasReviewFailure(trigger)) return true;
     }
   }
   return false;
@@ -1315,6 +1315,9 @@ function selfTest() {
       check("fronted condition: " + condition, expected, expected ? "not-run-on-failure" : null, () => change(target, body));
     }
     for (const [outcome, expected] of [
+      ["mark tests as not run and record the review as not run if the retry fails", 0],
+      ["mark the optional test report as not run if the retry fails", 1],
+      ["record not run if the first attempt fails and report an error if the retry fails", 1],
       ["if the first attempt fails, record the reason and mark the review as not run; retry once if the worker fails", 1],
       ["record not run if the retry completes and returns empty output", 0],
       ["record tests as skipped and do not mark the review as not run if the retry fails", 1],

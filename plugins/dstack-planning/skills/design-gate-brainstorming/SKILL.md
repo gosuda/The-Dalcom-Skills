@@ -30,7 +30,7 @@ Save the redaction-checked design to a local file. If the idea or repository is 
 
 ## Work the architectural path
 
-Self-review the spec against its own acceptance criteria, then dispatch a spec-reviewer subagent if one is available, and revise until self-review is clean. If no reviewer is available, proceed on self-review alone and note the missing review in the handoff. A spec that cannot reach a clean state is never handed off. Stop and report what blocks it instead.
+Dispatch a new read-only reviewer to judge the spec against its own acceptance criteria. Send a neutral brief, criteria and referenced paths only: the spec, its acceptance criteria, and its cited sources; strip author rationale and earlier verdicts unless the assignment audits a verdict. Never fork or resume a reviewer. Never self-review. Report `parent-turn: verified` or `parent-turn: unverified` separately from `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. If the reviewer fails, times out, or returns empty, retry once with a new worker; if the retry fails or no worker can run, record `not run`, block the dependent verdict, and note the missing review in the handoff. Revise the spec against supported findings and dispatch a new reviewer for each revision; a spec that cannot reach a clean verdict is never handed off. Stop and report what blocks it instead.
 
 ## Close every path with approval
 

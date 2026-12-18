@@ -11,13 +11,12 @@ Work review comments on GitHub pull requests or GitLab merge requests to complet
 
 Intake, census enumeration, code judgment, and `summary` mode are read-only (zero local edits or remote writes). In `interactive` and autonomous repair modes, code edits stay local and reversible with targeted and combined verification proofs.
 
-Every outward write (fast-forward push of repair commits, 1:1 follow-up PR/MR creation in `parallel:merged`, comment or thread replies, thread or discussion resolutions) requires one explicit approval source:
+Every outward write (fast-forward push of repair commits, 1:1 follow-up PR/MR creation in `parallel:merged`, comment or thread replies, thread or discussion resolutions) requires separate exact approval for that operation, in every mode and even under a watcher:
 
 - Exact-text human approval in `interactive` mode covering exact reply bytes, resolution choices, commit SHAs, destination ref, expected full 40-hex head OID, and acting account.
-- Explicit human invocation of `autonomous`, or of `parallel:open` or `parallel:merged` when not scoped to `summary` or `interactive`, naming the mode and target.
-- A standing review grant when the caller packet names a `watch-and-repair-pr` or `autowatch` invocation for that PR or MR.
+- In `autonomous`, `parallel:open`, `parallel:merged`, and watcher-driven runs (`watch-and-repair-pr` or `autowatch` caller packet), an explicit automation request authorizes only the needed local reversible repair under the named scope. It authorizes no remote write. Each push, 1:1 follow-up PR/MR creation, reply, and resolution still requires its own exact approval covering exact reply bytes, resolution choices, commit SHAs, destination ref, expected full 40-hex head OID, and acting account.
 
-A configured remote, timeout, or auto-selected option is never consent. If an approval request times out, end the turn with one compact list of the staged writes for the human to approve or decline.
+A configured remote, timeout, or auto-selected option is never consent. If an approval request times out, end the turn with one compact list of the staged writes for the human to approve or decline. If the head changes after approval, refresh all evidence and the preview, obtain approval for the new revision, and never reuse consent. Continue independent targets while awaiting approval and keep disputes open.
 
 Never force-push, rewrite history, merge, close, reopen, approve, change base branches, toggle draft status, recreate deleted merged branches, open empty or duplicate follow-up PRs/MRs, or change credentials.
 
@@ -41,27 +40,29 @@ Load and run `grill-core` on the matching PR/MR route:
 
 Enforce `grill-core`'s batch invariants: enumerate the complete resolved-inclusive census with verified pagination coverage and zero truncated threads before judging, judge every item against the code at the pinned revision, assign one verdict (`fixed`, `fixed-differently`, `replied`, `not-addressing`, `declined`, `needs-human`), repair valid findings at the owning boundary with regression proof where behavior changes, and stage exact mutations for approval before writing.
 
+For adjudication, start a new read-only reviewer. Give it only the artifact, rubric and sources; strip author rationale and earlier verdicts unless the assignment audits a verdict. Never fork or resume a reviewer. Report `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. If the reviewer fails, retry once with a new worker; if the retry fails or no reviewer is available, record `not run` and keep the dependent decision blocked. Never substitute self-review.
+
 ### Review-automation thread triage
 
 Classify each review-automation thread before acting as one of:
 
 - `fix` (the comment names a plausible correctness, security, privacy, data-loss, auth, billing, migration, idempotency, race, or shipped-behavior issue; fix in the lowest owning PR, reply with the commit SHA, then resolve)
-- `dismiss` (the thread matches a documented low-risk noisy pattern and the current code proves no change is needed; reply with the short reason, then resolve)
+- `not-addressing` (supported evidence-based no-action: the thread matches a documented low-risk noisy pattern and current evidence proves no change is needed; eligible for reply then resolution only under separate exact approvals)
 - `ask` (the thread is novel, high-severity, security or data related, or ambiguous)
 
 When in doubt, ask: skipping a noisy quality comment is cheap, skipping a real data or security bug is not.
 
-Never auto-dismiss, even when an earlier PR dismissed something similar: security, privacy, auth, billing, data-retention, migration, schema, idempotency, concurrency, and cross-system behavior findings; high-severity findings; and comments whose suggested fix is small and clearly risk-reducing.
+Never mark a thread supported `not-addressing` automatically, even when an earlier PR treated something similar that way: security, privacy, auth, billing, data-retention, migration, schema, idempotency, concurrency, and cross-system behavior findings; high-severity findings; and comments whose suggested fix is small and clearly risk-reducing. If adjudication leaves the no-action claim disputed, the verdict is `declined` and the thread stays open.
 
-Close each triaged thread under the step 2 verdicts: fix becomes fixed or fixed-differently once the repair lands, dismiss becomes declined with the reason in the reply, and ask becomes needs-human.
+Close each triaged thread under the step 2 verdicts. `fix` becomes `fixed` or `fixed-differently` once the repair lands. Supported evidence-based no-action becomes `not-addressing`, eligible for the authorized reply and then resolution. Disputed no-action becomes `declined` and stays open. `ask` becomes `needs-human` and stays open.
 
-For each new dismissal pattern, record its pattern shape: confidence as `candidate`, `recurring`, or `strong`; skip-when conditions; do-not-skip-when boundaries; example signal; and source. Keep the pattern record in the thread closeout record from step 3.
+For each new supported no-action pattern, record its pattern shape: confidence as `candidate`, `recurring`, or `strong`; skip-when conditions; do-not-skip-when boundaries; example signal; and source. Keep the pattern record in the thread closeout record from step 3.
 
 This step is done when all items are adjudicated, valid repairs are verified on the final tree, and authorized writes are staged or executed.
 
 ## 3. Verify receipts and reconcile
 
-Post replies first and resolve threads second, only after confirming the fast-forward push landed on the remote head (and any 1:1 follow-up PR/MR was created in `parallel:merged`) for `fixed` and `fixed-differently` items. Verify parsed JSON receipts and read-back for thread or discussion writes, and prove top-level comments or notes through an author-inclusive paginated pre/post delta.
+Before each outward write, confirm its approved preview still matches the current head, evidence, and receipts. If the head changed, refresh all evidence and the preview and obtain new approval; never reuse consent from the prior revision. Post replies first and resolve threads second: `fixed` and `fixed-differently` resolve only after confirming the fast-forward push landed on the remote head (and any 1:1 follow-up PR/MR was created in `parallel:merged`), `not-addressing` resolves only after the authorized reply is verified by read-back, and each reply and each resolution needs its own separate exact approval. Verify parsed JSON receipts and read-back for thread or discussion writes, and prove top-level comments or notes through an author-inclusive paginated pre/post delta.
 
 Rerun the full census to confirm the observed open set matches the intended open set, leave `declined` and `needs-human` unresolved, and return one record per item with IDs, verdicts, code evidence, proofs, receipts, commit SHAs, follow-up PR/MR URLs when created, and any new findings as next-batch input.
 

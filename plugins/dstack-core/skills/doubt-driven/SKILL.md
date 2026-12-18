@@ -1,6 +1,6 @@
 ---
 name: doubt-driven
-description: 'Use when a non-trivial decision sits under uncertainty and correctness matters more than speed. Not for patch review: use review.'
+description: 'Use when a non-trivial decision sits under uncertainty and correctness matters more than speed. Not for patch review: use reviews.'
 ---
 
 # Doubt-driven development
@@ -46,9 +46,9 @@ CONTRACT: <paste contract>
 SOURCES: <referenced source paths, if any>
 ```
 
-Pass only ARTIFACT, CONTRACT, and paths to referenced sources. Never pass the CLAIM, WHY THIS MATTERS, your reasoning, narrative self-report, or on-disk deliberation notes: handing the critic your conclusion biases it toward agreement. If a specialized reviewer's default shape cannot be overridden to issues-only, use a generic read-only subagent carrying the same prompt.
+Send artifact, rubric and sources only: the ARTIFACT, CONTRACT, and SOURCES fields above. Strip author rationale, including the CLAIM, WHY THIS MATTERS, narrative self-report, and on-disk deliberation notes. If a specialized reviewer's default shape cannot be overridden to issues-only, use a generic read-only subagent carrying the same prompt.
 
-If a reviewer subagent fails, times out, or returns empty output, retry once with a new read-only subagent. If the retry fails, times out, or returns empty, or if subagent spawning is unavailable (including inside a nested subagent), stop and report `not run`; never report zero findings and never fall back to same-context self-review. Record isolation per cycle on two separate axes instead of claiming bare "fresh": `parent-turn` (`verified` or `unverified`) and `host-instructions` (`excluded` or `leaked (<carrier>)`, naming any carrier-injected `AGENTS.md` or `CLAUDE.md` the harness cannot exclude).
+If a reviewer subagent fails, times out, returns empty output, receives biased context, or omits the isolation fields, retry once with a new read-only subagent. If the retry fails, times out, returns empty, receives biased context, or omits those fields, or if subagent spawning is unavailable (including inside a nested subagent), stop and report `not run`; never report zero findings. Never self-review. Record isolation per cycle on two separate axes instead of claiming bare "fresh": `parent-turn: verified` or `parent-turn: unverified`, and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`, naming any carrier-injected `AGENTS.md` or `CLAUDE.md` the harness cannot exclude.
 
 ## Answer every finding honestly
 

@@ -3,15 +3,19 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+from dataclasses import dataclass
 import json
 import math
+import os
 import re
 import subprocess
 import sys
+import tempfile
+from pathlib import Path
+from typing import Any
 from urllib.parse import quote, urlencode
 
 DEFAULT_TIMEOUT_S = 60.0
-DEFAULT_MERGED_LIMIT = 20
 GITHUB_PAGE_SIZE = 50
 GITLAB_PER_PAGE = 100
 CI_BOT_LOGINS = frozenset({"codecov"})
@@ -160,9 +164,9 @@ def check_project(raw: str | None) -> str:
     return project
 
 
-def check_limit(raw: object, state: str) -> int:
+def check_limit(raw: object) -> int:
     if raw is None:
-        return 0 if state == "open" else DEFAULT_MERGED_LIMIT
+        return 0
     if type(raw) is bool:
         raise HelperError("usage", f"limit must be a non-negative integer: {raw!r}")
     try:
@@ -1175,7 +1179,7 @@ def run_self_check() -> int:
     _expect_helper_error(lambda: check_project("noslash"), "usage", "project without slash rejection")
     _expect_helper_error(lambda: check_repo("bad"), "usage", "repo without slash rejection")
     _expect_helper_error(lambda: parse_iso_timestamp("2026-12-01T10:00:00"), "usage", "naive timestamp rejection")
-    _expect_helper_error(lambda: check_limit(-1, "open"), "usage", "negative limit rejection")
+    _expect_helper_error(lambda: check_limit(-1), "usage", "negative limit rejection")
     _expect_helper_error(lambda: check_include_all_open(True, "merged"), "usage", "--include-all-open merged rejection")
     assert check_include_all_open(True, "open") is True and check_include_all_open(False, "merged") is False
     checks_run += 1
@@ -1184,7 +1188,8 @@ def run_self_check() -> int:
     assert cov_limit["truncated_by_limit"] is True and cov_limit["complete"] is False
     cov_since = compute_coverage(12, [1], [], [2], truncated_by_limit=False, stopped_by_since=True)
     assert cov_since["stopped_by_since"] is True and cov_since["truncated_by_limit"] is False and cov_since["complete"] is True
-    assert check_limit(None, "open") == 0 and check_limit(None, "merged") == DEFAULT_MERGED_LIMIT
+    assert check_limit(None) == 0
+    assert check_limit(20) == 20
     assert _gitlab_per_page(0) == GITLAB_PER_PAGE and _gitlab_per_page(20) == 21 and _gitlab_per_page(150) == GITLAB_PER_PAGE
     gl_act, gl_reasons = classify_gitlab_actionable({"blocking_discussions_resolved": True, "user_notes_count": 0})
     assert not gl_act and gl_reasons == []
@@ -1358,6 +1363,575 @@ def run_self_check() -> int:
     assert gl_fork["is_cross_repository"] is True and gl_missing_src["is_cross_repository"] is True and gl_same["is_cross_repository"] is False and gl_same["head_sha"] == sha_a
     checks_run += 1
 
+    cli_since = "2026-12-01T00:00:00Z"
+    cli_new_updated = "2026-12-15T00:00:00Z"
+    cli_old_updated = "2025-01-01T00:00:00Z"
+    cli_merged_at = "2026-12-10T00:00:00Z"
+    cli_old_merged_at = "2024-12-01T00:00:00Z"
+    cli_sha_trusted = "11" * 20
+    cli_sha_moved = "22" * 20
+    cli_sha_fork = "44" * 20
+    cli_sha_stale = "33" * 20
+
+    @dataclass(frozen=True)
+    class CliNodeOverride:
+        is_draft: bool | None = None
+        unresolved: bool | None = None
+        post_merge_note: bool | None = None
+        author: str | None = None
+        base_ref: str | None = None
+        head_oid: str | None = None
+        is_cross: bool | None = None
+        head_repo: str | None = None
+        updated_at: str | None = None
+        merged_at_value: str | None = None
+        username: str | None = None
+        target_branch: str | None = None
+        sha: str | None = None
+        source_pid: int | None = None
+        draft: bool | None = None
+        actionable: bool | None = None
+
+    def _cli_conn(nodes: list[dict[str, object]]) -> dict[str, object]:
+        return {"totalCount": len(nodes), "pageInfo": {"hasNextPage": False}, "nodes": nodes}
+
+    def _cli_gh_node(number: int, *, merged: bool = False, over: CliNodeOverride | None = None) -> dict[str, object]:
+        o = over or CliNodeOverride()
+        is_draft = bool(o.is_draft) if o.is_draft is not None else False
+        unresolved = bool(o.unresolved) if o.unresolved is not None else False
+        post_merge_note = bool(o.post_merge_note) if o.post_merge_note is not None else False
+        author = o.author or "alice"
+        base_ref = o.base_ref or "main"
+        head_oid = o.head_oid if o.head_oid is not None else f"{number:040x}"
+        is_cross = bool(o.is_cross) if o.is_cross is not None else False
+        head_repo = o.head_repo or "acme/app"
+        updated_at = o.updated_at or cli_new_updated
+        merged_at = o.merged_at_value if o.merged_at_value is not None else (cli_merged_at if merged else None)
+        comments: list[dict[str, object]] = []
+        if post_merge_note and merged_at is not None:
+            comments = [
+                {
+                    "author": {"login": "bob"},
+                    "body": f"post-merge follow-up on {number}",
+                    "createdAt": merged_at,
+                }
+            ]
+        return {
+            "number": number,
+            "title": f"CLI fixture PR {number}",
+            "url": f"https://github.invalid/acme/app/pull/{number}",
+            "state": "MERGED" if merged else "OPEN",
+            "isDraft": is_draft,
+            "mergeable": "MERGEABLE",
+            "baseRefName": base_ref,
+            "baseRefOid": "b" * 40,
+            "headRefName": f"feat-{number}",
+            "headRefOid": head_oid,
+            "isCrossRepository": is_cross,
+            "maintainerCanModify": not is_cross,
+            "updatedAt": updated_at,
+            "mergedAt": merged_at,
+            "mergeCommit": {"oid": "d" * 40} if merged else None,
+            "author": {"login": author},
+            "baseRepository": {"nameWithOwner": "acme/app"},
+            "headRepository": {"nameWithOwner": head_repo},
+            "reviewThreads": _cli_conn([{"isResolved": not unresolved}]),
+            "comments": _cli_conn(comments),
+            "reviews": _cli_conn([]),
+        }
+
+    def _cli_gl_row(iid: int, *, merged: bool = False, over: CliNodeOverride | None = None) -> dict[str, object]:
+        o = over or CliNodeOverride()
+        draft = bool(o.draft) if o.draft is not None else False
+        actionable = bool(o.actionable) if o.actionable is not None else False
+        username = o.username or "alice"
+        target_branch = o.target_branch or "main"
+        sha = o.sha if o.sha is not None else f"{iid:040x}"
+        source_pid = o.source_pid if o.source_pid is not None else 77
+        merged_at = o.merged_at_value if o.merged_at_value is not None else (cli_merged_at if merged else None)
+        if o.updated_at is not None:
+            updated_at = o.updated_at
+        elif merged_at == cli_old_merged_at:
+            updated_at = cli_old_updated
+        else:
+            updated_at = cli_new_updated
+        return {
+            "iid": iid,
+            "title": f"CLI fixture MR {iid}",
+            "web_url": f"https://gitlab.invalid/group/proj/-/merge_requests/{iid}",
+            "draft": draft,
+            "work_in_progress": False,
+            "blocking_discussions_resolved": True,
+            "user_notes_count": 1 if actionable else 0,
+            "detailed_merge_status": "mergeable",
+            "has_conflicts": False,
+            "author": {"username": username},
+            "target_branch": target_branch,
+            "source_branch": f"feat-{iid}",
+            "target_project_id": 77,
+            "source_project_id": source_pid,
+            "sha": sha,
+            "diff_refs": {"head_sha": sha},
+            "updated_at": updated_at,
+            "merged_at": merged_at,
+            "merge_commit_sha": "d" * 40 if merged else None,
+        }
+
+    cli_gh_merged_nodes: list[dict[str, object]] = []
+    for n in range(1001, 1051):
+        cli_gh_merged_nodes.append(
+            _cli_gh_node(
+                n,
+                merged=True,
+                over=CliNodeOverride(
+                    post_merge_note=(1001 <= n <= 1011),
+                    author="dave" if 1001 <= n <= 1005 else "alice",
+                    base_ref="release" if 1001 <= n <= 1010 else "main",
+                ),
+            )
+        )
+    for n in range(1051, 1102):
+        in_window = n <= 1060
+        cli_gh_merged_nodes.append(
+            _cli_gh_node(
+                n,
+                merged=True,
+                over=CliNodeOverride(
+                    post_merge_note=in_window,
+                    updated_at=cli_new_updated if in_window else cli_old_updated,
+                    merged_at_value=cli_merged_at if in_window else cli_old_merged_at,
+                ),
+            )
+        )
+
+    cli_gh_open_nodes: list[dict[str, object]] = [_cli_gh_node(n) for n in range(3001, 3051)] + [
+        _cli_gh_node(3101, over=CliNodeOverride(is_draft=True)),
+        _cli_gh_node(3102, over=CliNodeOverride(head_oid=cli_sha_trusted)),
+        _cli_gh_node(
+            3103,
+            over=CliNodeOverride(unresolved=True, is_cross=True, head_repo="contrib/app", head_oid=cli_sha_fork),
+        ),
+        _cli_gh_node(3104, over=CliNodeOverride(head_oid=cli_sha_moved)),
+        *[_cli_gh_node(n) for n in range(3105, 3111)],
+    ]
+
+    cli_gl_merged_rows: list[dict[str, object]] = []
+    for iid in range(3001, 3101):
+        cli_gl_merged_rows.append(
+            _cli_gl_row(
+                iid,
+                merged=True,
+                over=CliNodeOverride(
+                    actionable=(3001 <= iid <= 3011),
+                    username="dave" if 3001 <= iid <= 3005 else "alice",
+                    target_branch="release" if 3001 <= iid <= 3010 else "main",
+                ),
+            )
+        )
+    for iid in range(3101, 3152):
+        in_window = iid <= 3110
+        cli_gl_merged_rows.append(
+            _cli_gl_row(
+                iid,
+                merged=True,
+                over=CliNodeOverride(
+                    actionable=in_window,
+                    updated_at=cli_new_updated if in_window else cli_old_updated,
+                    merged_at_value=cli_merged_at if in_window else cli_old_merged_at,
+                ),
+            )
+        )
+
+    cli_gl_open_rows: list[dict[str, object]] = [_cli_gl_row(iid) for iid in range(4001, 4101)] + [
+        _cli_gl_row(4101, over=CliNodeOverride(draft=True)),
+        _cli_gl_row(4102, over=CliNodeOverride(sha=cli_sha_trusted)),
+        _cli_gl_row(4103, over=CliNodeOverride(source_pid=999, sha=cli_sha_fork)),
+        _cli_gl_row(4104, over=CliNodeOverride(sha=cli_sha_moved)),
+        *[_cli_gl_row(iid) for iid in range(4105, 4111)],
+    ]
+
+    cli_gh_merged_expected = sorted(list(range(1001, 1012)) + list(range(1051, 1061)))
+    cli_gh_open_untrusted_ids = (set(range(3001, 3051)) | {3101, 3103, 3104} | set(range(3105, 3111)))
+    cli_gl_merged_expected = list(range(3001, 3012)) + list(range(3101, 3111))
+
+    with tempfile.TemporaryDirectory(prefix="list-pr-targets-cli-") as cli_tmp:
+        cli_root = Path(cli_tmp)
+        cli_bin_dir = cli_root / "bin"
+        cli_bin_dir.mkdir()
+
+        def _write_cli_file(directory: Path, name: str, content: str) -> Path:
+            path = directory / name
+            path.write_text(content, encoding="utf-8")
+            path.chmod(0o755)
+            return path
+
+        gh_stub_source = "\n".join(
+            [
+                f"#!{os.path.abspath(sys.executable)}",
+                "import json, os, sys",
+                "",
+                "FIXTURE = os.environ['FIXTURE_DIR']",
+                "LOG = os.environ.get('STUB_LOG')",
+                "",
+                "def load(name):",
+                "    with open(os.path.join(FIXTURE, name), encoding='utf-8') as fh:",
+                "        return json.load(fh)",
+                "",
+                "def note(entry):",
+                "    if LOG:",
+                "        with open(LOG, 'a', encoding='utf-8') as fh:",
+                "            fh.write(json.dumps(entry) + '\\n')",
+                "",
+                "args = sys.argv[1:]",
+                "if args[:2] == ['repo', 'view']:",
+                "    print('acme/app')",
+                "    raise SystemExit(0)",
+                "if args[:2] != ['api', 'graphql']:",
+                "    raise SystemExit(2)",
+                "body = json.load(sys.stdin)",
+                "query = body.get('query', '')",
+                "variables = body.get('variables') or {}",
+                "if 'OpenFollowups' in query:",
+                "    note({'tool': 'gh', 'kind': 'followups'})",
+                "    print(json.dumps({'data': {'repository': {'pullRequests': {'nodes': [], 'pageInfo': {'hasNextPage': False, 'endCursor': None}}}}}))",
+                "    raise SystemExit(0)",
+                "state = (variables.get('state') or 'OPEN').lower()",
+                "cursor = variables.get('endCursor') or 'first'",
+                "first = variables.get('first')",
+                "note({'tool': 'gh', 'kind': 'list', 'state': state, 'cursor': cursor, 'first': first})",
+                "fx = load(f'gh_{state}.json')",
+                "nodes = fx['nodes']",
+                "page = fx['pages'].get(cursor)",
+                "if page is None:",
+                "    out = {'nodes': [], 'pageInfo': {'hasNextPage': False, 'endCursor': None}}",
+                "else:",
+                "    start = page.get('start', 0)",
+                "    take = page.get('first')",
+                "    if type(first) is int and first > 0:",
+                "        take = min(take, first)",
+                "    page_nodes = nodes[start:start + take] if type(take) is int and take >= 0 else nodes[start:]",
+                "    out = {'nodes': page_nodes, 'pageInfo': {'hasNextPage': page.get('hasNext', False), 'endCursor': page.get('endCursor')}}",
+                "print(json.dumps({'data': {'repository': {'pullRequests': out}}}))",
+                "",
+            ]
+        )
+        glab_stub_source = "\n".join(
+            [
+                f"#!{os.path.abspath(sys.executable)}",
+                "import json, os, sys",
+                "from urllib.parse import parse_qs",
+                "",
+                "FIXTURE = os.environ['FIXTURE_DIR']",
+                "LOG = os.environ.get('STUB_LOG')",
+                "",
+                "def note(entry):",
+                "    if LOG:",
+                "        with open(LOG, 'a', encoding='utf-8') as fh:",
+                "            fh.write(json.dumps(entry) + '\\n')",
+                "",
+                "endpoint = next((a for a in sys.argv if 'merge_requests' in a), '')",
+                "query = endpoint.split('?', 1)[1] if '?' in endpoint else ''",
+                "params = parse_qs(query)",
+                "state = (params.get('state') or ['opened'])[0]",
+                "try:",
+                "    page = int((params.get('page') or ['1'])[0])",
+                "    per_page = int((params.get('per_page') or ['100'])[0])",
+                "except ValueError:",
+                "    page, per_page = 1, 100",
+                "with open(os.path.join(FIXTURE, f'gl_{state}.json'), encoding='utf-8') as fh:",
+                "    rows = json.load(fh)",
+                "note({'tool': 'glab', 'state': state, 'page': page, 'per_page': per_page})",
+                "if not isinstance(rows, list):",
+                "    print(json.dumps(rows))",
+                "    raise SystemExit(0)",
+                "start = max(0, (page - 1) * per_page)",
+                "print(json.dumps(rows[start:start + per_page]))",
+                "",
+            ]
+        )
+
+        gh_good_dir = cli_root / "gh-good"
+        gh_bad_dir = cli_root / "gh-bad"
+        gl_good_dir = cli_root / "gl-good"
+        gl_bad_dir = cli_root / "gl-bad"
+        for d in (gh_good_dir, gh_bad_dir, gl_good_dir, gl_bad_dir):
+            d.mkdir()
+
+        _write_cli_file(
+            gh_good_dir,
+            "gh_merged.json",
+            json.dumps(
+                {
+                    "nodes": cli_gh_merged_nodes,
+                    "pages": {
+                        "first": {"start": 0, "first": 50, "hasNext": True, "endCursor": "c2"},
+                        "c2": {"start": 50, "first": 50, "hasNext": True, "endCursor": "c3"},
+                        "c3": {"start": 100, "first": 50, "hasNext": False, "endCursor": None},
+                    },
+                }
+            ),
+        )
+        _write_cli_file(
+            gh_good_dir,
+            "gh_open.json",
+            json.dumps(
+                {
+                    "nodes": cli_gh_open_nodes,
+                    "pages": {
+                        "first": {"start": 0, "first": 50, "hasNext": True, "endCursor": "oc2"},
+                        "oc2": {"start": 50, "first": 50, "hasNext": False, "endCursor": None},
+                    },
+                }
+            ),
+        )
+        _write_cli_file(
+            gh_bad_dir,
+            "gh_open.json",
+            json.dumps(
+                {
+                    "nodes": cli_gh_open_nodes[:50],
+                    "pages": {"first": {"start": 0, "first": 50, "hasNext": True, "endCursor": None}},
+                }
+            ),
+        )
+        _write_cli_file(gl_good_dir, "gl_merged.json", json.dumps(cli_gl_merged_rows))
+        _write_cli_file(gl_good_dir, "gl_opened.json", json.dumps(cli_gl_open_rows))
+        _write_cli_file(gl_bad_dir, "gl_merged.json", json.dumps({"error": "not-a-list"}))
+        _write_cli_file(gl_bad_dir, "gl_opened.json", json.dumps([]))
+        _write_cli_file(cli_bin_dir, "gh", gh_stub_source)
+        _write_cli_file(cli_bin_dir, "glab", glab_stub_source)
+
+        cli_run_index = 0
+        cli_last_requests: list[dict[str, object]] = []
+
+        def run_cli(*cli_args: str, fixture_dir: Path = gh_good_dir) -> subprocess.CompletedProcess:
+            nonlocal cli_run_index, cli_last_requests
+            cli_run_index += 1
+            log_file = cli_root / f"req-{cli_run_index}.jsonl"
+            env = dict(os.environ)
+            env["PATH"] = os.fspath(cli_bin_dir) + os.pathsep + env.get("PATH", "")
+            env["FIXTURE_DIR"] = os.fspath(fixture_dir)
+            env["STUB_LOG"] = os.fspath(log_file)
+            proc = subprocess.run(
+                [sys.executable, os.path.abspath(__file__), *cli_args],
+                capture_output=True,
+                text=True,
+                timeout=60.0,
+                env=env,
+                check=False,
+            )
+            cli_last_requests = []
+            if log_file.exists():
+                cli_last_requests = [json.loads(line) for line in log_file.read_text(encoding="utf-8").splitlines() if line.strip()]
+            return proc
+
+        def run_cli_json(*cli_args: str, fixture_dir: Path = gh_good_dir) -> dict[str, Any]:
+            proc = run_cli(*cli_args, fixture_dir=fixture_dir)
+            assert proc.returncode == 0, (
+                f"CLI failed for args={cli_args!r}: exit={proc.returncode} "
+                f"stderr={proc.stderr!r} stdout={proc.stdout!r}"
+            )
+            payload = json.loads(proc.stdout)
+            assert isinstance(payload, dict), f"CLI stdout is not a JSON object for {cli_args!r}: {payload!r}"
+            return payload
+
+        gh_repo_args = ("--provider", "github", "--repo", "acme/app")
+        gl_args = ("--provider", "gitlab", "--host", "gitlab.example.com", "--project", "group/proj")
+
+        gh_merged_cli = run_cli_json(*gh_repo_args, "--state", "merged")
+        gh_merged_coverage = gh_merged_cli["coverage"]
+        assert gh_merged_coverage["total_scanned"] == 101
+        assert gh_merged_coverage["complete"] is True
+        assert gh_merged_coverage["truncated_by_limit"] is False
+        assert gh_merged_coverage["stopped_by_since"] is False
+        assert sorted(t["number"] for t in gh_merged_cli["actionable_targets"]) == cli_gh_merged_expected
+        assert len(gh_merged_cli["skipped_clean"]) == 80
+        assert any(r.get("cursor") == "c2" for r in cli_last_requests), "GitHub merged must paginate to page two"
+        checks_run += 1
+
+        gh_lim_cli = run_cli_json(*gh_repo_args, "--state", "merged", "--limit", "20")
+        gh_lim_coverage = gh_lim_cli["coverage"]
+        assert gh_lim_coverage["total_scanned"] == 20
+        assert gh_lim_coverage["truncated_by_limit"] is True
+        assert gh_lim_coverage["complete"] is False
+        assert len(gh_lim_cli["actionable_targets"]) == 11
+        checks_run += 1
+
+        gh_lim100_cli = run_cli_json(*gh_repo_args, "--state", "merged", "--limit", "100")
+        gh_lim100_coverage = gh_lim100_cli["coverage"]
+        assert gh_lim100_coverage["total_scanned"] == 100
+        assert gh_lim100_coverage["truncated_by_limit"] is True
+        assert gh_lim100_coverage["complete"] is False
+        assert sorted(t["number"] for t in gh_lim100_cli["actionable_targets"]) == cli_gh_merged_expected
+        checks_run += 1
+
+        gh_since_cli = run_cli_json(*gh_repo_args, "--state", "merged", "--since", cli_since)
+        gh_since_coverage = gh_since_cli["coverage"]
+        assert gh_since_coverage["total_scanned"] == 60
+        assert gh_since_coverage["stopped_by_since"] is True
+        assert gh_since_coverage["complete"] is True
+        assert gh_since_coverage["truncated_by_limit"] is False
+        assert sorted(t["number"] for t in gh_since_cli["actionable_targets"]) == cli_gh_merged_expected
+        checks_run += 1
+
+        gh_author_cli = run_cli_json(*gh_repo_args, "--state", "merged", "--author", "dave")
+        assert gh_author_cli["coverage"]["total_scanned"] == 101
+        assert sorted(t["number"] for t in gh_author_cli["actionable_targets"]) == [1001, 1002, 1003, 1004, 1005]
+        gh_base_cli = run_cli_json(*gh_repo_args, "--state", "merged", "--base", "release")
+        assert gh_base_cli["coverage"]["total_scanned"] == 101
+        assert sorted(t["number"] for t in gh_base_cli["actionable_targets"]) == list(range(1001, 1011))
+        checks_run += 1
+
+        gh_open_cli = run_cli_json(
+            *gh_repo_args,
+            "--state", "open",
+            "--include-all-open",
+            "--trust-head", f"3102:{cli_sha_trusted}",
+            "--trust-head", f"3104:{cli_sha_stale}",
+        )
+        gh_open_coverage = gh_open_cli["coverage"]
+        assert gh_open_coverage["total_scanned"] == 60
+        assert gh_open_coverage["complete"] is True
+        assert [t["number"] for t in gh_open_cli["actionable_targets"]] == [3102]
+        trusted_target = gh_open_cli["actionable_targets"][0]
+        assert trusted_target["head_trust"] == "explicit_head_trusted"
+        assert trusted_target["sandbox_required"] is False
+        gh_skipped_ids = {t["number"] for t in gh_open_cli["skipped_untrusted_heads"]}
+        assert {3101, 3103, 3104} <= gh_skipped_ids
+        assert len(gh_skipped_ids) == len(cli_gh_open_untrusted_ids)
+        assert any(r.get("cursor") == "oc2" for r in cli_last_requests), "GitHub open must reach the later page"
+        checks_run += 1
+
+        gh_open_sb_cli = run_cli_json(
+            *gh_repo_args,
+            "--state", "open",
+            "--include-all-open",
+            "--sandboxed",
+            "--trust-head", f"3102:{cli_sha_trusted}",
+            "--trust-head", f"3104:{cli_sha_stale}",
+        )
+        assert gh_open_sb_cli["coverage"]["total_scanned"] == 60
+        assert gh_open_sb_cli["coverage"]["complete"] is True
+        assert [t["number"] for t in gh_open_sb_cli["skipped_drafts"]] == [3101]
+        assert [t["number"] for t in gh_open_sb_cli["skipped_untrusted_heads"]] == [3103]
+        gh_sb_by_id = {t["number"]: t for t in gh_open_sb_cli["actionable_targets"]}
+        assert gh_sb_by_id[3102]["head_trust"] == "explicit_head_trusted"
+        assert gh_sb_by_id[3104]["head_trust"] == "sandbox_required"
+        assert gh_sb_by_id[3104]["untrusted_reason"] == "untrusted_same_repo_head"
+        assert sorted(gh_sb_by_id) == sorted((cli_gh_open_untrusted_ids - {3101, 3103}) | {3102})
+        checks_run += 1
+
+        gh_bad_cli = run_cli(*gh_repo_args, "--state", "open", fixture_dir=gh_bad_dir)
+        assert gh_bad_cli.returncode == 1, f"missing endCursor must fail: {gh_bad_cli.stdout!r}"
+        gh_bad_payload = json.loads(gh_bad_cli.stderr)
+        assert gh_bad_payload["error"] == "incomplete_fetch", f"unexpected error payload: {gh_bad_payload!r}"
+        checks_run += 1
+
+        gl_merged_cli = run_cli_json(*gl_args, "--state", "merged", fixture_dir=gl_good_dir)
+        gl_merged_coverage = gl_merged_cli["coverage"]
+        assert gl_merged_coverage["total_scanned"] == 151
+        assert gl_merged_coverage["complete"] is True
+        assert gl_merged_coverage["truncated_by_limit"] is False
+        assert sorted(t["iid"] for t in gl_merged_cli["actionable_targets"]) == cli_gl_merged_expected
+        assert len(gl_merged_cli["skipped_clean"]) == 130
+        assert any(r.get("page") == 2 for r in cli_last_requests), "GitLab merged must fetch page two"
+        checks_run += 1
+
+        gl_lim_cli = run_cli_json(*gl_args, "--state", "merged", "--limit", "20", fixture_dir=gl_good_dir)
+        gl_lim_coverage = gl_lim_cli["coverage"]
+        assert gl_lim_coverage["total_scanned"] == 20
+        assert gl_lim_coverage["truncated_by_limit"] is True
+        assert gl_lim_coverage["complete"] is False
+        assert len(gl_lim_cli["actionable_targets"]) == 11
+        checks_run += 1
+
+        gl_lim100_cli = run_cli_json(*gl_args, "--state", "merged", "--limit", "100", fixture_dir=gl_good_dir)
+        gl_lim100_coverage = gl_lim100_cli["coverage"]
+        assert gl_lim100_coverage["total_scanned"] == 100
+        assert gl_lim100_coverage["truncated_by_limit"] is True
+        assert gl_lim100_coverage["complete"] is False
+        checks_run += 1
+
+        gl_since_cli = run_cli_json(*gl_args, "--state", "merged", "--since", cli_since, fixture_dir=gl_good_dir)
+        gl_since_coverage = gl_since_cli["coverage"]
+        assert gl_since_coverage["total_scanned"] == 110
+        assert gl_since_coverage["stopped_by_since"] is True
+        assert gl_since_coverage["complete"] is True
+        assert len(gl_since_cli["actionable_targets"]) == 21
+        checks_run += 1
+
+        gl_author_cli = run_cli_json(*gl_args, "--state", "merged", "--author", "dave", fixture_dir=gl_good_dir)
+        assert gl_author_cli["coverage"]["total_scanned"] == 151
+        assert sorted(t["iid"] for t in gl_author_cli["actionable_targets"]) == [3001, 3002, 3003, 3004, 3005]
+        gl_base_cli = run_cli_json(*gl_args, "--state", "merged", "--base", "release", fixture_dir=gl_good_dir)
+        assert gl_base_cli["coverage"]["total_scanned"] == 151
+        assert sorted(t["iid"] for t in gl_base_cli["actionable_targets"]) == list(range(3001, 3011))
+        checks_run += 1
+
+        gl_open_cli = run_cli_json(
+            *gl_args,
+            "--state", "open",
+            "--include-all-open",
+            "--trust-head", f"4102:{cli_sha_trusted}",
+            "--trust-head", f"4104:{cli_sha_stale}",
+            fixture_dir=gl_good_dir,
+        )
+        gl_open_coverage = gl_open_cli["coverage"]
+        assert gl_open_coverage["total_scanned"] == 110
+        assert gl_open_coverage["complete"] is True
+        assert [t["iid"] for t in gl_open_cli["actionable_targets"]] == [4102]
+        gl_skipped_ids = {t["iid"] for t in gl_open_cli["skipped_untrusted_heads"]}
+        assert {4101, 4103, 4104} <= gl_skipped_ids
+        assert len(gl_skipped_ids) == 109
+        assert any(r.get("page") == 2 for r in cli_last_requests), "GitLab open must fetch page two"
+        checks_run += 1
+
+        gl_open_sb_cli = run_cli_json(
+            *gl_args,
+            "--state", "open",
+            "--include-all-open",
+            "--sandboxed",
+            "--trust-head", f"4102:{cli_sha_trusted}",
+            "--trust-head", f"4104:{cli_sha_stale}",
+            fixture_dir=gl_good_dir,
+        )
+        assert gl_open_sb_cli["coverage"]["total_scanned"] == 110
+        assert gl_open_sb_cli["coverage"]["complete"] is True
+        assert [t["iid"] for t in gl_open_sb_cli["skipped_drafts"]] == [4101]
+        assert [t["iid"] for t in gl_open_sb_cli["skipped_untrusted_heads"]] == [4103]
+        gl_sb_by_id = {t["iid"]: t for t in gl_open_sb_cli["actionable_targets"]}
+        assert gl_sb_by_id[4102]["head_trust"] == "explicit_head_trusted"
+        assert gl_sb_by_id[4104]["head_trust"] == "sandbox_required"
+        assert gl_sb_by_id[4104]["untrusted_reason"] == "untrusted_same_repo_head"
+        assert len(gl_sb_by_id) == 108
+        checks_run += 1
+
+        gl_bad_cli = run_cli(*gl_args, "--state", "merged", fixture_dir=gl_bad_dir)
+        assert gl_bad_cli.returncode == 1, f"non-list page must fail: {gl_bad_cli.stdout!r}"
+        gl_bad_payload = json.loads(gl_bad_cli.stderr)
+        assert gl_bad_payload["error"] == "malformed_payload", f"unexpected error payload: {gl_bad_payload!r}"
+        checks_run += 1
+
+        gh_usage_cases: list[tuple[str, ...]] = [
+            ("--limit", "-1"),
+            ("--limit", "abc"),
+            ("--since", "not-a-date"),
+            ("--include-all-open",),
+            ("--include-forks",),
+            ("--trust-head", "bad"),
+        ]
+        for case in gh_usage_cases:
+            argv = list(gh_repo_args) + ["--state", "merged"] + list(case)
+            proc = run_cli(*argv)
+            assert proc.returncode == 1, f"{argv} must exit 1, got {proc.returncode}: {proc.stdout!r}"
+            payload = json.loads(proc.stderr)
+            assert payload["error"] == "usage", f"{argv} unexpected payload: {payload!r}"
+        proc = run_cli(*gh_repo_args, "--state", "merged", "--trust-head", f"1:{cli_sha_trusted}")
+        assert proc.returncode == 1
+        assert json.loads(proc.stderr)["error"] == "usage"
+        proc = run_cli("--state", "open")
+        assert proc.returncode == 2
+        checks_run += 1
     print(f"PASS: list-pr-targets self-check passed ({checks_run} adversarial test groups)")
     return 0
 
@@ -1370,7 +1944,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--repo", help="GitHub OWNER/REPO (defaults to current repository checkout)")
     parser.add_argument("--host", help="GitLab bare hostname (required for --provider gitlab)")
     parser.add_argument("--project", help="GitLab GROUP/PROJECT path (required for --provider gitlab)")
-    parser.add_argument("--limit", help="Max records to scan (default 0/all for open, 20 for merged)")
+    parser.add_argument("--limit", help="Max records to scan (default 0/all for open and merged)")
     parser.add_argument("--since", help="Only scan targets updated at or after ISO-8601 timestamp (timezone required)")
     parser.add_argument("--base", help="Filter by target base branch")
     parser.add_argument("--author", help="Filter by author login/username (case-insensitive)")
@@ -1399,7 +1973,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     try:
-        limit = check_limit(args.limit, args.state)
+        limit = check_limit(args.limit)
         _, since_dt = check_since(args.since)
         base = check_optional_filter(args.base, "base")
         author = check_optional_filter(args.author, "author")

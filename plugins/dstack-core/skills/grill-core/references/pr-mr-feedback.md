@@ -8,11 +8,11 @@ This workflow runs one batch to closeout, then stops. It does not manage repeate
 
 Local modes stay local-only (`analyze` reads local findings and proposes without editing; `reception` accepts local items and edits locally). Remote `summary` reads remote feedback and reports without writing.
 
-Remote outward writes (replies, thread or discussion resolutions, push of repair commits to the named PR/MR ref) require an approval source:
+Remote outward writes (replies, thread or discussion resolutions, push of repair commits to the named PR/MR ref) require separate explicit exact-text human approval of each exact write's exact current preview in every remote repair mode (`interactive`, `autonomous`, direct PR/MR batch, or a `watch-and-repair-pr` or `autowatch` caller packet):
 
-- Exact-text human approval in `interactive` mode (approval covers exact bytes and exact push ref; any body edit, commit change, or head move needs renewed approval; a timed-out or auto-selected approval is never consent; a posting-only grant never authorizes resolution, reopening, branch changes, or pushes).
-- `autonomous` mode when explicitly invoked by the human naming the mode and target.
-- The standing review grant when the caller packet names a `watch-and-repair-pr` or `autowatch` invocation for this PR or MR (covers staged replies, resolutions, and pushes for that invoked PR or MR only, never another ref; under the standing grant a moved head triggers re-adjudication and restaging rather than waiting for human re-approval).
+- Exact-text human approval of each exact write separately (a batch or consolidated preview is display only and authorizes no write by itself; approval covers acting account, host/project, destination push ref, pinned full head OID, operation, and exact reply and resolution bytes; any body edit, commit change, base change, destination change, or head move needs a restaged preview and renewed approval; a timed-out or auto-selected approval is never consent; a posting-only grant never authorizes resolution, reopening, branch changes, or pushes).
+- `autonomous` mode and any watch caller packet scope discovery, adjudication, reversible local repairs, and preview staging only. Neither authorizes a reply, resolution, push, follow-up branch or PR/MR, or other remote write.
+- A standing scope, timeout, receipt, or head move never substitutes for approval and never carries an earlier approval to a changed preview. In every mode, a moved head stops outward writes until re-adjudication, restaging, and renewed exact-text approval of the current preview.
 
 No mode holds force-push, history-rewrite, merge, base-change, reopen, or credential-change authority.
 
@@ -53,21 +53,21 @@ Classify every retained item centrally before any dispatch (no worker sees an un
 
 In local `reception`, apply accepted items one at a time with behavior tests and draft factual pushback without posting.
 
-In remote repair modes, dispatch fixes only for `fixed` and `fixed-differently`. Partition by write set so items sharing a file share one scope, give each writer an exact workspace root, pinned revision, assigned findings, exclusive file manifest, and explicit authority exclusions (no commits, pushes, replies, or resolutions unless assigned), batch at most four non-conflicting writers in parallel, and re-evaluate blocked items centrally.
+In remote repair modes, dispatch fixes only for `fixed` and `fixed-differently`. Partition by write set so items sharing a file share one scope, give each writer an exact workspace root, pinned revision, assigned findings, exclusive file manifest, and explicit authority exclusions (no pushes, replies, resolutions, or follow-up creation; remote writes are parent-only under an approved preview), run writers in parallel only on disjoint write sets, within any explicit caller limit and within host and provider capacity, and re-evaluate blocked items centrally.
 
 Derive regression expectations from the governing behavior. Snapshot bytes before any temporary mutation (preserving sibling uncommitted edits) and restore from snapshots, never to HEAD. After all writers stop, run targeted checks per scope, then one combined verification pass over the union of changed files with unmasked exit codes. If an untouched file fails, compare on base and candidate under the same scenario rather than declaring it pre-existing without evidence.
 
 ## 5. Land commits, stage writes, and verify identity
 
-In remote repair modes, confirm that the mode or the user authorizes local commits. When that authority is missing, ask for it alone, showing the exact diffs and messages. Then land the verified repair as local commits before the approval request, so that the request can name their SHAs and the replies can cite them. If outward write approval is missing, follow the missing-authority rule under "When to stop instead" in `SKILL.md` before any outward write.
+In remote repair modes, confirm that the user or the mode's local scope authorizes reversible local commits to stage the preview. A local commit never authorizes a push, reply, or resolution. When that authority is missing, ask for it alone, showing the exact diffs and messages. Then land the verified repair as local commits before the approval request, so that the request can name their SHAs and the replies can cite them. If outward write approval is missing, follow the missing-authority rule under "When to stop instead" in `SKILL.md` before any outward write.
 
-Verify the full 40-hex head OID before workspace use, commit, push, and outward write (comparing full OIDs, never prefixes). On head move or push rejection under human approval, stop and re-adjudicate, re-anchoring cited commits with full objects and patches and renewing exact-text approval. Ordinary landing is fast-forward only; never overwrite author or bot commits.
+Verify the full 40-hex head OID before workspace use, commit, push, and outward write (comparing full OIDs, never prefixes). On any head move or push rejection in any mode, stop outward writes, re-adjudicate, re-anchor cited commits with full objects and patches, restage the current preview, and renew exact-text approval before writing. Ordinary landing is fast-forward only; never overwrite author or bot commits.
 
-Before posting, record the authorized target, acting account, exact reply bodies (quoting the specific original feedback; interactive replies begin with `[DStack Agent]`), resolution choices, full expected head OID, and evidence per item. Validate the whole batch before the first write.
+Before posting, record the preview approved for that exact write (authorized target for that write, acting account, host/project, destination push ref, pinned full head OID, operation, and exact reply bodies (quoting the specific original feedback; interactive replies begin with `[DStack Agent]`), resolution choices, and evidence per item). Validate that exact write before performing it.
 
 ## 6. Post replies, resolve threads, and read back receipts
 
-Take an immediate pre-snapshot of top-level comments or notes before each top-level post. Pass all reply bodies via stdin or `--body-file`, never shell-interpolated argv. Reply first, resolve second: `fixed` and `fixed-differently` cite the fix commit and resolve only after the push is confirmed on the remote head; `replied` and `not-addressing` reply and resolve after the reply receipt; `declined` replies with reasoning and stays open; `needs-human` stays open with no closing claim. A thread or discussion resolves only when every item drawn from it qualifies for resolution.
+Post, push, or resolve only an exact write covered by its own currently approved preview. Hold every other item locally. Verify the intended destination before each write and read it back before the next. Approval never authorizes a later changed revision. Take an immediate pre-snapshot of top-level comments or notes before each top-level post. Pass all reply bodies via stdin or `--body-file`, never shell-interpolated argv. Reply first, resolve second: `fixed` and `fixed-differently` cite the fix commit and resolve only after the push is confirmed on the remote head; `replied` and `not-addressing` reply and resolve after the reply receipt; `declined` replies with reasoning and stays open; `needs-human` stays open with no closing claim. A thread or discussion resolves only when every item drawn from it qualifies for resolution.
 
 - GitHub thread reply: pipe body on stdin to `scripts/reply-to-pr-thread THREAD_ID`. Validate JSON output, zero `errors`, returned comment `id` and `url`, and read back the body under the acting account.
 - GitHub thread resolution: `scripts/resolve-pr-thread THREAD_ID`. Validate JSON output, zero `errors`, returned thread `id` match, and `isResolved == true`.
@@ -93,7 +93,7 @@ Report one record per item in order (item and thread/discussion IDs, file and an
 | Inaccessible code | Mark `needs-human` with access failure; never guess a verdict. |
 | Identity unmapped or forge ambiguous | Stop affected scope and report; never swap GitHub node IDs and GitLab IDs. |
 | Remote unauthenticated or no remote | Stop without attempting login or credential setup. |
-| Head moved after staging | Under human approval stop and renew approval; under standing grant re-adjudicate and restage. |
+| Head moved after staging | Stop all remaining outward writes in every mode, re-adjudicate, restage the current preview, and obtain renewed exact-text approval before any write. |
 | Fix fails validation | Re-fix or revert locally; never commit, push, reply, or resolve. |
-| User rejects interactive preview | Post nothing, resolve nothing, push nothing; report rejection. |
+| User rejects preview (any remote mode) | Post nothing, resolve nothing, push nothing; report rejection. |
 | Write or push failure, rate limit, or unverified receipt | Stop remaining writes, report landed versus untouched, inspect live state before any transient retry. |

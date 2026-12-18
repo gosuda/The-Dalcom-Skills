@@ -1,12 +1,12 @@
 ---
 name: pr-impact-quiz
-description: 'Use when the user invokes this skill to generate targeted questions proving the author understands the change''s codebase effect. Not for reviewing the change: use review.'
+description: 'Use when the user invokes this skill to generate targeted questions proving the author understands the change''s codebase effect. Not for reviewing the change: use reviews.'
 disable-model-invocation: true
 ---
 
 # Quizzing what a change really touches
 
-This skill does not review the change (that belongs to review). It tests whether the author understands what the change does to the existing codebase, by writing three questions only the person who traced the blast radius could answer well. Everything here is read-only: no file, VCS, credential, paid, published, deployed, or remote mutation, and the questions return in chat only.
+This skill does not review the change (that belongs to reviews). It tests whether the author understands what the change does to the existing codebase, by writing three questions only the person who traced the blast radius could answer well. Everything here is read-only: no file, VCS, credential, paid, published, deployed, or remote mutation, and the questions return in chat only.
 
 ## What you work from
 

@@ -1,6 +1,6 @@
 # Implementer subagent prompt template
 
-Fill this template when dispatching an implementer. Use a fresh, self-contained subagent for each task. It sees only what you put here; it does not inherit your session, the plan file, or prior workers' context. Provide the task brief path, relevant context from earlier tasks, and every decision or interface the implementer must respect.
+Fill this template when dispatching an implementer. Start a new subagent for each task and put the task brief path, relevant context from earlier tasks, and every decision or interface the implementer must respect here. A new subagent is not guaranteed to be isolated: inspect the actual launch settings and inherited inputs to check whether the host injects parent turns, the plan file, prior workers' context, or host instructions. A task dispatch grants no publication authority.
 
 Purpose: implement one task precisely, producing tested code that matches the brief exactly, nothing more, nothing less.
 
@@ -18,7 +18,7 @@ Subagent:
     Read your task brief first: [BRIEF_FILE]
     It is your requirements: the full task text from the plan, with the exact
     values to use verbatim. The brief governs; this prompt only frames it.
-    Binding constraints, verbatim: [GLOBAL_CONSTRAINTS]. Include the plan's Global Constraints and every project rule that governs code changes, such as a no-comments rule. This worker does not inherit the parent session's rules.
+    Binding constraints, verbatim: [GLOBAL_CONSTRAINTS]. Include the plan's Global Constraints and every project rule that governs code changes, such as a no-comments rule. A new worker is not guaranteed to inherit the parent session's rules, so pass every governing rule here.
 
     ## Context
 

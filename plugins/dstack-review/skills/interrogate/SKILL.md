@@ -39,6 +39,8 @@ Then ask the lead judgment model, and only that model, for a synthesis that does
 
 If the lead synthesis fails, do not block. Skip it and return the individual reviews with the agreement map. Synthesis failure alone never counts as non-convergence.
 
+Then dispatch a new read-only reviewer to audit the synthesis separately. Give it only the agreement map as the artifact, the individual reviews, the rubric, the lead synthesis, and the referenced source paths; strip author rationale and earlier verdicts unless the assignment audits a verdict. Never fork or resume a reviewer, never substitute same-context review, and never self-review. The reviewer checks that the synthesis acknowledges the full agreement map, states a verdict per criterion, marks consensus and dissent accurately, and recommends one action per criterion; it returns confirmed or corrected positions with reasons. Report `parent-turn: verified` or `parent-turn: unverified` separately from `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. If the reviewer fails, times out, or returns empty, retry once with a new worker; if the retry fails or no worker can run, record `not run` for the synthesis audit, keep the lead synthesis and individual reviews, and disclose the missing check rather than reporting an unaudited synthesis as verified.
+
 ## What you hand back
 
 One chat report holding the verdict (act, consider, note, or dismiss per criterion), the agreement map with per-model positions, the lead synthesis when one was produced, a failure log naming any model that did not return and what it was assigned, and a final actionable next step drawn from the aggregate verdict.

@@ -12,7 +12,7 @@ Type the skill's name before a request, in the form your harness uses:
 | omp | `/skill:<slug>`; plugin skills load under their bare slug | `/skill:todos-update`, `/skill:minimap`, `/skill:ast-grep`, `/skill:diamond-task`, `/skill:mutual-sync` |
 | Devin | `/<plugin>:<slug>`; plugin skills are namespaced by plugin id | `/dstack-core:todos-update`, `/dstack-planning:minimap`, `/dstack-code:ast-grep`, `/dstack-run:diamond-task`, `/dstack-knowledge:mutual-sync` |
 
-Grok and Kimi load the same skill tree; each harness's own documentation gives its explicit-invocation form. Hermes Agent loads a plugin's skills as `<plugin>:<slug>`, for example `skill_view("dstack-writing:humanizer-plain")`. The guides in this directory write a step as `/skill:<slug>` when the harness does not matter.
+Grok and Kimi load the same skill tree; each harness's own documentation gives its explicit-invocation form. Hermes Agent loads a plugin's skills as `<plugin>:<slug>`, for example `skill_view("dstack-writing:humanizer-plain")`. The guides in this directory write a step as `/skill:<slug>` when the harness does not matter. Antigravity CLI (agy) and Gemini CLI are distinct hosts. A test of one does not prove the other.
 
 Names are exact: `todos-update` loads one skill, and a near miss loads nothing.
 
@@ -22,13 +22,13 @@ Several invocations in one message compound left to right in the order you wrote
 
 ## Match by trigger
 
-A skill can also load when your request matches its description trigger. Every description opens with a routing phrase such as `Use when`, and `scripts/check-skill-routes.mjs` rejects a description that states no trigger. When you phrase a request as the situation a skill names, that skill loads without an explicit invocation.
+A matching description makes a model-invoked skill eligible. Eligibility is not selection and grants no authority. A trigger phrase such as `Use when` may prompt selection, but the route checker only looks for such a phrase in descriptions the model can use; it cannot guarantee the model selects the skill. Name the skill yourself when you need a specific procedure.
 
-The exception is a skill whose frontmatter sets `disable-model-invocation: true`, for example `commit-push-current`: it runs only when you invoke it by name, so the model never starts a side-effecting workflow on a phrase match.
+The exception is a user-only skill whose frontmatter sets `disable-model-invocation: true`, for example `commit-push-current`: it requires explicit invocation by name. Neither a match nor an invocation alone grants publication authority.
 
 ## Pass arguments
 
-Words after the invocation pass through to the skill, including file references. Two shapes from real transcripts:
+Words after the invocation pass through to the skill, including file references. Two shapes:
 
 ```text
 /dstack-core:unslop @skills/
@@ -39,6 +39,8 @@ Words after the invocation pass through to the skill, including file references.
 ```
 
 Point the skill at the material and state the job in the same line.
+
+Both use `dstack-core`; the Hermes `humanizer-plain` example above requires the optional `dstack-writing` plugin. See [installation choices](../../README.md#installation).
 
 ## Choose between overlapping skills
 
@@ -54,7 +56,7 @@ When no skill fits, run `retro` in skill-gap mode. It names the owning skill or 
 
 ## Install plugins and skills
 
-Install plugins from the `dstack` marketplace added from repository `gosuda/The-Dalcom-Skills`:
+In Claude Code, install plugins from the `dstack` marketplace added from repository `gosuda/The-Dalcom-Skills`:
 
 ```shell
 claude plugin marketplace add gosuda/The-Dalcom-Skills
@@ -78,7 +80,7 @@ gh skill install gosuda/The-Dalcom-Skills plugins/dstack-core/skills/askme \
   --agent <agent> --scope user
 ```
 
-`<agent>` is `claude-code`, `codex`, `cursor`, `grok`, `kimi-cli`, or `antigravity`.
+Recorded `gh skill install` examples use `--agent` values including `claude-code`, `codex`, `cursor`, `grok`, `kimi-cli`, and `antigravity`.
 
 Prefer this when one trigger is all you need from a large plugin.
 

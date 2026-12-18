@@ -1,14 +1,14 @@
 ---
 name: review-plugin-submission
-description: 'Use when asked to review a plugin for marketplace readiness via a read-only audit of published quality gates. Not for reviewing a PR or code diff: use review.'
+description: 'Use when asked to review a plugin for marketplace readiness via a read-only audit of published quality gates. Not for reviewing a PR or code diff: use reviews.'
 disable-model-invocation: true
 ---
 
-# Review plugin submission
+# Plugin submission review
 
 Marketplace readiness gets a read-only audit here: a plugin directory goes in, a sectioned pass/fail report with a submission recommendation comes back in chat. Files, version control state, credentials, paid actions, published artifacts, deployed targets, and remote state all stay untouched. No file is written; the report is the sole artifact. Remote reads stay limited to what the audit itself needs.
 
-Reviewing a pull request or code diff belongs to `review`, not to this job.
+Reviewing a pull request or code diff belongs to `reviews`, not to this job.
 
 You need `plugin_root` (required), the absolute path to the plugin directory under audit. You can also supply `gate_rules_path` (optional), an absolute path to a gate rules file defining the named gates, each gate's pass condition, and the exact failure message for its fail path. Without it, the audit runs three built-in default gates: manifest-present, manifest-complete, and file-valid, with no allowlist entries.
 
@@ -25,6 +25,10 @@ Walk every file under `plugin_root` by traversing directories and following syml
 For each file in scope, verify syntactic validity for its declared format, then apply each applicable gate to its contents. Treat an absolute path, a `..` traversal that escapes `plugin_root`, a declared component path with no matching file, or a rule, skill, agent, or command file missing its `name` or `description` frontmatter as a gate violation. A gate fails when any file violates its condition; it passes only when every in-scope file satisfies it. Keep evaluating after failures: a parse error for one file (report its path and the error) never halts the rest, and a gate violation marks that gate FAIL while the remaining gates still run.
 
 An allowlisted violation becomes a warning, not a failure: when a violating file's path matches a parsed allowlist entry, record the file path with the matched entry. The gate still passes.
+
+## Independent check for subjective gates
+
+Mechanical checks (manifest presence and fields, syntactic validity, path-escape and missing-file diagnostics) stay in the parent. Any custom gate, allowlist entry, or subjective judgment (whether a named gate's condition holds, whether a violation is allowlisted, whether a warning applies) goes to a new read-only worker that receives the artifact, rubric and sources only: `plugin_root`, the gate rules and allowlist, and the gate rubric; strip author rationale and the parent's preliminary verdict before dispatch. Record two-axis isolation (`parent-turn`: `verified` or `unverified`; `host-instructions`: `excluded` or `leaked (<carrier>)`). If the worker fails, times out, or returns empty, retry once with a new read-only worker; never fork or resume a reviewer and never self-review; a second failure records that gate as `not run`, which blocks the recommendation for that gate (never PASS, never APPROVE) until it is rechecked. Never grade subjective gates via self-review or same-context substitution.
 
 ## What you hand back
 

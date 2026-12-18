@@ -9,9 +9,11 @@ Use this right after a decision is made, especially one laid out without argumen
 
 ## Setting up the critic
 
-You need the decision text itself: the statement of what was decided, not the reasoning behind it. Surrounding context (which options were considered, which was picked) is optional, and it never goes to the critic. Hand only the bare decision to a fresh session that did not watch the decision get made, and ask what a skeptical outsider would challenge, what is assumed but unstated, and what must be true for the choice to hold. That response becomes the candidate pool for the whole press.
+You need the decision text itself: the statement of what was decided, not the reasoning behind it. Surrounding context (which options were considered, which was picked) is optional, and it never goes to the critic. Ask what a skeptical outsider would challenge, what is assumed but unstated, and what must be true for the choice to hold. That response becomes the candidate pool for the whole press.
 
-Do not run this from inside a subagent: spawning the critic needs a main session, and nested spawning is blocked. If you find yourself nested, surface that to the user and let the main session handle it. Only as a last resort, fall back to degraded self-questioning. Rewrite the critic instructions as a fresh self-prompt behind a hard mental separator from all prior reasoning about the decision, work the gaps below on the result, and flag the result as degraded.
+Start a new read-only reviewer for the critic. Send a neutral brief, criteria and referenced paths only: the bare decision and the rubric. Do not include surrounding context or other sources. When sending it, strip author rationale and earlier verdicts unless the assignment audits a verdict. Never fork or resume a reviewer. Report `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`; if leaked, name the injected carrier. If the reviewer fails, times out, returns an empty response, or yields unverified separation, retry once with a new worker; if the retry fails or no reviewer is available, record `not run` and keep the dependent decision blocked. Never substitute self-review.
+
+Do not run this from inside a subagent: spawning the critic needs a main session, and nested spawning is blocked. If you find yourself nested, surface that to the user and let the main session handle it.
 
 ## One gap at a time
 

@@ -79,7 +79,7 @@ manifests.
 
 ### sync-knowledge-copies.mjs
 
-Mirrors authored canonical source files into destination skills as byte-identical copies with executable permissions preserved so standalone and plugin installs keep working without cross-skill path traversal. Covers runtime review/CI helpers (canonical `grill-core` review scripts, including `list-pr-targets.py` mirrored to `autowatch` and `review-fix-loop`, plus `ci-fix` `inspect_pr_checks.py`, `inspect_mr_checks.py`, and `inspect_branch_ci.py` mirrored into consuming skill bundles across `dstack-core`, `dstack-git`, `dstack-run`, and `dstack-infra`).
+Mirrors authored canonical sources into destination skills as byte-identical copies with source permissions preserved. `grill-core` is canonical for `gitlab-mr.py`, mirrored to `gate-and-merge`, `reviews` and `parallel-review`, and for `get-pr-comments`, `get-thread-for-comment`, `reply-to-pr-thread` and `resolve-pr-thread`, mirrored to `gate-and-merge`. `grill-core` `list-pr-targets.py`, the PR selector, is mirrored to `autowatch` and `review-fix-loop`. `autowatch` `provider_pacing.py` is mirrored to `parallel-review` and `automaintain`. `ci-fix` `inspect_branch_ci.py`, `inspect_pr_checks.py` and `inspect_mr_checks.py` are mirrored into their consuming bundles across `dstack-core`, `dstack-git`, `dstack-run` and `dstack-infra`.
 
 Direction is strictly one-way: canonical sources are authored and never overwritten; destinations are generated mirrors. Default mode writes missing or drifted destinations with exact source bytes and preserves source permissions (`chmod` matching source mode). `--check` reports missing or drifted files and exits 1 without writing, which is how the pre-commit hook runs it.
 
@@ -377,14 +377,18 @@ Compile-, syntax-, and self-checks shipped skill executables before commit. This
 It compiles every tracked Python file under `plugins/` and `scripts/`. It runs `bash -n`
 on every tracked shell script under `plugins/`. A file counts as shell when it carries a shell
 shebang or a `.sh` suffix. It runs each shipped `--self-check`, covering
-`plugins/dstack-core/skills/grill-core/scripts/list-pr-targets.py` and
-`plugins/dstack-core/skills/ci-fix/scripts/inspect_branch_ci.py` (both required to pass)
+`plugins/dstack-core/skills/grill-core/scripts/list-pr-targets.py`,
+`plugins/dstack-core/skills/ci-fix/scripts/inspect_branch_ci.py`,
+`plugins/dstack-core/skills/autowatch/scripts/provider_pacing.py`, and
+`plugins/dstack-core/skills/grill-core/scripts/gitlab-mr.py` (all required to pass)
 plus `plugins/dstack-performance/skills/cpu-kernel-authoring/scripts/benchmark_cpu.py` (skip
 exit 2 when heavyweight imports are absent). A missing heavyweight
 import prints a skip only for entries declaring a skip exit code, never a failure.
 The gate's independent FP8 model check does not need torch. It compares the pinned pairs, then checks every other encoding against an independent float oracle. The pinned pairs come from the hardware verified run: zero, one flushed subnormal, one, two, and both NaN signs.
 E4M3 subnormals are representable in BF16. The taught kernels flush them by design. It also verifies that both reference snippets contain each required FP8 constant as a token.
 The separate `benchmark_cpu.py --self-check` exercises the structured comparator with torch; when torch is missing, it exits 2 and the gate reports a skip, not a pass. `--self-test` checks a valid FP8 snippet, omits each required constant in turn, compares the numeric model with its independent float oracle, and plants Python and shell syntax faults.
+
+The pacing CLI reads a single response record and outputs `allow`, `wait`, `reconcile`, or `block`. `allow` and `wait` exit 0; `reconcile` and `block` exit 1; malformed input exits 2. The GitLab comment commands require an expected head and read back a receipt. `comment-diff` checks an added line; unsupported positions belong in a summary. Run both scripts with `--self-check` for offline tests. Those tests do not contact a forge.
 
 ## Shared modules
 

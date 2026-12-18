@@ -1,6 +1,6 @@
 # Reviewer subagent
 
-Load this when dispatching the reading gates for a PR. Spawn one new read-only reviewer subagent per PR (never fork or resume an earlier reviewer), passing only the PR metadata slots below, diff/source reads, and reading-gate rubric; strip author claims, orchestrator rationale, prior-cycle fix justifications, queue context, and the merge decision.
+Load this when dispatching the reading gates for a PR. Spawn one new read-only reviewer subagent per PR (never fork or resume a previous reviewer), passing only the neutral PR artifact (metadata slots and diff), the reading-gate rubric, and the cited file-set source paths; strip author rationale, orchestrator rationale, prior-cycle fix justifications, queue context, and the merge decision. Done when the PR has one returned finding set from that reviewer, which never saw the merge decision, with two-axis isolation recorded (`parent-turn`: `verified` or `unverified`; `host-instructions`: `excluded` or `leaked (<carrier>)`), never bare "fresh". If the reviewer fails, times out, returns nothing, or is ungrounded, retry once with a new read-only reviewer; if that retry fails or no worker can run, record `not run` and transition the PR to `hold` (never zero findings, never merge). Never self-review or substitute same-context review.
 
 The subagent is read-only and returns findings only. It edits nothing, merges nothing, pushes nothing, comments nothing, and resolves nothing. Every verdict stays with the orchestrator.
 
@@ -119,6 +119,3 @@ The diff gate's criterion is irreducibly fuzzy: whether a wrong result is reacha
 not a check. The merge step sits in the same context and supplies the pull to rush that judgment. A
 real context boundary is the defense, so the reading gates run where the merge decision is not
 visible.
-
-Done when: the PR has one returned finding set from a new read-only subagent that never saw the merge decision, with two-axis isolation recorded (`parent-turn`: `verified` or `unverified`; `host-instructions`: `excluded` or `leaked (<carrier>)`), never bare "fresh".
-A failed, timed-out, empty, or ungrounded reviewer subagent is retried once with a new read-only subagent; a second failure (or unavailable spawning) records `not run` and transitions the PR to `hold` (never zero findings and never same-context self-review).

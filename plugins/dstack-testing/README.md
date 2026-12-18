@@ -2,7 +2,7 @@
 
 DStack workflows for tests, properties, mutation, and behavioral verification.
 
-15 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+14 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -56,7 +56,6 @@ Each row states when to reach for the skill. Invoke one as `/dstack-testing:<nam
 | e2e-light | Use when a change needs a fast near-end-to-end check and full e2e discipline costs more than the answer is worth. |
 | exploratory-testing | Use when a feature or build needs an unscripted search for defects under a charter: explore a target with chosen techniques to discover a named kind of problem, in one bounded session with notes and reproduced findings. |
 | formal-verification-skill | Use when code needs a reusable project local skill that states one property over a stated scope and checks it with a model checker, prover, or code verifier plus a rerun record. |
-| lighter-checks | Use when verification is looping, would re-run untouched code, or duplicates an established proof. |
 | load-testing | Use when a service must show how it behaves under load: its latency percentiles and error rate at a target arrival rate, the rate where it stops meeting its bar, or its behavior under a spike or a long soak, measured open-loop on a local or disposable target. |
 | metamorphic-testing | Use when code has no practical expected output to check against (search and ranking, numeric and scientific code, compilers) and needs metamorphic relations that tie the outputs of related inputs together. |
 | run-smoke-tests | Use when asked to run smoke tests or verify a local build, applying only minimal unblocking fixes. |

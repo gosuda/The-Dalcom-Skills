@@ -5,6 +5,14 @@ All notable changes to The Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.18] - 2026-12-18
+### Fixed
+- GitHub stack selection works on Python 3.9. Async merge instructions pin the approved action and check the existing job's head and options before tracking its UUID.
+
+## [2.2.17] - 2026-12-18
+### Fixed
+- The provider pacing and GitLab review helpers now start on Python 3.9.
+
 ## [2.2.16] - 2026-12-18
 ### Changed
 - `review` is now `reviews`. Use `plan-review` for plans and `parallel-review` for a set of issues, PRs, or MRs. Required independent review records when it could not run.

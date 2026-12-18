@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import itertools
 from datetime import datetime, timezone
 from dataclasses import dataclass
 import json
@@ -1341,7 +1340,7 @@ def _join_github_stack(
     for item in joined:
         if item["head_ref"] == trunk or item["head_ref"] == item["base_ref"]:
             raise _stack_error("stack_mismatch", f"stack entry {item['number']} has an invalid head ref", number)
-    for parent, child in itertools.pairwise(joined):
+    for parent, child in zip(joined, joined[1:]):
         if child["base_ref"] == parent["head_ref"]:
             if child["base_oid"] != parent["head_oid"]:
                 raise _stack_error("stack_mismatch", f"stack entry {child['number']} base oid does not match parent head oid", number)

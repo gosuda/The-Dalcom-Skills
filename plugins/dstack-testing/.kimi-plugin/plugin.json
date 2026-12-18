@@ -1,6 +1,6 @@
 {
   "name": "dstack-testing",
-  "version": "2.2.16",
+  "version": "2.2.18",
   "description": "DStack workflows for tests, properties, mutation, and behavioral verification.",
   "keywords": [
     "dstack",

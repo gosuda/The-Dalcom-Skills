@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
+from __future__ import annotations
 import argparse
 import json
 import re
 import subprocess
 import sys
-from datetime import UTC
+from datetime import timezone
 from email.utils import parsedate_to_datetime
 from typing import Literal, NamedTuple, TypedDict
 from urllib.parse import urlsplit
@@ -70,7 +71,7 @@ def http_date(raw: str) -> int | None:
     try:
         parsed = parsedate_to_datetime(raw)
         if parsed.tzinfo is None:
-            parsed = parsed.replace(tzinfo=UTC)
+            parsed = parsed.replace(tzinfo=timezone.utc)
         return int(parsed.timestamp())
     except (TypeError, ValueError, OverflowError, OSError):
         return None

@@ -1,6 +1,6 @@
 {
   "schema": "odin-plugin-catalog/v1",
-  "releaseVersion": "2.2.16",
+  "releaseVersion": "2.2.18",
   "marketplace_name": "dstack",
   "owner": {
     "name": "gosuda",

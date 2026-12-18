@@ -1,6 +1,6 @@
 {
   "name": "dstack-infra",
-  "version": "2.2.16",
+  "version": "2.2.18",
   "description": "DStack workflows for CI, deployment, observability, cost, and infrastructure tooling.",
   "author": {
     "name": "gosuda",

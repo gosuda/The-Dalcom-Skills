@@ -162,7 +162,7 @@ const REVIEW_HEADING =
 const HANDOFF_HEADING =
   /^#{1,6}\s+(?:reviewer\s+)?(?:inputs?|scope|rubric|criteria|outputs?|result|failure|retry|report|handoff|procedure)\b/;
 const NOT_RUN_OUTCOME =
-  /\b(?:record|report|mark|return|set|writ|emit)\w*\b[^.;\n]*\bnot(?:\s+|-)run\b|\b(?:status|outcome|verdict)\b[^.;\n]{0,30}?\bnot(?:\s+|-)run\b/;
+  /\b(?:record|report|mark|return|set|writ|emit)\w*\b[^.;\n]*?\bnot(?:\s+|-)run\b|\b(?:status|outcome|verdict)\b[^.;\n]{0,30}?\bnot(?:\s+|-)run\b/;
 const SELF_REVIEW_FALLBACK =
   /\bfall(?:ing)?(?:\s+back|back)s?\b[^.;\n]*?\bself-review\b|\bself-review\b[^.;\n]*?\b(?<!not\s)(?<!never\s)(?:permitted|allowed|acceptable)\b|\b(?<!not\s)(?<!never\s)(?:permitted|allowed|acceptable)\b[^.;\n]*?\bfall(?:ing)?(?:\s+back|back)s?\b[^.;\n]*?\bself-review\b|\b(?:proceed on|rely on|allow|accept|count|use|substitute|perform|run|prefer|do|request)\s+(?:an?\s+)?(?:self-review|self-questioning)\b|\b(?:review|judge) your own work\b/;
 const NO_SELF_REVIEW = [
@@ -639,6 +639,8 @@ function hasNotRunOnFailure(text) {
     for (const part of parts) {
       for (const index of affirmativeMatchIndexes(part, NOT_RUN_OUTCOME)) {
         const outcome = part.slice(index).match(NOT_RUN_OUTCOME)[0];
+        const subject = outcome.match(/[a-z0-9'-]+/g)?.findLast(isFailureSubject);
+        if (subject && !REVIEW_SUBJECTS.has(subject)) continue;
         const tail = part.slice(index + outcome.length);
         const condition = tail.match(/^\s+(?:only\s+)?(?:if|when|whenever)\b([^;]*)/);
         if (hasReviewFailure(condition ? condition[1] : sentence)) return true;
@@ -646,6 +648,10 @@ function hasNotRunOnFailure(text) {
     }
   }
   return false;
+}
+
+function isFailureSubject(word) {
+  return REVIEW_SUBJECTS.has(word) || NON_REVIEWER_SUBJECTS.has(word) || word.startsWith("lint");
 }
 
 function hasReviewFailure(text) {
@@ -674,8 +680,7 @@ function hasReviewFailure(text) {
         if (next && (NON_REVIEWER_SUBJECTS.has(next) || next.startsWith("lint"))) continue;
         return true;
       }
-      if (REVIEW_SUBJECTS.has(word)) subject = "review";
-      else if (NON_REVIEWER_SUBJECTS.has(word) || word.startsWith("lint")) subject = "other";
+      if (isFailureSubject(word)) subject = REVIEW_SUBJECTS.has(word) ? "review" : "other";
     }
   }
   return false;
@@ -1278,6 +1283,14 @@ function selfTest() {
     check("not run when optional tests are skipped does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run when optional tests are skipped.")));
     check("never record not run does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "If the reviewer fails, never record not run.")));
     check("not run bound to optional tests during review is rejected", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if optional tests fail during review.")));
+    for (const [outcome, expected] of [
+      ["record the optional tests as not run when unavailable", 1],
+      ["record review as not run when unavailable and tests as not run if optional tests fail", 0],
+      ["record tests as not run when unavailable and review as not run if optional tests fail", 1],
+    ]) {
+      const body = validBody("audit-project").replace("record not run when unavailable", outcome);
+      check(outcome, expected, expected ? "not-run-on-failure" : null, () => change(target, body));
+    }
     for (const [condition, expected] of [
       ["no reviewer is available", 0],
       ["no reviewer can start", 0],

@@ -1248,19 +1248,31 @@ function registeredOwnerControls() {
       result = runChecker(root);
       assert.equal(result.status, 0, "registered owner " + slug + " restored clean control: " + result.stderr);
       process.stdout.write("PASS: registered owner " + slug + " restored clean control\n");
-      const checkerPath = join(root, "scripts/check-egm.mjs");
-      const checkerOriginal = readFileSync(checkerPath, "utf8");
-      const registration = "    \"" + slug + "\",\n";
-      assert.ok(checkerOriginal.includes(registration), "registered owner " + slug + ": registration line missing from copied checker");
-      writeFileSync(checkerPath, checkerOriginal.replace(registration, ""));
-      result = runChecker(root);
-      assert.equal(result.status, 1, "registered owner " + slug + " unregistered control: " + result.stderr);
-      assert.ok(result.stderr.includes("unregistered-independent-review"), "registered owner " + slug + ": unregistered-independent-review rule was not reported: " + result.stderr);
-      assert.ok(result.stderr.includes("plugins/dstack-core/skills/" + slug + "/SKILL.md:"), "registered owner " + slug + ": unregistered path was not reported: " + result.stderr);
-      process.stdout.write("PASS: registered owner " + slug + " unregistered control\n");
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  }
+  const probeRoot = mkdtempSync(join(tmpdir(), "dstack-egm-unregistered-owner-probe-"));
+  try {
+    mkdirSync(join(probeRoot, "scripts"));
+    for (const name of ["check-egm.mjs", "plugin-surfaces.mjs"]) copyFileSync(join(ROOT, "scripts", name), join(probeRoot, "scripts", name));
+    makeFixture(probeRoot);
+    const probeDirectory = join(probeRoot, "plugins/dstack-core/skills/unregistered-owner-probe");
+    mkdirSync(probeDirectory, { recursive: true });
+    const probeTarget = join(probeDirectory, "SKILL.md");
+    writeFileSync(probeTarget, validBody("unregistered-owner-probe"));
+    assert.ok(existsSync(probeTarget), "unregistered owner probe: fixture file missing");
+    const result = runChecker(probeRoot);
+    assert.equal(result.status, 1, "unregistered owner probe control: " + result.stderr);
+    assert.ok(result.stderr.includes("unregistered-independent-review"), "unregistered owner probe: unregistered-independent-review rule was not reported: " + result.stderr);
+    assert.ok(result.stderr.includes("plugins/dstack-core/skills/unregistered-owner-probe/SKILL.md:"), "unregistered owner probe: unregistered path was not reported: " + result.stderr);
+    assert.ok(
+      result.stderr.split("\n").some((line) => line.startsWith("plugins/dstack-core/skills/unregistered-owner-probe/SKILL.md:") && line.includes(": unregistered-independent-review:")),
+      "unregistered owner probe: exact diagnostic line was not reported: " + result.stderr,
+    );
+    process.stdout.write("PASS: unregistered owner probe control\n");
+  } finally {
+    rmSync(probeRoot, { recursive: true, force: true });
   }
 }
 

@@ -7,15 +7,13 @@ description: 'Use when work splits into independent sub-tasks or cross-domain re
 
 Split independent concerns or large phased workflows across concurrent agents, run each wave with disjoint write ownership, and stitch the checked results into one verified outcome. Every write stays local and reversible inside the named local targets, with prior content or an exact undo recorded before mutation and zero remote, credential, publish, deploy, or irreversible work.
 
-With fewer than two independent concerns, a quick lookup, or a single edit, work inline instead of splitting.
-
 ## 1. Check the dispatch gate and scout inline
 
 Before starting any lane, verify the work does not identify, locate, or profile a private person through deanonymization, triangulation, family matching, pretexting, sockpuppet operations, person-to-person targeting timelines, or inferring a real person from a handle, avatar, topic, or filename (public availability is not permission; private person means anyone other than a public official or public figure acting in that role). Refuse any matching person-level lane, explain why, and offer a public-role or aggregate form instead; re-run this check on `continue`, `more`, or `orchestrate` follow-ups.
 
 Gather the request, the acceptance criteria, and this run evidence ledger. If the run has none, create `.outline/fan-out/<run name>.md` in the repository, with a readable run name, before the first dispatch. Never reuse another run ledger. If the repository is not writable, keep the ledger in session notes and say that a standing wave plan will not survive compaction. Scout inline until the full target list, diff scope, and call sites are named; never spawn workers while scouting.
 
-This step is done when the dispatch gate clears, the run evidence ledger exists, and every independent concern or phased wave is listed.
+This step is done when the dispatch gate clears, the run evidence ledger exists, and every independent concern, phased wave, or role assignment is listed.
 
 ## 2. Match the mechanism to the coupling
 
@@ -24,6 +22,8 @@ First classify each task by its coupling:
 - Independent: no ordering constraint or shared mutable state, and the task benefits from an isolated context.
 - Ordered: the task requires a prior task output.
 - Adversarial: another role must challenge its evidence or conclusion.
+
+Apply the inline shortcut only after classifying coupling and only to independent work: when a request is classified as independent and has fewer than two independent concerns, is a quick lookup, or is a single edit, work inline instead of splitting. Single-topic adversarial role panels (such as advocate and critic roles challenging one decision from identical evidence) and ordered or isolated-perspective handoffs stay eligible for subagent dispatch.
 
 Separate before serializing shared state. When concurrent actors might write the same file, branch, key, or state object, first ask whether they need one shared object or are publishing independent facts. Default to giving each actor its own file, key, branch, or state directory, and merge only where the state is read. Two workers writing their own field into one `state.json` is still shared mutation and cannot run concurrently. Two writers to separate fields of the same file still conflict. Only when one shared write target is a real invariant, serialize access structurally (a lockfile, a single writer, sequential phases, compare-and-swap). Instructions are not concurrency control.
 
@@ -40,7 +40,7 @@ Then apply the first matching row. The mechanism is the complete move executed b
 
 ## 3. Check before fanning out
 
-Before spawning more than one subagent, confirm all four: the concurrent tasks have no ordering dependency and do not write the same target; each role or unit has a distinct bounded assignment and named output; the returned artifacts fit in your remaining context for verification and synthesis; and parallel execution materially reduces elapsed time or preserves context enough to justify the extra runs. If any check fails, drop to one ready subagent at a time using the ordered handoff above.
+Before spawning more than one subagent, confirm all four: the concurrent tasks have no ordering dependency and do not write the same target; each role or unit has a distinct bounded assignment and named output; the returned artifacts fit in your remaining context for verification and synthesis; and spawning multiple subagents either enforces role independence for an adversarial panel or materially reduces elapsed time or preserves context enough to justify the extra runs. If a non-adversarial check fails, drop to one ready subagent at a time using the ordered handoff above; if host concurrency limits force running an adversarial panel one role at a time, give each role only the identical original evidence and never the other role's output.
 
 Keep orchestration depth at one: only the parent spawns subagents, and every subagent gets an explicit prohibition on spawning another agent. A subagent with follow-up ideas records them in its artifact for the parent to decide after verification.
 

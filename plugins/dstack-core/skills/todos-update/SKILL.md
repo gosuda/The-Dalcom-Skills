@@ -22,15 +22,16 @@ Follow this order, because the recovery rule depends on it:
 3. If it is already present in both, return `Duplicate: no change` and stop. Both sides matching means no write.
 4. If it conflicts with an existing requirement, write nothing. Ask one question that presents the two incompatible forms and wait. Return `Conflict`.
 5. Assign the todo phase by the work owning module or domain, not by wording or chronology.
-6. Append the native todo first, with a backlink or stable reference to the requirement source. Call the todo tool with op append, phase set to the phase name, and items holding the single requirement.
-7. Update the durable requirement source with the same normalized requirement and the native todo identifier.
-8. Verify both sides resolve to the same text and ownership.
+6. Before appending a native item, check for verified partial-failure replay: look for a verified native-only item carrying the `requirement-source-write-failed` marker whose native ID, owner, and normalized requirement all match the incoming requirement. When all three match, skip step 7 and repair only the missing durable record with permission, keeping the failure marker until both sides verify.
+7. Append the native todo first, with a backlink or stable reference to the requirement source. Call the todo tool with op append, phase set to the phase name, and items holding the single requirement.
+8. Update the durable requirement source with the same normalized requirement and the native todo identifier.
+9. Verify both sides resolve to the same text and ownership.
 
 Refusals that hold for the whole flow: no empty requirement, no durable-source write when native todo creation failed, no silent removal of a retained todo on partial failure, and no write while a conflict is unresolved.
 
 Handle partial failure honestly. If native todo creation fails, do not touch the durable source. If the durable-source write fails after native todo creation, retain the native todo, mark it `requirement-source-write-failed`, and warn with the exact failed path and the recovery action. Do not claim success. Never silently remove the retained todo. Return `Partial failure`.
 
-Replay handling. When a failed native append left a verified native-only marker, bind its ID, owner, and normalized requirement before repairing just the durable record with permission. Completing the missing durable side is allowed only when the ID, owner, and normalized requirement all match, and the failure marker is retained until both sides verify. Both sides matching means no write. Neither side present means the usual add path. A durable-only record, a native item with no matching marker, or any disagreement stops for reconciliation. Never append a second item.
+Replay handling. When a successful native append followed by a failed durable write left a verified native-only item marked `requirement-source-write-failed`, branch at step 6 before appending a native todo: bind its native ID, owner, and normalized requirement, and when all three match the incoming requirement, skip the native append and repair only the missing durable record with permission, retaining the failure marker until both sides verify. If native creation itself failed and neither record exists, take the ordinary add path. If both sides match, write nothing. A durable-only record, an unmarked native-only item, or any disagreement stops for reconciliation and never appends a second item.
 
 Return exactly one of `Added`, `Duplicate`, `Conflict`, `Partial failure`, or `Refused`, plus the requirement-source path and native todo identifier when they exist. Adding a requirement records it and never executes it.
 

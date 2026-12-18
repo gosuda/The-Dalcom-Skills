@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Feedback sweep
 
-Feedback arrives from several places at once: chat, issues, mail, voice memos. This skill drains the configured feedback sources, acknowledges what it saw, analyzes attached media, verifies claimed fixes, and lands an autoshot-ready plan plus a handoff line. Invoke it as `/feedback-sweep` with an optional `setup` or `reconfigure` token and an optional `mode:non-interactive` token (strip the mode token before routing). Discovering recurring patterns across feedback is outside this sweep.
+Feedback arrives from several places at once: chat, issues, mail, voice memos. This skill drains the configured feedback sources, acknowledges what it saw, analyzes attached media, verifies claimed fixes, and lands a requirements-only plan plus a handoff line. Invoke it as `/feedback-sweep` with an optional `setup` or `reconfigure` token and an optional `mode:non-interactive` token (strip the mode token before routing). Discovering recurring patterns across feedback is outside this sweep.
 
 You write in two directions. Remotely, every source-side acknowledgment, close-out, and shared-branch push requires its own exact preview (action, destination, and content) and separate explicit human approval immediately before sending; neither standing configuration nor invoking this sweep grants blanket remote-write authority. Locally you write the repo-internal sweep state file, the feedback-sweep plan, and setup config in `<repo-root>/.dstack/config.local.yaml`. Raw media never gets committed. A source whose config entry carries `approved: false` never receives a source-side write of any kind. The run is finished when it is recorded, the lease is released, and the summary is printed with the plan path and handoff invocation.
 
@@ -58,4 +58,4 @@ Rollback reverts the sweep state file and plan to their pre-run state; for setup
 
 ## What you leave behind
 
-`<root>/plans/feedback-sweep-plan.md`, the autoshot-ready requirements-only plan; `<state>`, the repo-internal sweep state in committed mode or the machine-local state otherwise; and a terminal summary printed after `run-record` and `lease-release`, ending with the plan path and the rendered handoff invocation.
+`<root>/plans/feedback-sweep-plan.md`, the requirements-only plan handed off to autoplan; `<state>`, the repo-internal sweep state in committed mode or the machine-local state otherwise; and a terminal summary printed after `run-record` and `lease-release`, ending with the plan path and the rendered handoff invocation.

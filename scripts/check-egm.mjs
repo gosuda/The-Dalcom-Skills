@@ -639,7 +639,7 @@ function hasNotRunOnFailure(text) {
     for (const part of parts) {
       for (const index of affirmativeMatchIndexes(part, NOT_RUN_OUTCOME)) {
         const outcome = part.slice(index).match(NOT_RUN_OUTCOME)[0];
-        const assignment = outcome.split(/(?:,|\b(?:and|but|then)\b)\s*/).at(-1);
+        const assignment = outcome.split(/\bas\s+[^,]*?(?:,|\b(?:and|but|then)\b)\s*/).at(-1);
         const subject = assignment.split(/\b(?:of|in|on|for|from|during|within|by|under|with|as|after|before)\b/)
           .map(phrase => {
             const words = phrase.match(/[a-z0-9'-]+/g) ?? [];
@@ -1323,6 +1323,7 @@ function selfTest() {
       ["record not run if the retry succeeds after the first attempt times out", 1],
       ["record not run if the first attempt and the retry fail", 0],
       ["record the audit of the test suite as not run if the retry fails", 0],
+      ["record the audit of tests and builds as not run if the retry fails", 0],
       ["record the tests in the audit as not run if the retry fails", 1],
       ["record the test suite audit as not run if the retry fails", 0],
       ["record the optional dependency audit as not run if unavailable", 1],

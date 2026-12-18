@@ -674,7 +674,7 @@ function hasReviewFailure(text) {
         (word === "cannot" && !/^fail(?:s|ed|ing|ure)?$/.test(next ?? "")) ||
         (/^time[ds]?$/.test(word) && next === "out") ||
         (/^return(?:s|ed)?$/.test(word) && next === "empty" &&
-          (!words[index + 2] || ["response", "output", "reply", "or", "and"].includes(words[index + 2]))) ||
+          (!words[index + 2] || ["response", "output", "reply", "or", "and", "after", "before", "during", "on", "at"].includes(words[index + 2]))) ||
         (word === "no" && next?.startsWith("response"))
       );
       if (failure) {
@@ -1294,6 +1294,7 @@ function selfTest() {
       ["record the tests of the review as not run when unavailable", 1],
       ["record not run if the retry times out", 0],
       ["record not run if the retry returns empty", 0],
+      ["record not run if the reviewer returns empty after the retry", 0],
       ["record not run if the reviewer returns empty findings", 1],
       ["record not run if the reviewer returns empty output", 0],
       ["record not run if optional tests return empty", 1],

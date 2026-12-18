@@ -108,12 +108,18 @@ def _fp8_model_errors() -> list[str]:
     return []
 
 
+def _contains_fp8_constant(text: str, constant: str) -> bool:
+    if constant.startswith("0x"):
+        return re.search(rf"(?<!\w){re.escape(constant)}(?!\w)", text) is not None
+    return constant in text
+
+
 def _fp8_constant_errors(paths: list[Path]) -> list[str]:
     errors: list[str] = []
     for path in paths:
         text = path.read_text()
         for constant in FP8_CONSTANTS:
-            if constant not in text:
+            if not _contains_fp8_constant(text, constant):
                 errors.append(f"{_where(path)}: FP8 conversion lost the constant '{constant}'")
     return errors
 
@@ -156,21 +162,61 @@ def run_gate() -> int:
 
 
 def run_self_test() -> int:
+    def _path_forms(path: Path) -> tuple[str, ...]:
+        forms = [str(path)]
+        try:
+            relative = str(path.relative_to(ROOT))
+        except ValueError:
+            return tuple(forms)
+        if relative not in forms:
+            forms.append(relative)
+        return tuple(forms)
+
     with tempfile.TemporaryDirectory() as td:
         bad_py = Path(td) / "broken.py"
         bad_py.write_text(BROKEN_PY)
         bad_sh = Path(td) / "broken"
         bad_sh.write_text("#!/usr/bin/env bash\n" + BROKEN_SH)
-        bad_yaml = Path(td) / "broken.yaml"
-        bad_yaml.write_text("conversion: |\n  // no fp8 constants here\n")
-        checks = [
-            (python_errors([bad_py]), "planted python syntax error"),
-            (shell_errors([bad_sh]), "planted shell syntax error"),
-            (_fp8_constant_errors([bad_yaml]), "planted FP8 constant loss"),
-        ]
-        for errors, what in checks:
-            if not errors:
-                print(f"FAIL: {what} was not flagged")
+        valid = Path(td) / "valid.yaml"
+        snippet = (
+            "conversion: |\n"
+            "  bias = _mm512_set1_epi16(120)\n"
+            "  exp = _mm512_slli_epi16(x, 7)\n"
+            "  mant = _mm512_srli_epi16(x, 4)\n"
+            "  mask = _mm512_and_si512(x, 0x7F)\n"
+            "  nan = _mm512_set1_epi16(0x7FC0)\n"
+        )
+        valid.write_text(snippet)
+        model_errors = _fp8_model_errors()
+        if model_errors:
+            print(f"FAIL: FP8 numeric model: {model_errors[0]}")
+            return 1
+        clean_errors = _fp8_constant_errors([valid])
+        if clean_errors:
+            print(f"FAIL: valid FP8 snippet carrying all six constants was flagged: {clean_errors}")
+            return 1
+        py_errors = python_errors([bad_py])
+        if len(py_errors) != 1 or not any(
+            py_errors[0].startswith(f"{form}:1: ") for form in _path_forms(bad_py)
+        ):
+            print(f"FAIL: planted python syntax error was not flagged: {py_errors}")
+            return 1
+        sh_errors = shell_errors([bad_sh])
+        if len(sh_errors) != 1 or not any(
+            sh_errors[0].startswith(f"{form}: ") for form in _path_forms(bad_sh)
+        ):
+            print(f"FAIL: planted shell syntax error was not flagged: {sh_errors}")
+            return 1
+        omitted_yaml = Path(td) / "omitted.yaml"
+        for constant in ("set1_epi16(120)", "slli_epi16", ", 7)", ", 4)", "0x7F", "0x7FC0"):
+            omitted_yaml.write_text(snippet.replace(constant, "", 1))
+            found = _fp8_constant_errors([omitted_yaml])
+            suffix = f": FP8 conversion lost the constant '{constant}'"
+            if len(found) != 1 or not any(
+                found[0] == f"{form}{suffix}" for form in _path_forms(omitted_yaml)
+            ):
+                print(f"FAIL: omitting FP8 constant '{constant}' was not flagged "
+                      f"for {omitted_yaml}: {found}")
                 return 1
         print("PASS: every planted defect was flagged")
         return 0

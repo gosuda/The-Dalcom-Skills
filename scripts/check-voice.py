@@ -259,28 +259,47 @@ SELF_TEST = (
 )
 
 
-def run_verdict(prose: str) -> tuple[bool, str | None]:
-    for _, length, labels in bold_runs(prose):
-        kind, threshold = classify_run(labels)
-        if length >= threshold:
-            return True, kind
-    return False, None
+def audit_case(text: str, path: Path) -> tuple[list[str], str | None]:
+    path.write_text(text, encoding="utf-8")
+    findings = audit(path)
+    if any("consecutive bold lines" in finding for finding in findings):
+        return findings, "label"
+    if any("consecutive bold lead-ins" in finding for finding in findings):
+        return findings, "lead"
+    return findings, None
 
 
-def ignored_witness() -> str | None:
+def index_paths(pathspecs: list[str]) -> list[str]:
     result = subprocess.run(
-        ["git", "ls-files", "-z", "--others", "--ignored", "--exclude-standard"],
+        ["git", "ls-files", "-z", "--", *pathspecs],
         cwd=ROOT, capture_output=True, text=True, check=True)
-    found = [p for p in result.stdout.split("\0") if p and (ROOT / p).is_file()]
-    for path in found:
-        if not path.startswith((".git/", ".outline/")):
-            return path
-    return found[0] if found else None
+    return [path for path in result.stdout.split("\0") if path]
 
 
-def ignored_case(got: list[str]) -> bool:
-    witness = ignored_witness()
-    return got == [] and (witness is None or Path(witness).is_file())
+def ignored_witness_probe() -> tuple[bool, str, list[str], bool, bool, bool]:
+    anchors = index_paths(["AGENTS.md", "README.md"])
+    dir_ = tempfile.mkdtemp(dir=ROOT)
+    try:
+        root = Path(dir_)
+        (root / ".gitignore").write_text("ignored.md\n", encoding="utf-8")
+        witness = root / "ignored.md"
+        witness.write_text("**Scope:** a.\n**Domain:** b.\n", encoding="utf-8")
+        rel = witness.relative_to(ROOT).as_posix()
+        result = subprocess.run(
+            ["git", "ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--", rel],
+            cwd=ROOT, capture_output=True, text=True, check=True)
+        targets = [str(p) for p in repo_targets()]
+        anchors_ok = bool(anchors) and all(str(ROOT / anchor) in targets for anchor in anchors)
+        return (anchors_ok, rel, index_paths([rel]),
+                rel in result.stdout.split("\0"), witness.is_file(),
+                str(witness) not in targets)
+    finally:
+        shutil.rmtree(dir_, ignore_errors=True)
+
+
+def ignored_witness_case(probe: tuple[bool, str, list[str], bool, bool, bool]) -> bool:
+    anchors_ok, rel, selected, ignored, exists, excluded = probe
+    return anchors_ok and exists and ignored and selected == [] and excluded
 
 
 def carrier_witness_probe() -> tuple[list[str], str, str, str]:
@@ -299,29 +318,39 @@ def carrier_witness_probe() -> tuple[list[str], str, str, str]:
 
 def carrier_witness_case(probe: tuple[list[str], str, str, str]) -> bool:
     targets, present, absent, notice = probe
-    return (present in targets and absent not in targets
-            and "skipping" in notice and "absent on this machine" in notice)
+    return (targets == [present]
+            and f"skipping {absent}" in notice and "absent on this machine" in notice)
 
 
-def untracked_witness_probe() -> tuple[bool, int, int, bool]:
+def untracked_witness_probe() -> tuple[bool, int, int, bool, bool, bool, bool]:
+    anchors = index_paths(["AGENTS.md", "README.md"])
     without = len(repo_targets())
     dir_ = tempfile.mkdtemp(dir=ROOT)
     try:
         witness = Path(dir_) / "witness.md"
         witness.write_text("**Scope:** a.\n**Domain:** b.\n", encoding="utf-8")
         targets = repo_targets()
-        return (witness in targets, len(targets), without, bool(audit(witness)))
+        rel = witness.relative_to(ROOT).as_posix()
+        ignored = subprocess.run(
+            ["git", "ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--", rel],
+            cwd=ROOT, capture_output=True, text=True, check=True)
+        target_strings = [str(p) for p in targets]
+        anchors_ok = bool(anchors) and all(str(ROOT / anchor) in target_strings for anchor in anchors)
+        return (witness in targets, len(targets), without, bool(audit(witness)), anchors_ok,
+                index_paths([rel]) == [], rel not in ignored.stdout.split("\0"))
     finally:
         shutil.rmtree(dir_, ignore_errors=True)
 
 
-def untracked_witness_case(probe: tuple[bool, int, int, bool]) -> bool:
-    picked_up, with_count, without_count, carries = probe
-    return not picked_up and with_count == without_count and carries
+def untracked_witness_case(probe: tuple[bool, int, int, bool, bool, bool, bool]) -> bool:
+    (picked_up, with_count, without_count, carries, anchors_ok,
+     untracked_clean, not_ignored) = probe
+    return (not picked_up and with_count == without_count and carries
+            and anchors_ok and untracked_clean and not_ignored)
 
 
 def vendored_case(got: list[str]) -> bool:
-    tracked = set(git_tracked(sorted(VENDORED_UPSTREAM)))
+    tracked = set(index_paths(sorted(VENDORED_UPSTREAM)))
     return (tracked == set(VENDORED_UPSTREAM)
             and not any(str(ROOT / path) in got for path in VENDORED_UPSTREAM))
 
@@ -334,21 +363,26 @@ def authored_sibling_case(got: list[str]) -> bool:
 
 
 def scope_parity_case(got: list[str]) -> bool:
-    expected = {str(ROOT / path) for path in git_tracked(["*.md"])
+    expected = {str(ROOT / path) for path in index_paths(["*.md"])
                 if path not in VENDORED_UPSTREAM}
     return set(got) == expected
 
 
 TARGET_CASES = (
     ("a tracked markdown file is a target",
-     lambda: git_tracked(["AGENTS.md"]),
-     lambda got: "AGENTS.md" in got),
+     lambda: [str(p) for p in repo_targets()],
+     lambda got: bool(index_paths(["AGENTS.md"]))
+     and all(str(ROOT / path) in got for path in index_paths(["AGENTS.md"]))),
     ("a path that exists but is not tracked is not a target",
-     lambda: git_tracked(["AGENTS.md", ".git"]),
-     lambda got: Path(".git").exists() and ".git" not in got),
+     lambda: [str(p) for p in repo_targets()],
+     lambda got: (ROOT / ".git").exists()
+     and bool(index_paths(["AGENTS.md"]))
+     and ".git" not in index_paths(["AGENTS.md", ".git"])
+     and all(str(ROOT / path) in got for path in index_paths(["AGENTS.md", ".git"]))
+     and str(ROOT / ".git") not in got),
     ("an ignored file inside the repository is not a target",
-     lambda: git_tracked([ignored_witness() or ".outline/whatever.md"]),
-     ignored_case),
+     ignored_witness_probe,
+     ignored_witness_case),
     ("harness carriers are targets when present and skipped when absent",
      carrier_witness_probe,
      carrier_witness_case),
@@ -368,20 +402,27 @@ TARGET_CASES = (
      lambda: [str(p) for p in repo_targets()],
      scope_parity_case),
     ("explicit file arguments still gate a vendored path",
-     lambda: [str(p) for p in explicit_targets([sorted(VENDORED_UPSTREAM)[0]])],
-     lambda got: len(got) == 1 and got[0].endswith(sorted(VENDORED_UPSTREAM)[0])),
+     lambda: [str(p) for p in explicit_targets([str(ROOT / sorted(VENDORED_UPSTREAM)[0])])],
+     lambda got: got == [str(ROOT / sorted(VENDORED_UPSTREAM)[0])]),
 )
 
 
 def self_test() -> int:
     failed = 0
-    for name, text, (want_caught, want_kind) in SELF_TEST:
-        caught, kind = run_verdict(prose_only(text))
-        ok = caught == want_caught and (not caught or kind == want_kind)
-        failed += not ok
-        detail = f"kind={kind}" if caught else "not caught"
-        want = f"{want_kind} at its threshold" if want_caught else "clean"
-        print(f"{'PASS' if ok else 'FAIL'}: {name} ({detail}, expected {want})")
+    with tempfile.TemporaryDirectory() as td:
+        case_path = Path(td) / "case.md"
+        for name, text, (want_caught, want_kind) in SELF_TEST:
+            findings, kind = audit_case(text, case_path)
+            if want_caught:
+                ok = len(findings) == 1 and kind == want_kind
+            else:
+                ok = findings == []
+            failed += not ok
+            detail = f"kind={kind}" if kind else "not caught"
+            if not ok:
+                detail = f"findings={findings}"
+            want = f"{want_kind} at its threshold" if want_caught else "clean"
+            print(f"{'PASS' if ok else 'FAIL'}: {name} ({detail}, expected {want})")
     for name, select, holds in TARGET_CASES:
         got = select()
         ok = holds(got)

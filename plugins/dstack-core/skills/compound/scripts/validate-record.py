@@ -1019,6 +1019,8 @@ def _attack_docs(pairs, a64, b64):
                     "migration_origin: legacy-keep-why-v0\n"))),
         ("removed retire_when field on rationale is rejected",
          _rationale_doc("caveat", "high", "retire_when: after cutover\n")),
+        ("removed retire_when field on solution is rejected",
+         s.replace("severity: high\n", "severity: high\nretire_when: after cutover\n")),
         ("removed keep-the-why rationale type workaround is rejected",
          _rationale_doc("workaround", "high", "")),
     ]

@@ -140,6 +140,14 @@ def self_test() -> int:
             crlf.write_bytes(baseline_text.replace("\n", "\r\n").encode("utf-8"))
             return bool(audit(baseline_text, read_exact(crlf))[1])
 
+    def loader_preserves_crlf_bytes():
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as d:
+            crlf = Path(d) / "carrier.md"
+            crlf.write_bytes(baseline_text.replace("\n", "\r\n").encode("utf-8"))
+            return read_exact(crlf) == baseline_text.replace("\n", "\r\n")
+
     matched_all, no_failures = audit(baseline_text, baseline_text)
     checks = [
         ("the carrier list still names at least one path", bool(CARRIERS)),
@@ -149,6 +157,7 @@ def self_test() -> int:
             matched_all == len(shared),
         ),
         ("the loader does not translate line endings", loader_preserves_crlf()),
+        ("the loader preserves CRLF bytes exactly, independently of the audit", loader_preserves_crlf_bytes()),
         (
             "the exemption set is exactly the four tool-surface sections",
             TOOL_LAYER == {"git", "directives", "code_tools", "thinking"},

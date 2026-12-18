@@ -33,7 +33,7 @@ expect_exit() {
 
 # 1. Binary guard: skip cleanly when ast-grep is unavailable.
 if ! command -v ast-grep >/dev/null 2>&1; then
-    echo "SKIP: ast-grep not on PATH"
+    echo "SKIP: ast-grep not on PATH (smoke skipped, not passed)"
     exit 0
 fi
 
@@ -101,11 +101,11 @@ fi
 
 expect_exit 0 "replace --apply exits 0" -- \
     python3 "$HELPER" replace 'print($A)' 'log.info($A)' --lang python --apply "$TMPFILE"
-if grep -q 'log.info("hi")' "$TMPFILE"; then
-    echo "PASS: replace --apply wrote log.info(\"hi\")"
+if printf 'log.info("hi")\n' | cmp -s - "$TMPFILE"; then
+    echo "PASS: replace --apply wrote exactly log.info(\"hi\")"
     PASSED=$((PASSED + 1))
 else
-    echo "FAIL: replace --apply did not write the rewrite"
+    echo "FAIL: replace --apply did not write exactly log.info(\"hi\")"
     exit 1
 fi
 

@@ -649,7 +649,9 @@ function hasNotRunOnFailure(text) {
         if (subject && !REVIEW_SUBJECTS.has(subject)) continue;
         const tail = part.slice(index + outcome.length);
         const condition = tail.match(/^\s+(?:only\s+)?(?:if|when|whenever)\b([^;]*)/);
-        const trigger = condition ? condition[1] : sentence;
+        const prefix = part.slice(0, index);
+        const preceding = prefix.match(/\b(?:if|when|whenever)\b([^,;]+),?\s*$/);
+        const trigger = condition?.[1] ?? preceding?.[1] ?? sentence;
         if (/\bbefore (?:the )?(?:retry|second attempt)\b/.test(trigger)) continue;
         if (/\b(?:first|initial|1st) (?:attempt|pass|try|run|review)\b/.test(trigger)) {
           const clauses = trigger.split(/[,;]|\b(?:after|then|but|while|because)\b/);
@@ -1307,6 +1309,8 @@ function selfTest() {
       ["record not run if the reviewer fails again on the retry after the first attempt", 0],
       ["record not run if the reviewer returns empty on the first attempt", 1],
       ["record not run if the initial attempt fails", 1],
+      ["if the first attempt fails, retry with a new worker, then if that worker fails, record not run", 0],
+      ["if the first attempt fails, retry with a new worker, then if optional tests fail, record not run", 1],
       ["record not run if the retry fails after the first attempt times out", 0],
       ["record not run if the retry succeeds after the first attempt times out", 1],
       ["record not run if the first attempt and the retry fail", 0],

@@ -9,8 +9,9 @@ Start with **`/autoshot`**: [Try a local fix.](#quick-start)
 Start with a file that must remove repeats without changing who came first: `filter.sh` reads lines and should print each distinct line once, in first-seen order.
 
 ```shell
-printf 'LC_ALL=C sort -u\n' > filter.sh
-printf 'beta\nalpha\nbeta\n' | sh filter.sh
+scratch_dir=$(mktemp -d) && cd "$scratch_dir" &&
+  printf 'LC_ALL=C sort -u\n' > filter.sh &&
+  printf 'beta\nalpha\nbeta\n' | sh filter.sh
 ```
 
 This prints alpha then beta. It has no repeats so a duplicate-only check passes it, and sort -u is the rejected answer because beta came first in the input.

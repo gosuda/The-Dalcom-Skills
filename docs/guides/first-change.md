@@ -19,8 +19,9 @@ No ticket, hosted runner, mailbox, or setup service is part of this example.
 Make a scratch directory and write a one-line script that removes repeats by sorting:
 
 ```sh
-printf '%s\n' 'LC_ALL=C sort -u' > filter.sh
-printf 'beta\nalpha\nbeta\n' | sh filter.sh
+scratch_dir=$(mktemp -d) && cd "$scratch_dir" &&
+  printf '%s\n' 'LC_ALL=C sort -u' > filter.sh &&
+  printf 'beta\nalpha\nbeta\n' | sh filter.sh
 ```
 
 The output is `alpha`, then `beta`. Every name appears once, so a check that only counts duplicates passes this result. The order changed: `beta` came first in the input, and the script moved it after `alpha`. Both answers remove duplicates. Only the first-seen answer keeps the promise you actually care about, the same trade-off described in [SOUL.md](../../SOUL.md).

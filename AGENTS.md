@@ -1,59 +1,92 @@
-# DStack repository contract
+# Repository Guidelines
 
-## Work from the maintainer's intent
+## Project overview
 
-Read `CONTRIBUTING.md` before maintainer work. [Tony Hoare]
+The Dalcom Skills (`gosuda/The-Dalcom-Skills`) publishes DStack 3.0.0: 320 skills across 20 plugins (`catalog/plugins.json`, `releaseVersion: 3.0.0`) rendered for nine agent marketplaces and plugin layouts. `AGENTS.md` governs agent behavior; `CONTRIBUTING.md` governs maintainer workflow; `SOUL.md` records reasons behind project trade-offs.
 
-Establish the requested result and what must stay true. Use accepted examples and explicit rejections to choose between valid designs. Read `SOUL.md` for the reasons behind project choices when it is present. [Christopher Alexander]
+Work from the maintainer's intent: read `CONTRIBUTING.md` before maintainer work and read `SOUL.md` for why project choices hold. Follow explicit requirements over defaults, name a conflict once, and never use a conflict to invent evidence, bypass a control, widen authority, or weaken a check. Choose the smallest complete change within agreed limits; ask before changing the outcome, constraints, acceptance criteria, stated preferences, or authority. Record confirmed preferences under "Choices we keep" in `SOUL.md` with context, choice, rejected alternative, and reason; never copy session logs or record inferences as rules.
 
-Follow explicit requirements over defaults. Name a conflict once. Never use it to invent evidence, bypass a control, widen authority or weaken a check. [Tony Hoare]
+Respect hard limits on every run:
 
-Choose the smallest complete change. Proceed within the agreed limits. Ask before changing the outcome, constraints, acceptance criteria, stated preferences or authority. [Dieter Rams]
+- A skill match, convention, or prior request grants no new permission; never bypass security or host policy.
+- Obtain separate consent for the exact external or destructive action and its recovery plan. Ask before removing behavior in use, discarding data or history, or taking an irreversible action.
+- Before each remote write (including a push or pull request edit), show the exact action, destination, and content, then wait for explicit maintainer approval.
+- Never force-push, push to a default or protected ref, or rewrite published history, even with approval.
 
-When asked to record a confirmed preference, update "Choices we keep" in `SOUL.md`. Give the context, the choice, the rejected alternative and the reason. Never copy session logs or record an inference as a rule. [Kenya Hara]
+## Architecture and data flow
 
-## Respect hard limits
+`catalog/plugins.json` (`schema: odin-plugin-catalog/v1`, `releaseVersion: 3.0.0`, `marketplace_name: dstack`) is the sole authored plugin catalog. Authored skill bodies live in `plugins/<plugin>/skills/<slug>/SKILL.md` (with optional `references/` and `scripts/`). Canonical shared doctrine lives in `system-prompt-baseline.md`. `just render` runs five deterministic generators in order:
 
-A skill match, convention or prior request grants no new permission. Never bypass security or host policy. [Tony Hoare]
+1. `node scripts/render-skill-manifests.mjs` generates `plugins/<plugin>/skills/<slug>/agents/openai.yaml` from each `SKILL.md` frontmatter (`display_name`, first-sentence `short_description` <= 1024 chars, `allow_implicit_invocation` inverse of `disable-model-invocation`).
+2. `node scripts/sync-knowledge-copies.mjs` mirrors shared scripts and references one-way (for example `grill-core/scripts/*`, `autowatch/scripts/provider_pacing.py`, `autoshot/references/drift.md` -> `autowatch`, `autoshot/references/assumption-failure.md` -> `subagent-driven`). Never edit a mirrored destination directly; edit its canonical source and run `just render`.
+3. `node scripts/render-plugin-surfaces.mjs` renders root marketplaces (`.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`, `.grok-plugin/`, `.kimi-plugin/`, `.omp-plugin/`, `.antigravity-plugin/`), root `.devin-plugin/plugin.json`, per-plugin dotdir manifests, per-plugin `LICENSE`, `NOTICE`, `plugin.yaml`, `__init__.py`, `README.md`, and the three generated spans in root `README.md`.
+4. `node scripts/render-skill-index.mjs` regenerates `docs/specs/skill-index.md` sorted by slug.
+5. `python3 scripts/sync-baseline.py` embeds `system-prompt-baseline.md` byte-identically after the second whole-line `<role>` tag in all six `plugins/dstack-core/output-styles/*.md` files.
 
-Get separate consent for the exact external or destructive action and its recovery plan. Ask before removing behavior in use, discarding data or history, or taking an irreversible action. [Tony Hoare]
+External user-home carriers (`~/.codex/AGENTS.md` and `~/.omp/agent/AGENTS.md`, defined once in `scripts/carriers.py`) are not updated by `just render`; propagate shared doctrine changes there with `just sync-carriers` and verify with `just sync-carriers-check`.
 
-Before each remote write, including a push or pull request edit, show the exact action, destination and content. Wait for the maintainer's explicit approval. [Tony Hoare]
+Whenever you add, update, enhance, rename, move, fold, or remove any skill (including edits keeping the same name), update `plugins/dstack-core/skills/dstack-guide/SKILL.md` or its owning `references/dstack-*.md` in the same change. Clarify selection criteria, prerequisites, exclusions, or outputs; remove or replace retired routes; preserve exact adjacent `(user only)` markers for every skill with `disable-model-invocation: true`; verify a matching request, a near miss, and zero stale names. Formatting alone does not satisfy this rule; when `dstack-guide` itself changes, that substantive edit satisfies the rule without editing it again.
 
-Never force-push, push to a default or protected ref, or rewrite published history, even with approval. [Tony Hoare]
+## Key directories
 
-## Keep the guide current
+- `catalog/plugins.json`: canonical registry of all 20 plugins and `releaseVersion` (`3.0.0`).
+- `plugins/dstack-<domain>/`: 20 plugin modules holding `skills/<slug>/SKILL.md`, optional `references/` and `scripts/`, generated `agents/openai.yaml`, and generated plugin manifests; `plugins/dstack-core/` also owns `output-styles/` (six styles) and the sole `mcp.json` (`repomix@1.19.0`).
+- `scripts/`: 16 Node ESM and Python 3.9+ generators and gate scripts (`plugin-surfaces.mjs` and `carriers.py` are shared helpers; never duplicate them).
+- `docs/guides/`: reader task guides (`first-change.md`, `invoke-skills.md`, `choose-work.md`).
+- `docs/specs/`: authoritative specifications (`voice.md`, `gates.md`, `skill-lifecycle.md`, `distribution-surfaces.md`, `install-proof.md`, and generated `skill-index.md`).
+- `licenses/NOTICE`: canonical third-party attribution copied to every plugin (`license` frontmatter is intentionally omitted per skill because provenance is mixed).
 
-Whenever you add, update, enhance, rename, move, fold or remove a skill, update `dstack-guide` in the same change. This includes edits that keep the same name. [David Parnas]
+## Development commands
 
-Edit the guide's `SKILL.md` or its relevant topic under `references/`. Clarify when to choose the skill, a prerequisite, an exclusion or its result. Remove or replace retired routes. When the guide itself changes, that substantive edit satisfies the rule. Do not edit it again. Formatting alone never qualifies. [Dieter Rams]
+Run commands from the repository root (`Justfile`):
 
-Check a matching request and a near miss. For removals, check the replacement or the intended absence of a match. Check every user-only marker and search for stale names after a rename or removal. [Richard Feynman]
+- `just render`: regenerate all skill manifests, mirrored copies, plugin surfaces, `docs/specs/skill-index.md`, and output-style doctrine embeds.
+- `just check`: run `prek run --all-files` over all 20 pre-commit hooks (`.pre-commit-config.yaml`).
+- `just validate-skills`: run `gh skill publish --dry-run` across all 320 skills.
+- `just verify`: run `just check` followed by `just validate-skills`.
+- `just check-mcp`: run `node scripts/check-mcp-handshake.mjs` live MCP stdio handshake probe.
+- `just sync-carriers` and `just sync-carriers-check`: sync and check external carriers (`~/.codex/AGENTS.md`, `~/.omp/agent/AGENTS.md`).
 
-Base external tool claims in skills on pages opened that day. Include the date. [Richard Feynman]
+Targeted gates when editing one surface:
 
-## Repair and authoring
+- `python3 scripts/check-voice.py <files...>`: check authored Markdown against the voice contract.
+- `node scripts/check-egm.mjs` and `node scripts/check-egm.mjs --self-test`: check independent reviewer handoffs and self-test fixtures.
+- `node scripts/check-skill-routes.mjs` and `node scripts/check-skill-routes.mjs --self-test`: check routes, dangling pointers, and `disable-model-invocation` rules.
+- `python3 scripts/check-skill-scripts.py`: syntax-check and self-check bundled skill scripts on Python 3.9+.
 
-Gather evidence before deciding. Reproduce the fault class, replace the broken design and migrate every affected caller in the same change. Leave no shim or speculative fix. [Tony Hoare]
+## Code conventions and common patterns
 
-Express intent in names, types and control flow. Write no explanatory comments. Remove commented-out code. [J.R.R. Tolkien]
+- Repair at the root: gather evidence before deciding, reproduce the fault class, replace the broken design, migrate every affected caller in the same change, and leave no shim or speculative fix.
+- Express intent in names, types, and control flow. Write no explanatory comments and remove commented-out code. Preserve legal notices, necessary rustdoc, module invariants, required clause identifiers, evidence rows, measured numbers, and minimal `// SAFETY:` comments where `undocumented_unsafe_blocks` is denied.
+- Draw repository diagrams in D2 and render them to SVG. Never use Mermaid.
+- Skill frontmatter (`plugins/*/skills/*/SKILL.md`): strict YAML with `name` (matching directory slug), `description`, and optional unquoted boolean `disable-model-invocation: true` for user-only skills. Model-invoked skills start with a trigger phrase such as `Use when `; every skill must stand alone at runtime without pointing to `AGENTS.md` or peer skills for runtime behavior.
+- Voice gate (`docs/specs/voice.md`, enforced by `scripts/check-voice.py`): use straight ASCII quotes only, sentence-case headings (proper nouns only), no dense em/en-dash runs, no bold-label pseudo-lists (two colon-bearing bold leads fail), and no banned filler words.
+- External tool claims in skills must be grounded on pages opened that day and include the date.
+- `releaseVersion` bumps live only in `catalog/plugins.json`; bump patch when shipping skill, output-style, manifest, or attribution changes, and do not bump for tooling-only, `AGENTS.md`, or `CONTRIBUTING.md` edits alone.
 
-Preserve legal notices, necessary rustdoc, module invariants, required clause identifiers, evidence rows and measured numbers. Keep the minimum `// SAFETY:` comment where the project denies `undocumented_unsafe_blocks`. [Tony Hoare]
+## Important files
 
-Draw repository diagrams in D2 and render them to SVG. Never use Mermaid. [J.R.R. Tolkien]
+- `AGENTS.md`: root agent contract and repository guidelines.
+- `CONTRIBUTING.md`: maintainer workflow, versioning, carrier sync, and release policy.
+- `SOUL.md`: project philosophy and "Choices we keep" trade-off register.
+- `system-prompt-baseline.md`: canonical shared doctrine embedded in all six `output-styles/` files.
+- `catalog/plugins.json`: single source of truth for plugin metadata and `releaseVersion`.
+- `Justfile` and `.pre-commit-config.yaml`: canonical render and gate definitions.
+- `.github/workflows/ci.yml`: CI job running `just check`, `just check-mcp`, and `git diff --exit-code`.
+- `install.sh` and `install.ps1`: Bash and PowerShell multi-agent installers (`DSTACK_AGENTS`, `DSTACK_PLUGINS`).
+- `scripts/plugin-surfaces.mjs`: shared catalog parser and surface renderer imported by all `.mjs` scripts.
+- `plugins/dstack-core/skills/dstack-guide/SKILL.md`: master skill router (`references/dstack-*.md` for the other 19 plugins).
 
-## Prove the result
+## Runtime and tooling preferences
 
-Keep only independent invariant or adversarial checks that catch distinct plausible faults and survive equivalent refactors. Show each fail on the fault and pass on correct behavior. [Tony Hoare]
+- Node.js ESM (`.mjs`, zero npm dependencies for repo scripts; CI pins Node `26.15.0`).
+- Python `3.9` minimum compatibility floor for `scripts/check-voice.py` and bundled skill scripts (`provider_pacing.py`, `list-pr-targets.py`, `inspect_*.py`); CI checks Python `3.9` and `3.15` via `uv` (`0.13.13`).
+- `just` and `prek` drive local generation and verification; `gh` (`gh skill publish --dry-run`) validates Agent Skills discovery.
+- Never hand-edit generated files (`.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`, `.devin-plugin/`, `.omp-plugin/`, `.grok-plugin/`, `.kimi-plugin/`, `.antigravity-plugin/`, per-plugin `README.md`/`LICENSE`/`NOTICE`/`plugin.yaml`/`__init__.py`, `agents/openai.yaml`, `docs/specs/skill-index.md`, or output-style baseline embeds); edit the canonical source and run `just render`.
 
-Use fixtures for inputs and setup, never as the answer. Reject snapshot oracles, literal pins, naive regression captures, mock echoes and source-text assertions. [Tony Hoare]
+## Testing and QA
 
-If prior discussion could bias a decision, give a new read-only reviewer only the artifact or neutral brief, rubric and source paths. Omit author rationale and prior verdicts unless auditing that verdict. [Richard Feynman]
-
-In the review result, record turn separation and inherited instructions separately. Require a separate turn and neutral instructions. Never substitute self-review. [Tony Hoare]
-
-Retry a missing or invalid assessment once with a new reviewer. If neither is valid, report `not run` and block only the dependent decision. Keep adverse findings and review the repair. [Tony Hoare]
-
-Verify the final revision against the acceptance criteria. Never present supplied counts as measurements. Never weaken a gate or lint, or invent a lint requirement. Meaning and proof take priority over reduction targets. [Richard Feynman]
-
-Finish every authorized part you can. Leave no placeholders or deferred steps. If permission or a prerequisite remains unavailable after checking accessible sources, name the blocked outcome and what would unblock it. [Tony Hoare]
+- Keep only independent invariant or adversarial checks that catch distinct plausible faults and survive equivalent refactors. Prove each check fails on the fault and passes on correct behavior.
+- Use fixtures for inputs and setup only, never as the expected answer. Reject snapshot oracles, literal pins, naive regression captures, mock echoes, and source-text assertions.
+- Independent review isolation: whenever prior discussion could bias a decision, dispatch a new read-only reviewer with only the artifact or neutral brief, rubric, and source paths (omitting author rationale and earlier verdicts unless auditing that verdict). Record `parent-turn: verified | unverified` and `host-instructions: excluded | leaked (<carrier>)` separately; require a separate turn and neutral instructions; never substitute self-review. Retry a missing or invalid assessment once with a new reviewer; if neither is valid, report `not run`, keep adverse findings, and block only the dependent decision.
+- Final verification gate: run `just check` (all 20 hooks, including self-tests for voice, EGM, frontmatter, skill routes, carriers, and skill scripts), `just validate-skills`, `just check-mcp`, and `git diff --exit-code` on the final candidate before declaring done. Never present supplied counts as measurements, weaken a gate or lint, or invent a lint requirement; finish every authorized part without placeholders or deferrals, and report genuine permission or prerequisite blocks plainly with what would unblock them.

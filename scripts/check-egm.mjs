@@ -197,7 +197,7 @@ const PROHIBITION = new RegExp(
     "no same-context review",
   ].join("|")})\\b`,
 );
-const REVIEW_SUBJECTS = new Set(["reviewer","reviewers","worker","workers","review","reviews","judge","judges","evaluator","evaluators","critic","critics","assessor","assessors","assessment","assessments","response","responses","pass","passes","subagent","subagents"]);
+const REVIEW_SUBJECTS = new Set(["audit","audits","reviewer","reviewers","worker","workers","review","reviews","judge","judges","evaluator","evaluators","critic","critics","assessor","assessors","assessment","assessments","response","responses","pass","passes","subagent","subagents"]);
 const NON_REVIEWER_SUBJECTS = new Set(["dependency","dependencies","test","tests","check","checks","build","builds","formatter","server","network","optional","suite","suites","job","jobs","command","commands"]);
 const NEGATION_TOKEN = /[.!?;\n]+|,|\bbut\b|\bif\b|\bwhenever\b|\bwhen\b|\bunless\b|\band\b(?=\s+(?:run|perform|review|use|reuse|resume|proceed|treat|count|mark|report|judge|evaluate|retry|start|give|send|strip|exclude|omit)\b)|\b(?:never|do not|don't|must not|cannot|can't|should not|shall not|not allowed|not for|forbid\w*|prohibit\w*|refus\w*|no self-review|no same-context substitution|no same-context review)\b|\bnot\b/g;
 const PASSIVE_WORDS = new Set(["is", "are", "was", "were", "be", "been", "being", "must", "should", "shall", "can", "cannot", "can't", "will", "would", "may", "might"]);
@@ -642,7 +642,8 @@ function hasNotRunOnFailure(text) {
         const subject = outcome.split(/\bof\b/)
           .map(phrase => {
             const words = phrase.match(/[a-z0-9'-]+/g) ?? [];
-            return words.findLast(isFailureSubject) ?? (words.some(word => /^audits?$/.test(word)) ? "review" : null);
+            if (words.includes("optional")) return "optional";
+            return words.findLast(isFailureSubject);
           })
           .find(Boolean);
         if (subject && !REVIEW_SUBJECTS.has(subject)) continue;
@@ -697,6 +698,7 @@ function hasReviewFailure(text) {
         if (next && (NON_REVIEWER_SUBJECTS.has(next) || next.startsWith("lint"))) continue;
         return true;
       }
+      if (subject === "other" && /^audits?$/.test(word)) continue;
       if (isFailureSubject(word)) subject = REVIEW_SUBJECTS.has(word) ? "review" : "other";
     }
   }
@@ -1309,6 +1311,7 @@ function selfTest() {
       ["record not run if the retry succeeds after the first attempt times out", 1],
       ["record not run if the first attempt and the retry fail", 0],
       ["record the audit of the test suite as not run if the retry fails", 0],
+      ["record the test suite audit as not run if the retry fails", 0],
       ["record the optional dependency audit as not run if unavailable", 1],
       ["record not run if the optional dependency audit fails", 1],
       ["record the optional tests as not run when unavailable", 1],

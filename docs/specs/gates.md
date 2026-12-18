@@ -15,8 +15,12 @@ order or their membership, because a second copy of that list drifted twice befo
 | `just render` | `render-skill-manifests.mjs`, then `node scripts/sync-knowledge-copies.mjs`, then `render-plugin-surfaces.mjs`, then `render-skill-index.mjs`, then `python3 scripts/sync-baseline.py`, in that order |
 | `just check` | `prek run --all-files`: every hook in `.pre-commit-config.yaml` |
 | `just verify` | `just check`, then `gh skill publish --dry-run` |
+| `just check-mcp` | `node scripts/check-mcp-handshake.mjs`: a separate live probe of configured MCP servers, outside `just check` and `just verify` |
 | `just sync-carriers` | `sync-carriers.py`, rewriting each external carrier's shared sections from the baseline |
 | `just sync-carriers-check` | `sync-carriers.py --check`: the planned rewrites plus the `check-carriers` audit |
+
+CI runs the live probe after `just check`. `node scripts/check-mcp-handshake.mjs --self-test` uses
+local peers and an offline package stub, so it checks test behavior without replacing the live probe.
 
 Every local hook carries `pass_filenames: false` and `always_run: true`, so each gate audits the
 whole tree on every commit no matter which files were touched. Expect the full set to take a few
@@ -52,12 +56,13 @@ rule and the fixtures catch that without touching a live carrier.
 ### render-skill-manifests.mjs
 
 Derives `plugins/<plugin>/skills/<slug>/agents/openai.yaml` from each `SKILL.md` frontmatter. The
-file carries two fields under `interface`:
+file carries two fields under `interface` and one top-level policy field:
 
 | Field | Derivation |
 |---|---|
 | `display_name` | The frontmatter `name`, split on hyphens and title-cased, with an in-script acronym table (`api` to `API`, `mcp` to `MCP`, and so on) and a whole-name literal table (`agents-md` to `AGENTS.md`) |
 | `short_description` | The first sentence of `description`, emitted whole. A sentence longer than 1024 characters is cut at its last clause boundary; none in the tree approaches that |
+| `policy.allow_implicit_invocation` | `false` when `disable-model-invocation: true`; `true` when it is false or absent |
 
 A `short_description` under 25 characters is an error, not a warning: the first sentence is where a
 skill states its trigger, and a fragment that short states none.
@@ -66,6 +71,11 @@ The 64 character ceiling the generator once imposed was a local choice, not an A
 
 `--only <slug>[,<slug>...]` limits the run to named skills, which is how a fixture is checked while
 the tree is mid-edit. Any other invocation processes every skill the catalog reaches.
+
+Run `node scripts/render-skill-manifests.mjs --self-test` before write mode. It renders synthetic
+skills with explicit enable, explicit disable, and no invocation setting, checks the YAML booleans,
+and rejects non-boolean values. The test uses a temporary catalog and does not rewrite repository
+manifests.
 
 ### sync-knowledge-copies.mjs
 
@@ -102,7 +112,7 @@ which the checks import too, so one module defines both what is generated and wh
 | `.devin-plugin/plugin.json` | plugin | Devin manifest; declares `mcpServers: "mcp.json"` when `mcp.json` exists |
 | `plugin.yaml`, `__init__.py` | plugin | Hermes Agent manifest and entry point; `__init__.py` is identical across plugins |
 | `README.md`, `LICENSE`, `NOTICE` | plugin | README lists the skills; LICENSE and NOTICE are byte copies of the root `LICENSE` and `licenses/NOTICE` |
-| The table under `## Plugins` in the root `README.md` | tree | The only generated region of that file; the prose around it is authored |
+| The plugin table, skill count, and largest-plugin sentence in the root `README.md` | tree | The plugin table, skill count, and largest-plugin sentence are generated; the rest is authored. |
 
 The run reports `plugin surfaces match (<files> files, <plugins> plugins)` when clean. On drift it
 lists each file and ends with `run: just render`.
@@ -158,8 +168,9 @@ A dangling symlink counts as unusable, not absent. It fails as a symlink instead
 
 A carrier may hold one `<role>` overlay above the canonical block. If only the overlay is present,
 the planner inserts the canonical block after it rather than rewriting the overlay. `--self-test`
-proves that shape, the audit reuse, and the non-file override, using synthetic fixtures so a machine
-with no carrier still runs it.
+proves the overlay shape, the audit reuse, non-file overrides, missing and dangling CLI paths,
+unchanged targets, and a regular surviving carrier that still reports drift, using synthetic
+fixtures so a machine with no carrier still runs it and the fixtures never modify a live carrier.
 
 Any other missing section enters at the `<code_tools>` line. Entries at one offset keep baseline order.
 
@@ -226,6 +237,18 @@ exits non-zero unless it catches every dangling one and passes the valid ones. A
 parser reads the frontmatter: flat keys and one level of nesting, hyphenated keys such as
 `disable-model-invocation` included. Flow styles, multi-line scalars, and sequences are outside its
 scope; strict YAML parsing belongs to `check-skill-frontmatter.py`.
+
+### check-egm.mjs
+
+Checks registered independent-review owners and scans authored skill and reference Markdown.
+It reads the skill body after frontmatter, ignores fenced examples, and keeps inline code.
+It skips the exact vendored paths named by the voice checker and audits authored files beside them.
+Findings include a path, line, and rule.
+`--self-test` uses a synthetic catalog; it does not prove runtime isolation.
+Run the full catalog scan only after every registered owner and required evaluator reference exists.
+Keep the hook disabled until then.
+
+The checker uses Python 3's standard-library runpy to read the vendored-path inventory from check-voice.py.
 
 ### check-skill-frontmatter.py
 
@@ -297,10 +320,7 @@ proof, not this gate.
 
 A finding in a generated file, such as a plugin README, names the generator as the defect site.
 
-Passing output: `voice ok <N> files`. `--self-test` runs the inline classification and scope
-fixtures, including the 92-path inventory count, repository target scope parity, controlled
-carrier present/absent checks without touching real user carriers, authored-sibling negative
-controls, and the explicit-argument pin.
+Passing output: `voice ok <N> files`. `--self-test` runs classification and target-selection cases. These include tracked, ignored, untracked, and explicitly named paths, carrier presence, vendor exclusions, and authored sibling files.
 
 Ignored files are never targets, and untracked files are never targets. The self-test proves both with a live witness. It checks that the index returns nothing for an existing ignored path. It checks that an untracked markdown file stays out of the target set even when the file carries findings.
 
@@ -339,6 +359,18 @@ does not update them. A doctrine change means editing `system-prompt-baseline.md
 `sync-baseline.py`, then `just sync-carriers` so the two external carriers pick up the shared
 sections. `check-carriers.py` and `just sync-carriers-check` both have to be green.
 
+### check-mcp-handshake.mjs
+
+The default command reads each catalog plugin's `mcp.json`, starts the configured servers, checks
+initialization, and cleans up their process groups.
+
+`--self-test` uses local protocol peers plus an offline npm package-stub case, so it proves probe
+behavior without a configured server or network access. It covers both wire formats, invalid results,
+pinning, RPC errors, crashes, timeouts, cleanup, usage errors, and interrupts.
+
+Invalid CLI arguments exit 2. A failed live probe or self-test exits 1.
+`just check-mcp` and CI run the live probe; it is not a pre-commit hook.
+
 ### check-skill-scripts.py
 Compile-, syntax-, and self-checks shipped skill executables before commit. This gates shipped executables; it is not a test suite. `--self-test` flags planted defects, and the hook pair runs the gate plus its fixtures.
 
@@ -350,12 +382,9 @@ shebang or a `.sh` suffix. It runs each shipped `--self-check`, covering
 plus `plugins/dstack-performance/skills/cpu-kernel-authoring/scripts/benchmark_cpu.py` (skip
 exit 2 when heavyweight imports are absent). A missing heavyweight
 import prints a skip only for entries declaring a skip exit code, never a failure.
-The torch self-check holds the E4M3 to BF16 conversion against an independent float oracle. Both
-reference snippets must carry each constant in `FP8_CONSTANTS`. The pinned pairs come from
-the hardware verified run: zero, one flushed subnormal, one, two, and both NaN signs. E4M3
-subnormals are representable in BF16. The taught kernels flush them by design. The oracle
-checks every other encoding with independent float packing. `--self-test` plants one broken
-file of each kind and proves each detector fires.
+The gate's independent FP8 model check does not need torch. It compares the pinned pairs, then checks every other encoding against an independent float oracle. The pinned pairs come from the hardware verified run: zero, one flushed subnormal, one, two, and both NaN signs.
+E4M3 subnormals are representable in BF16. The taught kernels flush them by design. It also verifies that both reference snippets contain each required FP8 constant as a token.
+The separate `benchmark_cpu.py --self-check` exercises the structured comparator with torch; when torch is missing, it exits 2 and the gate reports a skip, not a pass. `--self-test` checks a valid FP8 snippet, omits each required constant in turn, compares the numeric model with its independent float oracle, and plants Python and shell syntax faults.
 
 ## Shared modules
 
@@ -454,9 +483,9 @@ or newline in a trigger cannot split the row.
 `repoSlug` derives the `gh skill install` owner and repo slug from the catalog
 `repository` URL rather than a second literal that can drift.
 
-Only the plugin table is generated in the root `README.md`.
-The prose around it is authored.
-`renderRootReadme` replaces that one region in the current file.
+`renderRootReadme` owns three spans in the root `README.md`: the plugin table, the
+skills-in-plugins sentence, and the largest-plugins sentence. All other README prose
+remains authored, and `renderRootReadme` replaces those three spans in the current file.
 A hand-kept copy drifted: a category flip in `catalog/plugins.json` left the table
 stale with every gate green.
 
@@ -485,6 +514,8 @@ needs another location takes it as an argument. It must not add a third copy of 
 | `check-skill-frontmatter.py` | Clean, or self-test passed | Any failure, or a self-test fixture failed | |
 | `check-voice.py` | Clean, or self-test passed | Findings, self-test failure, or git unavailable | |
 | `check-carriers.py` | Clean or no carrier installed | Failures, missing baseline, or self-test failure | |
+| `check-egm.mjs` | Scan is clean or self-test passed | Rule violation or unreadable required input | Invalid arguments |
+| `check-mcp-handshake.mjs` | Live probe or `--self-test` passed | Probe or self-test failed | Invalid CLI arguments |
 
 ## Workflows
 

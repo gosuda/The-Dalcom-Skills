@@ -4,7 +4,7 @@ You decide what a good fix looks like.
 
 An opinionated software factory for coding agents. Give it a change and tell it what must stay true. See the difference on your own input.
 
-Start with `/autoshot`: [Try a local fix.](#quick-start)
+Start with **`/autoshot`**: [Try a local fix.](#quick-start)
 
 Start with a file that must remove repeats without changing who came first: `filter.sh` reads lines and should print each distinct line once, in first-seen order.
 

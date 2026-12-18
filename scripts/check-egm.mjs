@@ -638,7 +638,7 @@ function hasNotRunOnFailure(text) {
     const boundary = /\b(?:and|but|then)\b(?=\s+(?:(?:do not|must not|should not|never|cannot|don't)\s+)?(?:record|report|mark|return|set|write|emit)\b)/g;
     for (const clause of sentence.split(";")) {
       const instructions = clause.split(boundary);
-      const sharedCondition = instructions[0].match(/^\s*(?:if|when|whenever)\b(.+),/)?.[1];
+      const sharedCondition = instructions[0].match(/^\s*(?:if|when|whenever)\b([^,]+),/)?.[1];
       for (const [position, instruction] of instructions.entries()) {
         for (const index of affirmativeMatchIndexes(instruction, NOT_RUN_OUTCOME)) {
           const outcome = instruction.slice(index).match(NOT_RUN_OUTCOME)[0];
@@ -1317,6 +1317,8 @@ function selfTest() {
       check("fronted condition: " + condition, expected, expected ? "not-run-on-failure" : null, () => change(target, body));
     }
     for (const [outcome, expected] of [
+      ["if the worker fails, log the first attempt, stop and mark the review as not run", 0],
+      ["if optional tests fail, log the retry failure, stop and mark the review as not run", 1],
       ["if the first attempt fails, record the reason; if the retry fails, stop and mark the review as not run", 0],
       ["if the retry fails, record the reason; if optional tests fail, stop and mark the review as not run", 1],
       ["mark tests as not run and record the review as not run if the retry fails", 0],

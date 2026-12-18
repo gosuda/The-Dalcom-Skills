@@ -196,7 +196,7 @@ Valid inputs match the x86 contract: `dst`, `a`, and `b` each address `n` floats
 
 6. Decide between intrinsics and compiler builtins. Reach for intrinsics when the code needs shuffles, gathers, or horizontal reduction that auto-vectorization will not find, or when the report from step 1 names a pattern the compiler refuses. Prefer compiler auto-vectorization plus builtins like `__builtin_popcount` for element-wise arithmetic. Move on once the choice is written next to the kernel.
 
-7. Mind alignment where it matters. `aligned_alloc(32, bytes)` requires `bytes` to be a multiple of 32 under C11, so round the allocation size up, check for null, and release it with `free`. `posix_memalign` takes the alignment as a power-of-two argument and writes through a pointer parameter instead. Alignment pays only for aligned forms such as `_mm256_load_ps`, which fault when misaligned. The unaligned forms used above accept any valid `float` address and can cost more when an access crosses a cache line or page. Move on once alignment claims carry the measurement that justifies them.
+7. Mind alignment where it matters. `aligned_alloc(32, bytes)` requires `bytes` to be a multiple of 32 under C11, so round the allocation size up, check for null, and release it with `free`. `posix_memalign` takes the alignment as a power-of-two argument and writes through a pointer parameter instead. Alignment is mandatory for aligned forms such as `_mm256_load_ps`, which fault when misaligned. The unaligned forms used above accept any valid `float` address, but either form can have different measured performance when an access crosses a cache line or page, so aligning for performance needs measurement on the target machine. Move on once alignment claims carry the measurement that justifies them.
 
 8. Measure on the target machine. Compare against the scalar baseline with the real data size and record the counters or timing. Move on once the speedup number exists and names the machine and build flags.
 
@@ -206,7 +206,8 @@ A per-function `target` attribute scopes AVX2 code generation to the attributed 
 
 ## When it breaks
 
-- Illegal instruction on an older CPU: the wider path ran without its runtime check, the translation unit was compiled with a global `-mavx2`, or a `#ifdef __AVX2__` guard removed the baseline definition dispatch expected. Restore the dispatch and scope the flag to the function or a dedicated translation unit.
+- Illegal instruction on an older CPU: the wider path ran without its runtime check, or the translation unit was compiled with a global `-mavx2`. Restore the dispatch and scope the flag to the function or a dedicated translation unit.
+- Missing definition at build or link time: a `#ifdef __AVX2__` guard removed the definition dispatch expected, so compilation or linking fails before any unsupported instruction can execute. Define the wider function unconditionally under its attribute and gate the call at runtime.
 - Fault on an aligned load or a dereferenced null allocation: `_mm256_load_ps` used on a pointer without 32-byte alignment, or an `aligned_alloc` size that was not a multiple of the alignment with the null result unchecked. Use unaligned forms, or prove alignment and round the size up.
 - Auto-vectorization still refuses the loop: read the analysis remark. It names the memory dependence or the exit, so fix the named cause before writing intrinsics.
 - Results differ from the scalar path: reassociation or FMA changed rounding. Compile with the intended FP contract and state it, or keep strict scalar for that kernel. One byte in each 32-bit lane changed points to `_mm256_blendv_epi8` used at lane granularity; use `_mm256_blend_epi32` there.

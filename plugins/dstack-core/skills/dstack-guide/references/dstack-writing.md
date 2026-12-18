@@ -1,6 +1,6 @@
 # DStack Writing
 
-DStack workflows for documentation, editorial prose, and copy. Install it with `claude plugin install dstack-writing@dstack` in Claude Code. Or use `codex plugin add dstack-writing@dstack` in Codex. Claude Code invokes its skills as `/dstack-writing:<slug>`. Read a skill's SKILL.md before you recommend it.
+DStack workflows for documentation, editorial prose, and copy. Install it with `claude plugin install dstack-writing@dstack` in Claude Code or `codex plugin add dstack-writing@dstack` in Codex; Claude Code invokes its skills as `/dstack-writing:<slug>`. Read a skill's SKILL.md before you recommend it.
 
 ## Routes
 

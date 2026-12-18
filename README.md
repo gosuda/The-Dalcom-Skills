@@ -36,16 +36,16 @@ claude plugin install dstack-core@dstack
 claude plugin install dstack-code@dstack
 ```
 
-Run `claude plugin list` to verify; both entries should show enabled. The output below is a dated example recorded at version 2.2.5, not a claim about your installed version:
+Run `claude plugin list` to verify; both entries should show enabled. The output below is a dated example recorded on 2026-12-18 at version 3.0.0, not a claim about your installed version:
 
 ```text
 ❯ dstack-code@dstack
-  Version: 2.2.5
+  Version: 3.0.0
   Scope: user
   Status: ✔ enabled
 
 ❯ dstack-core@dstack
-  Version: 2.2.5
+  Version: 3.0.0
   Scope: user
   Status: ✔ enabled
 ```

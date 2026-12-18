@@ -46,7 +46,7 @@ For every load bearing claim, name the actual source and access date. An opposin
 
 ## Checking the synthesis in deep mode
 
-Red team the synthesis: what is missing, what could be wrong, what alternative explanations exist, what biases might be present. If a critical gap emerges, run 2 to 3 delta queries to fill it before concluding. Skip this in quick and standard modes.
+Run this check only in deep mode; skip it in quick and standard modes. Start a new read-only reviewer to challenge the synthesis using only the evidence and sources, and never fork or resume an earlier reviewer. Never self-review. Give it the artifact, rubric and sources only: the synthesis draft, the evidence bundle with cited source paths and source URLs, and the claim rubric; strip author rationale, earlier reviewer verdicts, and your own conclusions. Report `parent-turn: verified` or `parent-turn: unverified` separately from `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. The reviewer reports what is missing, what could be wrong, what alternative explanations exist, and what biases might be present, grounded only in the supplied evidence and sources. If the reviewer fails, times out, or returns nothing, retry once with a new read-only worker; if the retry fails or no worker can run, record `not run` and mark the synthesis challenge as not run in the report rather than claiming it was checked. If a critical gap emerges, run 2 to 3 delta queries to fill it before concluding.
 
 ## Exporting a PDF
 
@@ -54,4 +54,4 @@ Only when the user requests it. Check converter availability with `which pandoc`
 
 ## What you hand back
 
-The report at the resolved output path: the override when supplied, otherwise the default. It is at least 80 percent prose (bullets only for true lists) with scoped findings by axis plus Key Findings, Strategic Recommendations, Risks and Uncertainties, and Next Steps. Every claim carries a source URL; critical claims carry 2 or more sources or a confidence:Low label. An unsourced assertion is a guess, not a finding: remove it or find a source, and never fabricate a citation. Optionally a PDF beside the Markdown when requested and a converter is available.
+The report at the resolved output path: the override when supplied, otherwise the default. It is at least 80 percent prose (bullets only for true lists) with scoped findings by axis plus Key Findings, Strategic Recommendations, Risks and Uncertainties, and Next Steps. Every claim carries a source URL; critical claims carry 2 or more sources or a confidence:Low label. An unsourced assertion is a guess, not a finding: remove it or find a source, and never fabricate a citation. Optionally a PDF beside the Markdown when requested and a converter is available. In deep mode, include the challenge reviewer's isolation fields (`parent-turn`, `host-instructions`) and any `not run` challenge record.

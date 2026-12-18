@@ -52,7 +52,7 @@ Delete every remaining removable comment in scope. Keep only explicit user exclu
 
 ## Checking the result honestly
 
-Re-inventory the final source with the same language-aware method. Recheck affected behavior, directive consumers, and documentation discovery wherever they changed. Use the repository's existing checks rather than inventing a parallel verification system. A lower comment count alone proves nothing about correctness. Where verification is prohibited or unavailable, state the unproved claims and the precise restriction instead of calling them verified. The work is complete when the final inventory, the behavior evidence, and the documentation evidence all support the reported result.
+Re-inventory the final source with the same language-aware method. Recheck affected behavior, directive consumers, and documentation discovery wherever they changed. Use the repository's existing checks rather than inventing a parallel verification system. A lower comment count alone proves nothing about correctness. For a comment-only claim, lex before and after with the same method over the whole scope. Compare ordered non-comment tokens. They must match. List any deliberate structural change (rename, extraction, relocation) separately; it ends comment-only status. Any other token difference also ends it. Compare directives and public documentation. Allow a change only where consumer and destination were already justified. Where verification is prohibited or unavailable, state the unproved claims and the precise restriction instead of calling them verified. The work is complete when the final inventory, the behavior evidence, and the documentation evidence all support the reported result.
 
 ## When something goes wrong
 

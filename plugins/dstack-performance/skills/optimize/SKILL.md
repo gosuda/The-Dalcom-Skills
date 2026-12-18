@@ -5,7 +5,7 @@ description: 'Use when one named path or performance symptom needs a single meas
 
 # Optimize
 
-This skill fixes one named path or one performance symptom with a single measured change: latency, allocations, bundle weight, query cost, or a frontend performance metric. A supplied benchmark does not turn the job into a campaign. Everything stays local and reversible: the named target, necessary in-scope correctness coverage, one explicitly bounded local measurement instrument, and one authorized regression guard. Nothing remote, no credentials, no deployment, no paid services, no inferred infrastructure changes, and no automatic optimization commit. The work is done when the named bottleneck is measurably improved past noise, required behavior and repository checks pass, a regression guard holds the metric, and every kept or reverted attempt has a ledger entry.
+This skill fixes one named path or one performance symptom with a single measured change: latency, allocations, bundle weight, query cost, or a frontend performance metric. A supplied benchmark does not turn the job into a campaign. A SIMD, allocation, or concurrency keyword alone does not turn it into one either: a single measured SIMD fix on one named path belongs here, with `references/simd-vectorization.md` loaded for the fix and no full campaign implied. Everything stays local and reversible: the named target, necessary in-scope correctness coverage, one explicitly bounded local measurement instrument, and one authorized regression guard. Nothing remote, no credentials, no deployment, no paid services, no inferred infrastructure changes, and no automatic optimization commit. The work is done when the named bottleneck is measurably improved past noise, required behavior and repository checks pass, a regression guard holds the metric, and every kept or reverted attempt has a ledger entry.
 
 Discover facts from the tree before asking the user for missing information. You need a resolvable target and symptom or metric, representative measurement conditions, and discoverable repository-native verification. If the request is a full campaign, name `optimize-extremely` as the owner instead of widening this workflow.
 
@@ -18,6 +18,14 @@ Discover facts from the tree before asking the user for missing information. You
 When the full workload or the full validation run is too big or heavy to repeat for each measurement, measure on a small set: a scaled-down input or a subset that still exercises the named bottleneck. Use the same small set for the baseline and the re-measurement, label every number from it `small-set`, and say what it leaves unproven, such as behavior at full size. Run the full case once at the end as a separate check, when it can run inside the budget; otherwise record that it did not run. That one run proves no full-size speedup and replaces no required repository check.
 
 When instrumentation cannot separate a stage's useful work from dispatch overhead, first estimate whether removing that stage entirely could meet the target. If mutation is authorized, disable only that stage in an isolated, temporary experiment under the same workload and measurement protocol. Label the result an attribution bound, never a correct implementation or a shippable speedup, and restore the experiment without overwriting unrelated changes. Before rebuilding a reverted design, measure the dominant operation across input sizes and distinguish write-only staging that can be deleted from state coupled to live behavior. For synchronous regex prescreens, measure adversarial inputs at the supported size limit and check both complexity and match semantics after a rewrite. A timeout on the same blocked execution thread is not an interruption mechanism. Oversized input must follow the documented safety posture. Never truncate away a risky suffix.
+
+Load each shared reference whose condition the named bottleneck evidence meets, including more than one when the evidence combines topics, such as a hot arithmetic loop that allocates or copies on every iteration and has a missed-vectorization report:
+
+- Allocation, copying, cloning, pointer chasing, or data layout: `references/zero-copy-and-allocation.md`.
+- A hot arithmetic loop the compiler did not vectorize, or a proposed intrinsic kernel: `references/simd-vectorization.md`.
+- Threads, locks, shards, queues, false sharing, or structured concurrency: `references/concurrency-design.md`; route atomic ordering proofs to `memory-model`.
+
+A reference supplies principles and failure modes. The one-change rule, the same-protocol re-measurement, and the noise check still govern what lands.
 
 ## Make one change and measure it twice
 

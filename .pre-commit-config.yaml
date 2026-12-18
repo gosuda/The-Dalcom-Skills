@@ -66,6 +66,20 @@ repos:
         pass_filenames: false
         always_run: true
 
+      - id: check-egm
+        name: check independent reviewer handoffs and scope
+        entry: node scripts/check-egm.mjs
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: check-egm-self-test
+        name: check the reviewer handoff gate against its fixtures
+        entry: node scripts/check-egm.mjs --self-test
+        language: system
+        pass_filenames: false
+        always_run: true
+
       - id: check-skill-frontmatter-self-test
         name: check the frontmatter gate against its own fixtures
         entry: python3 scripts/check-skill-frontmatter.py --self-test

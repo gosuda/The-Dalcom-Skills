@@ -21,6 +21,10 @@ while (!q->ready) {
 pthread_mutex_unlock(&q->mtx);
 ```
 
+## Shared references
+
+Cross-language concurrency structure (sharding, bounded queues versus lock-free designs, false sharing, structured concurrency) lives in `optimize-extremely/references/concurrency-design.md`; use the shared copies in `optimize/references/` or `fastopt/references/` when those skills are active. Atomic ordering proofs route to `memory-model`. This file keeps the C APIs and detector.
+
 ## Sources
 
 - C atomic types and operations: <https://en.cppreference.com/w/c/atomic>

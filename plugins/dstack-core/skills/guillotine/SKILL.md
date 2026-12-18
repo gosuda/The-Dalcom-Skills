@@ -31,6 +31,8 @@ Then classify every candidate into exactly one of these five:
 
 No candidate goes unclassified, and nothing gets two labels.
 
+Fix the boundary, classification rubric and candidate corpus revision before auditing. Record every candidate's disposition, including keep, and mark any candidate not examined as unread. For the reviewed subset report confirmed / (confirmed + overturned) with its denominator, never a bare verified number, and do not extrapolate to unread candidates.
+
 ## Prove the cut from both directions
 
 For each candidate, search outward from the candidate to its consumers, then inward from each required consumer back to its owner. Where static references cannot settle necessity, run a focused behavioral, mutation, build, or generation probe and let it decide.
@@ -49,7 +51,7 @@ Then regenerate every repository-owned surface the cut touched. If the generator
 
 ## Prove the boundary held
 
-Exercise every named boundary element and run the repository-native gate. Then re-run the route, import, registration, and source-of-truth searches: the old path must be absent everywhere, and every required consumer must resolve to one live owner.
+Exercise every named boundary element and run the repository-native gate. Then re-run the route, import, registration, and source-of-truth searches: the old path must be absent everywhere, and every required consumer must resolve to one live owner. Search the committed tree at the new revision rather than the working copy, and distinguish a move (old path removed, new path added) from a deletion before claiming absence. Verify the post-cut tree against the tested tree; for a merge or integration, verify both sides on that tested tree.
 
 When something fails, restore the smallest failed slice from version control, correct its ledger classification, and continue with the remaining proven cuts. A classification error is reported, not hidden.
 

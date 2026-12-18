@@ -1,5 +1,5 @@
 interface:
   display_name: "Grill Core"
-  short_description: "Use when diagnosing an unknown failure, traceback, or recurring fault class, executing root-cause repairs routed from fix, resolve, or resolve-pr-comments, adjudicating a single PR/MR or local feedback batch, or auto-fetching open or merged PRs and MRs to resolve in parallel (merged via follow-up PRs)."
+  short_description: "Use when diagnosing an unknown failure, traceback, or recurring fault class, executing root-cause repairs routed from fix, resolve, or resolve-pr-comments, adjudicating a single PR/MR, one member of an explicitly named native GitHub PR Stack, or local feedback batch, or auto-fetching open or merged PRs and MRs to resolve in parallel (merged via follow-up PRs)."
 policy:
   allow_implicit_invocation: true

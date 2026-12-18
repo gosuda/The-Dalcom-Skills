@@ -9,9 +9,13 @@ Triage one finding at a time before deep verification or PoC work. Two paths cov
 
 Load `references/brocard-triage.md` when triaging a vulnerability report, CVE, bug-bounty submission, or unanchored scanner alert before deep verification; stay on the source-anchored path below when a finding resolves to a file and line range in the working tree.
 
+## Isolated triage pass
+
+Run the source-anchored triage assessment in a new read-only reviewer pass, before the verdict or evidence packet is written; the report/brocard path likewise runs in a new read-only reviewer pass following `references/brocard-triage.md`. Never fork or resume an earlier reviewer and never self-review. Give the reviewer the artifact, rubric and sources only: on the source-anchored path a neutral brief holding the bindable source anchor, the source paths, the triage rubric, and any graph evidence, with the reporter's narrative account, attribution, and claimed impact withheld; strip author rationale and any claimed impact or severity. Report `parent-turn: verified` or `parent-turn: unverified` separately from `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. The reviewer returns the evidence packet and proposed verdict; the parent writes the packet only after confirming the reporter's account and claimed impact never entered the brief. If the reviewer fails, times out, or returns nothing, retry once with a new read-only worker; if the retry fails or no worker can run, record `not run` and emit `Blocked` with the missing reviewer named, instead of any Promote or Deprioritize verdict.
+
 ## Source-anchored triage
 
-You are done when exactly one verdict (`Promote`, `Needs manual review`, `Deprioritize`, or `Blocked`) goes out with its binding, reachability, boundaries, blast radius, manual review targets, and limitations.
+You are done when exactly one verdict (`Promote`, `Needs manual review`, `Deprioritize`, or `Blocked`) goes out with its binding, reachability, boundaries, blast radius, manual review targets, and limitations. Every field is derived from the anchored source and graph evidence only: the reporter's narrative account, attribution, and claimed impact are withheld and never enter the evidence packet or verdict.
 
 ### What you hand it
 
@@ -24,6 +28,7 @@ You are done when exactly one verdict (`Promote`, `Needs manual review`, `Deprio
 - Never guess or widen the search when the anchor will not resolve; emit `Blocked`.
 - Never pick one anchor from several candidates without human input; emit `Blocked`.
 - Never promote a finding beyond its source status.
+- Never carry the reporter's account or claimed impact into a triage brief, reachability call, blast-radius estimate, or verdict; derive each from the source.
 
 ### How the triage runs
 
@@ -35,7 +40,7 @@ You are done when exactly one verdict (`Promote`, `Needs manual review`, `Deprio
 6. Estimate blast radius. Classify it as `function`, `module`, `service`, or `system` by the scope of code affected if the finding confirms, and record why.
 7. Identify manual review targets. List every code path, configuration, or dependency needing human judgment, each with the exact question the reviewer must answer.
 8. Record limitations. List the assumptions, unread code, unobserved dynamic behavior, and untraced dependencies that bound the verdict.
-9. Emit the verdict. Choose exactly one: `Promote` for strong binding, clear reachability, defined boundaries, and a plausible attack surface (proceed to PoC work); `Needs manual review` where partial evidence needs a human ruling on one or more review targets first; `Deprioritize` for weak binding, unreachable code, or negligible blast radius (record the reasoning and stop); `Blocked` where unresolvable anchors, missing context, or analysis limits prevent triage (record the blocker and stop).
+9. Emit the verdict. Choose exactly one: `Promote` for strong binding, clear reachability, defined boundaries, and a plausible attack surface (proceed to PoC work); `Needs manual review` where partial evidence needs a human ruling on one or more review targets first; `Deprioritize` for weak binding, unreachable code, or negligible blast radius (record the reasoning and stop); `Blocked` where unresolvable anchors, missing context, or analysis limits prevent triage (record the blocker and stop). Base every verdict on the anchored source and observed graph evidence, never on the reporter's account or claimed impact.
 
 ### When something gives
 
@@ -44,4 +49,4 @@ You are done when exactly one verdict (`Promote`, `Needs manual review`, `Deprio
 - Missing evidence: record the gap under limitations. When the gap prevents a verdict, emit `Blocked` with reason `insufficient-evidence`.
 - Partial result: when interrupted after the binding-evidence step, emit what was collected with verdict `Needs manual review` and reason `incomplete-analysis`.
 
-The evidence packet reads in this order: verdict, binding (source anchor, file, line range, function), reachability, boundaries, blast radius, review targets, limitations.
+The evidence packet reads in this order: verdict, binding (source anchor, file, line range, function), reachability, boundaries, blast radius, review targets, limitations. Include the reviewer isolation fields (`parent-turn`, `host-instructions`) and any `not run` record in the packet.

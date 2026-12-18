@@ -5,6 +5,15 @@ All notable changes to The Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.16] - 2026-12-18
+### Changed
+- `review` is now `reviews`. Use `plan-review` for plans and `parallel-review` for a set of issues, PRs, or MRs. Required independent review records when it could not run.
+- `lighter-checks` is now `reduce-testing-time` with `select-only`. `simd-intrinsics` is now the `simd-vectorization.md` reference in `optimize-extremely`, `optimize`, and `fastopt`.
+- Use `tests-advanced` for the former `agent-evals`, `chaos-testing`, `control-cli`, `differential-testing`, `e2e-light`, `exploratory-testing`, `formal-verification-skill`, `load-testing`, `metamorphic-testing`, `simulation-testing`, and `writing-tla-plus-specs` procedures. Each keeps its name as a Markdown reference. Repeatable desktop and terminal checks use `gui-testing` and `tui-testing`.
+- `autowatch` can inspect the full watch scope, including drafts, without changing draft status. A request to automate work does not approve a remote write or a push to the default branch.
+- Use a GitHub PR Stack URL or stack number to work through stacked PRs in order. Naming one PR still selects only that PR. Selecting a stack changes neither draft status nor permissions.
+- `gate-and-merge` distinguishes [GitHub merge queues](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue) and [GitLab merge trains](https://docs.gitlab.com/ci/pipelines/merge_trains/) from a synthetic queue that tests one local integration at a time. Local tests never replace a required queue or train. Report a merge only after the change lands on the target branch. Agents proceed with authorized work without asking again. Required confirmations still apply. Sources checked 2026-12-18.
+
 ## [2.2.15] - 2026-12-14
 ### Changed
 - Thirty-four skills gained rules that past agent sessions showed were missing. Each rule was checked against the skill's existing text and reviewed in place before it landed.

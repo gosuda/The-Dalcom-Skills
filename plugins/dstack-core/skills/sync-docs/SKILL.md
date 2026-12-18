@@ -54,6 +54,12 @@ Two judgment rules apply while flagging. When two sources contradict each other 
 
 Sort the final report by severity, then file path.
 
+## Check claims against their producer
+
+Routine sync cannot settle a claim whose proof is missing. Bind each count, pin, command example or measured claim to its checkout, revision and producer: set the working directory, verify the root, capture the producer's exit status before filtering output, and recheck a cited command or count on the current tree rather than trusting an old transcript. Keep one row per obligation with its source location, revision and producer or observation before editing. Freeze line-cited files, generated evidence, quoted output and evidence tables byte for byte, and put annotations outside them.
+
+For a historical file, require a successful `git cat-file blob <rev>:<path>` extraction and compare its hash with `git rev-parse <rev>:<path>`; a shallow clone that lacks the blob cannot establish parity. When a rename changes paths, trace validators, generator inputs, manifests and notices as well as prose, and report the incomplete cutover if an owner is outside scope. Report any row whose evidence is unavailable or whose claim disagrees with the producer as unverified or failed; never rewrite an active promise, delete a conflicting claim or relax a guard to make the diff look clean.
+
 ## What you hand back
 
 A JSON fix ledger with `opCell`, `scope`, `base`, `changedCode`, `relatedDocs`, `fixesApplied`, and `flagged`. Every edit records `file`, `line`, `type`, `before`, `after`, and its evidence source. Every flag-only item records `reasonFlagOnly`. You are done when safe fixes are applied or explicitly unavailable, and all remaining drift is flagged with file:line evidence and reasons. A clean report with no edits is valid only after the diff-to-doc mapping and taxonomy pass actually ran.

@@ -96,7 +96,7 @@ Evaluate before each new experiment. Stop on the first that trips:
   never success.
 - Empty backlog. No hypotheses remain and no new ones can be generated from current evidence.
 
-## Judge rubric (for qualitative metrics)
+## Qualitative metric rubric
 
 Use when the metric can be gamed or human judgment matters: clustering quality, search
 relevance, summarization quality, prompt quality. A paid or remote judge is outside local
@@ -119,7 +119,7 @@ an authorized local judge or no judge.
 
 - 1-5 scale with concrete per-level descriptions (not vague "good" or "bad").
 - Supplementary diagnostic fields: what specifically was scored, what drove the rating.
-- Specific enough that two independent judge runs on the same output converge.
+- Specific enough that two scoring runs on the same output converge.
 
 ### Sampling strategy
 

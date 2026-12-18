@@ -2,7 +2,7 @@
 
 DStack workflows for measured performance: hardware kernels, profilers, byte budgets, and optimization proof.
 
-8 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+7 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -54,7 +54,6 @@ Each row states when to reach for the skill. Invoke one as `/dstack-performance:
 | heaptrack | Use when tracking heap allocations on Linux with heaptrack: allocation hotspots, peak heap, temporary allocations, leaks, or a diff of two runs via heaptrack_print. |
 | optimize | Use when one named path or performance symptom needs a single measured fix. |
 | optimize-extremely | Use when a named subsystem must be made as fast as possible through a measured-floor campaign. |
-| simd-intrinsics | Use when reading auto-vectorization reports, writing SSE2, AVX2, or NEON intrinsics, or fixing vectorization failures. |
 
 ## Workflows
 

@@ -1,6 +1,6 @@
 ---
 name: e2e
-description: 'Use when user journeys must be proven end to end through the real running system, by authoring, running, or repairing e2e tests or by verifying a finished feature through its real entry point. Spends a stated budget and stops when it is spent. Not for a fast shortcut pass: use e2e-light. Not for one rendered page: use browser-testing.'
+description: 'Use when user journeys must be proven end to end through the real running system, by authoring, running, or repairing e2e tests or by verifying a finished feature through its real entry point. Spends a stated budget and stops when it is spent. Not for a quick critical-path check with shortcuts to setup: use tests-advanced. Not for one rendered page: use browser-testing.'
 ---
 
 # End-to-end testing

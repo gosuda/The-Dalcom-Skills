@@ -1,5 +1,5 @@
 interface:
   display_name: "Watch And Repair PR"
-  short_description: "Use when a human or autowatch invokes a watcher cycle (or continuous loop) that iteratively fixes PR comments, failing PR CIs, and merge conflicts, pushes repairs, replies, and resolves threads on one PR or MR own branch until clean or blocked."
+  short_description: "Use when a human invokes a manual watch loop (drive or continuous), or autowatch or review-fix-loop delegates one watcher cycle, for one open PR or MR, including one member of a caller-frozen GitHub stack passed with a bound caller snapshot (original seed, stack id, trunk, frozen membership, and that member direct base and head pins): re-read the tape, prepare and verify local repairs for PR comments, failing PR CIs, and merge conflicts on its own branch, and report mergeable, blocked-with-owner, or handed-off; the authorized parent sends each separately approved push, reply, and resolution and reads it back."
 policy:
   allow_implicit_invocation: true

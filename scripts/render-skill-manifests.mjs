@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { ROOT, loadCatalog, skillRows, parseFrontmatter, parseFrontmatterRaw, firstSentence } from "./plugin-surfaces.mjs";
+import { ROOT, loadCatalog, skillRows, parseScalar, parseFrontmatterRaw, firstSentence, parseExplicitBoolean } from "./plugin-surfaces.mjs";
 
 const NAME_LITERALS = {
   "agents-md": "AGENTS.md",
@@ -80,16 +80,19 @@ function renderManifest(slug) {
   if (!existsSync(skillPath)) throw new Error(`${slug}: missing SKILL.md`);
   const content = readFileSync(skillPath, "utf8");
   const raw = parseFrontmatterRaw(content);
-  const fm = parseFrontmatter(content);
-  if (!raw || !fm) throw new Error(`${slug}: missing/invalid frontmatter`);
+  if (!raw) throw new Error(`${slug}: missing/invalid frontmatter`);
+  const fm = Object.fromEntries(
+    Object.entries(raw).map(([key, value]) => [key, parseScalar(value)]),
+  );
   if (!fm.name) throw new Error(`${slug}: frontmatter has no name`);
-  const invocation = raw["disable-model-invocation"];
-  if (invocation !== undefined && invocation !== "true" && invocation !== "false") {
-    throw new Error(
-      `${slug}: disable-model-invocation must be a boolean (true or false), got ${JSON.stringify(invocation)}`,
-    );
+  let disableModelInvocation;
+  try {
+    disableModelInvocation = parseExplicitBoolean(raw["disable-model-invocation"]);
+  } catch (e) {
+    if (!(e instanceof Error) || !e.message.startsWith("invalid boolean ")) throw e;
+    throw new Error(`${slug}: disable-model-invocation: ${e.message}`);
   }
-  const allowImplicitInvocation = invocation !== "true";
+  const allowImplicitInvocation = disableModelInvocation !== true;
   const display_name = titleCaseName(fm.name);
   const short_description = shortDescriptionFrom(fm.description);
   const yaml =
@@ -119,11 +122,19 @@ function selfTest() {
       ["model-choice", "disable-model-invocation: false\n", "true"],
       ["default-choice", "", "true"],
       ["user-only-body-example", "disable-model-invocation: true\n", "false", "\ndisable-model-invocation: false\n"],
+      ["human-true-title-choice", "disable-model-invocation: True\n", "false"],
+      ["human-true-caps-choice", "disable-model-invocation: TRUE\n", "false"],
+      ["model-false-title-choice", "disable-model-invocation: False\n", "true"],
+      ["model-false-caps-choice", "disable-model-invocation: FALSE\n", "true"],
+      ["padded-human-choice", "disable-model-invocation: \t true \t\n", "false"],
+      ["crlf-human-choice", "disable-model-invocation: TRUE\n", "false", "", "\r\n"],
+      ["trailing-fence-choice", "disable-model-invocation: true\n", "false", "", undefined, "---\nname: trailing-fence-choice\ndescription: Use this fixture to check invocation policy.\ndisable-model-invocation: true\n--- \t\n"],
     ];
-    const paths = cases.map(([slug, setting, , body = ""]) => {
+    const paths = cases.map(([slug, setting, , body = "", eol, fullText]) => {
       const dir = join(root, directory, "skills", slug);
       mkdirSync(dir, { recursive: true });
-      writeFileSync(join(dir, "SKILL.md"), `---\nname: ${slug}\ndescription: Use this fixture to check invocation policy.\n${setting}---\n${body}`);
+      const text = `---\nname: ${slug}\ndescription: Use this fixture to check invocation policy.\n${setting}---\n${body}`;
+      writeFileSync(join(dir, "SKILL.md"), fullText !== undefined ? fullText : (eol ? text.replaceAll("\n", eol) : text));
       return join(dir, "agents", "openai.yaml");
     });
     const run = spawnSync(process.execPath, [script, "--only", cases.map(([slug]) => slug).join(",")], {
@@ -141,17 +152,26 @@ function selfTest() {
       ["invalid-quoted-choice", 'disable-model-invocation: "true"\n'],
       ['invalid-trailing-choice', 'disable-model-invocation: true later\n'],
       ["invalid-body-example-choice", "disable-model-invocation: false\n--- # end\n\n"],
+      ["invalid-single-quoted-choice", "disable-model-invocation: 'true'\n"],
+      ["invalid-mixed-case-choice", "disable-model-invocation: tRue\n"],
+      ["invalid-empty-choice", "disable-model-invocation: \n"],
+      ["invalid-duplicate-choice", "disable-model-invocation: false\ndisable-model-invocation: true\n"],
+      ["invalid-indented-choice", "  disable-model-invocation: true\n"],
+      ["invalid-missing-whitespace-choice", "disable-model-invocation:true\n"],
+      ["invalid-trailing-comment-choice", "disable-model-invocation: true # later\n"],
+      ["invalid-empty-header-choice", "", "---\n---\nname: invalid-empty-header-choice\ndescription: Use this fixture to check invocation policy.\ndisable-model-invocation: false\n---\n"],
+      ["invalid-next-line-choice", "disable-model-invocation: \u0085true\u0085\n"],
     ];
-    for (const [slug, setting] of invalidCases) {
+    for (const [slug, setting, fullText] of invalidCases) {
       const dir = join(root, directory, "skills", slug);
       mkdirSync(dir, { recursive: true });
-      writeFileSync(join(dir, "SKILL.md"), `---\nname: ${slug}\ndescription: Use this fixture to check invocation policy.\n${setting}---\n`);
+      writeFileSync(join(dir, "SKILL.md"), fullText ?? `---\nname: ${slug}\ndescription: Use this fixture to check invocation policy.\n${setting}---\n`);
       const runInvalid = spawnSync(process.execPath, [script, "--only", slug], {
         cwd: root, encoding: "utf8", timeout: 3000,
       });
       if (runInvalid.error) throw runInvalid.error;
       assert.equal(runInvalid.status, 1, `${slug}: expected exit 1, got ${runInvalid.status}: ${runInvalid.stderr}`);
-      assert.match(runInvalid.stderr, /disable-model-invocation[^\n]*boolean|missing\/invalid frontmatter/);
+      assert.match(runInvalid.stderr, /disable-model-invocation[^\n]*boolean|missing\/invalid frontmatter|frontmatter has no name/);
       assert.equal(existsSync(join(dir, "agents", "openai.yaml")), false, `${slug}: invalid fixture must not write a manifest`);
     }
     process.stdout.write("Manifest policy: explicit disable, explicit enable, and default verified.\n");

@@ -27,6 +27,8 @@ For every deliverable, read each repository path it names. When the plan names b
 
 Judge strictly: a concrete local path that is absent means `NOT DONE`. Anything depending on another repository, a deployed system, a credentialed service, or a human action you cannot observe locally is `UNVERIFIABLE`. A related file or a partial implementation never counts as proof of the whole. A local command counts as evidence only when it has actually been run against the commit under review, and its exit status and output sit in the caller's evidence. Output from another commit is not evidence for this one. Running it is not your job.
 
+For an independent acceptance check, start a new read-only reviewer. Give it only the artifact, rubric and sources; strip author rationale and earlier verdicts unless the assignment audits a verdict. Never fork or resume a reviewer. Report `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. If the reviewer fails, retry once with a new worker; if the retry fails or no reviewer is available, record `not run` and keep the dependent decision blocked. Never substitute self-review.
+
 ## Give every item an evidence address
 
 Every `DONE`, `CHANGED`, `PARTIAL`, and `NOT DONE` item must carry an address pointing at what you actually saw. The address takes one of these forms, whichever fits the item:

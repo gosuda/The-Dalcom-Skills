@@ -1,5 +1,0 @@
-interface:
-  display_name: "Chaos Testing"
-  short_description: "Use when a running system must show that it withstands real faults (a killed process, a lost dependency, latency, a full disk) through a chaos experiment against a steady-state hypothesis on a local or disposable environment."
-policy:
-  allow_implicit_invocation: true

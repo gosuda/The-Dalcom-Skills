@@ -29,6 +29,10 @@ let result = {
 store.put(result).await;
 ```
 
+## Shared references
+
+Cross-language concurrency structure (sharding, bounded queues versus lock-free designs, false sharing, structured concurrency) lives in `optimize-extremely/references/concurrency-design.md`; use the shared copies in `optimize/references/` or `fastopt/references/` when those skills are active. Atomic ordering proofs route to `memory-model`. This file keeps the Rust and Tokio APIs.
+
 ## Sources
 
 - Blocking starving the executor, `spawn_blocking` semantics, `blocking_send` and `blocking_recv`: https://docs.rs/tokio/latest/tokio/task/fn.spawn_blocking.html

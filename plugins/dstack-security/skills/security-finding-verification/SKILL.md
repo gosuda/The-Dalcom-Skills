@@ -12,11 +12,15 @@ This skill does not discover new vulnerabilities in a change set (use security r
 ## What to take in
 
 * Required: the finding claim (vulnerability type, affected component, and any asset or call site description) and the relevant source code or artifact under evaluation.
-* Optional: the existing threat model for the affected component, plus any prior triage notes or external report context.
+* Optional: the existing threat model for the affected component. Prior triage notes and any reported severity or impact rating are withheld from verification: record the independent verdict first, and compare against them only afterward.
+
+## Isolated verification
+
+Run the verification in a new read-only reviewer pass. Start the reviewer fresh (never fork or resume an earlier reviewer) and never self-review. Give it the artifact, rubric and sources only: a neutral brief restating the allegation's type, affected component, and attacker position, the affected source paths, the threat model, and the class-check rubric; strip author rationale, prior triage notes, a reporter's severity rating, and any earlier impact claim. Report `parent-turn: verified` or `parent-turn: unverified` separately from `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. The reviewer returns the trace, check results, gates, and proposed verdict; the parent records the verdict with its isolation fields only after confirming the reviewer saw none of the withheld prior triage. If the reviewer fails, times out, or returns nothing, retry once with a new read-only worker; if the retry fails or no worker can run, record `not run` and return no verdict for that finding.
 
 ## Restate the finding
 
-Summarize the alleged vulnerability: type, affected component, and attacker position from the supplied claim. State whether the finding sits in scope.
+Summarize the alleged vulnerability: type, affected component, and attacker position from the supplied claim. State whether the finding sits in scope. Do not carry a reporter's severity rating, impact claim, or prior triage verdict into the restatement.
 
 ## Build the threat model
 
@@ -53,7 +57,7 @@ At each step, check that the evidence supports the next step. Stop at the first 
 
 ## Issue the verdict
 
-For each finding state `true positive` when the data flow is confirmed, class checks fail as described, and exploitability is established. State `false positive` when the data flow is broken, the pattern matches a known false positive shape, the class checks pass, or exploitability cannot be established on sufficient evidence. Include the full trace, threat model, check results, and the adversarial challenge with its response. A true positive also carries severity, exploitability rating, and recommended remediation.
+For each finding state `true positive` when the data flow is confirmed, class checks fail as described, and exploitability is established. State `false positive` when the data flow is broken, the pattern matches a known false positive shape, the class checks pass, or exploitability cannot be established on sufficient evidence. Include the full trace, threat model, check results, and the adversarial challenge with its response. A true positive also carries the severity and exploitability rating the verifier derives from the threat model (never a reporter-supplied severity) and recommended remediation.
 
 ## When evidence runs short
 
@@ -66,4 +70,4 @@ For each finding state `true positive` when the data flow is confirmed, class ch
 
 ## What you hand back
 
-A structured verdict in chat for each finding: classification (`true positive` or `false positive`), the complete source to sink trace, class specific check results, threat model, exploitability assessment and proof of concept when built, adversarial challenge with response, and for true positives the severity, exploitability rating, and remediation steps.
+A structured verdict in chat for each finding: classification (`true positive` or `false positive`), the complete source to sink trace, class specific check results, threat model, exploitability assessment and proof of concept when built, adversarial challenge with response, and for true positives the severity, exploitability rating, and remediation steps. Include the reviewer isolation fields (`parent-turn`, `host-instructions`) and any `not run` record.

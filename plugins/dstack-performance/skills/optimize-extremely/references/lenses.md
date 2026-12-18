@@ -1,18 +1,35 @@
 # Optimize-extremely: lens catalogue
 
-Five independent lens prompts for the candidate fan-out of the `optimize-extremely` campaign. Each is a verbatim agent prompt. The orchestrator appends the hot-path source and before-benchmark median before dispatch.
+Five independent lens prompts for the candidate fan-out of the `optimize-extremely` campaign. Each is a verbatim agent prompt. The orchestrator appends the bound inputs before dispatch and sends only those inputs, with no parent conversation turns, author rationale, or other candidates' results.
+
+Dispatch each lens in a fresh session with no inherited turns, in its own isolated worktree. The fresh session re-reads the bound `CODE` and re-runs `BENCH_CMD` itself; it never reuses another lens's readings, diff, or `after.json`.
 
 Agent invocation shape (same for all five lenses):
 
 ```
 Agent(
-  prompt  = <lens body below> + "\n\n---\n\nHOT_PATH: " + <symbol> +
+  prompt  = <lens body below> + "\n\n---\n\nSCOPE: " + <scope> +
+            "\n\nBOUNDARY_DECISIONS: " + <boundary decisions> +
+            "\n\nBEHAVIOR_CONTRACT: " + <contract> +
+            "\n\nALLOWED_APPROXIMATION: " + <allowed or none> +
+            "\n\nWORKLOAD_FINGERPRINT: " + <fingerprint> +
+            "\n\nHOT_PATH: " + <symbol> +
             "\n\nCODE:\n" + <source> +
             "\n\nBEFORE (hyperfine median): " + <before_median_ms> + " ms" +
             "\n\nBENCH_CMD: " + <bench_cmd>,
   isolation = "worktree"
 )
 ```
+
+## Reference load conditions
+
+Load a reference only when its condition below holds, in the worker session for the lens that names it, and before applying any technique it governs. When the condition does not hold, do not load that reference.
+
+| Reference | Loaded by | Load when |
+| --- | --- | --- |
+| `references/zero-copy-and-allocation.md` | `data`, or any lens changing allocation, copying, or layout | The hot path allocates, copies, clones, or moves buffers, or the candidate compares AoS with SoA, splits hot and cold fields, or reuses buffers. |
+| `references/concurrency-design.md` | `concur`, or any lens changing sharing or synchronization | The proposed change touches threads, shards, locks, queues, lock-free structures, false sharing, structured concurrency, or shared state. |
+| `references/simd-vectorization.md` | `concur`, or any lens proposing an intrinsic kernel | A hot arithmetic loop refuses compiler auto-vectorization, or the candidate proposes SSE2, AVX2, FMA, or NEON intrinsics. |
 
 Each agent must return a JSON object as its final output:
 
@@ -69,6 +86,8 @@ complexity of the hot path by changing the algorithm, not the data structures or
 
 You are a data-structure and memory-layout optimization agent. Your only job is to change how data
 is organized in memory to reduce cache misses, pointer-chasing, and allocation overhead.
+
+Load `references/zero-copy-and-allocation.md` before choosing or applying a technique when its condition in Reference load conditions holds, and follow it within this lens's single-concern rule.
 
 **Techniques to attempt (in order of expected impact):**
 1. Replace a pointer-chained structure (linked list, tree of heap-allocated nodes) with a
@@ -130,6 +149,9 @@ computation or I/O by introducing a transparent result cache, lazy initializer, 
 
 You are a concurrency and parallelism optimization agent. Your only job is to speed up the hot path
 by exploiting available CPU cores, reducing lock contention, or eliminating false sharing.
+
+Load `references/concurrency-design.md` before designing a parallel-execution, synchronization, or shared-data change when its condition in Reference load conditions holds.
+Load `references/simd-vectorization.md` before attempting SIMD vectorization when the hot path is an arithmetic loop with independent iterations.
 
 **Techniques to attempt (in order of expected impact):**
 1. Parallelize an embarrassingly-parallel loop (rayon par_iter, Go goroutine fan-out, Python

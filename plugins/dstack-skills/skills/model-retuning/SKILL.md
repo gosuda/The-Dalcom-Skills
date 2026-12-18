@@ -35,7 +35,7 @@ Run the harness with two identical copies of the corpus at the same commit on bo
 
 ## Auditing from two independent sides
 
-One agent per skill directory proposes cuts; a second per skill defends the existing prose. Budget the defense as first-class work, since the removals are the phase's product as much as the proposals. Both passes need independent contexts. Where the host offers no way to run them as separate agents, report that as a blocker and stop the audit rather than arguing both sides in one context.
+A new read-only worker per skill directory proposes cuts; a second new read-only worker per skill defends the existing prose. Budget the defense as first-class work, since the removals are the phase's product as much as the proposals. Each side gets the artifact, rubric and sources only for its skill directory: the corpus text, the phase-marker map, and the scoring rubric; strip author rationale and the other side's findings before dispatch. Both passes run in independent contexts as separate agents; record two-axis isolation (`parent-turn`: `verified` or `unverified`; `host-instructions`: `excluded` or `leaked (<carrier>)`) for each side. Where the host offers no way to run them as separate agents, report that as a blocker and stop the audit rather than arguing both sides in one context; never self-review; never fork or resume a reviewer. If one side fails, times out, or returns nothing, retry once with a new read-only worker; a second failure records that side as `not run` and stops the audit.
 
 ## Cutting in surgical passes
 
@@ -53,4 +53,4 @@ Recovery follows the fault. A missing measurement foundation stops the run with 
 
 ## What you hand back
 
-A retuned corpus whose measured behavior on the target model clears the pre-registered bar, each removal attributable to a named problem class with a per-pass commit. With it, a written finding covering mechanism, before and after, measured numbers, and dead hypotheses. Where the bar did not clear, a report naming the specific unsupported claim and the unmeasured paths.
+A retuned corpus whose measured behavior on the target model clears the pre-registered bar, each removal attributable to a named problem class with a per-pass commit. With it, a written finding covering mechanism, before and after, measured numbers, and dead hypotheses. Where the bar did not clear, a report naming the specific unsupported claim and the unmeasured paths. Include, for each audit side, its two-axis isolation fields (`parent-turn`: `verified` or `unverified`; `host-instructions`: `excluded` or `leaked (<carrier>)`), and record any side that failed twice as `not run`.

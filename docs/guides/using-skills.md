@@ -42,6 +42,8 @@ Point the skill at the material and state the job in the same line.
 
 Both use `dstack-core`; the Hermes `humanizer-plain` example above requires the optional `dstack-writing` plugin. See [installation choices](../../README.md#installation).
 
+A stack reference passes as words after invocation. `PR Stack 42 in OWNER/REPO` and `stack:42` in a verified repository are deliberate stack requests, and naming one PR does not expand it. Recognition grants no authority to comment, push, or merge. A named stack sets scope only (`PR Stack 42` / `stack:42`; stack 42 is not PR 42; the selector accepts `--stack https://github.com/OWNER/REPO/stack/N` or `--repo OWNER/REPO --stack N`). Scope is not eligibility (draft and trust gates still apply), not check evidence, and not queue membership; queue simulation is optional local rehearsal, and a queue or train does not prove merged. Only explicitly user-invoked gate-and-merge with separate per-operation human approval may enqueue, merge, dequeue or enable auto-merge, with read-back ([merge queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue); [stacked PRs](https://docs.github.com/en/pull-requests/reference/stacked-pull-requests), checked 2026-12-18).
+
 ## Choose between overlapping skills
 
 When you cannot tell which skill fits at all, ask `dstack-guide` with your situation (`/dstack-core:dstack-guide` in Claude Code, `$dstack-guide` in Codex): it names one route, what each step does, and what must exist first, and it runs none of it.

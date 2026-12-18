@@ -84,23 +84,28 @@ class Quota(NamedTuple):
     exhausted: bool
     deadline: int | None
     poll_at: int | None
+    retry_at: int | None
 
 
 def quota(headers: dict[str, str], now: int) -> Quota:
-    github_empty = nonnegative(headers.get("x-ratelimit-remaining", "")) == 0
-    gitlab_empty = nonnegative(headers.get("ratelimit-remaining", "")) == 0
+    github_remaining = nonnegative(headers.get("x-ratelimit-remaining", ""))
+    gitlab_remaining = nonnegative(headers.get("ratelimit-remaining", ""))
+    exhausted = github_remaining == 0 or gitlab_remaining == 0
+    nonexhausted = not exhausted and (
+        (github_remaining or 0) > 0 or (gitlab_remaining or 0) > 0
+    )
     retry = headers.get("retry-after", "")
     seconds = nonnegative(retry)
     poll_at = later(now, nonnegative(headers.get("x-poll-interval", "")))
-    deadlines = (
-        poll_at,
-        later(now, seconds) if seconds is not None else http_date(retry),
-        nonnegative(headers.get("x-ratelimit-reset", "")) if github_empty else None,
-        nonnegative(headers.get("ratelimit-reset", "")) if gitlab_empty else None,
+    retry_at = later(now, seconds) if seconds is not None else http_date(retry)
+    resets = () if nonexhausted else (
+        nonnegative(headers.get("x-ratelimit-reset", "")),
+        nonnegative(headers.get("ratelimit-reset", "")),
         http_date(headers.get("ratelimit-resettime", "")),
     )
+    deadlines = (poll_at, retry_at, *resets)
     return Quota(
-        github_empty or gitlab_empty,
+        exhausted,
         max(
             (
                 deadline
@@ -110,21 +115,96 @@ def quota(headers: dict[str, str], now: int) -> Quota:
             default=None,
         ),
         poll_at,
+        retry_at,
     )
 
 
-def same_https_origin(link: str, host: str) -> bool:
+def read_deadline(limits: Quota, now: int) -> int | None:
+    return max(
+        (
+            deadline
+            for deadline in (limits.poll_at, limits.retry_at)
+            if deadline is not None and deadline > now
+        ),
+        default=None,
+    )
+
+
+def canonical_hostname(value: str) -> str:
+    if not isinstance(value, str) or not value:
+        raise InputError("hostname must be a nonempty string")
+    hostname = value.lower()
+    hostname = hostname.removesuffix(".")
+    if not hostname or len(hostname) > 253:
+        raise InputError("hostname is invalid")
+    for label in hostname.split("."):
+        if (
+            not label
+            or len(label) > 63
+            or not re.fullmatch(r"[a-z0-9-]+", label)
+            or label.startswith("-")
+            or label.endswith("-")
+        ):
+            raise InputError("hostname is invalid")
+    return hostname
+
+
+def canonical_host(value: str) -> str:
+    if not isinstance(value, str) or not value:
+        raise InputError("host must be a nonempty string")
+    if value.count(":") > 1:
+        raise InputError("host is invalid")
+    hostname_part, colon, port_part = value.partition(":")
+    hostname = canonical_hostname(hostname_part)
+    if not colon:
+        return hostname
+    if not re.fullmatch(r"[0-9]+", port_part):
+        raise InputError("host port must be digits")
+    normalized_port = port_part.lstrip("0") or "0"
+    if len(normalized_port) > 5:
+        raise InputError("host port is out of range")
+    port = int(normalized_port)
+    if not 1 <= port <= 65535:
+        raise InputError("host port is out of range")
+    if port == 443:
+        return hostname
+    return f"{hostname}:{port}"
+
+
+def canonical_https_origin(link: str, host: str) -> str | None:
     try:
         url = urlsplit(link)
-        return (
-            url.scheme == "https"
-            and url.hostname == host
-            and url.port in (None, 443)
-            and url.username is None
-            and url.password is None
-        )
+        if url.scheme != "https":
+            return None
+        if url.username is not None or url.password is not None:
+            return None
+        try:
+            port = url.port
+        except ValueError:
+            return None
+        if port == 0 or not url.hostname:
+            return None
+        try:
+            hostname = canonical_hostname(url.hostname)
+            canonical = canonical_host(host)
+        except InputError:
+            return None
+        candidate = hostname if port in (None, 443) else f"{hostname}:{port}"
+        return candidate if candidate == canonical else None
     except ValueError:
-        return False
+        return None
+
+
+def same_https_origin(link: str, host: str) -> bool:
+    return canonical_https_origin(link, host) is not None
+
+
+def normalized_page_url(value: str, host: str) -> str | None:
+    origin = canonical_https_origin(value, host)
+    if origin is None:
+        return None
+    url = urlsplit(value)
+    return f"https://{origin}{url.path}" + (f"?{url.query}" if url.query else "")
 
 
 def pagination_problem(page: dict[str, object], host: str) -> str | None:
@@ -151,6 +231,12 @@ def pagination_problem(page: dict[str, object], host: str) -> str | None:
         return "pagination-missing-continuation"
     if continuation in seen:
         return "pagination-repeated"
+    if link is not None:
+        normalized = normalized_page_url(continuation, host)
+        if normalized is not None and any(
+            normalized_page_url(item, host) == normalized for item in seen
+        ):
+            return "pagination-repeated"
     if link is not None and not (
         same_https_origin(continuation, host)
         or re.fullmatch(r"[1-9][0-9]*", continuation)
@@ -197,9 +283,10 @@ def classify_response(
     denial = record.get("denial")
     if denial not in (None, "abuse", "policy", "authentication"):
         raise InputError("denial must be abuse, policy or authentication")
-    if status == 401 or denial is not None:
-        return "block", "authentication" if status == 401 else str(denial), None
     limits = quota(headers, now)
+    read_at = read_deadline(limits, now)
+    if status == 401 or denial is not None:
+        return "block", "authentication" if status == 401 else str(denial), read_at
     graph_throttle = any(
         isinstance(error, dict) and error.get("type") == "RATE_LIMITED"
         for error in errors
@@ -217,30 +304,31 @@ def classify_response(
     ):
         if limits.deadline is not None:
             return "wait", "provider-throttled", limits.deadline
+        if limits.exhausted:
+            return "block", "awaiting-rate-limit-signal", None
         if provider == "github":
             return "wait", "provider-throttled", now + 60
         return "block", "awaiting-rate-limit-signal", None
     if status == 403:
-        return "block", "http-403", None
+        return "block", "http-403", read_at
     if errors or not (200 <= status < 300 or status == 304):
-        return "block", "graphql-errors" if errors else f"http-{status}", None
+        return "block", "graphql-errors" if errors else f"http-{status}", read_at
     if limits.exhausted:
         return (
             ("wait", "provider-throttled", limits.deadline)
             if limits.deadline is not None
             else ("block", "awaiting-rate-limit-signal", None)
         )
-    if limits.poll_at is not None and limits.poll_at > now:
-        return "wait", "poll-interval", limits.poll_at
+    if read_at is not None:
+        return "wait", "poll-interval", read_at
     return "allow", "within-provider-limits", None
 
 
 def decide(record: object) -> Result:
     if not isinstance(record, dict):
         raise InputError("record must be a JSON object")
-    host = text(record.get("host"), "host").lower()
-    if not re.fullmatch(r"[a-z0-9.-]+", host):
-        raise InputError("host must be a bare hostname")
+    host = canonical_host(text(record.get("host"), "host"))
+    hostname = host.split(":", 1)[0]
     actor = text(record.get("actor"), "actor").lower()
     bucket = text(record.get("bucket"), "bucket").lower()
     now = record.get("now")
@@ -256,9 +344,9 @@ def decide(record: object) -> Result:
     if provider is None:
         provider = (
             "github"
-            if host in ("github.com", "api.github.com")
+            if hostname in ("github.com", "api.github.com")
             else "gitlab"
-            if host == "gitlab.com"
+            if hostname == "gitlab.com"
             else "unknown"
         )
     write_state = record.get("write_state", "none")
@@ -288,26 +376,32 @@ def decide(record: object) -> Result:
         "authentication",
         "policy",
         "http-403",
-        "provider-throttled",
-        "awaiting-rate-limit-signal",
     ):
         return Result(
             decision=action, reason=reason, stream_key=stream, resume_at=resume_at
         )
     if ref_denial is not None:
         return Result(
-            decision="block", reason=ref_denial, stream_key=stream, resume_at=None
+            decision="block", reason=ref_denial, stream_key=stream, resume_at=resume_at
+        )
+    if reason == "awaiting-rate-limit-signal":
+        return Result(
+            decision=action, reason=reason, stream_key=stream, resume_at=resume_at
         )
     if write_state == "pending-readback":
+        if action == "wait":
+            return Result(
+                decision=action, reason=reason, stream_key=stream, resume_at=resume_at
+            )
         return Result(
             decision="reconcile",
             reason="write-outcome-uncertain",
             stream_key=stream,
-            resume_at=None,
+            resume_at=resume_at,
         )
-    if pagination is not None and action == "allow":
+    if pagination is not None and (action == "allow" or reason == "poll-interval"):
         return Result(
-            decision="block", reason=pagination, stream_key=stream, resume_at=None
+            decision="block", reason=pagination, stream_key=stream, resume_at=resume_at
         )
     return Result(
         decision=action, reason=reason, stream_key=stream, resume_at=resume_at
@@ -388,7 +482,7 @@ def self_check() -> int:
                 "write_state": "pending-readback",
                 "headers": {"Retry-After": "1"},
             },
-            (1, "block", "authentication", None),
+            (1, "block", "authentication", 1001),
             None,
         ),
         (
@@ -526,6 +620,17 @@ def self_check() -> int:
             None,
         ),
         (
+            "visited URL repeated with case, trailing dot and default port blocks",
+            {
+                "pagination": {
+                    "next_page": "https://API.GITHUB.COM.:443/page2?cursor=AbC",
+                    "seen": ["https://api.github.com/page2?cursor=AbC"],
+                }
+            },
+            (1, "block", "pagination-repeated", None),
+            None,
+        ),
+        (
             "malformed HTTP status rejects booleans",
             {"status": True},
             (2, "block", "malformed-input", None),
@@ -540,6 +645,287 @@ def self_check() -> int:
                 },
             },
             (0, "allow", "within-provider-limits", None),
+            None,
+        ),
+        (
+            "custom port host accepts trailing-dot link on same custom port",
+            {
+                "host": "git.example.com:8443",
+                "pagination": {
+                    "next_page": (
+                        "https://git.example.com.:8443"
+                        "/api/v4/projects?page=2"
+                    )
+                },
+            },
+            (0, "allow", "within-provider-limits", None),
+            ["git.example.com:8443", "dev", "shared"],
+        ),
+        (
+            "default 443 port, trailing dot and uppercase canonicalize host and link",
+            {
+                "host": "API.GitHub.COM.:443",
+                "pagination": {
+                    "next_page": "https://API.GITHUB.COM.:443/page2"
+                },
+            },
+            (0, "allow", "within-provider-limits", None),
+            ["api.github.com", "dev", "shared"],
+        ),
+        (
+            "custom-port host rejects no-port link",
+            {
+                "host": "git.example.com:8443",
+                "pagination": {
+                    "next_page": "https://git.example.com/api/v4/projects?page=2"
+                },
+            },
+            (1, "block", "pagination-invalid-link", None),
+            ["git.example.com:8443", "dev", "shared"],
+        ),
+        (
+            "default host rejects 8443 link",
+            {
+                "pagination": {
+                    "next_page": "https://api.github.com:8443/page2"
+                }
+            },
+            (1, "block", "pagination-invalid-link", None),
+            None,
+        ),
+        (
+            "userinfo link is rejected",
+            {
+                "pagination": {
+                    "next_page": "https://user@api.github.com/page2"
+                }
+            },
+            (1, "block", "pagination-invalid-link", None),
+            None,
+        ),
+        (
+            "plain http link is rejected",
+            {
+                "pagination": {
+                    "next_page": "http://api.github.com/page2"
+                }
+            },
+            (1, "block", "pagination-invalid-link", None),
+            None,
+        ),
+        (
+            "99999 link port is rejected",
+            {
+                "pagination": {
+                    "next_page": "https://api.github.com:99999/page2"
+                }
+            },
+            (1, "block", "pagination-invalid-link", None),
+            None,
+        ),
+        (
+            "empty-label link is rejected",
+            {
+                "pagination": {
+                    "next_page": "https://api..github.com/page2"
+                }
+            },
+            (1, "block", "pagination-invalid-link", None),
+            None,
+        ),
+        (
+            "scheme host is malformed",
+            {"host": "https://api.github.com"},
+            (2, "block", "malformed-input", None),
+            None,
+        ),
+        (
+            "empty-label host is malformed",
+            {"host": "api..github.com"},
+            (2, "block", "malformed-input", None),
+            None,
+        ),
+        (
+            "65536 host port is malformed",
+            {"host": "api.github.com:65536"},
+            (2, "block", "malformed-input", None),
+            None,
+        ),
+        (
+            "userinfo host is malformed",
+            {"host": "user@api.github.com"},
+            (2, "block", "malformed-input", None),
+            None,
+        ),
+        (
+            "GitHub 429 with reset and no remaining waits to reset",
+            {
+                "status": 429,
+                "headers": {
+                    "X-RateLimit-Reset": "1120",
+                    "X-RateLimit-Resource": "core",
+                },
+            },
+            (0, "wait", "provider-throttled", 1120),
+            ["api.github.com", "dev", "core"],
+        ),
+        (
+            "GitLab 429 with reset and no remaining waits to reset",
+            {
+                "host": "gitlab.com",
+                "status": 429,
+                "headers": {"RateLimit-Reset": "1120"},
+            },
+            (0, "wait", "provider-throttled", 1120),
+            None,
+        ),
+        (
+            "GitHub 429 with remaining zero and no deadline blocks awaiting signal",
+            {
+                "status": 429,
+                "headers": {"X-RateLimit-Remaining": "0"},
+            },
+            (1, "block", "awaiting-rate-limit-signal", None),
+            None,
+        ),
+        (
+            "GitHub 429 with no headers waits sixty seconds",
+            {"status": 429, "headers": {}},
+            (0, "wait", "provider-throttled", 1060),
+            None,
+        ),
+        (
+            "successful 200 with remaining zero and no deadline blocks awaiting signal",
+            {
+                "status": 200,
+                "headers": {"X-RateLimit-Remaining": "0"},
+            },
+            (1, "block", "awaiting-rate-limit-signal", None),
+            None,
+        ),
+        (
+            "successful response Retry-After 10 plus poll interval 30 waits to 1030",
+            {
+                "status": 200,
+                "headers": {"Retry-After": "10", "X-Poll-Interval": "30"},
+            },
+            (0, "wait", "poll-interval", 1030),
+            None,
+        ),
+        (
+            "successful response Retry-After 45 plus poll interval 10 waits to 1045",
+            {
+                "status": 200,
+                "headers": {"Retry-After": "45", "X-Poll-Interval": "10"},
+            },
+            (0, "wait", "poll-interval", 1045),
+            None,
+        ),
+        (
+            "pending-readback waits poll-interval before reconciliation",
+            {
+                "write_state": "pending-readback",
+                "headers": {"Retry-After": "10", "X-Poll-Interval": "25"},
+            },
+            (0, "wait", "poll-interval", 1025),
+            None,
+        ),
+        (
+            "pending-readback 429 waits provider-throttled to greatest deadline",
+            {
+                "status": 429,
+                "write_state": "pending-readback",
+                "headers": {
+                    "X-RateLimit-Remaining": "0",
+                    "X-RateLimit-Reset": "1120",
+                    "Retry-After": "10",
+                    "X-Poll-Interval": "30",
+                },
+            },
+            (0, "wait", "provider-throttled", 1120),
+            None,
+        ),
+        (
+            "force push under poll interval and Retry-After remains blocked",
+            {
+                "headers": {"X-Poll-Interval": "20", "Retry-After": "5"},
+                "push": {
+                    "destination_ref": "refs/heads/feature",
+                    "default_ref": "main",
+                    "protected": False,
+                    "force": True,
+                },
+            },
+            (1, "block", "force-push-forbidden", 1020),
+            None,
+        ),
+        (
+            "force push under 429 throttling remains blocked at greatest deadline",
+            {
+                "status": 429,
+                "headers": {
+                    "X-RateLimit-Reset": "1120",
+                    "Retry-After": "20",
+                },
+                "push": {
+                    "destination_ref": "refs/heads/feature",
+                    "default_ref": "main",
+                    "protected": False,
+                    "force": True,
+                },
+            },
+            (1, "block", "force-push-forbidden", 1120),
+            None,
+        ),
+        (
+            "401 pending-readback remains blocked authentication at read deadline",
+            {
+                "status": 401,
+                "write_state": "pending-readback",
+                "headers": {"Retry-After": "10", "X-Poll-Interval": "30"},
+            },
+            (1, "block", "authentication", 1030),
+            None,
+        ),
+        (
+            "GraphQL errors under poll interval remain blocked at read deadline",
+            {
+                "bucket": "graphql",
+                "graphql_errors": [{"message": "partial result"}],
+                "headers": {"X-Poll-Interval": "20"},
+            },
+            (1, "block", "graphql-errors", 1020),
+            None,
+        ),
+        (
+            "unexplained 403 under poll interval remains blocked at read deadline",
+            {
+                "status": 403,
+                "headers": {"X-Poll-Interval": "20"},
+            },
+            (1, "block", "http-403", 1020),
+            None,
+        ),
+        (
+            "GitHub 429 with remaining 90 ignores reset for secondary minute",
+            {
+                "status": 429,
+                "headers": {
+                    "X-RateLimit-Remaining": "90",
+                    "X-RateLimit-Reset": "1005",
+                    "X-RateLimit-Resource": "core",
+                },
+            },
+            (0, "wait", "provider-throttled", 1060),
+            ["api.github.com", "dev", "core"],
+        ),
+        (
+            "invalid pagination blocks successful poll-delayed page at read deadline",
+            {
+                "headers": {"Retry-After": "10", "X-Poll-Interval": "30"},
+                "pagination": {"provider": "github", "hasNextPage": True},
+            },
+            (1, "block", "pagination-missing-continuation", 1030),
             None,
         ),
     )

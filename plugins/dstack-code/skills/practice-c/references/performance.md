@@ -18,6 +18,10 @@ gcc -O2 -fprofile-generate -o app_train app.c
 gcc -O2 -fprofile-use -o app app.c
 ```
 
+## Shared references
+
+Cross-language principles and failure modes live in `optimize-extremely/references/zero-copy-and-allocation.md` (allocation, slicing, layout, buffer reuse) and `optimize-extremely/references/simd-vectorization.md` (vectorization reports, dispatch, intrinsics). Use the shared copies in `optimize/references/` or `fastopt/references/` when those skills are active. This file keeps the C APIs and tool commands.
+
 ## Sources
 
 - `-fprofile-generate` and `-fprofile-use`: <https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html>

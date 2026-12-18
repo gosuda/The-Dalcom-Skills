@@ -88,7 +88,7 @@ cursor/plugins
 Source: https://github.com/cursor/plugins/tree/68836ddaf5697224520f1847d90cdb90ca8babaa/pstack
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 Lauren Tan
-Local adaptations: bakeoff, cli-for-agents, control-cli, browser-testing, figure-it-out,
+Local adaptations: bakeoff, cli-for-agents, control-cli (now tests-advanced/references/control-cli.md), browser-testing, figure-it-out,
   grill-core, how, interrogate, retro, no-comments, visual-diff-review, why, catchup,
   review-plugin-submission, run-smoke-tests, show-me-your-work, practice-typescript,
   weekly-review, commit-push-pr
@@ -113,7 +113,7 @@ Copyright: Copyright (c) 2026 Lauren Tan (pstack)
 Copyright: Copyright (c) 2026 Dylan Gattey (dyl-stack)
 Copyright: Copyright (c) 2026 Cursor (cursor-team-kit, cli-for-agent, advisor, thermos, create-plugin)
 Local adaptations: cli-for-agents, recap-chat-changes, trace-forensics, release-and-deploy,
-  reframe, runtime-forensics, benchmark-checklist, sharpen, why, formal-verification-skill,
+  reframe, runtime-forensics, benchmark-checklist, sharpen, why, formal-verification-skill (now tests-advanced/references/formal-verification-skill.md),
   reviews, visual-diff-review, interrogate, resolve-pr-comments, unslop, compound, catchup,
   fix, askme, subagent-driven, do-it-now, minimalism-driven, refactor-break-compat,
   type-driven, simplify, architect, plans, grill-core, contract-driven, taste, fastopt,
@@ -294,7 +294,7 @@ Local adaptations: abi-and-calling-conventions, adc-dac-baremetal, af-xdp, apple
   qemu-embedded-simulation, qemu-for-kernel-development, qemu-kvm, rdma-verbs,
   resource-optimization-lowend, reverse-engineering, riscv-privileged, rust-async-internals,
   reduce-compile-time, rust-cross, rust-debugging, rust-ffi, rust-no-std, rust-profiling,
-  rust-security, rust-unsafe, rustc-basics, sanitizers, simd-intrinsics,
+  rust-security, rust-unsafe, rustc-basics, sanitizers, simd-intrinsics (now optimize-extremely/references/simd-vectorization.md),
   spi-i2c-baremetal, static-analysis, stm32-baremetal, strace-ltrace, timers-pwm-baremetal,
   triton-lang, uart-serial-baremetal, valgrind, verilog-basics-for-lowlevel,
   virtual-memory-paging-and-tlb, wasm-emscripten, wasm-wasmtime, zephyr,

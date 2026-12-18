@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT, loadCatalog, skillRows } from "./plugin-surfaces.mjs";
+import { ROOT, loadCatalog, skillRows, parseFrontmatterRaw, parseScalar, parseExplicitBoolean } from "./plugin-surfaces.mjs";
 
 const POINTER_RE = /(?:[:;,]|\() use `?([a-z0-9][a-z0-9*-]*[a-z0-9*])`?/g;
 const ARTICLES = new Set(["a", "an", "the", "your", "its"]);
@@ -29,6 +29,56 @@ export function danglingMentions(files, slugs) {
   return out;
 }
 
+const TRIGGERS = [
+  "use when ",
+  "use this ",
+  "use for ",
+  "use to ",
+  "use after ",
+  "use on ",
+  "use during ",
+  "runs /",
+  "invoked ",
+  "invoke ",
+  "asks to ",
+  "asks for ",
+  "says ",
+];
+
+function descriptionIsRoutable(description, humanOnly) {
+  return humanOnly || TRIGGERS.some((t) => description.toLowerCase().includes(t));
+}
+
+function routeFrontmatter(text) {
+  const raw = parseFrontmatterRaw(text);
+  if (raw === null) return null;
+  const entries = [];
+  for (const [key, value] of Object.entries(raw)) {
+    const single = /^'((?:[^']|'')*)'(?:[ \t]+#.*)?$/.exec(value);
+    const double = single ? null : /^"((?:[^"\\]|\\.)*)"(?:[ \t]+#.*)?$/.exec(value);
+    if (!single && !double && (value.startsWith("'") || value.startsWith('"'))) return null;
+    const decoded = single ? single[1].replace(/''/g, "'") : double ? double[1].replace(/\\n/g, "\n").replace(/\\"/g, '"').replace(/\\\\/g, "\\") : parseScalar(value);
+    entries.push({
+      path: key,
+      key,
+      value: decoded,
+      quote: single ? "'" : double ? '"' : null,
+      raw: value,
+    });
+  }
+  const setting = entries.find((entry) => entry.path === "disable-model-invocation");
+  let humanOnly = false;
+  if (setting) {
+    try {
+      humanOnly = parseExplicitBoolean(setting.raw);
+    } catch (e) {
+      if (e instanceof Error && e.message.startsWith("invalid boolean ")) return null;
+      throw e;
+    }
+  }
+  return { entries, humanOnly };
+}
+
 if (process.argv.includes("--self-test")) {
   const slugs = new Set(["design", "from-moat-perspective", "from-skeptic-perspective"]);
   const planted = new Map([
@@ -55,9 +105,40 @@ if (process.argv.includes("--self-test")) {
     '["p/router.md","no-such-skill"]',
     '["p/router.md","no-such-skill"]',
   ];
-  if (!sameCanonical(pointers, wantPointers) || !sameCanonical(mentions, wantMentions)) {
+  const policyText = (setting) => `---\nname: x\ndescription: Details without a routing phrase.\n${setting}---\n`;
+  const policyOf = (text) => {
+    return routeFrontmatter(text)?.humanOnly ?? "invalid";
+  };
+  const policyCases = [
+    [policyText(""), false],
+    ...["true", "True", "TRUE"].map((token) => [policyText(`disable-model-invocation: ${token}\n`), true]),
+    ...["false", "False", "FALSE"].map((token) => [policyText(`disable-model-invocation: ${token}\n`), false]),
+    [policyText("disable-model-invocation: true\n") + "disable-model-invocation: false\n", true],
+    [policyText("disable-model-invocation: TRUE\n").replaceAll("\n", "\r\n"), true],
+    [policyText("disable-model-invocation: true\n").replace(/---\n$/, "--- \t\n"), true],
+    ...[
+      "disable-model-invocation: yes\n",
+      'disable-model-invocation: "true"\n',
+      "disable-model-invocation: 'true'\n",
+      "disable-model-invocation: tRue\n",
+      "disable-model-invocation: true later\n",
+      "disable-model-invocation: true # later\n",
+      "disable-model-invocation: \n",
+      "disable-model-invocation: true\ndisable-model-invocation: false\n",
+      "  disable-model-invocation: true\n",
+      "disable-model-invocation:true\n",
+      "disable-model-invocation: true\n--- # end\n",
+    ].map((setting) => [policyText(setting), "invalid"]),
+  ];
+  const policiesOk = policyCases.every(([text, want]) => policyOf(text) === want);
+  const contradictionOk = descriptionIsRoutable("Details without a routing phrase.", policyOf(policyText("disable-model-invocation: TRUE\n"))) === true && descriptionIsRoutable("Details without a routing phrase.", policyOf(policyText("disable-model-invocation: FALSE\n"))) === false && descriptionIsRoutable("Use when details matter.", false) === true;
+  const emptyHeader = routeFrontmatter("---\n---\nname: x\ndescription: Use when details matter.\ndisable-model-invocation: true\n---\n");
+  const emptyHeaderOk = emptyHeader !== null && emptyHeader.entries.length === 0 && emptyHeader.humanOnly === false;
+  const quotedName = routeFrontmatter("---\nname: 'x'\ndescription: Use when details matter.\n---\n")?.entries.find((e) => e.path === "name")?.value;
+  const brokenQuoteOk = quotedName === "x" && routeFrontmatter("---\nname: 'x' stray\ndescription: Use when details matter.\n---\n") === null && routeFrontmatter('---\nname: "x" stray\ndescription: Use when details matter.\n---\n') === null;
+  if (!sameCanonical(pointers, wantPointers) || !sameCanonical(mentions, wantMentions) || !policiesOk || !contradictionOk || !emptyHeaderOk || !brokenQuoteOk) {
     process.stderr.write(
-      `check-skill-routes self-test: dangling pointers ${JSON.stringify(pointers)}, dangling mentions ${JSON.stringify(mentions)}\n`,
+      `check-skill-routes self-test: dangling pointers ${JSON.stringify(pointers)}, dangling mentions ${JSON.stringify(mentions)} policy=${policiesOk} contradiction=${contradictionOk} emptyHeader=${emptyHeaderOk} brokenQuote=${brokenQuoteOk}\n`,
     );
     process.exit(1);
   }
@@ -72,45 +153,6 @@ const skills = loadCatalog().entries.flatMap((entry) =>
   skillRows(entry).map((slug) => [slug, `${entry.directory}/skills/${slug}`]),
 );
 
-function parseFrontmatterYaml(text) {
-  if (!text.startsWith("---\n")) return null;
-  const end = text.indexOf("\n---", 4);
-  if (end === -1) return { error: "unterminated frontmatter", entries: [] };
-  const block = text.slice(4, end);
-  const entries = [];
-  const stack = [];
-  for (const line of block.split("\n")) {
-    if (line.trim() === "" || /^\s*#/.test(line)) continue;
-    const indent = line.length - line.trimStart().length;
-    while (stack.length && stack[stack.length - 1].indent >= indent) stack.pop();
-    const trimmed = line.trimStart();
-    const m = /^([A-Za-z0-9][A-Za-z0-9_-]*):\s?(.*)$/.exec(trimmed);
-    if (!m) continue;
-    const key = m[1];
-    const rawVal = m[2];
-    const prefix = stack.length ? stack[stack.length - 1].pathPrefix + "." : "";
-    const path = prefix + key;
-    if (rawVal.trim() === "") {
-      stack.push({ indent, pathPrefix: path });
-      continue;
-    }
-    let value, quote = null;
-    const v = rawVal.trim();
-    let qm = /^'((?:[^']|'')*)'(?:\s+#.*)?$/.exec(v);
-    if (qm) {
-      value = qm[1].replace(/''/g, "'");
-      quote = "'";
-    } else if ((qm = /^"((?:[^"\\]|\\.)*)"(?:\s+#.*)?$/.exec(v))) {
-      value = qm[1].replace(/\\"/g, '"').replace(/\\\\/g, "\\");
-      quote = '"';
-    } else {
-      value = v;
-    }
-    entries.push({ path, key, value, quote, raw: rawVal });
-  }
-  return { entries, error: null };
-}
-
 const badName = [];
 const badFrontmatter = [];
 const parsed = new Map();
@@ -120,13 +162,9 @@ for (const [slug, dir] of skills) {
     badFrontmatter.push(`${dir}: missing SKILL.md`);
     continue;
   }
-  const fm = parseFrontmatterYaml(readFileSync(skillPath, "utf8"));
+  const fm = routeFrontmatter(readFileSync(skillPath, "utf8"));
   if (fm === null) {
-    badFrontmatter.push(`${dir}: no frontmatter block`);
-    continue;
-  }
-  if (fm.error) {
-    badFrontmatter.push(`${dir}: ${fm.error}`);
+    badFrontmatter.push(`${dir}: invalid frontmatter block`);
     continue;
   }
   parsed.set(dir, fm);
@@ -164,21 +202,6 @@ if (badQuote.length)
   );
 
 const AGENT_SKILLS_DESCRIPTION_LIMIT = 1024;
-const TRIGGERS = [
-  "use when ",
-  "use this ",
-  "use for ",
-  "use to ",
-  "use after ",
-  "use on ",
-  "use during ",
-  "runs /",
-  "invoked ",
-  "invoke ",
-  "asks to ",
-  "asks for ",
-  "says ",
-];
 const badDescription = [];
 for (const [, dir] of skills) {
   const fm = parsed.get(dir);
@@ -190,10 +213,7 @@ for (const [, dir] of skills) {
   }
   if (description.length > AGENT_SKILLS_DESCRIPTION_LIMIT)
     badDescription.push(`${dir}: description ${description.length} chars, limit ${AGENT_SKILLS_DESCRIPTION_LIMIT}`);
-  const humanOnly =
-    fm.entries.find((e) => e.path === "disable-model-invocation")?.value === "true";
-  const lowered = description.toLowerCase();
-  if (!humanOnly && !TRIGGERS.some((t) => lowered.includes(t)))
+  if (!descriptionIsRoutable(description, fm.humanOnly))
     badDescription.push(`${dir}: description states no trigger`);
 }
 if (badDescription.length)

@@ -18,13 +18,17 @@ Choose the enumeration that fits the target and restate the choice in your outpu
 * Requirement space (a spec or feature): the requirement-to-symbol map, each acceptance criterion traced to a code or test symbol.
 * Behavior surface (a refactor or deletion): every exported symbol and reachable path in scope.
 
-Enumeration is algorithmic and single-pass. It is not round-based questioning or hypothesis sampling.
+Enumeration is algorithmic and not round-based questioning or hypothesis sampling; the second enumeration below checks the universe once.
 
 ## List every cell, then check each one
 
 Enumerate the full cell list with tool-backed discovery: structural search for code constructors and match arms, reference search for symbols and callsites, direct reads for spec criteria. Every cell carries an `id` and a one-line description. The list is the universe: nothing outside it is in scope, and nothing inside it may be silently dropped.
 
 Execute a check per cell: a programmatic check that proves coverage or exposes the gap. That means structural or reference search for code, a read for prose, or a test run where an independent invariant or adversarial test is the proof. Saved-output pins, mock echoes, and source-text assertions are never proof. A cell with no executable check gets classified by an explicit reasoned argument, never by silence.
+
+## Check the universe with a second enumeration
+
+Before checking cells, have one new read-only reviewer enumerate the same target space independently from the target and contract alone, without seeing your cell list or rationale. Send a neutral brief, criteria and referenced paths only, and strip author rationale and preferred answers. Never fork or resume an earlier reviewer, and never self-review. Compare both lists and add every cell the second enumeration surfaces before checking or classifying; return a boundary conflict to the caller rather than silently dropping cells. Record two-axis isolation: `parent-turn: verified` or `parent-turn: unverified`, and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. If the reviewer fails, times out, or returns empty, retry once with a new read-only reviewer; if the retry fails or no worker can run, record `not run` and emit no completed manifest.
 
 ## Classify everything and emit the manifest
 
@@ -41,4 +45,4 @@ After any fix the user applies to a `gap`, re-enumerate once. Stop when a re-enu
 * Unbounded space: stop after one read, ask exactly one bounding question, and mutate nothing. If it remains unbounded, return blocked naming the missing boundary, and emit no manifest as done.
 * Unverifiable universe: if discovery tooling fails or returns nothing for a region, classify the affected cells `gap` with the tool failure as the reason. If the universe itself cannot be enumerated, return blocked. Never claim zero unclassified cells over an unverified universe.
 
-What you hand back: the coverage manifest with every cell (id, description, classification, reason, executed check), the tally line, the named target space, the wildcard catch-all assertion for code state spaces, and the dependency-ordered gap list, as human-readable text or `exhaustive-manifest/v1` YAML on request.
+What you hand back: the coverage manifest with every cell (id, description, classification, reason, executed check), the tally line, the named target space, the wildcard catch-all assertion for code state spaces, and the dependency-ordered gap list, as human-readable text or `exhaustive-manifest/v1` YAML on request, plus the second enumeration's two-axis isolation or `not run`.

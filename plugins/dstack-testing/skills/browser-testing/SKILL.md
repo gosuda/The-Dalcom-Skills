@@ -61,6 +61,14 @@ Resolve the target to a commit range, derive affected routes from the diff, star
 
 Exercise every affected route once with the same evidence bar as the interactive pass: screenshot, console, network, accessibility tree, and performance where in scope. Record each route as Pass, Fail, or Skip with a reason. Never mark an unexercised route as Pass.
 
+## Check the rendered result in its actual viewer
+
+Inspect final pages, slides, diagrams, and PDFs in the viewer users see, verifying that the expected pages, canvases, and slides rendered, with no clipping or overlap, and that required fonts and text are visible.
+
+When testing editor undo history, control the timestamp source history grouping reads, for example by fixing `Date.now()` for the test, and prove both separate history boundaries with a negative control, not only the final text.
+
+When claiming WebGPU or GPU execution, record the versions and identify the actual adapter and execution backend from logs or provider evidence, then compare accuracy against a separate reference run on identical inputs and keep the comparison receipts, because a silently fallen-back run does not prove the backend executed.
+
 ## Stop conditions
 
 - The browser driver is unavailable or the browser will not attach (interactive). Report the exact attachment failure and tool error and stop. Do not substitute a guessed result.

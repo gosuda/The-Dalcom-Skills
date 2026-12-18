@@ -1,5 +1,0 @@
-interface:
-  display_name: "Agent Evals"
-  short_description: "Use when an LLM feature, prompt, skill, or tool-using agent needs an eval: a task set with graders, run over repeated trials, that says whether a change helped or broke something."
-policy:
-  allow_implicit_invocation: true

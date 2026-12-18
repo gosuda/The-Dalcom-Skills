@@ -17,6 +17,10 @@ BENCHMARK(BM_Parse);
 BENCHMARK_MAIN();
 ```
 
+## Shared references
+
+Cross-language principles and failure modes live in `optimize-extremely/references/zero-copy-and-allocation.md` (allocation, slicing, layout, buffer reuse) and `optimize-extremely/references/simd-vectorization.md` (vectorization reports, dispatch, intrinsics). Use the shared copies in `optimize/references/` or `fastopt/references/` when those skills are active. This file keeps the C++ APIs and tool commands.
+
 ## Sources
 
 - `-fprofile-generate` and `-fprofile-use`: <https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html>

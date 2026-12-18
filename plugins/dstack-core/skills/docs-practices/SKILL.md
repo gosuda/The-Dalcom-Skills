@@ -40,7 +40,11 @@ When verifying active docs and code in the same shared investigation, run both d
 - Docs to code: distinguish active records from superseded ones, never treat a superseded ADR as a current requirement, and trace active guarantees to actual code ownership, callers, enforcement points, and tests.
 - Code to docs: flag intentional migrations that left specs or ADRs stale, duplicate invariants, or obsolete compatibility paths and tests without rewriting a contract to excuse a defect.
 
-Separate observed source evidence from executed checks, and never claim execution or proof from reading source alone. Classify bounded findings with `VIOLATION` (code breaks an active contract or check fails), `DRIFT` (active doc disagrees with intentional code, duplicates an invariant, or retains obsolete compatibility paths), `UNVERIFIED` (source-only read, unexecuted check, or incomplete proof), `CONSISTENT` (active record and observed/executed code match), or `NO-OP` (nothing durable needs recording or updating), citing exact doc, code, consumer, and test evidence plus the smallest next step.
+Separate observed source evidence from executed checks, and never claim execution or proof from reading source alone.
+
+For an independent contract or ADR judgment, start a new read-only reviewer. Give it only the artifact, rubric and sources; strip author rationale and earlier verdicts unless the assignment audits a verdict. Never fork or resume a reviewer. Report `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. If the reviewer fails, retry once with a new worker; if the retry fails or no reviewer is available, record `not run` and keep the dependent decision blocked. Never substitute self-review.
+
+Classify bounded findings with `VIOLATION` (code breaks an active contract or check fails), `DRIFT` (active doc disagrees with intentional code, duplicates an invariant, or retains obsolete compatibility paths), `UNVERIFIED` (source-only read, unexecuted check, or incomplete proof), `CONSISTENT` (active record and observed/executed code match), or `NO-OP` (nothing durable needs recording or updating), citing exact doc, code, consumer, and test evidence plus the smallest next step.
 
 ## What you report
 

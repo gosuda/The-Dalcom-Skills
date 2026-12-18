@@ -1,5 +1,5 @@
 name: "dstack-skills"
-version: "2.2.17"
+version: "2.2.18"
 description: "DStack workflows for authoring, auditing, benchmarking, and publishing agent skills."
 author: "gosuda"
 manifest_version: 2

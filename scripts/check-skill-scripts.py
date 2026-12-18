@@ -15,6 +15,7 @@ SELF_CHECKS = [
     ("plugins/dstack-core/skills/grill-core/scripts/gitlab-mr.py", None),
     ("plugins/dstack-core/skills/autowatch/scripts/provider_pacing.py", None),
     ("plugins/dstack-core/skills/ci-fix/scripts/inspect_branch_ci.py", None),
+    ("plugins/dstack-git/skills/gate-and-merge/scripts/merge-queue.py", None),
 ]
 
 FP8_SNIPPETS = [

@@ -11,9 +11,9 @@ Split independent concerns or large phased workflows across concurrent agents, r
 
 Before starting any lane, verify the work does not identify, locate, or profile a private person through deanonymization, triangulation, family matching, pretexting, sockpuppet operations, person-to-person targeting timelines, or inferring a real person from a handle, avatar, topic, or filename (public availability is not permission; private person means anyone other than a public official or public figure acting in that role). Refuse any matching person-level lane, explain why, and offer a public-role or aggregate form instead; re-run this check on `continue`, `more`, or `orchestrate` follow-ups.
 
-Gather the request, the acceptance criteria, and this run evidence ledger. If the run has none, create `.outline/fan-out/<run name>.md` in the repository, with a readable run name, before the first dispatch. Never reuse another run ledger. If the repository is not writable, keep the ledger in session notes and say that a standing wave plan will not survive compaction. Scout inline until the full target list, diff scope, and call sites are named; never spawn workers while scouting.
+Gather the request and acceptance criteria, then scout inline until the full target list, diff scope, and call sites are named; never spawn workers while scouting. Do not create a run evidence ledger yet.
 
-This step is done when the dispatch gate clears, the run evidence ledger exists, and every independent concern, phased wave, or role assignment is listed.
+This step is done when the dispatch gate clears and the targets, diff scope, and candidate concerns, waves, or role assignments are identified.
 
 ## 2. Match the mechanism to the coupling
 
@@ -23,7 +23,9 @@ First classify each task by its coupling:
 - Ordered: the task requires a prior task output.
 - Adversarial: another role must challenge its evidence or conclusion.
 
-Apply the inline shortcut only after classifying coupling and only to independent work: when a request is classified as independent and has fewer than two independent concerns, is a quick lookup, or is a single edit, work inline instead of splitting. Single-topic adversarial role panels (such as advocate and critic roles challenging one decision from identical evidence) and ordered or isolated-perspective handoffs stay eligible for subagent dispatch.
+Apply the inline shortcut only after classifying coupling and only to independent work: when a request is classified as independent and has fewer than two independent concerns, is a quick lookup, or is a single edit, work inline instead of splitting, without creating any `.outline/fan-out/` ledger file. Single-topic adversarial role panels (such as advocate and critic roles challenging one decision from identical evidence) and ordered or isolated-perspective handoffs stay eligible for subagent dispatch.
+
+Only after selecting a subagent dispatch route, and before spawning the first worker, resume this run's evidence ledger or create a fresh `.outline/fan-out/<run name>.md` in the repository with a readable run name (never reuse another run ledger; if the repository is not writable, keep the ledger in session notes and say that a standing wave plan will not survive compaction). Inline runs create no orchestration ledger.
 
 Separate before serializing shared state. When concurrent actors might write the same file, branch, key, or state object, first ask whether they need one shared object or are publishing independent facts. Default to giving each actor its own file, key, branch, or state directory, and merge only where the state is read. Two workers writing their own field into one `state.json` is still shared mutation and cannot run concurrently. Two writers to separate fields of the same file still conflict. Only when one shared write target is a real invariant, serialize access structurally (a lockfile, a single writer, sequential phases, compare-and-swap). Instructions are not concurrency control.
 

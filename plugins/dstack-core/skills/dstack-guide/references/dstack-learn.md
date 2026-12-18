@@ -4,7 +4,9 @@ DStack workflows for teaching, explaining, and onboarding. Install it with `clau
 
 ## Routes
 
-- A new repository: `/skill:onboard` for orientation and where to start.
-- A concept: `/skill:explain-concept` explains one concept in one reply. It needs only the concept; the angle is optional, and it cites a `CORPUS.md` from `/skill:map-corpus` when one exists, otherwise it asks once which source to ground in. `/skill:wait-what` restates the last answer in plain words.
-- A course from study material: `/skill:map-corpus` makes a folder teachable, `/skill:teach` (user only) runs the sessions, `/skill:capstone` (user only) applies cleared concepts in a project, core `/skill:retro` reviews learning progress, and `/skill:explainer-artifact` (user only) writes an explainer document.
+`/skill:onboard`, `/skill:explain-concept`, `/skill:map-corpus`, `/skill:teach` (user only), and `/skill:explainer-artifact` (user only) explain each concept once in prerequisite order and expose true cycles (forward links are harmless), while keeping their distinct chat, lesson, mapping, and artifact outputs.
+
+- A new repository: `/skill:onboard` for orientation and where to start, in chat.
+- A concept: `/skill:explain-concept` explains one concept once in prerequisite order in one chat reply and exposes true cycles (forward links are harmless). It needs only the concept; the angle is optional, and it cites a `CORPUS.md` from `/skill:map-corpus` when one exists, otherwise it asks once which source to ground in. `/skill:wait-what` restates the last answer in plain words.
+- A course from study material: `/skill:map-corpus` makes a folder teachable as a mapping, `/skill:teach` (user only) runs the sessions as lessons, `/skill:capstone` (user only) applies cleared concepts in a project, core `/skill:retro` reviews learning progress, and `/skill:explainer-artifact` (user only) writes an explainer document as an artifact. `/skill:map-corpus`, `/skill:teach` (user only), and `/skill:explainer-artifact` (user only) explain each concept once in prerequisite order and expose true cycles (forward links are harmless).
 - Finding the established expert terms for what you are building, analogies from neighboring fields that solved the same shape of problem, and rewriting your description with verified citations: `/skill:reframe`.

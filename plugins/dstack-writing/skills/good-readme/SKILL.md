@@ -60,6 +60,8 @@ Derive installation from project files: manifests, release configuration, build 
 
 Write every step as a copy-pasteable command; leave none implied. Then the author follows the path from scratch as if the project were unfamiliar, and fixes every gap. When a missing step or failing command cannot be resolved, mark the guide incomplete and stop.
 
+Give each supported mode its own first verified outcome, where a mode is a distinct way to use the project (CLI, library API, or each supported framework binding). Show one primary example per mode in Quick start and link to alternatives instead of repeating them. Evidence for one mode does not establish another, so a CLI transcript cannot prove the library API works and a library snippet cannot prove the CLI parses its flags. Where a mode has no verified example, record that in the gate report instead of borrowing another mode's result.
+
 Fill the core sections and Development from project files. Summarize and link to source locations rather than copying large blocks of code.
 
 ## Format for skimmers
@@ -87,8 +89,8 @@ Work through `references/quality-checklist.md` and fix every failure. Skip an it
 
 Then run the five gates. Each gets pass, fail, or blocked, with a concrete finding for every non-pass.
 
-1. Commands: every command in Install and Quick start runs against the current project. A command that cannot run (missing binary, no network, needs credentials) is blocked with the reason.
-2. Code: every code sample typechecks or compiles against the current API.
+1. Commands: every command in Install and Quick start runs against the current project, including any folded or hidden setup lines the reader must run before the visible steps. A command that cannot run (missing binary, no network, needs credentials) is blocked with the reason.
+2. Code: every runnable code sample typechecks or compiles against the current API and is checked against a named producer and revision, with the actual result recorded. Illustrative output and pseudocode are labeled as such and never reported as run; an example that cannot be checked is blocked, never verified.
 3. Links: every relative link and heading fragment resolves in the repo. Every external link answers a read-only GET with a non-error status. Every badge URL returns HTTP 200 and not the shields "invalid" card.
 4. Versions: no hardcoded package version, stale minimum, or "coming soon" for a shipped feature contradicts the manifest.
 5. Order: the sections follow the fixed order, with nothing before Install or after License.

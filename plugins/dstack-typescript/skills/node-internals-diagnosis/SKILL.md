@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Node internals diagnosis
 
-Crashes and stalls in Node.js rarely explain themselves. This skill traces a native segfault, addon crash, memory leak, event-loop anomaly, thread-pool saturation, deoptimization storm, or binding.gyp failure to one root cause backed by tool evidence. The run ends with a diagnosis report naming that cause, or with a blocked report naming the blocker.
+Crashes and stalls in Node.js rarely explain themselves. This skill traces a native segfault, addon crash, memory leak, event-loop anomaly, thread-pool saturation, deoptimization storm, or binding.gyp failure to one root cause backed by tool evidence.
 
 Nothing here edits code or restarts services. The skill runs diagnostic binaries and writes only the diagnosis report plus its diagnostic artifacts; rollback deletes those artifacts. No file, version-control, credential, paid, published, deployed, or remote mutation occurs.
 

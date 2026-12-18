@@ -1,6 +1,6 @@
 # DStack Code
 
-DStack workflows for writing, changing, and simplifying code. Install it with `claude plugin install dstack-code@dstack` in Claude Code or `codex plugin add dstack-code@dstack` in Codex; Claude Code invokes its skills as `/dstack-code:<slug>`. Read a skill's SKILL.md before you recommend it.
+DStack workflows for writing, changing, and simplifying code. Install it with `claude plugin install dstack-code@dstack` in Claude Code or `codex plugin add dstack-code@dstack` in Codex; Claude Code invokes its skills as `/dstack-code:<slug>`. Read a skill's SKILL.md before you recommend it. Every `/skill:practice-*` skill follows existing project picks without unasked migration and verifies commands on untrusted checkouts only with consent or a credential-free sandbox. `/skill:cli-for-agents` verifies all nine rules in its hand-back.
 
 ## Routes
 

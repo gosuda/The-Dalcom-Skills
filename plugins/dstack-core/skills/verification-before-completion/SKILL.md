@@ -35,6 +35,8 @@ For a byte-exact fixture claim, pin the full revision and compare the produced r
 
 For a host-load claim, compare the same test, runner, flags, features, environment, and deadlines before assigning a cause, and vary one condition at a time. Bound each check with an agreed task cap, wall-clock deadline, and concurrency slot, and report the observed load. When the bound cannot be enforced or a run was interrupted, report the exact covered candidate and the measured blocker; a partial or unbounded run is never a pass.
 
+For a supplied measurement claim, inspect the workload, limiting factor, run count and spread, and noise floor from the supplied evidence only, with no second benchmark; an effect inside either side's spread or noise floor is inconclusive and cannot support a speedup or regression claim. Rule out skipped or cached work, code that never ran, an untuned side, and a workload too small to matter.
+
 ## Classify
 
 For an absence claim, establish that the producer succeeded and searched the intended scope. Empty output can be valid; an errored producer, an empty input population, the wrong target, or an inactive rule cannot establish absence. For exact-content claims, compare against the authoritative full content at the required byte, line, or structural granularity.

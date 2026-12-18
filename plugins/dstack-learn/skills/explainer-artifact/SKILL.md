@@ -21,6 +21,7 @@ Routing guards apply here:
 - An idea input is explained as given, with its implications and trade-offs. Never expand it into options or a requirements dialogue.
 - A diagnostic question ("why is this failing?") is answered in chat rather than taught.
 - Concept versus diff tiebreak: when a phrase names both a concept and a repo path, prefer diff when a ref is supplied and concept otherwise.
+- A subject whose parts genuinely require each other is explained as a cycle with its shared core named; do not linearise a true cycle into a false prerequisite order; a preview mention of a later part is not a prerequisite.
 
 ## Asking when nothing was supplied
 
@@ -71,6 +72,7 @@ Write the artifact to `$RUN_DIR/explainer.html` (or `explainer.md`) before anyth
 
 - Structural check: the file parses as valid HTML (or valid Markdown); no unresolved template placeholders remain; all internal section anchors resolve.
 - Link check: every external link in the artifact either resolves to a live URL or is marked `[unchecked]` next to the link text.
+- Example check: every code block, command, and output is labelled runnable source, command, illustrative output, or pseudocode, bound to its producer and revision; folded setup is run before the artifact is called checked; a blocked example stays labelled blocked and is never presented as verified.
 
 If the structural check fails, fix the artifact and re-check once. If it still fails, report the structural error and do not present the artifact as checked.
 

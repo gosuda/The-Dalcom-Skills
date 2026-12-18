@@ -31,7 +31,7 @@ Grounded on 2026-12-12 against GCC 16.2, Clang 23.1.7, MSVC 14.52, and CMake 4.5
 | Package manager | `vcpkg` manifest mode with `builtin-baseline` | Conan 2, vendored copies | `vcpkg.json` with a baseline pins the dependency graph beside the presets |
 | Gap filling | Abseil LTS August 2026 | hand utilities and older Boost pieces | reviewed pre-standard pieces from an LTS branch; use Boost only where `std` and Abseil lack an answer |
 
-Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
+Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -61,7 +61,7 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 
 ## Check the work
 
-On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
+On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Run the project's own scripts when they exist. Otherwise run each check under a timeout:
 
@@ -77,7 +77,7 @@ timeout 600 ctest --preset <name> --output-on-failure --timeout 300
 
 ## Keep this skill current
 
-These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

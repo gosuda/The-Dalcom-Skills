@@ -23,7 +23,7 @@ Grounded on 2026-12-12 against `svelte` `5.60.2` and `@sveltejs/kit` `3.5.2`.
 | TypeScript pin | `typescript` `6.0.3` | `typescript` `7.0.2` | Overrides TypeScript practice: `svelte-check` `4.8.0` runs TypeScript `7` mode (`--tsgo`) only on pre-release `7.1+`, which is experimental and does not implicitly type SvelteKit route files (exports need explicit annotations from `./$types`) |
 | Route errors | `error` and `fail` with `App.Error` in `src/app.d.ts` | `throw new Error` inside `load` | Kit renders the nearest `+error` boundary and types `App.Error` once |
 
-Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
+Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -58,7 +58,7 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 
 ## Check the work
 
-On a checkout you do not trust, such as a contributor pull request, read the `package.json` scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a script runs with your process access and `timeout` limits only its duration.
+On an untrusted checkout, such as a contributor pull request, read the `package.json` scripts first. Run them only with the user's consent or in a credential-free sandbox: a script runs with your process access, and `timeout` bounds only duration.
 
 Run the project's own scripts first (and its language test command), each under a timeout. Without project scripts, run the `.svelte` checks directly:
 
@@ -72,7 +72,7 @@ Pass `--fail-on-warnings` to `svelte-check` when warnings must fail the check, o
 
 ## Keep this skill current
 
-These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

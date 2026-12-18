@@ -35,8 +35,6 @@ This mode mutates nothing (`no file edits, no VCS moves, no credentials, no remo
 3. Check every record against the live tree by reading each named file and version-controlled target, and check named PRs, branches, and tickets with git and the remote CLI. When the answer hinges on what the agent did (tools run, files read, errors hit), read the full transcript, not a trimmed copy. Cite each record by its source. Flag any mismatch as a `divergence` on the record; keep divergences visible even when some records verify cleanly. Sanitize private context before reporting.
 4. Lead with a capsule of at most 5 bullets stating what the work is and where it stands. Tag each record `completed`, `in-progress`, `blocked`, or `diverged`, and note each thread's live status (merged, open PR, in flight branch, verified uncommitted, reverted, or planned). Name recurring problems (at most 5), including symptoms that keep returning and fixes that shipped and were reverted. Then select one concrete `next_move`: the highest-priority actionable item from `in-progress` and `blocked` records that is not stuck behind an unresolved divergence.
 
-This step is done when a capsule, `session_id`, `records` (action, outcome, status, divergence note), `problems`, `next_move`, and `divergences` are returned in that order.
-
 ## Visual: a page that rebuilds the mental model
 
 1. Confirm the project root exists and is readable; otherwise stop and report.
@@ -50,5 +48,5 @@ If no project files exist, report that rather than writing a placeholder. On wri
 ## What you hand back
 
 - `Briefing`: screen-length decision-order briefing (`Needs you`, `Changed while you were away`, `New words`) with traced sources, inline glosses, and drill-down offers.
-- `Session recovery`: capsule, `session_id`, `records`, `problems`, `next_move`, and `divergences` in order.
+- `Session recovery`: capsule, `session_id`, `records` (action, outcome, status, divergence note), `problems`, `next_move`, and `divergences` in order.
 - `Visual`: `<project-root>/diagrams/project-recap.html` with all 8 labeled evidence-backed sections.

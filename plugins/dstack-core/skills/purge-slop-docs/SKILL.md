@@ -25,6 +25,10 @@ Refuse the rest outright:
 
 Your inputs are the repository or directory that bounds the Markdown tree plus an explicit human cleanup request, with an optional narrower path or stated exclusions. Work out which Markdown files are project authored and which entry document anchors the tree. Enumerate the files inside the scope, apply the exclusions, and report the resulting file count before changing anything. Never widen the scope to chase a finding. This step is done when the bounded file list and entry document are recorded and the file count is reported.
 
+## Map before you cut
+
+Before any cut, rename, heading change, or pointer rewrite, map the affected pages, their heading anchors and published fragments, every inbound link from inside and outside the tree, and the unique obligations each page or section solely carries. Keep that map with the findings. A valid new heading that would strand a published fragment blocks the unapproved move: leave the heading in place, report the stranded fragment, and wait for approval for that exact move. An obligation with no other home is never removed on the strength of the map alone.
+
 ## Name each finding by its evidence test
 
 Inspect the included files and classify each finding by a concrete test:
@@ -60,7 +64,7 @@ After each move, deletion, or pointer rewrite, verify every affected Markdown li
 
 ## What you hand back
 
-The cleaned documentation tree plus a terminal report with the scope, the file count, per-class finding counts using short semantic names for every finding label, applied edits versus reported-only findings, unrecovered opaque label candidates left unchanged, deletions with their approvals, pointer check results, and one of `DONE`, `BLOCKED`, or `NON-CONVERGED`. When a mutation is interrupted, report exactly which files changed, moved, were deleted, or remain pending. Never infer approval, hide an error, or claim completion. A broken pointer that cannot be repaired returns `BLOCKED` with the unresolved pointer, keeping unrelated already-verified edits as an explicit partial result.
+The cleaned documentation tree plus a terminal report with the scope, the file count, per-class finding counts using short semantic names for every finding label, applied edits versus reported-only findings, unrecovered opaque label candidates left unchanged, deletions with their approvals, pointer check results, the move and link map, and one of `DONE`, `BLOCKED`, or `NON-CONVERGED`. When a mutation is interrupted, report exactly which files changed, moved, were deleted, or remain pending. Never infer approval, hide an error, or claim completion. A broken pointer that cannot be repaired returns `BLOCKED` with the unresolved pointer, keeping unrelated already-verified edits as an explicit partial result.
 
 ## Reach for more only when
 

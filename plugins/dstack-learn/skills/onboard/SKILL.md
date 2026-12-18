@@ -33,9 +33,11 @@ Synthesize what you found into these sections in this exact order, grounding eac
 4. Project structure, annotated: important directories with their evidenced purpose plus unusual layout details. Explain the layout; do not paste an exhaustive tree.
 5. Active development (hotspots + owners): recent high-churn files and contributors where Git evidence exists.
 6. Code health: only evidenced drift, debris, or test gaps. Grade `HIGH` for direct tool evidence, `MEDIUM` for repeated independent signals, `LOW` for an explicitly marked inference.
-7. Getting started: exact runnable commands copied from manifests, CI, build files, or the README. Leave a command out rather than invent one you cannot ground. When the user asks whether the setup works, try the documented bootstrap path once inside a ten minute bound and report what happened. Ordinary prerequisites the path assumes, such as a container runtime or a local database, count as friction to report, not as failure.
+7. Getting started: exact runnable commands copied from manifests, CI, build files, or the README. Leave a command out rather than invent one you cannot ground. When the user asks whether the setup works, try the documented bootstrap path once inside a ten minute bound and report what happened. Ordinary prerequisites the path assumes, such as a container runtime or a local database, count as friction to report, not as failure. Prerequisites come before the first command that needs them, and folded or collapsed setup is run as part of the check. Each supported mode gets its first verified outcome, with one primary grounded example and links for alternatives; a CLI example does not prove a library API works. Label every snippet as runnable source, command, illustrative output, or pseudocode, with its source file, and report a blocked snippet as blocked, never verified.
 
 Where sources conflict, present the conflict with file paths or metadata origins and choose no claim without support. Keep useful findings, keep unavailable evidence and anything marked `[INFERENCE]` clearly apart, and never claim completion when a blocking gate failed.
+
+If two documents genuinely require each other before either is understood, name the cycle and any shared prerequisite that breaks it. Sorting titles does not resolve a true cycle, and a forward preview mention is not a prerequisite cycle.
 
 ## Reading real code
 

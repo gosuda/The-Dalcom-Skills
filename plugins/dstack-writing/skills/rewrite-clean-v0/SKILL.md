@@ -15,6 +15,12 @@ The target is the one file or document named by the request or the active contex
 
 Read the target end to end and hold its full content as the rollback snapshot. Name any nearby artifacts that must stay aligned with it.
 
+## Map before any cut
+
+Trace the affected pages or headings, the anchors other documents link to, inbound links, and any unique obligations found only in the part being cut (a warning, condition, prohibition, defined term, or required step), and list where each obligation survives in the rewrite. A valid new or renamed heading that strands a published fragment because an inbound anchor no longer resolves blocks that move unless the move is approved, so keep the heading or report the move as out of scope.
+
+Keep the single-file write boundary: report repairs needed in linked pages or other files instead of making them. Deleting the whole document needs file-specific approval outside this skill, so without that approval the document stays and the deletion proposal is only reported.
+
 ## Strip the sediment
 
 Remove scaffolding residue, stale deltas, duplicated process noise, deprecated information, and over-specific history. A record of what changed stays out unless the artifact is itself a changelog. Move durable lessons to where they should have lived from the start instead of appending them as notes. When an external reference cannot be reached, stop rather than keep an unverified pointer.
@@ -27,7 +33,7 @@ Source formatting follows the content. Put each paragraph and each list item on 
 
 ## Verify before writing
 
-The rewrite passes only when it reads as a clean v0 with no patch traces, changelog scars, or source noise, and introduces no claim, structure, or scope the original lacked. The author performs this examination alone. On any drift, discard the rewrite, restore from the snapshot, and report what drifted. A failed verification means no write. A pass that finds nothing genuinely worth improving changes nothing.
+The rewrite passes only when it reads as a clean v0 with no patch traces, changelog scars, or source noise, introduces no claim, structure, or scope the original lacked, every mapped obligation survives exactly once in the rewrite, and every unapproved anchor still resolves. The author performs this examination alone. On any drift, discard the rewrite, restore from the snapshot, and report what drifted. A rewrite that fails the map is discarded like other drift. A failed verification means no write. A pass that finds nothing genuinely worth improving changes nothing.
 
 An interruption leaves the file in whatever state the last completed step produced; version-control history is the way back.
 

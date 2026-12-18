@@ -13,8 +13,6 @@ This skill owns local commits, local branch placement, and message shape. It doe
 
 Everything here is reversible and local. `create` writes only the local index, one local feature branch, and local commits. `rewrite` writes only local commit messages. Rollbacks are `git reset --hard <prior-HEAD>`, `git branch -D <created-branch>`, and the reflog with original refs. No remote mutation happens in this skill.
 
-`create` is done when each logical concern is committed with an explicit named file list and a value-communicating message, `git status` confirms success, and hashes and subjects are reported. `rewrite` is done when `git diff <old>..<new>` is empty, dates are preserved by position, and `git log` alone carries the handoff.
-
 ## Read the tree first
 
 `create` needs the working-tree state (`git status`, `git diff HEAD`), the current branch (`git branch --show-current`), and recent history (`git log --oneline -10`). Gather each probe as its own call. Treat the result as a snapshot and re-read the staged set immediately before committing.
@@ -91,4 +89,4 @@ Preserve recoverable original content before reconstruction, including tracked, 
 
 ## What you hand back
 
-For `create`: local commits on a typed branch plus a report of hashes, subjects, excluded paths, and confirming `git status`. For `rewrite`: rewritten messages over the exact range with empty tree diff, dates preserved by position, and verification results.
+For `create`: local commits on a typed branch, each logical concern committed with an explicit named file list and a value-communicating message, plus a report of hashes, subjects, and excluded paths, where `git status` confirms success. For `rewrite`: rewritten messages over the exact range where `git diff <old>..<new>` is empty, dates are preserved by position, and `git log` alone carries the handoff, plus verification results.

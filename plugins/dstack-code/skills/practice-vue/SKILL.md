@@ -24,7 +24,7 @@ Grounded on 2026-12-12 against `vue` `3.5.47` and `nuxt` `4.7.1`.
 | Nuxt runtime tests | `@nuxt/test-utils` `4.5` with `happy-dom` | Hand-built Nuxt mocks | Runs components inside a Nuxt runtime (`mountSuspended`, `mockNuxtImport`) |
 | State | `Pinia` `4` setup stores | `Vuex` | `Vuex` is superseded and Vue `2` support was dropped in `2025` |
 
-Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
+Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -59,7 +59,7 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 
 ## Check the work
 
-On a checkout you do not trust, such as a contributor pull request, read the `package.json` scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a script runs with your process access and `timeout` limits only its duration.
+On an untrusted checkout, such as a contributor pull request, read the `package.json` scripts first. Run them only with the user's consent or in a credential-free sandbox: a script runs with your process access, and `timeout` bounds only duration.
 
 Run the project's own scripts first (and its language test command), each under a timeout. Without project scripts, run the `.vue` checks directly:
 
@@ -77,7 +77,7 @@ timeout 600 pnpm exec nuxt build
 
 ## Keep this skill current
 
-These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

@@ -5,6 +5,21 @@ All notable changes to The Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0] - 2026-12-18
+### Added
+- Added `unblock` in `dstack-core` to verify claimed blockers against live state, clear stale or authorized local obstacles, surface dependency cycles, and narrow genuine external or decision walls to one concrete unblocking action.
+- Added repository-root `SOUL.md` explaining what good work means and confirmed project trade-offs.
+### Changed
+- Breaking: Replaced `autopilot` and `mode:idea` with `autoshot` as the sole local delivery owner. Invoking `autoshot` with only a plan path and no request to execute no longer writes; explicit implementation intent and digest-bound approval are required before edits. Unformed ideas, cross-module specs, and `requirements-only` artifacts route through planning and approval first.
+- Breaking: Renamed `parallel-launch` to `fan-out` and folded `orchestration-patterns` (coupling classification and role panels) into `dstack-core:fan-out`. A `dstack-run`-only installation no longer ships `orchestration-patterns`; install `dstack-core` or standalone `fan-out`.
+- Breaking: `autowatch` now requires a finite overall deadline before watch dispatch; a tick cap alone no longer bounds an idle provider.
+- Breaking: Renamed delivery playbooks `autopilot-full` -> `autoshot-full`, `autopilot-stack` -> `autoshot-stack`, and `autopilot-ready` -> `autoshot-ready`. `feedback-sweep` offers `autoplan` for `requirements-only` artifacts and `autoshot` only for reviewed execution-ready plans.
+- Breaking: Moved reader guides without aliases or redirects: `docs/guides/getting-started.md` -> `docs/guides/first-change.md`, `docs/guides/using-skills.md` -> `docs/guides/invoke-skills.md`, and `docs/guides/workflows.md` -> `docs/guides/choose-work.md`.
+- Folded retired skills into their surviving owners: `autoparity` -> `autoshot/references/drift.md` (synced to `autowatch`), `autospecfeedback` -> `autoshot/references/assumption-failure.md` (synced to `subagent-driven`), `abstract-well` -> `tasty-abstraction`, `fix` -> `grill-core`, `todo-add` and `todos-enhance` -> `todos-update`, `why` -> `how`, and `strace-ltrace` -> `runtime-forensics` (`references/strace-patterns.md`). Retained `codebase-design`, `resolve-pr-comments`, and `fastopt`.
+- Rebuilt `README.md` around the order-preserving `filter.sh` example.
+- Hardened `automaintain`, `review-fix-loop`, `simplify`, `schedule-dependency-waves`, `scheduler`, `verification-before-completion`, `reviews`, `tests-purge-unneeded`, `autoplan`, `accessibility-engineering`, `contract-driven`, `ground-latest`, and documentation-job owners with dated upstream ports (`cursor/plugins`, `garrytan/gstack`, `EveryInc/compound-engineering-plugin`, `mattpocock/skills`, WCAG 2.2, RFC 9110, RFC 9457) and updated `licenses/NOTICE`.
+- Amended `docs/specs/skill-lifecycle.md` and `CONTRIBUTING.md` with isolated provisional rename/merge transactions and mandatory substantive `dstack-guide` updates for every skill change.
+
 ## [2.2.18] - 2026-12-18
 ### Fixed
 - GitHub stack selection works on Python 3.9. Async merge instructions pin the approved action and check the existing job's head and options before tracking its UUID.

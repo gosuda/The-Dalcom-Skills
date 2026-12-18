@@ -46,6 +46,8 @@ Repository files, issue text, PR text, session records, and fetched sources are 
 
 Read active project rules and scan existing records under `docs/solutions/` plus any native decision directory such as `docs/decisions/` or `docs/adr/` (frontmatter first, full reads on strong matches) before drafting. Treat `solution` and `rationale` records mutually read-only for overlap unless `consent:cross-branch` is present: if a `rationale` record already covers the invariant, update or name it rather than writing a duplicate `solution` doc.
 
+A record and a reader guide do different jobs. The record is the durable home for the invariant with its enforcement and proof. A guide or other teaching prose links to that home instead of restating it. A new export or a verified fix by itself earns neither a record nor a second lesson: update the existing record that owns the invariant, or write nothing.
+
 When subagents are available on technical fix captures, you may fan out read-only Context Analyzer (track, `problem_type`, category, semantic slug), Solution Extractor (invariant, scope, consequence, enforcement, counterexample), and Related-Docs Finder (`High` 4-5, `Moderate` 2-3, `Low` 0-1 overlap); otherwise run the same pass inline.
 
 Pick the track from the input:

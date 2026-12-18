@@ -1,0 +1,5 @@
+interface:
+  display_name: "Autoshot"
+  short_description: "Use when a human asks for end-to-end delivery of one bounded change, execution of a specified approved plan, direct implementation that no narrower route owns, or ordered contract layers with mode:stack, and wants the full check chain run under gates, including an immediate approval reply right after one presented execution preview."
+policy:
+  allow_implicit_invocation: true

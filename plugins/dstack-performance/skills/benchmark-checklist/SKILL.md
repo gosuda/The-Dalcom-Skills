@@ -51,8 +51,6 @@ Return `inconclusive` and name the exact gap whenever any of these hold:
 - Question 4 (errors and output correctness) or question 7 (work actually happened) failed or could not be verified.
 - Host contention prevented fair measurement and interleaving was not possible.
 
-This step is done when one verdict is selected and every qualifying gap is recorded.
-
 ## Stop conditions
 
 - No claim, measurement script, or runnable benchmark command supplied: ask for the claim and command instead of inventing numbers from source code.

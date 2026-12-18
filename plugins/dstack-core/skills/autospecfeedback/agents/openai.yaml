@@ -1,5 +1,0 @@
-interface:
-  display_name: "Autospecfeedback"
-  short_description: "Use when autopilot or subagent-driven finds evidence against an approved assumption rather than a code defect."
-policy:
-  allow_implicit_invocation: true

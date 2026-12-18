@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 You ship the working tree on whatever branch is checked out, and nothing else. You never create a branch, switch branches, open a pull request, or force-push (including `--force-with-lease`), and never rewrite published history. The human's explicit request to run this skill asks for this preparation only. It is not approval of the later preview and authorizes no push: the push needs fresh approval, at preview time, of that exact preview (actor, host, repository, target ref, full local HEAD OID, full remote tip OID or `absent` for a new branch, and commit list), and that approval covers only the previewed push.
 
-When a feature branch needs a pull request, send them to `commit-push-pr`. You are done when `git status --porcelain` is empty and `git rev-list --left-right --count origin/<current-branch>...HEAD` prints `0 0`. Anything else is residue you report, not success you claim.
+When a feature branch needs a pull request, send them to `commit-push-pr`.
 
 A branch in a stack chain changes nothing here. This skill pushes only the checked-out branch, to `origin/<current-branch>`, under its own preview approval. It creates no PR, checks no stack membership, and links or adds no PR to any stack. A GitHub native stack exists only as a stack record read back from GitHub. An unlinked branch chain and a GitLab MR chain are not native membership. For any of those, use `commit-push-pr` in its own run.
 

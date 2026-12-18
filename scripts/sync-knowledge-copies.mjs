@@ -133,6 +133,14 @@ const PAIRS = [
     "plugins/dstack-performance/skills/optimize-extremely/references/concurrency-design.md",
     "plugins/dstack-performance/skills/fastopt/references/concurrency-design.md",
   ],
+  [
+    "plugins/dstack-core/skills/autoshot/references/drift.md",
+    "plugins/dstack-core/skills/autowatch/references/drift.md",
+  ],
+  [
+    "plugins/dstack-core/skills/autoshot/references/assumption-failure.md",
+    "plugins/dstack-core/skills/subagent-driven/references/assumption-failure.md",
+  ],
 ];
 
 const CANONICAL_SOURCES = new Set(PAIRS.map(([src]) => src));

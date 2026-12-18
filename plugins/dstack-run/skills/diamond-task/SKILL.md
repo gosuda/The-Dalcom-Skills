@@ -1,13 +1,13 @@
 ---
 name: diamond-task
-description: 'Use when one issue or PR is too large for a worker and partitions into disjoint write sets. Not for independent parallel tasks: use parallel-launch. No remote or irreversible changes.'
+description: 'Use when one issue or PR is too large for a worker and partitions into disjoint write sets. Not for independent parallel tasks: use fan-out. No remote or irreversible changes.'
 ---
 
 # Diamond task
 
 One issue or pull request is too large or too entangled for a single worker, yet its whole writable surface splits cleanly into pieces no two workers need to touch at once. This skill turns that issue into a small production line: partition the work into disjoint write sets, run one isolated worker per set, union their diffs mechanically, and have an isolated read-only reviewer subagent approve the result. It is the sole generator of production task DAGs, and it works only on the local machine: named local run artifacts and declared target write sets, with the pre-run checkpoint as rollback. Nothing here reaches a remote or makes an irreversible change.
 
-Genuinely independent parallel tasks that share no issue and no writable surface belong outside this skill (`parallel-launch`).
+Genuinely independent parallel tasks that share no issue and no writable surface belong outside this skill (`fan-out`).
 
 ## What you need before starting
 

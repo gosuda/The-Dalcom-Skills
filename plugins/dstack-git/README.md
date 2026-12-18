@@ -62,4 +62,4 @@ Each row states when to reach for the skill. Invoke one as `/dstack-git:<name>` 
 
 ## Workflows
 
-[docs/guides/workflows.md](../../docs/guides/workflows.md) shows how these skills chain with the rest of the tree.
+[docs/guides/choose-work.md](../../docs/guides/choose-work.md) shows how to choose between advice, planning, delivery, and maintenance, and how skills chain with the rest of the tree.

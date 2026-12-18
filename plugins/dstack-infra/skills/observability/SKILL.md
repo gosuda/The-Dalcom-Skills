@@ -59,7 +59,7 @@ Remove any instrumentation, label, span, or panel that duplicates another or tha
 
 ## Verify the surface emits locally
 
-Run the system or a representative test and confirm the instrumentation compiles, loads, and emits: structured logs appear as JSON with the correlation ID intact (no `[object Object]`); metric series appear with the expected labels and sane values; one request traces end to end with no broken spans. If the system cannot run locally, say so plainly and mark local emission unverified. When a check fails (unstructured log output, missing or mislabeled metric series, broken spans), treat it as an instrumentation bug, fix the instrumentation, and re-run the failed checks. Never claim completion with a failing or unexecuted check. All changes are working-tree edits, so rollback is discarding or reverting them.
+Run the system or a representative test and confirm the instrumentation compiles, loads, and emits: structured logs appear as JSON with the correlation ID intact (no `[object Object]`); metric series appear with the expected labels and sane values; one request traces end to end with no broken spans. If the system cannot run locally, say so plainly and mark local emission unverified. When a check fails (unstructured log output, missing or mislabeled metric series, broken spans), treat it as an instrumentation bug, fix the instrumentation, and re-run the failed checks. All changes are working-tree edits, so rollback is discarding or reverting them.
 
 ## What you hand back
 

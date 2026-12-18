@@ -18,6 +18,8 @@ This skill is read-only planning in chat. It makes no repository or remote chang
 
 Assess the README and quickstart the way a first-time contributor experiences them: install, run, change one thing. Give each walk step a pass or gap finding with the path cited. Map the contributor funnel through its real entry points (good first issues, docs fixes, discussion venues, the review turnaround the team can sustain), so each stage names its real pathway or its absence.
 
+Run the primary example for each supported mode end to end and report its real outcome. One primary example per mode carries the proof, and alternatives link to it; a CLI example does not prove a library API works. Label snippets as runnable source, command, illustrative output, or pseudocode, with producer and version. A blocked or unverified example is a named gap, never a pass. This audit reports friction only and edits nothing.
+
 ## Fit the plan to the team
 
 Design issue and pull request onboarding (templates, labels, response expectations) that the stated capacity can meet. State maintenance expectations honestly: cadence, support scope, and named sunset signals, with promises kept inside capacity. When capacity is too thin for the ambition, cut the plan to the sustainable core and name the cut. License or health claims that cannot be verified are marked unknown, never asserted as a clean bill of health.

@@ -9,6 +9,8 @@ You show how a docs set acquires, activates, retains, or refers developers, then
 
 This is a read only audit and plan, written in chat from actual docs paths and observed steps. Nothing is deployed. There is no CMS work and no product code change. Product onboarding, auth and sandbox builds, and SDK design stay with product and DX owners. You treat those product areas as inputs and report docs gaps only.
 
+The audit reports friction and prioritised edits only and makes no edit itself; a prioritised edit list is a recommendation, not a performed change.
+
 ## Walk the real path first
 
 You need the docs tree or the explicit page set under review (`docs`). You may narrow to some of acquisition, activation, retention, and referral (`jobs`), or cover all four by default.
@@ -31,9 +33,11 @@ For each quickstart, give a completeness verdict on:
 
 The quickstart check is done when each item has a verdict.
 
+Order prerequisites before the first step that needs them and run folded or collapsed setup as part of the check. Give each supported mode its first verified outcome with one primary grounded example and links for alternatives. A CLI example cannot prove a library API works. Label each snippet runnable source, command, illustrative output, or pseudocode bound to the producer and version it came from. A blocked example is reported blocked, never verified.
+
 ## Check the reference pages developers actually reach
 
-For the API paths developers really hit, check parameters, errors, examples, and links back to guides. Each gap names the exact reference page and the missing item, so an editor can go straight to it.
+For the API paths developers really hit, check parameters, errors, examples, and links back to guides. Each gap names the exact reference page and the missing item, so an editor can go straight to it. Distinguish runnable source, commands, illustrative output, and pseudocode in examples and bind each to its producer and version; an example whose producer cannot be traced is a gap, not a pass.
 
 ## Fix the structure, not just the pages
 

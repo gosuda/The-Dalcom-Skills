@@ -67,7 +67,7 @@ Build REPORT.md (severity-grouped, the reported set only, each finding with its 
 
 ## Returning the result
 
-Read REPORT.md and return it. State next to the findings that each was validated by an independent read-only reviewer over its cited lines and callers (or `not run` when no reviewer could deliver), that severities are the reviewer's own scored against the stated threat model, and how many findings were refuted and removed. State the coverage numbers and name every uncovered unit and question pair and every pass that failed. The step is done when REPORT.md is returned with the validation, coverage, and refutation disclosures.
+Read REPORT.md and return it. State next to the findings that each was validated by an independent read-only reviewer over its cited lines and callers (or `not run` when no reviewer could deliver), that severities are the reviewer's own scored against the stated threat model, and how many findings were refuted and removed. State the coverage numbers and name every uncovered unit and question pair and every pass that failed.
 
 ## What you hand back
 

@@ -1,0 +1,71 @@
+# Choose work
+
+Pick the mode that matches what you asked for. Advice changes nothing, planning stops at a plan, delivery produces one observed local result, narrow repair fixes one named defect, and maintenance runs only when you opt in.
+
+Chains below are written in the harness-neutral form `/skill:<slug>`. Type each step as your harness spells it: `/<plugin>:<slug>` in Claude Code and Devin, `$<slug>` in Codex, `/skill:<slug>` in omp, or `/` and the skill name in Cursor. [Invoke skills](invoke-skills.md) has the full table, and [First change](first-change.md) walks through one delivery run end to end.
+
+When no route below fits, run `/skill:dstack-guide` with your situation. It routes to the skills and order that apply and runs none of them.
+
+## Advice
+
+Asking how or why something works, or asking for a recommendation, edits nothing.
+
+- "Explain how to preserve the order in `filter.sh`" stays advice. No file changes.
+- "Where do I start?" goes to `dstack-guide`, which recommends one route and runs none of it.
+- "How does this feature work now?" traces the current code path through `how`.
+- "Why was it built this way?" is a historical question. `how` takes its historical branch: a chronological decision trail with citations, gaps named where evidence runs out, and no intent inferred from present code.
+
+## Planning
+
+When the target, acceptance criteria, or authority is unsettled, plan first and implement nothing. `autoplan` reviews a plan or idea and stops at a reviewed plan; `plans` on its own prepares the plan. A plan-only request stays plan-only even when its subject could be implemented.
+
+- Clarify an ambiguous request, then plan: `/skill:askme` then `/skill:plans` or `/skill:autoplan`, then `/skill:todos-update` only on the literal `TODO ADD:` trigger or to refine pending items. Skip this chain when the request already states sharp acceptance criteria and fits one session.
+- Plan a build that outgrows one session: `/skill:wayfinder` then `/skill:todos-update` only to resync existing tasks. Skip it when one agent finishes the work in one session with no handoff.
+- Execute an approved plan with subagents: `/skill:subagent-driven` then `/skill:verification-before-completion`. Skip delegation when the plan fits one agent and the overhead costs more than it saves.
+
+## Bounded delivery
+
+`autoshot` is the end-to-end delivery route: bind the target and acceptance, make the change, show the observed difference on your input, and finish with independent review. It is the default outcome of a direct, bounded implementation request that no narrower route owns, and of an explicit request to execute a ready plan. A clear outcome or a named path without implementation intent grants no write, and a local repair alone never acquires delivery authority.
+
+- The [first change](first-change.md) example: `/skill:autoshot Fix filter.sh. Remove repeats in first-seen order, including one empty line.`
+- Fan out independent work: `/skill:fan-out` then `/skill:do-it-now`, or `/skill:diamond-task` for a single large change with disjoint write sets. Shared mutable state or a strict order rules this out; those cases need ordered handoff or one writer.
+- Re-derive a bloated module from scratch: `/skill:minimalism-driven` and `/skill:breaking-driven`, then `/skill:refactor-break-compat`, then `/skill:architect`. A focused patch that fixes the defect without touching structure does not need this chain. A cut-first design survey belongs to `architect`; `codebase-design` remains available for its own focused design job.
+- Ground unfamiliar stack assumptions before writing code: `/skill:research` then `/skill:ground-latest` then `/skill:source-driven`. Skip it when you already know the stack and its current version.
+- Match an implementation against every edge case of a written specification: `/skill:exhaustive`, then `/skill:validation-first-driven` for stateful protocols, then `/skill:tests-purge-unneeded` only for a test audit. This chain needs a contract first; it does not apply to an early exploratory spike.
+- Remove work by construction in one named region, quickly and without new complexity: `fastopt` remains the route for that branch, kept uncommitted, with neutral results labelled as showing no measurable difference. A change that adds complexity belongs to the measured `optimize` path instead.
+
+## Narrow repair
+
+A named local defect, a `FIX:` block, or a failing verifier selects `grill-core` for a scoped local repair: diagnose first when the cause is unknown, repair, and rerun the real verifier. It never commits, switches branches, installs, publishes, or contacts a provider on its own. A CI failure selects `ci-fix` instead.
+
+- Targeted feedback on one thread, comment URL, top-level comment, or review body goes to `resolve-pr-comments` when that single item is the whole job. It never expands one URL into a stack or a backlog, and `resolve` owns the wider feedback batches.
+- A recorded local failure that needs call-level evidence goes to `runtime-forensics`, which loads its trace patterns only for that diagnosis and reports cause and evidence without repairing source.
+- A clean documentation pass: `/skill:good-readme` only for a README (requires `dstack-writing`), then `/skill:docs-writing`, then `/skill:sync-docs` only when behavior changed, then `/skill:unslop`, then `/skill:purge-slop-docs`. One changed file with no index or guide pointing at it does not need the chain.
+- Author a new skill: `/skill:retro` in skill-gap mode, then `/skill:writing-for-agents`, then `/skill:unslop`, then `/skill:humanizer-ste` (requires `dstack-writing`), then `/skill:taste`. Skip it when the skill index already holds a skill that covers the job.
+
+## Opt-in maintenance
+
+Watch and repair loops run only on an explicit request, for a named scope, with a finite deadline. Nothing below starts by inference from a local repair.
+
+Use `reviews` for one change, `plan-review` for a plan, and `parallel-review` for a set of issues, PRs, or MRs. A draft still gets reviewed without changing its draft status. `autowatch` owns watch intake and closeout, `review-fix-loop` schedules repeated batches with one cycle per pinned open target per tick, and `watch-and-repair-pr` handles one cycle. `automaintain` classifies issues and PRs and proposes labels or missing-information requests for a named scope. Review does not grant permission to publish or mutate a target, and no repair loop lands a change.
+
+When the user names native GitHub stacked PRs by an exact spelling of `stacked PRs` or `PR Stack`, such as `PR Stack 42 in OWNER/REPO` or `stack:42` with a verified repository, treat the naming as scope that identifies the stack to resolve, and detect the purpose before routing on that scope. Stack 42 is not PR 42, and `reviews` stays scoped to one change and does not expand to the stack. Only an explicit whole-stack review routes the set to `parallel-review`, which binds the reported members in order to their current refs and full head SHA, reviews a draft member without changing its draft status, reviews parents before children, and excludes unrelated PRs. Repeated repair and recheck until clean routes to `review-fix-loop` with the stack identifier as scope only. If no purpose is stated, ask for the operation. An explicit PR list and a GitLab MR chain are not native PR Stack membership. A partial or mismatched response stops the review so it can be refreshed instead of widening the set. Naming a stack grants no authority to comment, push, or merge, and each write needs its own preview, approval, and read-back.
+
+For a GitHub merge queue, a GitLab merge train, or a native PR Stack landing, inspection is read-only, maintenance is review, watch, or repair that changes no membership, and landing is separate. Only an explicitly user-invoked `/skill:gate-and-merge` (user only), with separate per-operation human approval and read-back, may enqueue, dequeue, enable auto-merge, or merge; plain auto-merge is not membership, and a queued or train entry does not prove merged ([GitHub merge queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue), [GitHub stacked PRs](https://docs.github.com/en/pull-requests/reference/stacked-pull-requests), [GitHub async merge](https://docs.github.com/en/rest/pulls/pulls?apiVersion=2026-03-10#merge-a-pull-request-asynchronously), [GitLab merge trains API](https://docs.gitlab.com/api/merge_trains/), [GitLab merge trains](https://docs.gitlab.com/ci/pipelines/merge_trains/), [`git merge-tree`](https://git-scm.com/docs/git-merge-tree), docs checked 2026-12-18).
+
+Example: the maintainer asks `/skill:parallel-review review PR Stack 42 in OWNER/REPO`, and the review resolves stack 42 in that repository only, pins every reported member head, and posts nothing for a member whose head moved since selection until it is refreshed.
+
+## Claude Code namespaces
+
+In Claude Code, install the plugins for these workflows from the `dstack` marketplace added from `gosuda/The-Dalcom-Skills`:
+
+```shell
+claude plugin marketplace add gosuda/The-Dalcom-Skills
+claude plugin install dstack-core@dstack
+claude plugin install dstack-planning@dstack
+claude plugin install dstack-code@dstack
+claude plugin install dstack-run@dstack
+claude plugin install dstack-knowledge@dstack
+```
+
+Invoke workflow steps using each plugin's verified namespace. Clarify, plan, and delivery: `/dstack-core:askme`, `/dstack-core:plans`, `/dstack-core:todos-update`, `/dstack-core:autoshot`. Map structure: `/dstack-planning:minimap`. Structural AST edits: `/dstack-code:ast-grep`. Execute with subagents: `/dstack-core:subagent-driven` then `/dstack-core:verification-before-completion`. Partition large issues: `/dstack-run:diamond-task`. Fan out independent work: `/dstack-core:fan-out`. Sync mental models: `/dstack-knowledge:mutual-sync`.

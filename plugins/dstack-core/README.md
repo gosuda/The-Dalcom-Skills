@@ -2,7 +2,7 @@
 
 Cross-project workflows for planning, implementation, review, verification, and delivery.
 
-91 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+86 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -47,16 +47,13 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 
 | Skill | Trigger |
 |---|---|
-| abstract-well | Use when the user wants to classify abstractions as useful, bad, or busy and keep one shallow level. |
 | architect | Use when non-trivial code needs a design, codebase architecture needs improving through survey and deepening, or one module needs targeted interface narrowing, seams, or testability. |
 | architecture-simplification | Use when the user explicitly asks to simplify an architecture, collapse modules or crates, or cut a dependency graph within approved boundaries. |
 | askme | Use when eliciting intent/scope/referents or gating long/bundled/high-stakes/hard-to-undo work: exhaustive/collaborative/adversarial/grill/gate/batch/interview/proposal/pairing. |
 | audit-project | Use when the user says "audit my code", "find all the bugs", "review until clean", or "grill my changes", or names one GitHub stack layer or stack (stack:<NUMBER>, PR Stack <NUMBER>, stacked PRs) to audit. |
 | autodecide | Use when the user wants every fork decided and applied without being asked, under directives they name: skills such as breaking-driven, minimalism-driven, or offensive-driven, or a goal, an agenda, or rules in their own words. |
-| autoparity | Use during autowatch drift checks and autopilot finalization to classify changed copies and route them to their owning source. |
-| autopilot | Use when a human has a delivery plan, or an approved one from autoplan or brainstorm, and wants the full chain run under phase gates, including a reply of approved, approve all, run it, or go on right after a plan was presented, mode:idea to review an idea from four perspectives and execute under the same gates, or mode:stack to run ordered contract layers or stacked changes bottom-up and stop at verified handoff without merging. |
 | autoplan | Use when the user runs /autoplan on a plan or idea. |
-| autospecfeedback | Use when autopilot or subagent-driven finds evidence against an approved assumption rather than a code defect. |
+| autoshot | Use when a human asks for end-to-end delivery of one bounded change, execution of a specified approved plan, direct implementation that no narrower route owns, or ordered contract layers with mode:stack, and wants the full check chain run under gates, including an immediate approval reply right after one presented execution preview. |
 | autowatch | Use when the user asks for autonomous end-to-end work from request to an open PR or MR, or asks to watch and iteratively or continuously resolve PR comments, PR CIs, PR conflicts, and Main CI across one PR, a GitHub stack named by a stack URL or stack:N, all open PRs, or a repository, or names autoresolve, full loop, all gates, slow ci, slow build, slow tests, or drift to inspect all eight gates in parallel on the pinned candidate. |
 | brainstorm | Use when capturing or refining notes, a transcript, a brain dump, or an existing idea, or when a concrete visual question is clearer shown in a local browser. |
 | breaking-driven | Use when bloated code needs clean re-derivation, or the user says "this module is bloated" or "break it and rebuild". |
@@ -78,11 +75,11 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | dstack-guide | Use when the user asks which dstack skill or chain of skills to use for a situation and names no skill, which route to take across skills, or what must exist before a named skill. |
 | exhaustive | Use when asked to prove coverage, find missing cases, or enumerate state, decision, requirement, or behavior space. |
 | explore | Use when asked to explore the codebase to map structure, symbols, and dependencies. |
-| fix | Use when asked to fix a local bug, make a failing verifier pass, or implement an already-adjudicated local repair, including a pasted FIX: block, traceback, or compiler error with a known local cause. |
+| fan-out | Use when work splits into independent sub-tasks or cross-domain research, decomposes across phased waves (audits, migrations, research sweeps, or scale one context cannot hold), needs coupling-based orchestration across subagents or role panels, or the user says orchestrate, orchestrate more, orchestrate max, fan out, workflowz, more workflowz, or workflow DAG. |
 | from-first-principle | Use when a user wants to rebuild a design, organization, or API from primitives, integrate a new requirement by redesigning an existing design from scratch, or prune a design or codebase until only primitives remain as a first-principles map. |
 | fromzero | Use when replacing a greenfield attempt with a clean pad of verified requirements. |
 | generalize | Use when asked to derive the general rule a request carries as examples instead of a stated rule, then bound it. |
-| grill-core | Use when diagnosing an unknown failure, traceback, or recurring fault class, executing root-cause repairs routed from fix, resolve, or resolve-pr-comments, adjudicating a single PR/MR, one member of an explicitly named native GitHub PR Stack, or local feedback batch, or auto-fetching open or merged PRs and MRs to resolve in parallel (merged via follow-up PRs). |
+| grill-core | Use when diagnosing an unknown failure, traceback, or recurring fault class, fixing a known local bug or failing verifier, implementing an already-adjudicated local repair including a pasted FIX: block, executing root-cause repairs routed from resolve or resolve-pr-comments, adjudicating a single PR/MR, one member of an explicitly named native GitHub PR Stack, or local feedback batch, or auto-fetching open or merged PRs and MRs to resolve in parallel (merged via follow-up PRs). |
 | ground-latest | Use when starting or scaffolding a codebase or service, migrating, refactoring, or picking language, framework, or dependency, or latest, LTS, or modern way. |
 | guillotine | Use when dead, duplicate, superseded, or generated residue must leave more than one artifact class of a repo or subsystem, preserving behavior. |
 | handoff | Use when work reaches a session boundary or the user asks to hand off, delegate, or get a clipboard-ready prompt. |
@@ -94,7 +91,6 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | no-excuses | Use when a material claim rests on missing proof, an untested assumption, or unresolved counterevidence that investigation can still settle. |
 | offensive-driven | Use when the user explicitly asks for a replacement-first pass such as "rebuild it clean", "replace-first", or "offensive pass on <target>" spanning code, docs, plans, or research. |
 | organize-directories | Use when a directory tree needs rebuilding into an elegant, well organized, readable, and easy-to-reach layout; when a hard-to-read layout hides where files belong or makes them hard to find; when a layout needs deciding; or when files must move without breaking imports, build files, or doc links. |
-| parallel-launch | Use when work splits into independent sub-tasks or cross-domain research, or decomposes across phased waves (audits, migrations, research sweeps, or scale one context cannot hold), or the user says orchestrate, orchestrate more, orchestrate max, fan out, workflowz, more workflowz, or workflow DAG. |
 | parallel-review | Use when reviewing every issue, PR, or MR in named repositories or filters, or one named GitHub stack (stack:<NUMBER>, PR Stack <NUMBER>, stacked PRs with a stack number or containing PR, or the stack containing a named PR), with independent per-target reviewers and duplicate-safe comments. |
 | plan-review | Use when a plan needs an independent read-only assessment before execution. |
 | plans | Use when multi-step work needs a structured implementation plan, new or revised, that preserves outcomes and constraints. |
@@ -124,15 +120,14 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | strict-validation-setup | Use when a user invokes a strict-mode validation or verifiable-goals loop setup. |
 | subagent-driven | Use when a user says execute with subagents or orchestrate, or hands over an ordered multi-task plan. |
 | sync-docs | Use when a behavioral diff may have left docs or CHANGELOG stale. |
-| tasty-abstraction | Use when a user wants to design an abstraction boundary that collapses a complex implementation into a simpler interface without leaking internal state. |
+| tasty-abstraction | Use when a user wants to design an abstraction boundary that collapses a complex implementation into a simpler interface without leaking internal state, classify abstractions as useful, bad, or busy, or keep one shallow level. |
 | tests-adversarial | Use when hardening error handling, validating boundary behavior, or hunting silent failures. |
 | tests-practices | Use when developing a fix or feature test-first, plan a TDD build, work red-to-green in slices, or choose a testing style for a clause. |
 | tests-purge-unneeded | Use when a legacy, slow, or duplicate test suite needs purging, a post-refactor sweep is due, or types cover a contract. |
 | to-greenfield | Use when the user says greenfield this or rescue this codebase, names a field (dark, red, blue, or brown), or diagnoses a subsystem. |
-| todo-add | Use when a message contains `TODO ADD: <requirement>`. |
-| todos-enhance | Use when tasks are too vague, read as headings, or the user asks to sophisticate the todos. |
-| todos-update | Use when user asks to update todos, resync the task list, say what to do next, or plan and tree have drifted apart. |
+| todos-update | Use when a message contains `TODO ADD: <requirement>` to record one requirement, when tasks are too vague or read as headings and need refinement into executable work, or when the user asks to update todos, resync the task list, say what to do next, or plan and tree have drifted apart. |
 | type-driven | Use when modeling a domain, encoding a state machine, hardening APIs, making invalid states unrepresentable, or parsing instead of validating. |
+| unblock | Use when a task, run, build, gate, or blocked backlog item is stalled on an obstacle, claimed blocker, dependency, or missing prerequisite and must be diagnosed and cleared to a real next action. |
 | unslop | Use when prose is drafted or edited, reviewed for AI tells, or the user asks to remove AI patterns, humanize, or add voice. |
 | validation-first-driven | Use when protocols, workflows, concurrency, or lifecycle state need states, transitions, and temporal properties, modeled as small machines inside a complexity and compute budget. |
 | verification-before-completion | Use when a task, feature, or fix is called done, complete, finished, or fixed, or before a commit, PR, or next task. |
@@ -141,4 +136,4 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 
 ## Workflows
 
-[docs/guides/workflows.md](../../docs/guides/workflows.md) shows how these skills chain with the rest of the tree.
+[docs/guides/choose-work.md](../../docs/guides/choose-work.md) shows how to choose between advice, planning, delivery, and maintenance, and how skills chain with the rest of the tree.

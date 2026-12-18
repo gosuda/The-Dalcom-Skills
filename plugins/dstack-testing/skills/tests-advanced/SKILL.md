@@ -25,7 +25,7 @@ Name the behavior, the fault the check should catch and the evidence that would 
 
 For a direct property or example use `tests-practices`. For random parser inputs use `fuzzing`. Use `validation-first-driven` to decide whether to model a workflow and `proof-driven` to prove a single change. For durable journeys across services use `e2e`. Evidence about one browser page or Electron belongs to `browser-testing`, a native window to `gui-testing`, and repeatable PTY input, resize or paint to `tui-testing`.
 
-CLI design belongs to `cli-for-agents`, model-wide skill retuning to `model-retuning` and past session analysis to `retro`. A project smoke target needs the user's invocation of `run-smoke-tests`. Report defects and bottlenecks. Repairs belong to `fix` and performance changes to `optimize` under a separate request.
+CLI design belongs to `cli-for-agents`, model-wide skill retuning to `model-retuning` and past session analysis to `retro`. A project smoke target needs the user's invocation of `run-smoke-tests`. Report defects and bottlenecks. Repairs belong to `grill-core` and performance changes to `optimize` under a separate request.
 
 ## Independent assessment
 

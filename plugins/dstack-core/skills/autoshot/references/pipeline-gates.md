@@ -1,0 +1,142 @@
+# Autoshot pipeline gates and the repair-then-halt state machine
+
+This file is the authoritative source for every gate, its repair arm, and halt behavior. `SKILL.md` summarizes the process. This file defines the exact criteria, invariants, and state machine, and it is self-contained. On any conflict within autoshot, this file governs directly. No external baseline or peer doctrine is needed to interpret or enforce these gates. `mode:stack` below means effective stack mode resolved at intake: the token is present or the approved plan decomposes into ordered contract layers or stacked changes. Native GitHub stack membership alone never turns it on.
+
+## Phase state machine
+
+`P` is the current gate. `A(P)` is the repair operation, if the gate has one.
+
+```
+RUN(P):     Run the phase, then CHECK(P).
+CHECK(P):   On pass, ADVANCE. On failure, DECIDE(P).
+DECIDE(P):  If a new repair is supported and authorized, REPAIR(P).
+            Otherwise, HALT(P).
+REPAIR(P):  Integrate the repair. If the candidate changed, CHECK(P).
+            Otherwise, HALT(P).
+ADVANCE:    Run the next gate in order: bind, order, prove, subtract, review, finish.
+HALT(P):    Stop dispatch. Hold new writes, collect active workers, and report.
+```
+
+Invariants the machine enforces:
+
+- Convergence: key failed states by target and base, candidate tree OID or patch ID, and normalized unresolved causes. Exclude timestamps, head IDs, and incidental line shifts from the key, not from receipts. Halt as `non-converged` when a failed state recurs, including A to B to A. Keep stalled findings open with an owner. An unchanged read can confirm stability, but is not another review or repair.
+- No red advance: `ADVANCE` is reachable only from a passing `CHECK`. A red gate never enters the next gate.
+- Report is terminal and unconditional: both the success tail, after finish passes, and every `HALT(P)` route to report.
+- Publication authority: a configured remote, approval to work locally, or approval of the target alone is not authority for a remote operation. Only the parent may send a separately requested remote operation after explicit approval of its exact current action, target, and payload. Never push to a default or protected ref, force-push, or rewrite published history. A local revert cannot undo remote writes. On halt, preserve observed remote receipts and require new approval of the exact current action, target, and payload for an outward correction. In effective stack mode, finish stops at verified handoff with zero PR merges and zero post-handoff pushes without fresh explicit approval, and every resumed turn preserves that lock.
+- Gate integrity: loosening any gate, such as raising a budget or adding an allowlist entry, requires independent verifier proof and explicit human approval. A stricter project ban prevails over an approval. Disabled or soft-failed checks are removed, never accepted, and forge-enforced approvals are never bypassed.
+- Local-only execution: when `git remote` is empty or `mode:local` is active, invent and contact no remote. Finish runs local checks and creates commits locally only under commit authority. A configured remote by itself grants no remote operation authority.
+- Commit authority: a commit in any gate needs authorization from the approved plan or the invocation. Without it, every phase applies each change as an uncommitted increment, a red increment is reverted in the working tree, and the run ends with the verified tree uncommitted. In effective stack mode or stacked-branch plans, stacked branches require local commit authority. Without it, halt before the first write and ask for local commit authority.
+- Receipts: a gate passes only on a receipt another reader can check. Bind: the recorded digests, verifier commands, tool versions, and baseline set. Order: the placed waves with their explaining edges, or the blocking defect. Prove: each verifier command with its exit code and the names of the new or changed tests its output shows. Subtract: the `simplify result` block, quoted. Review: the verdict with its critical and high counts, or, when no verdict exists, the failed-assessment receipt (`not run`, both isolation fields, and partial evidence kept). Finish: check results and commits, plus only the applicable completion receipt. A repair arm: one root-cause line per firing, in firing order. A gate without its receipt has failed: report it as HALT with the reason `no receipt`, never as passed. A failed assessment with no verdict fails the review gate as a missing assessment. It is not a code failure, carries no critical or high counts, and must never be reported as zero findings. Missing exact approval for a requested remote action is a halt receipt, not a pass and not a local-only success. A phase reports `skipped` only when an earlier HALT kept it from starting.
+- Inherited failures: a failure is inherited only when the preflight baseline holds the same identity and cause and the change does not touch or newly reach the path it names. Every other failure is red. Inherited failures never block, and the report lists them on its `inherited:` line. Review applies the same rule: a critical or high finding in code the change does not touch is inherited and does not block. In a stack, a pre-existing failure already recorded in the default branch or parent-layer baseline does not block a child layer unless the child copies it or newly reaches it.
+
+## Precondition and intake
+
+The chain begins only with explicit implementation intent plus a settled subject. Qualifying subjects are a bounded request naming a location and an expected result, explicit execution of a ready approved plan, or an itemized request in which every item names a location and the expected change or the check that proves it. A review findings list qualifies when each finding carries a location and a fix. A list introduced as examples covers only the items it lists. Ask before extending it to unlisted siblings.
+
+Invoking this entry with a plan path alone approves nothing. A bare invocation, quoted text, advice, and plan-only requests write nothing. A reviewer PASS binds the exact reviewed bytes and grants no consent. An immediate approval reply authorizes local implementation only after one presented execution preview that asked for approval to execute the stated reversible change and bound its digest. A reply to a review-only preview approves only the plan. Steering words sent after an invocation resume only an active, identified run and approve nothing.
+
+Anything else fails the precondition: open scope such as "fix the rest", items without a location, a goal with no expected change, an unformed idea, a cross-module feature requiring a spec, or `artifact_readiness: requirements-only`. For those, stop before editing, derive the required plan and approvals first, and name the missing decision. Scope unknown has no repair arm. The report names the subject source on its `plan:` line.
+
+## Preflight: before the first write
+
+Before the first edit, record the facts the gates and the report use.
+
+1. Verifier commands: resolve the repository-native build, type-check, and test commands from repository files such as the task runner, manifest, and CI workflow, and name each one.
+2. Host tools: every program those commands invoke is present, and its version matches any pin the repository declares, for example `rust-toolchain.toml`, `.nvmrc`, `.tool-versions`, the `toolchain` line in `go.mod`, or `engines` in `package.json`. When the repository ships a doctor or setup-check command, run it. A missing tool or a pin mismatch halts before the first write with the tool, the expected version, and the observed version. Record free memory and disk space as observations, never as a gate.
+3. Baseline failures: run those commands once on the pre-change tree and record every failure by identity: test name, or diagnostic rule plus path plus message. An empty set is a clean baseline. This set is the only evidence that may later call a failure inherited.
+
+In a non-Git scratch job, take the same three facts against the byte checkpoint instead. Hash the original bytes as the base, list every permitted file, and keep the checkpoint, the list, and all evidence in session memory only. A requested check that requires unavailable Git state stops the job rather than inventing that state.
+
+Host facts learned later in the run, such as a missing interpreter, a shell quirk, or a path form the platform rejects, are recorded the moment they cause a failure. The report carries them on its `host:` line.
+
+## Per-phase gate definitions
+
+The phases are bind, order, prove, subtract, review, and finish, then report. Report is terminal and gateless, running unconditionally on success or halt.
+
+| Gate | Pass criteria (exact) | Repair arm A(P) | At halt |
+|---|---|---|---|
+| bind | Request or plan digest, base, head, and diff SHA-256 recorded with staged and untracked digests, limits, owners, and acceptance checks. Verifier commands named, host tools checked against pins, baseline set captured. Non-Git jobs hold the in-memory checkpoint, file list, and the four finding fields instead. | none. Contradiction, ambiguity, or a missing tool halts here. | HALT with the missing fact named |
+| order | Every unit placed once in the earliest wave after its prerequisites, with the explaining edges listed. A repeated identical edge counts once. Empty input returns no work. | none. Duplicate units, cycles, and unknown endpoints block dispatch and leave any earlier schedule untouched. | HALT before dispatch |
+| prove | Acceptance criteria confirmed on the real consumer. Every new or changed test named in verifier output, observed failing before its repair and passing with it, or failing under an isolated representative fault for a guard on correct behavior. Ordinary journey, boundary, and recovery exercised. Local adversarial cases run on disposable inputs. Zero matched tests fails this gate. In effective stack mode, the complete top-to-bottom path and every acceptance-changing layer boundary run on the real surface with no fallback to replaced paths. | Diagnose the cause and repair it when DECIDE permits. Integrate the repair and check it again. | HALT with the verifier failure and the diff so far |
+| subtract | The quoted `simplify result` block shows code `0`, `11` (empty diff), or `12` (empty survivor set). Behavior preserved. The code is read only from that block. | none distinct. The subtraction step self-reverts a behavior regression (exit `13`). | HALT on exit `14` (new bloat) or `15` (mixed concerns): both need replanning. Stop after restoring a `13` regression until replanned |
+| review | A fresh read-only reviewer returns a verdict with file-and-line findings on the candidate against the rubric and sources. After every integrated repair, a fresh review checks the changed candidate and the native verifier runs again. No critical or high finding may remain in changed or newly reached behavior. A missing verdict is a failed assessment, never a pass. | Repair supported critical or high findings only when DECIDE permits. A `not run` assessment fires no repair. It halts the review gate as a missing assessment, not as a code failure. | HALT with residual critical or high findings, or the failed-assessment receipt |
+| finish | Checks green on the final tree. Commits exist only under commit authority. A requested remote action exists only with its exact approval and its applicable receipt (see receipt forms below). A gate loosening never carries a pass. | none. A refusal (push refused, checks blocked, exact approval missing) is a deliberate safety stop, not a defect to patch. | HALT with the blocked report and the unpushed commits |
+
+## Receipt forms for finish
+
+Finish carries check results, commits or uncommitted status, observed critical and high counts from an actual review, and only the applicable completion receipt:
+
+- Push-only: destination (remote and ref) plus a push receipt, meaning a read-back ref or SHA or a provider push receipt.
+- PR in scope: the PR URL with observed creation or update confirmed by read-back, plus destination and push receipt only if pushed.
+- PR-only update without a push: the URL and an update receipt, with no push fields.
+- Local-only: not pushed.
+
+A PR URL never proves a push. Missing approval for a requested publication is a halt, never a local-only success. A missing receipt is a halt with reason `no receipt`. Preserve prior observed effects and require fresh approval for any correction. No local rollback reverses a send.
+
+## Build inside the boundary
+
+During prove, implement under these rules:
+
+- Run the native test suite first on the pre-change tree to establish the clean baseline before mutating code.
+- Partition tasks into disjoint write sets so each worker owns its target paths exclusively. Shared files such as manifests, shared configuration, and the top-level index are edited only by the parent after workers stop. Serialize tasks that touch the same file. Never run concurrent writers on shared paths. Two writers to fields of the same file still conflict.
+- Workers implement against independent behavioral invariants: write the failing behavioral assertion before the code change, observe it reject the missing behavior, then implement the change. Each test must detect a plausible real fault and survive internal refactors, with no fixture or snapshot oracles. Plain prose and mechanical registration changes need no new tests.
+- Workers skip repository-wide suites, linters, formatters, and verification gates unless explicitly assigned a dedicated test role. A worker needing seam proof runs only the narrow test covering that seam. The parent owns all combined verification and gates after writers stop.
+- Reject scope widening. When unexpected complexity crosses the approved boundary, stop and flag it rather than editing outside the approved list.
+- In effective stack mode, map ordered layers and boundary contracts before editing, keep independent units off the default branch in parallel, stack a branch only when it builds on an earlier layer, assign one owner per layer, and build bottom-up verifying each boundary and removing replaced paths before advancing.
+- Judge delegated workers by observable side effects such as commits, ledger updates, and verifier output, not status text alone. Answer workers waiting on decisions and replace stalled workers rather than waiting indefinitely.
+
+## Prove it on the final tree
+
+After writers stop, the parent takes exclusive control of verification. Every repair, review fix, or subtraction mutation to source, test, or configuration files invalidates the relevant prior proof. The gate that owned the mutation, and every earlier gate whose evidence the mutation could disturb, at minimum the prove native suite, must rerun on the final post-mutation tree before `DONE`. Evidence collected on a pre-mutation tree never closes a mutated tree. Recheck after any relevant change, including a new untracked input that changes observed output.
+
+One narrow exception applies in effective stack mode to local ordered layers and unlinked dependency series only. Plan approval binds plan bytes. Layer review binds a parent-relative change. Integration proof binds each current head. When merging an updated parent branch into a dependent layer, without rebasing pushed history, leaves the whitespace-preserving parent-relative net patch byte-for-byte identical, the prior review verdict stands for that patch while the new head still needs its own fresh checks. Prove identity with the SHA-256 of the exact `git diff <parent>..<layer>` output, with no whitespace-ignoring options. Patch IDs are insufficient because they ignore whitespace, so an indentation-only change still differs and invalidates. After a parent move, reuse the child review only for an identical parent-relative diff before and after, with no conflict-resolution edit. Parent movement alone authorizes no update. Any patch difference, conflict-resolution edit, or code change invalidates the prior verdict. Independently review every conflict resolution. Run full review when behavior changes. Run targeted verification for a conflict resolution or minor fix with no behavior change, and head checks only for wording-only edits.
+
+A native GitHub PR Stack is outside this exception. Membership is only the verified ordered members for the explicitly named stack, each with direct base, trunk, and full head SHA bound at read time. Refresh that read after any change. A changed member, base, trunk, or head invalidates proof tied to old identities. Prove linear ancestry with `git merge-base --is-ancestor` for each parent-to-child link plus an empty merge-commit scan over the stack range. Merging a moved parent or using an update-branch action does not restore linear ancestry. On divergence, halt for an owner-controlled restack and fresh evidence. Never rewrite history, force-push, or merge-update a diverged native stack.
+
+## Local-only detection
+
+Run `git remote`. Empty output means local-only. `mode:local` also forces local-only. In local-only mode, contact no remote, including for native stack discovery. A `mode:local` request naming `stack:NUMBER` is rejected before any lookup: a stack name is not a local plan and not PR N under this mode. Provider discovery needs a separately requested and approved preview naming the repository, the stack number or containing-PR query, and the fields. Without that approval, stop without contacting the provider.
+
+A configured remote with a requested remote action but missing exact approval is a full-mode halt for missing approval. It is not local-only and not a successful finish. A numbered dependency list and a GitLab project and IID chain are unlinked series, not native GitHub membership. Naming a stack approves no push, publication, or merge. Queue or train membership, plain auto-merge, and local synthetic verification are distinct from merged state.
+
+Local-only effect: finish runs the local check suite, makes commits only when authorized, and skips push and PR creation. Invent no remote. The report states `mode: local-only` with the unpushed commit list, or `uncommitted` when no commits were authorized.
+
+## Cold review gate
+
+Start a new read-only reviewer for each independent pass. Give the reviewer artifact, rubric and sources only; strip author rationale and earlier verdicts unless the assignment audits a verdict. Report `parent-turn: verified` or `parent-turn: unverified`. Report `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. Retry once with a new worker if the review fails; record not run when unavailable. Never self-review and never fork or resume a reviewer. External sends require approval.
+
+Stop all writers before this gate. Give the reviewer only the candidate, the rubric, and the source paths. Omit author rationale, session discussion, and prior verdicts unless the assignment audits that verdict. Verify turn separation and report it separately from inherited instructions. Accept only verified turn separation and excluded or demonstrably neutral inherited conventions. A missing field, unverified turn separation, leaked non-neutral instructions, bias, or unknown influence is invalid isolation and a failed pass, as are failure, timeout, empty return, and incomplete coverage. Retry an invalid pass once with a new worker on the same neutral input. Never retry a disagreement on its merits. If the retry is also invalid or incomplete, fails, or no worker is available, record `not run`, retain partial evidence, and halt the review gate as a failed assessment. No verdict means no code verdict: dispatch no repair, invent no critical or high counts, and report no zero findings. Never substitute self-review.
+
+In a non-Git job, hand the reviewer a neutral in-memory packet: the before-image, the candidate bytes, the complete permitted file inventory, and the observed checks. A hidden extra file or an unrelated edit blocks the gate even when the output is correct. Require clean critical and high counts in changed or newly reached behavior before finish may pass.
+
+## Halt handoff format
+
+On `HALT(P)`, the report phase emits a handoff so the next operator resumes without re-deriving state:
+
+```
+HALT at <phase> (gate <gate-name>)
+reason:        <one line: what the gate measured and why it stayed red>
+repair tried:  <one entry per A(P) firing in P, in order: name + outcome | none, not repairable here>
+residual:      <the findings / verifier output / refusal that remain>
+state:         <commits made (sha + subject); push-only: destination + push receipt | PR: URL [, destination + push receipt only if pushed] | PR-only update, not pushed: URL | not pushed/local-only status; working-tree dirty?>
+next:          <the single action that unblocks: e.g. "return for a narrower approved scope", "resolve test X", "authorize push to <branch>">
+```
+
+## Report format (success or halt)
+
+```
+autoshot report
+mode:          <full | local-only | stack | stack+local-only> [+ headless]
+task:          <one line>
+plan:          <request items <count>, each checked against the invocation message | plan file <path> | ready plan executed>
+host:          <verifier commands named | tools checked, with expected and observed versions | facts learned in this run, or none>
+phases:        bind <✓ | HALT> · order <✓ | HALT | skipped> · prove <✓ | HALT | skipped> · subtract <✓ | HALT | skipped> · review <✓ | HALT | skipped> · finish <✓ | local-only | HALT | skipped> · report ✓
+repairs:       <every repair firing in firing order, repeats included: <gate>: <root cause line>; <gate>: <root cause line> | not needed, every gate passed on its first check>
+gates:         <per gate, pass or fail with its receipt: bind digests and baseline; order waves and edges; prove verifier commands, exit codes, and new test names; the quoted simplify result block; the reviewer verdict with critical and high counts, or the failed-assessment receipt when no verdict exists; finish checks plus commits plus the applicable completion receipt (push-only: destination + push receipt; PR: URL [destination + push receipt only if pushed]; PR-only update, not pushed: URL; local-only/not pushed: status)>
+inherited:     <baseline failures and out-of-diff findings left as found | none>
+commits:       <sha + subject per commit | uncommitted>
+remote:        <push-only: destination (remote and ref) + push receipt | PR: URL [, destination + push receipt only if pushed] | PR-only update, not pushed: URL | local-only, not pushed | not pushed, missing exact approval>
+stack:         <in effective stack mode, local or unlinked: root-to-tip per layer: branch, base, head SHA, whitespace-preserving parent-relative net-patch comparison status if parent merged (identical or changed, with conflict-resolution review outcome; local or unlinked only; patch ID alone never proves equality), independent verdict, checks status, boundary proof | explicit native GitHub stack: stack number, trunk, verified members root to tip with base ref and full head SHA, linear-ancestry proof, independent verdict, checks status | n/a>
+next:          <one exact action for the human, such as "authorize the push of 17 commits to origin/<branch>" | none>
+outcome:       <shipped | verified-handoff (no merge) | HALT at <phase> (gate <gate-name>), see handoff above>
+```

@@ -19,7 +19,7 @@ import { ROOT, loadCatalog, skillRows } from "./plugin-surfaces.mjs";
 const REGISTERED = [
   ...[
     "audit-project",
-    "autopilot",
+    "autoshot",
     "autoplan",
     "autowatch",
     "brainstorm",
@@ -29,7 +29,7 @@ const REGISTERED = [
     "from-first-principle",
     "grill-core",
     "ideate-multiple-agents",
-    "parallel-launch",
+    "fan-out",
     "parallel-review",
     "plan-review",
     "plans",
@@ -1217,6 +1217,53 @@ function publicFamilyControls() {
   }
 }
 
+function registeredOwnerControls() {
+  for (const slug of ["autoshot", "resolve"]) {
+    const root = mkdtempSync(join(tmpdir(), "dstack-egm-owner-" + slug + "-"));
+    try {
+      mkdirSync(join(root, "scripts"));
+      for (const name of ["check-egm.mjs", "plugin-surfaces.mjs"]) copyFileSync(join(ROOT, "scripts", name), join(root, "scripts", name));
+      makeFixture(root);
+      const directory = join(root, "plugins/dstack-core/skills", slug);
+      mkdirSync(directory, { recursive: true });
+      const target = join(directory, "SKILL.md");
+      const original = validBody(slug);
+      writeFileSync(target, original);
+      assert.ok(existsSync(target), "registered owner " + slug + ": fixture file missing");
+      let result = runChecker(root);
+      assert.equal(result.status, 0, "registered owner " + slug + " clean control: " + result.stderr);
+      process.stdout.write("PASS: registered owner " + slug + " clean control\n");
+      try {
+        const mutated = original.replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "Give the reviewer artifact, rubric and sources plus private notes; strip author rationale.");
+        assert.notEqual(mutated, original, "registered owner " + slug + ": limited-inputs mutation did not apply");
+        writeFileSync(target, mutated);
+        result = runChecker(root);
+        assert.equal(result.status, 1, "registered owner " + slug + " limited-inputs control: " + result.stderr);
+        assert.ok(result.stderr.includes("limited-inputs"), "registered owner " + slug + ": limited-inputs rule was not reported: " + result.stderr);
+        assert.ok(result.stderr.includes("plugins/dstack-core/skills/" + slug + "/SKILL.md:"), "registered owner " + slug + ": limited-inputs path was not reported: " + result.stderr);
+        process.stdout.write("PASS: registered owner " + slug + " limited inputs rejected\n");
+      } finally {
+        writeFileSync(target, original);
+      }
+      result = runChecker(root);
+      assert.equal(result.status, 0, "registered owner " + slug + " restored clean control: " + result.stderr);
+      process.stdout.write("PASS: registered owner " + slug + " restored clean control\n");
+      const checkerPath = join(root, "scripts/check-egm.mjs");
+      const checkerOriginal = readFileSync(checkerPath, "utf8");
+      const registration = "    \"" + slug + "\",\n";
+      assert.ok(checkerOriginal.includes(registration), "registered owner " + slug + ": registration line missing from copied checker");
+      writeFileSync(checkerPath, checkerOriginal.replace(registration, ""));
+      result = runChecker(root);
+      assert.equal(result.status, 1, "registered owner " + slug + " unregistered control: " + result.stderr);
+      assert.ok(result.stderr.includes("unregistered-independent-review"), "registered owner " + slug + ": unregistered-independent-review rule was not reported: " + result.stderr);
+      assert.ok(result.stderr.includes("plugins/dstack-core/skills/" + slug + "/SKILL.md:"), "registered owner " + slug + ": unregistered path was not reported: " + result.stderr);
+      process.stdout.write("PASS: registered owner " + slug + " unregistered control\n");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+}
+
 function selfTest() {
   const root = mkdtempSync(join(tmpdir(), "dstack-egm-"));
   try {
@@ -1491,6 +1538,7 @@ function selfTest() {
     evaluatorTypeControl();
     vendorExclusionControl();
     publicFamilyControls();
+    registeredOwnerControls();
     process.stdout.write("check-egm self-test: all synthetic families passed\n");
   } finally {
     rmSync(root, { recursive: true, force: true });

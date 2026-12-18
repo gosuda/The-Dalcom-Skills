@@ -9,6 +9,10 @@ Plans age and code moves on. This skill examines whether the roadmap, plans, and
 
 The scan is read only. It never mutates docs, issues, PRs, or code. If any step would mutate those, stop that step. The only file it may write is an optional local artifact under `.outline/drift-detect/` (delete that directory to roll back). PR doc sync (`sync-docs`) and committed doc updates (user-only `docs-update`) belong outside this scan.
 
+## Current truth, compatibility floors, and history
+
+Apply this to every claim: classify each document claim as current truth describing current code, a compatibility floor that old behavior still supports with its versions named, or history that was true and has been superseded with its evidence cited; trace each claim to its owner document, each example to its producer file, command, and version, and each removed symbol or stale path to its stale callers; label examples runnable source, command, illustrative output, or pseudocode, and never count a blocked or unverified example as verified; a removed symbol or stale example is reported as a gap and is never license to invent its replacement, which may be named only from current code evidence with a citation; the scan stays read-only throughout.
+
 ## What to examine
 
 You need a target scope: the whole repo, a named plan file, a named milestone, a release branch, or a feature area. The request must supply one.

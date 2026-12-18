@@ -1,6 +1,6 @@
 ---
 name: partition-scopes-to-subagents
-description: 'Use when asked to partition non-overlapping scopes across subagents and drive each to completion. Not for concurrent independent sub-tasks: use parallel-launch.'
+description: 'Use when asked to partition non-overlapping scopes across subagents and drive each to completion. Not for concurrent independent sub-tasks: use fan-out.'
 ---
 
 # Partition scopes to subagents
@@ -23,7 +23,7 @@ Dispatch one fresh implementer subagent per scope with its brief. Each works in 
 
 After each implementer finishes, dispatch a new read-only reviewer subagent for that scope (never the implementer, and never fork or resume an earlier reviewer). Give the reviewer the artifact, rubric and sources only: the scope brief, changed artifact or diff, objective check outputs, and paths to referenced sources; strip author rationale, implementer reports, claims, reasoning, narrative self-report, and prior-cycle fix justifications or debate history. Record two-axis isolation per review (`parent-turn`: `verified` or `unverified`; `host-instructions`: `excluded` or `leaked (<carrier>)`) rather than claiming bare "fresh". Retry a failed, timed-out, or empty reviewer once with a new read-only subagent; if it fails again or subagent spawning is unavailable, record `not run` and mark that scope `blocked` (never zero findings, never self-review, no same-context substitution, never `done`). If the reviewer reports findings, dispatch a fix subagent for that scope and collect its fix report, repeating review with a new read-only reviewer until the reviewer reports no blocking findings for the scope. A reviewer finding that needs cross-scope knowledge comes back to you, not the implementer: record the escalation in the coordination map and resolve it before marking that scope done.
 
-After each scope reaches its terminal review status, write one entry in the actual-work map: scope name, implementer status, reviewer status (including `not run` when review could not complete), two-axis isolation (`parent-turn` and `host-instructions`), fix count, and terminal verdict. The skill is done when all scopes carry terminal verdicts and all review reports (or `not run` records) are filed.
+After each scope reaches its terminal review status, write one entry in the actual-work map: scope name, implementer status, reviewer status (including `not run` when review could not complete), two-axis isolation (`parent-turn` and `host-instructions`), fix count, and terminal verdict.
 
 Inspect returned artifacts and live file state before accepting reports: validate claimed test selection and failure witnesses rather than accepting a passing count. After all relevant writes land, you perform the authorized integration verification against the assembled tree; pre-integration lane results do not establish integrated success. Do not mark the map done while required integrated checks remain unrun.
 

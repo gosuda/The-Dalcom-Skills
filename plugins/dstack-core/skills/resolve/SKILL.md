@@ -1,6 +1,6 @@
 ---
 name: resolve
-description: 'Use when resolving local review feedback (analyze or reception), an audit-tool report batch, or mode-driven GitHub PR or GitLab MR feedback batches (summary, interactive, autonomous, parallel:open, or parallel:merged via follow-up PRs), or an explicit GitHub native PR Stack / stacked PRs batch (stack URL, stack:N, or the stack containing a named PR). Routes adjudication and root-cause fixing through grill-core. Not for targeted PR/MR comment threads or comment URLs (use resolve-pr-comments), local defect fixing (use fix), repeated multi-round loops (use review-fix-loop), CI-only failures (use ci-fix), or merge conflicts (use resolve-merge-conflicts).'
+description: 'Use when resolving local review feedback (analyze or reception), an audit-tool report batch, or mode-driven GitHub PR or GitLab MR feedback batches (summary, interactive, autonomous, parallel:open, or parallel:merged via follow-up PRs), or an explicit GitHub native PR Stack / stacked PRs batch (stack URL, stack:N, or the stack containing a named PR). Routes adjudication and root-cause fixing through grill-core. Not for targeted PR/MR comment threads or comment URLs (use resolve-pr-comments), local defect fixing (use grill-core), repeated multi-round loops (use review-fix-loop), CI-only failures (use ci-fix), or merge conflicts (use resolve-merge-conflicts).'
 ---
 
 # Resolve

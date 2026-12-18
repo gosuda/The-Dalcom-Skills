@@ -24,7 +24,7 @@ Select exactly one playbook per requested outcome from the index, classifying by
 - watching a changing process until a supplied terminal condition → `watch-for` (mode until);
 - release or deployment → `shipping`; one delegated unattended objective → `autonomous-run`;
 - independently owned units with dependency-aware dispatch → `cloud-task-orchestrator`;
-- a complete plan derived, implemented, reviewed, and shipped under approval → `autopilot-full`; ordered layers implemented bottom-up against layer contracts → `autopilot-stack`;
+- a complete plan derived, implemented, reviewed, and shipped under approval → `autoshot-full`; ordered layers implemented bottom-up against layer contracts → `autoshot-stack`;
 - prior work resumed by reconstructing completed, pending, and blocked state → `session-pickup`; stopping at a consistent boundary with a recorded handoff → `pause-safely`;
 - required outcomes spanning dependency-ordered phases → `multi-phase-plan`; worktree and branch inventory with approved disposal → `worktree-cleanup`; a reviewed pull request opened against a base → `opening-a-pr`.
 

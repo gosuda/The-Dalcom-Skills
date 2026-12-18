@@ -1,5 +1,0 @@
-interface:
-  display_name: "Todo Add"
-  short_description: "Use when a message contains `TODO ADD: <requirement>`."
-policy:
-  allow_implicit_invocation: true

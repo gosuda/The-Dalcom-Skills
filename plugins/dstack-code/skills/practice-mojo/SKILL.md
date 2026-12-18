@@ -29,7 +29,7 @@ Grounded on 2026-12-12 against Mojo `1.2.0` (MAX `26.7.0`).
 | `mojo precompile` to `$PREFIX/lib/mojo/<name>.mojoc` via `rattler-build` | `.mojopkg`, wheels, source-only delivery | `.mojopkg` was removed in `1.1` and `.mojoc` is compiler-locked to a conda pin |
 | `std.benchmark.run()` and the `max` package (`TileTensor`) | hand-rolled timing loops, `std.gpu.*` | `std.benchmark` handles statistics and accelerator APIs left `std` in `26.5` |
 
-Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
+Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -95,7 +95,7 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 
 ## Check the work
 
-On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
+On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Run each command under `timeout` from the project root inside `pixi shell`. Prefer the project's own recipe, `justfile`, or pre-commit hook when one exists. `mojo format` documents no check-only flag, so format a temporary copy and diff it against the tree.
 
@@ -110,7 +110,7 @@ timeout 900 mojo build --sanitize address -g src/main.mojo -o /tmp/app
 
 ## Keep this skill current
 
-These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

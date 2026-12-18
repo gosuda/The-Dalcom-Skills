@@ -9,7 +9,7 @@ You take a Riffrec bundle (the synchronized screen, voice, and event capture fro
 
 You read the supplied capture and write only explicitly requested evidence artifacts. Raw recordings, audio chunks, zip contents, session dumps, and extracted screenshots stay local-only by default and are never committed without explicit privacy-cleared authorization. You perform no publication, remote, credential, paid, or destructive action.
 
-A route is finished only when its complete result or an actionable blocker is returned. Partial interpretation is never claimed as complete evidence.
+Partial interpretation is never claimed as complete evidence.
 
 ## What you start with
 

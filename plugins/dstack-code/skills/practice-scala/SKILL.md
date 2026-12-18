@@ -22,7 +22,7 @@ Read the project's own pins first: `build.sbt` for `scalaVersion` and `scalacOpt
 | JSON | circe 0.14.17 | zio-json, hand parsing | the latest stable line; 0.15.0-M1 is a milestone |
 | Library versions | the last stable release | the milestone or RC that Maven Central lists as `latest` | ScalaTest 3.3.0-SNAP4, circe 0.15.0-M1, http4s 1.0.0-M50, doobie 1.0.0-RC12, and skunk 2.0.0-RC3 are pre-releases |
 
-Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
+Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -71,7 +71,7 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 
 ## Check the work
 
-On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
+On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Run these under a timeout. A project's own scripts in `build.sbt` or a `Makefile` win. Type-check and lint are one step for Scala. Add `-Wall` to `scalacOptions` in `build.sbt` before you rely on it as a lint. To use Scalafix `RemoveUnused`, set `semanticdbEnabled := true` and add `-Wunused:imports` first; its sbt 2 plugin is `sbt-scalafix_sbt2_3`.
 
@@ -95,7 +95,7 @@ To format, run `sbt scalafmtAll` or `scala-cli fmt .`, then run the check again;
 
 ## Keep this skill current
 
-These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

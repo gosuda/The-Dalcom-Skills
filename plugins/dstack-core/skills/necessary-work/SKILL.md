@@ -15,8 +15,6 @@ Use this when the work threatens to grow past the ask, when the task may already
 
 Read-only. No file, version control, credential, paid, published, deployed, or remote change of any kind. Read the request, the environment, the binding policies, and the available evidence, assess them, and produce a scope decision. Nothing else.
 
-You are done when the outcome and its proof are written down before anything is admitted, every admitted action fails the delete test below, and classification stops at the minimum sufficient set.
-
 ## What you work from
 
 - The request and whatever evidence already shows its current state.

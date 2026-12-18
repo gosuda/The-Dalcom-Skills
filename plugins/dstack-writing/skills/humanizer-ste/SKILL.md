@@ -31,7 +31,7 @@ General readability or plain prose (English, Korean, or French) belongs outside 
 ## Procedure
 
 1. Read the whole source before rewriting.
-2. For each sentence, note actor, action, object, condition, order, modality, and numbers (internal survival list unless asked).
+2. For each sentence, note actor, action, object, order, modality, and numbers, as well as every prohibition, condition, prerequisite step, and glossary term in its defined sense (internal survival list unless asked).
 3. Split long documents into non-overlapping sections and account for every section; copy tables, code blocks, and other non-prose regions unchanged.
 4. Rewrite using the structural and word-choice rules below.
 5. Compare every rewritten requirement against its source one by one (equal word counts or modal counts can still hide a reversed prohibition or swapped actor).
@@ -81,6 +81,8 @@ These rules override every rule above:
 - Keep code, commands, identifiers, paths, URLs, UI labels, error codes, uppercase states, anchors, citations, and quotations byte-for-byte.
 - Keep intentional repetition that lets sections stand alone.
 - When rewriting would require inventing a missing actor, unit, or condition, keep original phrasing and flag the gap.
+- Preserve glossary meaning by using each project glossary term only in its defined sense.
+- Reject a shorter version that drops a prohibition, condition, prerequisite, or warning even when it meets the length limits, restoring the missing clause or keeping the original wording and flagging the gap.
 
 ## Output and stop conditions
 

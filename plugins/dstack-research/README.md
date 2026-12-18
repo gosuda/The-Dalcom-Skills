@@ -2,7 +2,7 @@
 
 DStack workflows for source-backed investigation, verification, and design rationale.
 
-5 skills, category Research. Install the whole plugin below, or take a single skill with `gh skill install`.
+4 skills, category Research. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -50,9 +50,8 @@ Each row states when to reach for the skill. Invoke one as `/dstack-research:<na
 | deep-research | Use when the user asks to research a topic and produce a thorough sourced report. |
 | drift-detect | Use when roadmap, plans, or docs may have drifted from code, or when restarting a stalled project. |
 | github-solution-research | Use when a bug, integration failure, dependency issue, unclear API usage, implementation blocker, or tool-capability need calls for GitHub solutions. |
-| how | Use when the user asks "how does X work" and wants an architecture walkthrough of the code path or subsystem, including its gotchas. |
-| why | Use when the user asks why code, a design choice, a data-backed threshold, or a regression works a certain way and wants cited decisions and tradeoffs from commits, pull requests, issues, and design records. |
+| how | Use when the user asks "how does X work" and wants an architecture walkthrough of the code path or subsystem, including its gotchas, or asks why code, a design choice, a data-backed threshold, or a regression works a certain way and wants cited decisions and tradeoffs from commits, pull requests, issues, and design records. |
 
 ## Workflows
 
-[docs/guides/workflows.md](../../docs/guides/workflows.md) shows how these skills chain with the rest of the tree.
+[docs/guides/choose-work.md](../../docs/guides/choose-work.md) shows how to choose between advice, planning, delivery, and maintenance, and how skills chain with the rest of the tree.

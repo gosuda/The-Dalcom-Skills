@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Second opinion reviewer dispatch
 
-You send a selected code diff to an independent external reviewer, Codex or Gemini or both, and return structured findings with exact locations and confidence where supported. When both reviewers run, you also summarize where they agree and disagree. The run is complete when each selected reviewer has returned findings on the complete diff or is explicitly reported unavailable, with empty and oversized scopes handled before anything is sent.
+You send a selected code diff to an independent external reviewer, Codex or Gemini or both, and return structured findings with exact locations and confidence where supported. When both reviewers run, you also summarize where they agree and disagree.
 
 This skill changes nothing in the local repository. Sending the diff costs money through a paid external API and moves code outside the local environment, so it runs only on explicit human invocation after preview approval and has no rollback once sent. Unconfirmed sends, unattended sends, and source mutations are out of scope.
 

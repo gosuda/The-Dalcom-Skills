@@ -33,7 +33,7 @@ Follow the state transitions and gate guards in [docs/specs/skill-lifecycle.md](
 
 Promote reusable lessons into the existing owning skill first; add a skill only for a distinct job that warrants a deep procedure. [J.R.R. Tolkien]
 
-Update the `dstack-guide` router in the same change whenever you add, rename, retire, or rescope a skill; the routes gate catches dangling mentions but not a missing route. [Tony Hoare]
+Update `dstack-guide` (`SKILL.md` or its owning topic under `references/`) in the same change for every skill added, updated, enhanced, renamed, moved, folded, or removed, including edits that keep the same name; clarify choice, prerequisites, exclusions, or results, remove or replace retired routes, validate the prewritten route on the Manifested candidate before Routable (a substantive guide self-edit counts once; formatting alone never qualifies), and check a positive route, a near miss, user-only markers, and stale names. [Tony Hoare]
 
 Keep brainstorming and multiple-agent ideation as distinct jobs; use multiple subagents when ideating skill changes. [J.R.R. Tolkien]
 
@@ -71,7 +71,7 @@ Change generated output through its generator or catalog input, regenerate with 
 
 Declare only harness components that defaults do not resolve: Kimi needs inline `mcpServers` and `skills`, and Claude Code, Codex, Grok, Antigravity, omp, and Devin need `mcpServers` where a plugin ships dotless `mcp.json`. [Tony Hoare]
 
-Keep every plugin and marketplace version aligned with `releaseVersion`, currently `2.2.18`, whose authored literal lives in this file. [Tony Hoare]
+Keep every plugin and marketplace version aligned with `releaseVersion`, currently `3.0.0`, whose authored literal lives in this file. [Tony Hoare]
 
 Bump `releaseVersion` by one patch when shipping a skill, output style, manifest, or attribution change; bump the minor version only on explicit request. [Tony Hoare]
 
@@ -140,6 +140,8 @@ Keep useful ordered procedure steps, quoted historical evidence, legal notices, 
 ## Voice
 
 Follow `docs/specs/voice.md` and the baseline's authoring register. [J.R.R. Tolkien]
+
+Read [SOUL.md](SOUL.md) for the design trade-offs and confirmed examples behind project choices. [J.R.R. Tolkien]
 
 Read the private spine when authoring, but never edit it from this repository or vendor its contents here. [Tony Hoare]
 

@@ -21,11 +21,13 @@ Recursively list every file under the corpus root and attempt to read each one a
 
 For every readable file, write one source row with its path relative to the corpus root, its material kind, and either the headings worth citing or `reference only`. The row count must equal the readable file count, and no absolute path may appear in a row or a citation.
 
+Keep each source's own example kinds distinct in the map; runnable source, commands, illustrative output, and pseudocode stay labelled as the source labels them, and an illustrative excerpt is never promoted to runnable.
+
 Then name what the readable material teaches. For each concept, keep the source's own term where one exists, add a one-sentence definition, list its prerequisites, and give at least one citation anchor. Every readable file must be accounted for: either it contributes a concept or its source row says `reference only`. Form citations as `<path-relative-to-corpus-root>#<heading-slug>`, falling back to `<path-relative-to-corpus-root>:<start>-<end>` only when the source has no headings.
 
 ## Ordering ideas for learning
 
-Lay the concepts out as one flat numbered list with every prerequisite placed before its dependents. When two concepts depend on each other, put first whichever the corpus introduces first and disclose the cycle on the other concept's line. If the list would grow past roughly forty entries, merge concepts the corpus always teaches together.
+Lay the concepts out as one flat numbered list with every prerequisite placed before its dependents. When two concepts depend on each other, do not flatten a true prerequisite cycle into a false order; list the cycle explicitly on both lines, group mutually dependent concepts as one joint learning unit taught from their shared core, and name the cycle unresolved where no shared core exists in the corpus; a forward reference that previews a later concept without requiring it first is not a cycle and may stay as a preview link. If the list would grow past roughly forty entries, merge concepts the corpus always teaches together.
 
 ## Writing the map
 

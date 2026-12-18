@@ -1,0 +1,61 @@
+# First change
+
+Getting started with DStack begins with `autoshot`: one bounded local fix, on your own input, with no tracker and no publication. You state what result you would reject, `autoshot` changes one file, verifies the result on your inputs, and runs an isolated review before you compare the output before and after.
+
+Install the base plugins first if you have not already. The base installation lives in the [README](../../README.md#install), so this page does not repeat those commands. Confirm your own install with your agent's plugin list command; a recorded install run in [install-proof](../specs/install-proof.md) shows the shape of one result and does not prove your current install.
+
+## Before you start
+
+You need three things:
+
+- A POSIX `sh` and the standard `sort` command, available in an empty directory.
+- The base plugins installed, so `autoshot` and `grill-core` are available.
+- An isolated read-only reviewer: a separate turn, with neutral instructions, that did not write the change. Without one, the review step reports `not run` and the final verdict stays blocked.
+
+No ticket, hosted runner, mailbox, or setup service is part of this example.
+
+## Create the example
+
+Make a scratch directory and write a one-line script that removes repeats by sorting:
+
+```sh
+printf '%s\n' 'LC_ALL=C sort -u' > filter.sh
+printf 'beta\nalpha\nbeta\n' | sh filter.sh
+```
+
+The output is `alpha`, then `beta`. Every name appears once, so a check that only counts duplicates passes this result. The order changed: `beta` came first in the input, and the script moved it after `alpha`. Both answers remove duplicates. Only the first-seen answer keeps the promise you actually care about, the same trade-off described in [SOUL.md](../../SOUL.md).
+
+## Ask for the fix
+
+Asking for the narrow fix alone, with no delivery command named, selects `grill-core`: the local repair route. It can change the file and show the new output, and it stops there.
+
+Invoking `autoshot` with that same fix requests the complete delivery check: the change, the observed difference on your inputs, and an independent review before anyone calls it verified. In Claude Code and Devin the request is:
+
+```text
+/dstack-core:autoshot Fix filter.sh. Remove repeats in first-seen order, including one empty line. Change only filter.sh. Do not commit or publish.
+```
+
+Other agents spell the invocation differently. [Invoke skills](invoke-skills.md) lists each form: `$autoshot` in Codex, `/skill:autoshot` in omp, and a `/` picker in Cursor. Type the request in your agent's form, keeping the words after the invocation unchanged.
+
+An explanation request is different again. "Explain how to preserve the order" is advice, and advice edits nothing. [Choose work](choose-work.md) contrasts advice, planning, delivery, and narrow repair.
+
+## See the difference
+
+Run the same input again, then two more inputs that separate the answers:
+
+```sh
+printf 'beta\nalpha\nbeta\n' | sh filter.sh
+printf '\nalpha\n\nbeta\nalpha\n' | sh filter.sh
+printf 'gamma\nalpha\ngamma\nbeta\n' | sh filter.sh
+sh filter.sh </dev/null
+```
+
+The first run prints `beta`, then `alpha`. The second prints one empty line, then `alpha`, then `beta`, each line ending in a newline. The third prints `gamma`, `alpha`, `beta` in that order. The last command prints nothing and exits with no bytes. Only `filter.sh` changed; compare the directory before and after to confirm that.
+
+A check that only counts unique lines cannot tell `alpha, beta` from `beta, alpha`. The order of the output lines is the evidence.
+
+## An observed edit is not verified completion
+
+Seeing `beta`, then `alpha` proves the script now does what that input asked. It does not prove the delivery check ran. With no isolated reviewer available, the review is `not run` and the verdict is blocked, even if the edit on screen looks right. With a reviewer, the verdict binds the exact bytes that were reviewed; changing the file afterward cancels it.
+
+Nothing in this example commits, pushes, opens a pull request, or contacts a provider. Publishing stays a separate, explicit decision with its own approval. If the result looks wrong, say which output you reject and why; that rejection is the human judgment the next run works from.

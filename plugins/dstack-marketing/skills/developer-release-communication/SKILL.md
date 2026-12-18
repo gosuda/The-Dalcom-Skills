@@ -28,6 +28,8 @@ A breaking change is not finished until it states who breaks and how, plus the m
 
 Every claim traces to the diff or a supplied source with a link; every gap is marked as a gap. No performance result, adoption claim, or cause appears unless the supplied material shows it. When the diff is genuinely ambiguous, present both readings with the question for the author instead of picking one silently.
 
+Label any shipped example, runnable source, command, illustrative output, or pseudocode, bound to its producer and version in the supplied material. A copied transcript or pasted output proves nothing by itself, and the claim needs the producer result behind it. For every breaking change and removal, the migration destination (new name, command, or config) must exist in the supplied material; where it is missing, name the missing destination and hold that migration claim as unknown. These notes record the release and are not deployment approval, and they do not prove anything reached users; deployment keeps its own separate approval.
+
 ## What you hand over
 
 Factual release notes using the six sections, breaking-change impacts with migration actions, a source link per claim, and a short verification note stating what was checked and what remains unknown.

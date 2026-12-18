@@ -23,7 +23,7 @@ Read the required Lua version in `*.rockspec` and the install docs, `runtime.ver
 | Test runner | `busted` | hand-rolled assert scripts | finds `*_spec.lua` by default; `--output=TAP` or `--output=json` for CI; tag slow groups with `#tags` and select them with `-t` |
 | Property testing | parameterized `busted` cases | `lua-quickcheck` | `lua-quickcheck` has no release, and its last commit is 2022-01-30 |
 
-Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
+Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -41,7 +41,7 @@ Rows marked 5.5 apply only when the pinned interpreter is Lua 5.5.1 or later. Lu
 
 ## Check the work
 
-On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
+On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Run each command under `timeout`, preferring the project's test task when one exists. Run them in this order: format, lint, type-check, test.
 
@@ -55,7 +55,7 @@ timeout 300 busted
 
 ## Keep this skill current
 
-These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

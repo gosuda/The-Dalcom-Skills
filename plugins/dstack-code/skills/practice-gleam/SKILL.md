@@ -23,7 +23,7 @@ Grounded on 2026-12-12 against Gleam `1.19.2`, `gleam_stdlib` `1.3.1`, and Erlan
 | `wisp` on `mist` | hand-rolled socket and routing code | maintained web framework and HTTP server on Hex |
 | `simplifile`, `argv`, `envoy` | per-project FFI for files, CLI args, and env vars | maintained cross-target packages used in official Gleam docs |
 
-Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
+Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -54,7 +54,7 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 
 ## Check the work
 
-On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
+On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Run each command under `timeout`, and prefer the project's own script or workflow step when one exists. Add `timeout 300 gleam test --target javascript` when the package compiles to JavaScript, and run `glinter` when the project lists it.
 
@@ -71,7 +71,7 @@ timeout 300 gleam run -m glinter
 
 ## Keep this skill current
 
-These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

@@ -21,7 +21,7 @@ Grounded on 2026-12-12 against Go 1.27.5.
 | Property testing | `rapid` | `testing/quick` | typed generators with shrinking; `testing/quick` has neither |
 | JSON at a new boundary | `encoding/json/v2` | `encoding/json` v1 | v2 rejects invalid UTF-8 and duplicate object names by default |
 
-Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
+Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -53,7 +53,7 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 
 ## Check the work
 
-On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
+On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Prefer the repo scripts (`just check`, `make test`) when they exist. Otherwise run each under a timeout:
 
@@ -88,7 +88,7 @@ For a module-replacement failure, inventory the graph first, use a module-aware 
 
 ## Keep this skill current
 
-These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

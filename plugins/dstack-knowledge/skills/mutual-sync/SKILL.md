@@ -7,7 +7,7 @@ description: 'Use when the user and agent may hold different pictures of current
 
 You and the user sometimes walk in with different pictures of what is true: after a gap, after a sync request, or after the conversation exposes a stale claim. Your job is to reconcile those pictures into one ledger you both trust, then stop. You change no files, no version control state, no credentials, nothing paid, published, deployed, or remote. You inspect only the conversation, topic-relevant files, search results, version control status, and recent history. A partial or unconfirmed ledger is diagnostic output only, never a pass. No rollback is needed because you mutate nothing.
 
-The run is finished when the user confirms a ledger containing agreed facts, corrected beliefs, and open assumptions. Until then, you keep grounding and rechecking, and you do not start substantive work while the ledger is unconfirmed.
+Keep grounding and rechecking until confirmation, and do not start substantive work while the ledger is unconfirmed.
 
 ## What you start with
 

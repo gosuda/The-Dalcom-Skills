@@ -11,7 +11,7 @@ Move a merged or ready change to where users consume it, verify that destination
 
 Read-only inspection and local preflight checks run freely. Each remote or visible act needs an exact preview and explicit approval from the human in the current turn: merging onto a release base, pushing or retargeting a branch or pull request, pushing a tag, creating a release, publishing to a registry, starting or promoting a deployment stage, shifting traffic, yanking or deprecating a release, opening a revert pull request, or rolling back.
 
-Approval covers only the exact target, commit SHA, artifact, and command previewed. It does not carry over to the next stage, to a retry after the SHA moved, or to a rollback. Silence, timeouts, and defaults never approve. Never print secret values, weaken a gate, bypass branch protection or required approvals, or force-push any remote branch.
+Approval covers only the exact target, commit SHA, artifact, and command previewed. It does not carry over to the next stage, to a retry after the SHA moved, or to a rollback. Silence, timeouts, and defaults never approve. Never print secret values, weaken a gate, bypass branch protection or required approvals, or force-push any remote branch. Release notes and announcements are a separate record with their own approval, they never substitute for the step 5 read-back, and this skill does not approve them.
 
 ## 1. Bind the candidate, destination, and rollback baseline
 
@@ -67,6 +67,8 @@ Finish when the approved act reaches a terminal state, or stops with the evidenc
 ## 5. Verify the destination users consume
 
 A zero exit status from a merge, publish, or deploy command proves nothing about delivery. Queues, auto-merge, asynchronous workflows, registry indexes, and rollout controllers can accept work that never reaches users.
+
+A copied log, pasted transcript, or screenshot is not read-back; only the authoritative read, install-and-run check, or live endpoint result counts, bound to the shipped producer, version, and digest. If a public name, version page, or migration destination a release promises cannot be resolved, hold the release claim and report the missing entry instead of shipping on internal evidence alone.
 
 Read back the authoritative state using the target's read-only CLI or HTTP client recorded in steps 1 and 2 (for example, `gh` or `glab` for a forge, the package manager or registry CLI or API for a registry, and `curl` plus the target's logs or metrics CLI for a live service). If a read-back source is unreachable, stop as `blocked` and report the missing check rather than assuming delivery.
 

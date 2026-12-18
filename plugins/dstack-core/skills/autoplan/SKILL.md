@@ -1,11 +1,11 @@
 ---
 name: autoplan
-description: 'Use when the user runs /autoplan on a plan or idea. Reviews, amends, and derives purpose-named tasks. Standalone runs stop at a final human approval gate; a run paired with autopilot hands the plan over. Not for remote, credential, publish, deploy, or irreversible changes.'
+description: 'Use when the user runs /autoplan on a plan or idea. Reviews, amends, and derives purpose-named tasks. Standalone runs stop at a final human approval gate; a run paired with autoshot hands the plan over. Not for remote, credential, publish, deploy, or irreversible changes.'
 ---
 
 # Autoplan
 
-An idea or plan goes in; an amended plan and an appended task ledger come out. Standalone runs stop for human approval. Paired runs hand the plan to autopilot. Nothing here executes, publishes, or reaches the network. All effects are reversible local artifacts, discarded to recover the pre-run state.
+An idea or plan goes in; an amended plan and an appended task ledger come out. Standalone runs stop for human approval. Paired runs hand the plan to autoshot. Nothing here executes, publishes, or reaches the network. All effects are reversible local artifacts, discarded to recover the pre-run state.
 
 ## Read the invocation
 
@@ -16,7 +16,7 @@ With no free-text subject, take the first source that yields exactly one candida
 Print `subject: <what> (<how found>)` as the first output line.
 When no source yields one, stop before any write with one line: `autoplan needs a plan or idea: pass a path or inline text.`
 
-A paired run is one request that invokes autoplan together with `autopilot`, or that asks autoplan to plan and then execute. For a paired run outside plan mode, use the plan path the user named or, if none, a new `local://<slug>-plan.md`.
+A paired run is one request that invokes autoplan together with `autoshot`, or that asks autoplan to plan and then execute. For a paired run outside plan mode, use the plan path the user named or, if none, a new `local://<slug>-plan.md`.
 
 ## Read-only until approval
 
@@ -47,6 +47,8 @@ Plan mode makes the repository read-only and leaves the plan file writable. Writ
 
 Read the subject as the Read the invocation section defines. Ground only in the paths the subject names. A file subject is read in full, every line, and the report states the line count. Before launching the review phases, run a deterministic baseline check over existing linters, schemas, or git-state facts in the subject's target tree so reviews start from verified state. Then run the four review phases: CEO, design, DX, and engineering. Each phase judges the idea against clarity, impact, audience, risk, sequencing, and reversibility, recording its decisions in the register. A phase that cannot reach a decision records the open question and the remaining phases continue. If subagents are unavailable or a drafting phase has not settled after one health check, run that drafting phase inline and record `coverage: inline` in the register. In a paired run, ask only the questions the phases left open and resolve them before consolidation. Settle all four review phases before consolidating decisions into the amended plan.
 
+Record decisions in the decision register by class. Mechanical choices have one clear answer from the requirements and project conventions, so decide them without asking. Reversible taste choices are close acceptable options with no requirement at stake: surface them for the human at presentation without blocking consolidation. Changed-premise decisions rest on evidence that overturns a requirement, constraint, or approval the plan relied on: never decide them in the run. Even a two-file change can overturn a requirement, so file count never settles the class, and any premise change goes to the human before affected decisions proceed.
+
 From the four phases come implementation tasks. Assign internal deterministic IDs per the rules above. Append one JSON line per task to the ledger or, in plan mode, to the plan file's `jsonl` block. Update TODOs to reflect the aggregated tasks using their actual purpose and semantic description.
 
 ## Independent plan review
@@ -68,11 +70,11 @@ The verdict binds to `artifact_sha256` of the exact frozen bytes sent for review
 
 Only a genuine PASS on the current digest permits presentation, the Run: line, or handoff; a minor-only AMEND never does. When a file was written before freezing, verify its digest equals artifact_sha256 before presentation or handoff. In reserved-write mode verify an output file only after the approved write; a pre-existing input file is not a frozen copy to verify against the verdict. A mismatch is a blocker, not a copy to fix by editing the reviewed bytes. Present the amended plan and aggregated tasks by purpose and quote the plan file path. If writes are reserved, present them in chat with all proposed paths for approval. Autoplan records no approval and never executes.
 
-In a standalone run, stop at the final human approval gate. End the report with one line: `Run: /autopilot <plan path>`.
+In a standalone run, stop at the final human approval gate. End the report with one line for the current host, never a list: `Run: <host spelling of autoshot> Implement the reviewed plan at <quoted plan path>`. The offer does nothing until a human invokes it. Approval of a review-only preview approves only the plan, never execution. Invoking it with the quoted path alone writes nothing and requests no execution. A changed digest, intervening ambiguity, or more than one subject requires a new decision.
 
-In a paired run, skip the usual approval stop. Handoff still requires a genuine PASS on the current digest. Only if the user explicitly requested execution and granted any required plan approval, pass the quoted path directly to autopilot. When writes were allowed, that file already holds the exact reviewed bytes. Do not rewrite it. Verify its digest equals `artifact_sha256` before handoff. When writes were reserved until approval, write the exact reviewed chat bytes to the output path unchanged and compare the written file's digest with artifact_sha256 before handoff; do not bind a pre-existing input file before that write. If approval is missing, stop. Missing approval is not a `PASS` and permits no handoff.
+In a paired run, skip the usual approval stop. Handoff still requires a genuine PASS on the current digest. Only when the user explicitly requested execution, granted any required plan approval, and the verdict is a genuine PASS on the current `artifact_sha256`, pass the quoted path directly to autoshot. When writes were allowed, that file already holds the exact reviewed bytes. Do not rewrite it. Verify its digest equals `artifact_sha256` before handoff. When writes were reserved until approval, write the exact reviewed chat bytes to the output path unchanged and compare the written file's digest with artifact_sha256 before handoff; do not bind a pre-existing input file before that write. If approval is missing, stop. Missing approval is not a `PASS` and permits no handoff.
 
-Invoking autopilot with that path approves its local work, and its gate still fires for outward, irreversible, credential, paid, and data-at-rest acts.
+Invoking autoshot with that quoted path alone writes nothing and requests no execution; only an explicit implement request enters delivery. Its gate still fires for outward, irreversible, credential, paid, and data-at-rest acts.
 
 ## Requirements added later
 
@@ -80,4 +82,4 @@ Added requirements are a changed artifact, including after PASS. In reserved-wri
 
 ## When the run stops instead
 
-A missing subject stops everything before any write. In a standalone run, include any open questions from the register with the amended plan. A ledger write failure discards the partial append, and the result is reported as blocked with the phase reached rather than done. Until a standalone run presents the approval gate or a paired run hands the plan to autopilot, the outcome is blocked, never done.
+A missing subject stops everything before any write. In a standalone run, include any open questions from the register with the amended plan. A ledger write failure discards the partial append, and the result is reported as blocked with the phase reached rather than done. Until a standalone run presents the approval gate or a paired run hands the plan to autoshot, the outcome is blocked, never done.

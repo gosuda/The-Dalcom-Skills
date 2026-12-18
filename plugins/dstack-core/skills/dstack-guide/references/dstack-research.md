@@ -5,5 +5,4 @@ DStack workflows for source-backed investigation, verification, and design ratio
 ## Routes
 
 - For a named library or API, use core `/skill:research`. Use `/skill:github-solution-research` when a bug, integration failure, or API question calls for a solution from GitHub.
-- A thorough sourced report: `/skill:deep-research` (user only). How a code path works, gotchas included: `/skill:how`. Docs or plans that may have drifted from the code, or a stalled project to restart: `/skill:drift-detect`.
-- Explaining why code, a design choice, a data-backed threshold, or a regression works a certain way with cited decisions and tradeoffs from commits, pull requests, issues, and design records: `/skill:why`.
+- A thorough sourced report: `/skill:deep-research` (user only). How a code path works, gotchas included, and why it works that way: `/skill:how` covers BOTH tracing current runtime code paths AND answering why code, a design choice, a threshold, or a regression works a certain way with cited chronological commits, PRs, issues, and design records (never inferring past intent from present code). Docs or plans that may have drifted from the code, or a stalled project to restart: `/skill:drift-detect` stays read-only and separates current truth, compatibility floors, and historical claims.

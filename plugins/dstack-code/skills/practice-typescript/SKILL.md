@@ -49,7 +49,7 @@ For a new plain JavaScript project that type-checks with `checkJs`, start from t
 | built-in `Temporal` | `Date`, `moment`, `date-fns` | immutable and timezone-explicit; on by default in Node.js 26 |
 | `rolldown` 1.5.0 | `webpack`, `rollup` | Rollup-compatible Rust bundler for new bundles; `tsdown` and `esbuild` are pre-1.0, and a project's own builder wins; skip bundling for pure Node.js |
 
-Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
+Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -115,7 +115,7 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 
 ## Check the work
 
-On a checkout you do not trust, such as a contributor pull request, read the `package.json` scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a script runs with your process access and `timeout` limits only its duration.
+On an untrusted checkout, such as a contributor pull request, read the `package.json` scripts first. Run them only with the user's consent or in a credential-free sandbox: a script runs with your process access, and `timeout` bounds only duration.
 
 Prefer the project scripts when they exist. Otherwise run each gate under `timeout`:
 
@@ -132,7 +132,7 @@ For a JavaScript project with `jsconfig.json`, run `timeout 300 pnpm exec tsc -p
 
 ## Keep this skill current
 
-These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

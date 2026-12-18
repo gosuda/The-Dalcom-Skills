@@ -25,7 +25,7 @@ Read `Package.swift` (`swift-tools-version`, `swiftLanguageModes`, `swiftSetting
 | Domain errors: typed `throws(MyError)` | untyped `throws` at module edges | callers handle every case at compile time |
 | Subprocesses: `swift-subprocess` 1.0 with the free `run(...)` after `import Subprocess` | `Foundation.Process` | the process lifetime stays inside `run`, and cleanup finishes when it returns |
 
-Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
+Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -89,7 +89,7 @@ func processFile(at url: URL) async throws {
 
 ## Check the work
 
-On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
+On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Use the repository's own scripts or Makefile targets when they exist. Otherwise run each command under a timeout:
 
@@ -105,7 +105,7 @@ timeout 900 swift test --parallel
 
 ## Keep this skill current
 
-These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

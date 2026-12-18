@@ -23,6 +23,8 @@ Admit a candidate only when it tells a future agent what it must do, must not do
 
 Walk the current target line by line. Preserve grounded, non-derivable prescriptions and propose removal of descriptive, stale, duplicated, or directly derivable lines, naming the reason for each removal.
 
+Before you remove or move a line, map the inbound links and heading anchors that reach it from other instruction files and retained public documentation in the repository. A heading still linked elsewhere, or a removal that leaves a public export undocumented, blocks that removal. Leave the line in place, report the blocker, and do not widen the write beyond the single resolved target. After pruning, re-read the file and confirm a matching request still reaches each retained rule, a near miss outside its condition still does not, and every referenced command was run or verified in a manifest.
+
 Prefer enforcement over prose, in this order: linter or formatter rule, hook, CI check, then tool-native hooks. Remove prose only where blocking enforcement is demonstrated by an observed violation under the applicable configuration; otherwise classify the rule as warning-only or unverified and retain whatever actionable gap rule it still earns.
 
 ## Write the smallest coherent file, then re-check it

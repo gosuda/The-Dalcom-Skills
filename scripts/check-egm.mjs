@@ -635,7 +635,7 @@ function hasFindingMatch(text, pattern, firstProhibition) {
 
 function hasNotRunOnFailure(text) {
   for (const sentence of text.split(/[.!?]+/)) {
-    const parts = sentence.split(/\bbut\b(?=\s+(?:(?:record|report|mark|return|set|writ|emit)\w*\b|(?:status|outcome|verdict)\b))/);
+    const parts = sentence.split(/\b(?:but|and|then)\b(?=\s+(?:(?:do not|must not|should not|never|cannot|don't)\s+)?(?:(?:record|report|mark|return|set|writ|emit)\w*\b|(?:status|outcome|verdict)\b))/);
     for (const part of parts) {
       for (const index of affirmativeMatchIndexes(part, NOT_RUN_OUTCOME)) {
         const outcome = part.slice(index).match(NOT_RUN_OUTCOME)[0];
@@ -1313,6 +1313,8 @@ function selfTest() {
       check("fronted condition: " + condition, expected, expected ? "not-run-on-failure" : null, () => change(target, body));
     }
     for (const [outcome, expected] of [
+      ["record tests as skipped and do not mark the review as not run if the retry fails", 1],
+      ["do not record tests as skipped and mark the review as not run if the retry fails", 0],
       ["record the tests as skipped and the review as not run if the retry fails", 0],
       ["record the review as blocked and the tests as not run if the retry fails", 1],
       ["record not run before the retry if the reviewer fails on the first attempt", 1],

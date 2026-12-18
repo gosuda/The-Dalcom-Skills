@@ -110,18 +110,42 @@ def _fp8_model_errors() -> list[str]:
     return []
 
 
-def _contains_fp8_constant(text: str, constant: str) -> bool:
-    if constant.startswith("0x"):
-        return re.search(rf"(?<!\w){re.escape(constant)}(?!\w)", text) is not None
-    return constant in text
+_TOKEN_RE = re.compile(
+    r"(?P<comment>//[^\n]*|/\*.*?\*/|/\*.*"
+    r"|(?<![^\s])#[^\n]*)"
+    r"|(?P<quoted>\"(?:\\[^\n]|[^\"\\\n])*\"|'(?:\\[^\n]|[^'\\\n])*')"
+    r"|(?P<hex>(?<![\w'])0[xX](?P<digits>[0-9A-Fa-f](?:'?[0-9A-Fa-f])*)"
+    r"(?:[uU](?:ll|LL|[lLzZ])?|(?:ll|LL|[lLzZ])[uU]?)?(?![\w']))",
+    re.DOTALL,
+)
+
+
+def _scan_fp8_snippet(text: str) -> tuple[str, set[int]]:
+    parts: list[str] = []
+    hex_values: set[int] = set()
+    pos = 0
+    for match in _TOKEN_RE.finditer(text):
+        parts.append(text[pos : match.start()])
+        if match.group("hex") is not None:
+            parts.append(match.group())
+            hex_values.add(int(match.group("digits").replace("'", ""), 16))
+        else:
+            parts.append(" ")
+        pos = match.end()
+    parts.append(text[pos:])
+    return "".join(parts), hex_values
 
 
 def _fp8_constant_errors(paths: list[Path]) -> list[str]:
     errors: list[str] = []
     for path in paths:
-        text = path.read_text()
+        text, hex_values = _scan_fp8_snippet(path.read_text())
         for constant in FP8_CONSTANTS:
-            if not _contains_fp8_constant(text, constant):
+            if constant[:2].lower() == "0x":
+                found = int(constant, 16) in hex_values
+            else:
+                found = constant in text
+            if not found:
                 errors.append(f"{_where(path)}: FP8 conversion lost the constant '{constant}'")
     return errors
 
@@ -174,6 +198,10 @@ def run_self_test() -> int:
             forms.append(relative)
         return tuple(forms)
 
+    def _is_single_loss(found: list[str], path: Path, constant: str) -> bool:
+        suffix = f": FP8 conversion lost the constant '{constant}'"
+        return len(found) == 1 and any(found[0] == f"{form}{suffix}" for form in _path_forms(path))
+
     with tempfile.TemporaryDirectory() as td:
         bad_py = Path(td) / "broken.py"
         bad_py.write_text(BROKEN_PY)
@@ -184,7 +212,7 @@ def run_self_test() -> int:
             "conversion: |\n"
             "  bias = _mm512_set1_epi16(120)\n"
             "  exp = _mm512_slli_epi16(x, 7)\n"
-            "  mant = _mm512_srli_epi16(x, 4)\n"
+            "  mant = _mm512_slli_epi16(x, 4)\n"
             "  mask = _mm512_and_si512(x, 0x7F)\n"
             "  nan = _mm512_set1_epi16(0x7FC0)\n"
         )
@@ -197,6 +225,62 @@ def run_self_test() -> int:
         if clean_errors:
             print(f"FAIL: valid FP8 snippet carrying all six constants was flagged: {clean_errors}")
             return 1
+        variant = Path(td) / "variant.yaml"
+        for mask, nan in (
+            ("0x7Fu", "0x7fc0u"),
+            ("0X007fUL", "0X7Fc0LL"),
+            ("0x7Fll", "0x7FC0z"),
+            ("0x7Fzu", "0x7FC0lu"),
+            ("0x7'F", "0x7F'C0"),
+        ):
+            variant.write_text(snippet.replace("0x7FC0", nan).replace("0x7F", mask, 1))
+            found = _fp8_constant_errors([variant])
+            if found:
+                print(f"FAIL: valid FP8 spellings {mask!r}/{nan!r} were flagged: {found}")
+                return 1
+        variant.write_text(snippet.replace("conversion: |\n", "conversion: |\n  #define FP8_MASK 0x7F\n").replace("0x7F)", "FP8_MASK)"))
+        found = _fp8_constant_errors([variant])
+        if not _is_single_loss(found, variant, "0x7F"):
+            print(f"FAIL: FP8 mask present only in an indented #define comment was not flagged: {found}")
+            return 1
+        variant.write_text("#define FP8_MASK 0x7F\n" + snippet.replace("0x7F)", "FP8_MASK)"))
+        found = _fp8_constant_errors([variant])
+        if not _is_single_loss(found, variant, "0x7F"):
+            print(f"FAIL: FP8 mask present only in a top-level YAML #define was not flagged: {found}")
+            return 1
+        variant.write_text(snippet.replace("0x7F)", '"// /*", 0x7F)'))
+        found = _fp8_constant_errors([variant])
+        if found:
+            print(f"FAIL: FP8 mask after comment markers inside a string literal was flagged: {found}")
+            return 1
+        variant.write_text(snippet.replace("0x7F)\n", '"open\n0x7F)\n') + '"close')
+        found = _fp8_constant_errors([variant])
+        if found:
+            print(f"FAIL: FP8 mask after an unterminated quote on the previous line was flagged: {found}")
+            return 1
+        for bad_mask in ("0x7FC0", "0x7FF", "0x7", "0x7Fuu", "0x7Flll", "0x7FLl", "0x7Fzl", "0x7Fx", "x0x7F", "0x7Ffoo", "0x7F'C0", "0x7F'", "0x7''F", "0x'7F"):
+            variant.write_text(snippet.replace("0x7F", bad_mask, 1))
+            found = _fp8_constant_errors([variant])
+            if not _is_single_loss(found, variant, "0x7F"):
+                print(f"FAIL: invalid FP8 mask {bad_mask!r} was not flagged for {variant}: {found}")
+                return 1
+        for replacement in ("// 0x7F", "/* 0x7F */", '"0x7F"', "'0x7F'", "# 0x7F", r'"\" 0x7F"'):
+            variant.write_text(snippet.replace("0x7F)", f")  {replacement}", 1))
+            found = _fp8_constant_errors([variant])
+            if not _is_single_loss(found, variant, "0x7F"):
+                print(f"FAIL: FP8 mask present only in {replacement!r} was not flagged for {variant}: {found}")
+                return 1
+        variant.write_text(snippet.replace("0x7F)", ")", 1) + "/* 0x7F")
+        found = _fp8_constant_errors([variant])
+        if not _is_single_loss(found, variant, "0x7F"):
+            print(f"FAIL: FP8 mask present only in an unterminated block comment was not flagged for {variant}: {found}")
+            return 1
+        for bad_nan in ("0x7F", "0x7FC", "0x7FC00", "0x7FC0uu", "0x7FC0x", "0x7F'C00"):
+            variant.write_text(snippet.replace("0x7FC0", bad_nan))
+            found = _fp8_constant_errors([variant])
+            if not _is_single_loss(found, variant, "0x7FC0"):
+                print(f"FAIL: invalid FP8 NaN constant {bad_nan!r} was not flagged for {variant}: {found}")
+                return 1
         py_errors = python_errors([bad_py])
         if len(py_errors) != 1 or not any(
             py_errors[0].startswith(f"{form}:1: ") for form in _path_forms(bad_py)
@@ -211,12 +295,13 @@ def run_self_test() -> int:
             return 1
         omitted_yaml = Path(td) / "omitted.yaml"
         for constant in ("set1_epi16(120)", "slli_epi16", ", 7)", ", 4)", "0x7F", "0x7FC0"):
-            omitted_yaml.write_text(snippet.replace(constant, "", 1))
+            if constant.startswith("0x"):
+                omitted = re.sub(rf"{re.escape(constant)}(?![\w'])", "", snippet)
+            else:
+                omitted = snippet.replace(constant, "")
+            omitted_yaml.write_text(omitted)
             found = _fp8_constant_errors([omitted_yaml])
-            suffix = f": FP8 conversion lost the constant '{constant}'"
-            if len(found) != 1 or not any(
-                found[0] == f"{form}{suffix}" for form in _path_forms(omitted_yaml)
-            ):
+            if not _is_single_loss(found, omitted_yaml, constant):
                 print(f"FAIL: omitting FP8 constant '{constant}' was not flagged "
                       f"for {omitted_yaml}: {found}")
                 return 1

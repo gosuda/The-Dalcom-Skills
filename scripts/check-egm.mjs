@@ -670,7 +670,8 @@ function hasReviewFailure(text) {
         /^fail(?:s|ed|ing|ure)?$/.test(word) ||
         ["unavailable", "missing", "unable", "absent"].includes(word) ||
         (word === "cannot" && !/^fail(?:s|ed|ing|ure)?$/.test(next ?? "")) ||
-        (word === "timed" && next === "out") ||
+        (/^time[ds]?$/.test(word) && next === "out") ||
+        (/^return(?:s|ed)?$/.test(word) && next === "empty") ||
         (word === "no" && next?.startsWith("response"))
       );
       if (failure) {
@@ -1285,6 +1286,9 @@ function selfTest() {
     check("not run bound to optional tests during review is rejected", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if optional tests fail during review.")));
     for (const [outcome, expected] of [
       ["record the optional tests as not run when unavailable", 1],
+      ["record not run if the retry times out", 0],
+      ["record not run if the retry returns empty", 0],
+      ["record not run if optional tests return empty", 1],
       ["record review as not run when unavailable and tests as not run if optional tests fail", 0],
       ["record tests as not run when unavailable and review as not run if optional tests fail", 1],
     ]) {

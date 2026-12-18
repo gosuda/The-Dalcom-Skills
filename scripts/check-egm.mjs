@@ -877,7 +877,7 @@ function selfTest() {
     check("do not retry once is rejected", 1, "retry-once", () => change(target, validBody("audit-project").replace("Retry once with a new worker", "Do not retry once")));
     check("do not run review inline does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the review fails. Do not run review inline.")));
     check("not run when optional tests are skipped does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run when optional tests are skipped.")));
-    check("never record not run does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Never record not run.")));
+    check("never record not run does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "If the reviewer fails, never record not run.")));
     check("reused reviewer in a reference", 1, "reviewer-reuse", () => {
       const path = join(root, "plugins/dstack-core/skills/audit-project/references/reuse.md");
       mkdirSync(dirname(path), { recursive: true });

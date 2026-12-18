@@ -11,6 +11,7 @@ Exercise a real application window on Linux, macOS or Windows. You launch the bu
 
 - Browser-rendered page or Electron app: use `browser-testing` instead.
 - Terminal or PTY interface: use `tui-testing` instead.
+- One-off plain CLI reproduction or profiling, with no native-window assertions: use the `control-cli` reference under `tests-advanced` instead.
 - Journey across several services or processes: use `e2e` instead.
 
 ## Pick the platform accessibility driver
@@ -27,9 +28,13 @@ When a canvas or custom-drawn region exposes no accessible children, use image m
 
 ## Send real input to a real window
 
-Launch the built executable, wait for its top-level window to be mapped, and bring that window to the foreground through the platform window manager. Record the window id and geometry. Drive keyboard and pointer events into that window through the host input path or the accessibility input API above, rather than setting widget values directly; a direct setter bypasses focus, event handling and the user path the test claims to cover. Use an action interface only when the scenario is specifically about action-level semantics.
+Launch the built executable, wait for its top-level window to be mapped, and bring that window to the foreground through the platform window manager. Record the window id and geometry. For a real-input claim, drive keyboard and pointer events into that window through the host input path or hardware-synthesizing APIs such as `atspi_generate_keyboard_event` and `atspi_generate_mouse_event` on Linux and platform equivalents on macOS and Windows, then wait for focus or control state to change. Setting a widget value directly bypasses focus, dispatch, hit testing and key handling, so it proves no real-input path.
+
+Keep action-level evidence separate: `AtspiAction`, `AXUIElementPerformAction` and UI Automation pattern calls such as Invoke invoke a named control action directly. A pass proves only that the control exposes and handles that action, not key handling, coordinates, hit testing, focus traversal or foreground state. Use an action call only for an action-level claim, labeled as such; if real input is unavailable, report that claim `not run` rather than substituting the action call.
 
 ## Pin the environment
+
+Before any build or launch, trusted pinned code runs normally, including an explicitly trusted same-project PR head. Run untrusted or unknown code only in a credential-free, network-denied process sandbox with no host sockets or unrelated mounts and a private virtual display inside the sandbox, never the real desktop. If that sandbox is unavailable, inspect statically only and report execution as `not run`.
 
 Before launch, set and record the settings that change rendering and input:
 
@@ -56,7 +61,7 @@ There is no separate cap on scenario count. Exercise every scenario in the reque
 
 ## Clean up the process group
 
-Start the application in its own process group or session and record the handle before driving it. In a cleanup step that always runs, terminate the whole process group, stop any helper processes the application started, and verify the group is gone. Remove the disposable profile and data directories, and stop the virtual display if you started one. Keep cleanup signals and timeouts separate from product failures.
+Start the application in its own process group or session and record the handle before driving it. In a cleanup step that always runs, terminate the whole process group, stop any helper processes the application started, and verify the group is gone. Destroy any disposable sandbox and private display the run required, before removing the disposable profile and data directories and stopping any virtual display started for the run. Keep cleanup signals and timeouts separate from product failures.
 
 ## Return the evidence
 

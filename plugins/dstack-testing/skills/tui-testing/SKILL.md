@@ -11,9 +11,14 @@ Drive a real program in a pseudo-terminal, parse its output stream with a statef
 
 - Browser-rendered page or Electron app: use `browser-testing` instead.
 - Native desktop window: use `gui-testing` instead.
+- One-off plain CLI reproduction or profiling, with no repeated PTY runs and no parsed-screen assertions: use the `control-cli` reference under `tests-advanced` instead.
 - Journey across services or processes: use `e2e` instead.
 
+Use this skill for repeated terminal tests: PTY scenarios that must repeat under a pinned profile, across cases, or as regressions. A single plain command run is not a terminal test merely because its output is captured.
+
 ## Pin the terminal profile
+
+Before any build or launch, trusted pinned code runs normally, including an explicitly trusted same-project PR head. Run untrusted or unknown code only in a credential-free, network-denied process sandbox with no host sockets or unrelated mounts and a private PTY inside the sandbox, never the host terminal. If that sandbox is unavailable, inspect statically only and report execution as `not run`.
 
 Before launch, fix and record the profile the run depends on:
 
@@ -26,11 +31,11 @@ Run with an allowlisted environment free of live credentials and with disposable
 
 Build before capture. Snapshot the executable to a private path with execute permission and hash the snapshot before launch; record the source path, launch path, digest, arguments, fixture, working directory and pinned environment. A later hash of the build path cannot identify the running image.
 
-Create the controlling terminal with `pty.fork()` or attach an `openpty()` slave to all three child streams in a new session and close the parent's slave. Start a monotonic deadline and register cleanup before driving the child.
+At creation, start the monotonic deadline and arrange cleanup in a `finally` block covering the rest of the run. Create the controlling terminal with `pty.fork()` or `openpty()` plus `os.login_tty(slave)` in the child, and do not call `setsid()` before or after `os.login_tty`. With `pty.fork()`, the parent gets the master fd and the child gets the slave as stdin, stdout and stderr in a new session with that slave as controlling terminal. [Python `pty`, inspected 2026-12-18] `login_tty` creates the session, makes the slave controlling, duplicates it onto 0, 1 and 2, and closes the slave fd if it lies beyond 2; do not close it again in the child. [openpty(3), inspected 2026-12-18] The parent closes its slave copy after forking; the child closes the master. Do not check the foreground process group immediately after launch, because the child may not have finished setup. Wait within the deadline, with no sleep, until the child confirms terminal setup or the program reaches a readiness condition on the parsed screen or application state. Only then verify `tcgetpgrp` for the PTY equals `os.getpgid(child_pid)`; if they differ, stop and report the setup `not run`, because input signals and job control would not target the child's group.
 
 ## Check the parsed screen and the raw bytes
 
-Pump the PTY master with bounded selects and reads. Keep the raw byte stream, decode UTF-8 incrementally, and feed a stateful VT emulator such as `pyte`. Assert layout, text, cursor position, attributes and color on the parsed screen cells. Do not use a substring match on the raw stream as a screen assertion: control sequences and partial updates can place text the user never sees in that form.
+Drain the master concurrently while waiting, with bounded selects, reads, total bytes and monotonic deadline, so the child cannot block on a full PTY buffer or hang silently. Keep the raw byte stream, decode UTF-8 incrementally, and feed a stateful VT emulator such as `pyte`. Assert layout, text, cursor, attributes and color on parsed cells, not substring matches on the raw stream: control sequences and partial updates can hide text the user never sees that way.
 
 Inspect the raw bytes for the protocol exchanges the scenario claims. Answer terminal queries once per occurrence, buffer sequences split across reads, and record replies separately from input keys.
 
@@ -64,9 +69,11 @@ Check the result through a persisted file, a database row, an IPC or socket repl
 
 ## Prove exit and always release the PTY
 
-Keep the PTY open through the normal quit action. Poll `waitpid(pid, WNOHANG)` or the process handle, retain the first returned status, and distinguish a signal from an exit code. For a graceful exit require the saved wait status, drained output read to EOF, and reaped children. EOF, a missing status or a driver kill does not prove graceful exit.
+Keep the master open through the normal quit and its output. Poll only the target child with `waitpid(pid, WNOHANG)` in the same bounded drain loop. [waitpid(2), inspected 2026-12-18] `(0, 0)` means only still running at that poll, not exited, reaped or graceful. A `(pid, status)` result reaped the child in that call: keep the first status, decode normal exit versus terminating signal from it, and never reap the same child twice.
 
-In a `finally` block, close the PTY master and slave, terminate only the processes this run started, and reap the children. Report timeouts and cleanup signals separately from product failures. Never leave a PTY or child process open after the scenario ends.
+Continue draining until the child is reaped and output ends, or the deadline expires. On Linux, after the last slave side closes, the master returns buffered bytes then fails with `EIO`; a zero-byte read is EOF. Treat `EIO` and EOF alike as end of output only: neither proves graceful exit or a successful effect. Graceful exit requires the normal quit, output drained to end, the saved normal-exit status, and the independent state check; a missing or signal status, a driver kill, or `EIO`/EOF alone is not graceful.
+
+In `finally`, on every exit including an early failure or timeout, poll only the verified owned survivors this run started and has not already reaped, keeping any first wait status. Signal a survivor's owned group only after its fresh group exists; before login_tty creates one, terminate only that child by its handle, never its shared parent group. Keep termination bounded, escalate to a force-stop only if still alive after that bound, and reap each child. Close every remaining PTY descriptor this process still holds in all exits, and remove disposable directories. Closing a descriptor alone does not prove that no live child or open PTY remains. Report cleanup as failed, separately from the product verdict, if any survivor or unreaped child remains after the cleanup deadline.
 
 ## Return the evidence
 
@@ -78,3 +85,6 @@ For each scenario report the pinned profile, bytes sent in hex, parsed screen fr
 - terminfo(5), ncurses 6.6, 2026-10-10: https://invisible-island.net/ncurses/man/terminfo.5.html (inspected 2026-12-18).
 - Unicode Standard Annex #11, East Asian Width, Unicode 18.0.0, 2026-07-31: https://www.unicode.org/reports/tr11/ (inspected 2026-12-18).
 - Unicode Standard Annex #29, Unicode Text Segmentation, Unicode 18.0.0, 2026-09-01: https://www.unicode.org/reports/tr29/ (inspected 2026-12-18).
+- openpty(3): https://man7.org/linux/man-pages/man3/openpty.3.html (inspected 2026-12-18).
+- Python 3 `pty` documentation: https://docs.python.org/3/library/pty.html (inspected 2026-12-18).
+- waitpid(2): https://man7.org/linux/man-pages/man2/waitpid.2.html (inspected 2026-12-18).

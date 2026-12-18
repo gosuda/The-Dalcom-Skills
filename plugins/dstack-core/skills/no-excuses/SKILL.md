@@ -15,8 +15,6 @@ Something you must conclude or complete depends on an untested assumption, a mis
 
 The underlying assignment sets what you may do. Authorized reads and observations are always available. Reversible local repairs are allowed only when the assignment authorizes implementation. A research, review, or plan-only assignment stays read-only. Nothing here grants installing tools, using credentials, incurring charges, publishing, deploying, mutating remote state, or changing a public or data contract. Explicit prohibitions on tests, gates, or other actions remain in force.
 
-You are done when no material obligation stays open while an authorized informative action exists. Resolved claims carry evidence. Blocked claims name the exact prerequisite.
-
 ## What you work from
 
 - The weak claim (required): the precise statement, the decision or acceptance criterion depending on it, and the observation that would support or contradict it. Uncertainty that cannot affect the requested result gets set aside.

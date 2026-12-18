@@ -28,7 +28,7 @@ Read `.nimble`, `nim.cfg`, `config.nims`, the lock file, and `tests/` before cha
 | CLI parsing | `cligen` `dispatch` | `std/parseopt` | Typed proc parameters generate parsing and help at compile time. |
 | Property testing | seeded `std/random` loops in `std/unittest` | `npbt`, `proptest` | No new dependency; `npbt` is work in progress and `proptest` has little adoption. |
 
-Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
+Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -54,7 +54,7 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 
 ## Check the work
 
-On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
+On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Run the project's scripts first when they exist. Otherwise run these under `timeout`.
 
@@ -67,7 +67,7 @@ Never use `-d:danger` in a gate: it disables every runtime check. Update depende
 
 ## Keep this skill current
 
-These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

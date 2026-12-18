@@ -2,7 +2,7 @@
 
 DStack workflows for executing plans, orchestrating subagents, and bounded autonomous loops.
 
-19 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+18 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -57,7 +57,6 @@ Each row states when to reach for the skill. Invoke one as `/dstack-run:<name>` 
 | goal-prompt-drafting | Use when asked to draft copy-ready /goal objectives for long-running agents. |
 | guardrail-carve-run | Use when guardrail-adjacent material (stealth, scraping, privacy, IP, policy, security) or mixed reversible/irreversible, sensitive work, or the user says "autobahn this". |
 | implement-spec | Use when a ticket DAG from a complete specification needs parallel execution into a verified integration branch, with an optional green draft pull request or merge request on explicit approval. |
-| orchestration-patterns | Use when work decomposes across subagents or role panels and needs coupling-based orchestration. |
 | partition-scopes-to-subagents | Use when asked to partition non-overlapping scopes across subagents and drive each to completion. |
 | schedule-dependency-waves | Use when work units carrying declared dependencies must be ordered into execution waves before any dispatch, including detecting a dependency cycle. |
 | scheduler | Use when asked to set, list, pause, update, or delete a reminder or local task that fires at a confirmed time or interval. |
@@ -69,4 +68,4 @@ Each row states when to reach for the skill. Invoke one as `/dstack-run:<name>` 
 
 ## Workflows
 
-[docs/guides/workflows.md](../../docs/guides/workflows.md) shows how these skills chain with the rest of the tree.
+[docs/guides/choose-work.md](../../docs/guides/choose-work.md) shows how to choose between advice, planning, delivery, and maintenance, and how skills chain with the rest of the tree.

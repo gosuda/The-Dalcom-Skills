@@ -25,7 +25,7 @@ Grounded on 2026-12-12 against Express 5.3.0.
 | Request logging | `pino-http` | `morgan` | async JSON logs keep the event loop free |
 | Sessions | `express-session` with a real store | `cookie-session` | `cookie-session` data stays visible to the client and under about 4093 bytes per domain; the default memory store is not for production |
 
-Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
+Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -67,7 +67,7 @@ Each row gives the stale or wrong form, the current form, and the version where 
 
 ## Check the work
 
-On a checkout you do not trust, such as a contributor pull request, read the `check` and `test` scripts in `package.json` first. Run them only with the user's consent or in a sandbox that holds no credentials, because a script runs with your process access and `timeout` limits only its duration.
+On an untrusted checkout, such as a contributor pull request, read the `check` and `test` scripts in `package.json` first. Run them only with the user's consent or in a credential-free sandbox: a script runs with your process access, and `timeout` bounds only duration.
 
 Run the project's `check` script when `package.json` defines one, then the test script. Each command runs under a timeout:
 
@@ -79,7 +79,7 @@ Each changed route needs a `supertest` case against the exported `app`, not a li
 
 ## Keep this skill current
 
-These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

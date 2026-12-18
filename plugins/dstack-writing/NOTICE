@@ -5,6 +5,38 @@ revision. Local adaptations have been modified for the DStack skill format and c
 
 MIT-licensed works
 
+cursor/plugins
+Source: https://github.com/cursor/plugins/tree/6ddd43568b1b1629fa4a51a7e834324e8fae88eb
+License: MIT (pstack/LICENSE; thermos/LICENSE) (https://opensource.org/licenses/MIT)
+Copyright: Copyright (c) 2026 Lauren Tan (pstack/LICENSE)
+Copyright: Copyright (c) 2026 Cursor (thermos/LICENSE)
+Local adaptations: fan-out (formerly parallel-launch; pstack/skills/principle-separate-before-serializing-shared-state), verification-before-completion (pstack/skills/principle-explain-the-number), reviews (thermos/skills/thermo-nuclear-review)
+
+garrytan/gstack
+Source: https://github.com/garrytan/gstack/tree/4b9f09c0a368557a666aa9f361b32864f605b98e
+License: MIT (https://opensource.org/licenses/MIT)
+Copyright: Copyright (c) 2026 Garry Tan
+Local adaptations: tests-purge-unneeded (test-audit), autoplan (autoplan)
+Note: NOTICE.md checked for test-audit/SKILL.md and autoplan/SKILL.md at this revision; no additional third-party notices apply to those two files.
+
+EveryInc/compound-engineering-plugin
+Source: https://github.com/EveryInc/compound-engineering-plugin/tree/2797c4f322fdd0a11a7f3b1087599fa84442f084
+License: MIT (https://opensource.org/licenses/MIT)
+Copyright: Copyright (c) 2025 Every
+Local adaptations: review-fix-loop (skills/ce-work, skills/ce-resolve-pr-feedback)
+
+mattpocock/skills
+Source: https://github.com/mattpocock/skills/tree/61703f8f71d668e40369940cc95e0d758d02e67b
+License: MIT (https://opensource.org/licenses/MIT)
+Copyright: Copyright (c) 2026 Matt Pocock
+Local adaptations: documentation owners (skills/in-progress/perfect-docs), autoshot and automaintain factory design questions (skills/in-progress/software-factory)
+
+affaan-m/ECC
+Source: https://github.com/affaan-m/ECC/tree/b0e25d51328206f43155691d772f06473fc3c18d
+License: MIT (https://opensource.org/licenses/MIT)
+Copyright: Copyright (c) 2026 Affaan Mustafa (affaan-m)
+Note: skills/accessibility and skills/api-design question lists consulted only; rules written originally from WCAG 2.2 RFC 9110 RFC 9457; no ECC code or prose copied.
+
 EveryInc/compound-engineering-plugin
 Source: https://github.com/EveryInc/compound-engineering-plugin/tree/a1f601f17137f648be439965f8fdd9123303de5d
 License: MIT (https://opensource.org/licenses/MIT)

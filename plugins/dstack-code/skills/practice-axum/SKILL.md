@@ -25,7 +25,7 @@ Grounded on 2026-12-12 against Axum 0.8.9, tower 0.5.3, tower-http 0.7.1.
 | `validator` 0.21.0 derive | hand-written checks | declared rules run before handler logic |
 | `tracing` with `TraceLayer` and `tracing-subscriber` | `println` logging | spans follow each request through the layers |
 
-Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
+Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -56,13 +56,13 @@ The `macros` feature gives `#[derive(FromRef)]` for state substates. The `Unrele
 
 ## Check the work
 
-On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
+On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Run the `practice-rust` checks, each under its timeout: `forge fmt --check`, `forge clippy --workspace --all-targets --locked -- -D warnings`, `forge nextest run`, and `forge test --doc`. Axum adds no command of its own.
 
 ## Keep this skill current
 
-These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

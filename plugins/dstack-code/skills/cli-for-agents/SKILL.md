@@ -51,19 +51,15 @@ Apply all nine rules across every command and subcommand you design or modify.
 
 ### When designing or building a CLI
 
-1. Read the existing command tree, argument parser, help strings, error paths, and tests (or the target specification for a new CLI) before editing. If changing an existing public flag, exit code, or stdout format would break current callers, show an exact preview of the old and new contract and wait for explicit approval before modifying published contracts. This step is done when every command in scope is mapped and any breaking contract change is either ruled out or explicitly approved from an exact preview.
-2. Implement or update each touched command and its tests so all nine rules hold. This step is done when every touched command and its tests satisfy all nine rules.
-3. Build and run the CLI in a shell using the repository's build command, and verify each touched subcommand with `--help`, a missing-required-flag call with stdin closed or redirected from `/dev/null` (confirming immediate non-zero exit and an example invocation), a `--dry-run` call for any destructive or remote command, and a representative success invocation only against safe local fixtures or targets. Never run a live remote, visible, or destructive command during verification; stop at `--dry-run` or safe local tests. If the environment cannot build or run the CLI, record that gap explicitly rather than claiming runtime verification. This step is done when every applicable check has observed output recorded or an explicit build or execution limit noted.
-
-This mode is done when every touched command meets all nine rules and the runtime checks (or recorded build limits) are reported.
+1. Read the existing command tree, argument parser, help strings, error paths, and tests (or the target specification for a new CLI) before editing. If changing an existing public flag, exit code, or stdout format would break current callers, show an exact preview of the old and new contract and wait for explicit approval before modifying published contracts.
+2. Implement or update each touched command and its tests so all nine rules hold.
+3. Build and run the CLI in a shell using the repository's build command, and verify each touched subcommand with `--help`, a missing-required-flag call with stdin closed or redirected from `/dev/null` (confirming immediate non-zero exit and an example invocation), a `--dry-run` call for any destructive or remote command, and a representative success invocation only against safe local fixtures or targets. Never run a live remote, visible, or destructive command during verification; stop at `--dry-run` or safe local tests. If the environment cannot build or run the CLI, record that gap explicitly rather than claiming runtime verification.
 
 ### When reviewing an existing CLI
 
-1. Inspect the command tree, flag definitions, help output, stdin handling, error messages, retry behavior, destructive guards, and stdout formatting across every command in scope. This step is done when the source files for every command in scope have been read.
-2. Check each command against all nine rules: non-interactive path, layered help, examples on `--help`, stdin and pipeline composability, fail-fast errors with example invocations, idempotency, `--dry-run`, confirmation bypass flags, side-effect-free validation and help, consistent command grammar, and structured success output. This step is done when every command in scope has a pass or gap verdict for each of the nine rules.
-3. Report each gap with its `file:line` (or command name) and the smallest concrete fix. Make no file edits. This step is done when every gap from step 2 carries an exact location and minimal fix in the report.
-
-This mode is done when every command in scope is audited across all nine criteria and every gap carries a concrete location and fix.
+1. Inspect the command tree, flag definitions, help output, stdin handling, error messages, retry behavior, destructive guards, and stdout formatting across every command in scope.
+2. Check each command against all nine rules: non-interactive path, layered help, examples on `--help`, stdin and pipeline composability, fail-fast errors with example invocations, idempotency, `--dry-run`, confirmation bypass flags, side-effect-free validation and help, consistent command grammar, and structured success output.
+3. Report each gap with its `file:line` (or command name) and the smallest concrete fix. Make no file edits.
 
 ### When deriving an installed CLI's contract offline
 
@@ -79,4 +75,6 @@ Use synthetic input and save stdout, stderr and the producer's exit status separ
 
 ## What you hand back
 
-In design or build mode: the changed files, confirmation of each of the nine rules per touched command, and the observed `--help`, error, `--dry-run`, and success outputs (or the exact checks left unverified). In review mode: a checklist table across all nine rules with exact file locations, concrete gaps, and minimal fixes, with no files mutated.
+In design or build mode, hand back the changed files, confirmation of each of the nine rules per touched command, and the observed `--help`, error, `--dry-run`, and success outputs (or the exact checks left unverified). A touched command counts as done only when all nine rules hold for it and its tests, and any breaking contract change was ruled out or explicitly approved from an exact preview; where the environment could not build or run the CLI, report that limit instead of claiming runtime verification.
+
+In review mode, after reading the source files for every command in scope, hand back a checklist table across all nine rules with exact file locations, concrete gaps, and minimal fixes, with no files mutated. A command counts as audited only when it carries a pass or gap verdict for each of the nine rules and every gap carries an exact location and the smallest concrete fix.

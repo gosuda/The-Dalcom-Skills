@@ -17,6 +17,8 @@ Protect with a durable record only a material generalized invariant that future 
 
 Before writing, search for a sufficient existing home and read the candidate sources. Reuse the sufficient source and add a pointer when it covers the invariant; write anew only when none suffices. Activity records, decision diaries, meeting notes, status logs, mini-learnings, and jargon never belong in durable records. Code comments never substitute for a missing record: fix the record or leave the gap explicit. Placeholders, deferred sections, follow-up promises, and excuses never ship as content.
 
+A durable record and a reader guide do different jobs. The record binds a future editor to an invariant, its scope, its enforcement, and its proof. The guide teaches a reader how to use the thing and links to that record instead of restating it. Keep one authoritative home for each fact. A new export, symbol, or file by itself earns neither a record nor a second lesson: update the existing home that owns the invariant, or return no record.
+
 ## Scope, enforcement, and proof must be explicit
 
 Each kept record states its scope of application, what enforces it, and what proof shows a violation. Remove material that applies once, applied in the past, or restates configuration the source of truth already owns. Accept only independent or adversarial evidence that detects a plausible material fault and survives equivalent refactors. Fixture inputs and setup are permitted; saved-output pins, literal snapshots, mock echoes, and source-text assertions are rejected. Weak tests are never admitted under any circumstances. Never weaken a lint or drop proof to meet a length or percentage goal; load-bearing clause identifiers, evidence rows, and measured facts stay where their consumer still needs them.
@@ -40,7 +42,7 @@ When verifying active docs and code in the same shared investigation, run both d
 - Docs to code: distinguish active records from superseded ones, never treat a superseded ADR as a current requirement, and trace active guarantees to actual code ownership, callers, enforcement points, and tests.
 - Code to docs: flag intentional migrations that left specs or ADRs stale, duplicate invariants, or obsolete compatibility paths and tests without rewriting a contract to excuse a defect.
 
-Separate observed source evidence from executed checks, and never claim execution or proof from reading source alone.
+Separate observed source evidence from executed checks, and never claim execution or proof from reading source alone. Run coverage both ways in that pass: an active doc entry that names no active guarantee, and an active guarantee with no doc entry, are both findings to report, not silently dropped.
 
 For an independent contract or ADR judgment, start a new read-only reviewer. Give it only the artifact, rubric and sources; strip author rationale and earlier verdicts unless the assignment audits a verdict. Never fork or resume a reviewer. Report `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. If the reviewer fails, retry once with a new worker; if the retry fails or no reviewer is available, record `not run` and keep the dependent decision blocked. Never substitute self-review.
 

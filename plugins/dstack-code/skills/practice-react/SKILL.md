@@ -24,7 +24,7 @@ Grounded on 2026-12-12 against React 19.3.1 and React Compiler 1.0.0.
 | Server state | `@tanstack/react-query` 5 | `useEffect` plus `fetch` | Caches by `queryKey` and invalidates after a mutation. |
 | Error boundary outside Next | `react-error-boundary` 6 | class boundary boilerplate | Gives `fallback`, `fallbackRender`, `resetErrorBoundary`, and `useErrorBoundary`. In a Next.js app use `catchError` (practice-next). |
 
-Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
+Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -69,7 +69,7 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 
 ## Check the work
 
-On a checkout you do not trust, such as a contributor pull request, read the `package.json` scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a script runs with your process access and `timeout` limits only its duration.
+On an untrusted checkout, such as a contributor pull request, read the `package.json` scripts first. Run them only with the user's consent or in a credential-free sandbox: a script runs with your process access, and `timeout` bounds only duration.
 
 Run the project scripts when they exist. Run the type check and unit tests from practice-typescript. Run these under a timeout:
 
@@ -80,7 +80,7 @@ timeout 300 pnpm exec vite build
 
 ## Keep this skill current
 
-These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

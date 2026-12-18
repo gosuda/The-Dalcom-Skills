@@ -42,7 +42,9 @@ Classify each doc as exactly one Diataxis type:
 
 A doc that straddles two types gets split or retitled, never relabeled to dodge a check. If a doc cannot be split cleanly, report it as blocked.
 
-Link the types when you finish. Tutorials point forward to the how-to and reference they prepare for. How-tos point to the reference and the explanation behind them. References and explanations point back to the practical pages.
+A feature page follows the same rule per section: each section does one job (Prerequisites teaches what is needed before use, Usage guides a task, API reference only supports lookup, and so on), and a section straddling two jobs is split or retitled. Teach prerequisites before the step that needs them. A forward link to a later page is not a cycle, but a step that relies on a concept the reader has not met is incomplete until the prerequisite comes first or the step links to it as required reading before the action. Give each distinct use mode (for example a CLI mode and a library API mode, or one framework binding among several) its own first success, a tutorial or quick-start path ending in a visible working result; a success in one mode does not prove another mode works.
+
+Link the types when you finish. Each tutorial step ends with its visible result and links to the next task that result prepares for. Tutorials point forward to the how-to and reference they prepare for. How-tos point to the reference and the explanation behind them. References and explanations point back to the practical pages.
 
 ## Draft from evidence
 
@@ -84,7 +86,9 @@ The project's own style guide wins over every default below. Where it says nothi
 - [ ] Examples cover each language the docs promise to support.
 - [ ] Every CLI flag, default, precedence rule, and guarantee traces to the current parser, resolver, constants, or observed help output. Names and templates alone are not evidence.
 - [ ] Quoted help output and transcripts are verbatim and name the version or source state they describe. No transcript is invented, and reading source never counts as having run an example.
-- [ ] An example is executed only when the assignment authorizes its side effects. When it is, run the exact documented block, account for the inherited environment and stale binaries, and record the real exit result. Otherwise mark it unverified.
+- [ ] An example is executed only when the assignment authorizes its side effects. When it is, run the exact documented block, account for the inherited environment and stale binaries, and record the real exit result. Folded or hidden setup lines run as part of the check, and each checked example is bound in the page or evidence record to its producer, the source revision it was checked against, and the actual result observed. An example that cannot be executed or compiled is marked blocked or unverified, never verified.
+- [ ] Each block is explicitly labeled as runnable source, a command, illustrative output, or pseudocode; only runnable source is checked as code, while output and pseudocode are never presented as run code.
+- [ ] Public exports and reference entries match both ways: every public export and every promised flag or config item has an entry, and every entry names a public export or promised item, so a removed export still listed in Reference, a missing promised mode, or failing folded setup makes the doc set incomplete.
 - [ ] Isolation, transaction, platform-support, and safety claims stay scoped to the components and phases the evidence covers.
 
 ### Format
@@ -113,6 +117,7 @@ The project's own style guide wins over every default below. Where it says nothi
 - [ ] Relative links and heading fragments resolve, not just the target files.
 - [ ] Headings are searchable, breadcrumbs give context, navigation is not repeated, and nesting stays shallow.
 - [ ] API reference tables keep all five fields (name, type, default, description, example) for each entry.
+- [ ] Every public export mention in a tutorial, how-to, or explanation links to its reference entry where the doc set has one, and a section that relies on a concept links to the concept's home, without copying the referenced fact instead of linking.
 
 ## Review before writing
 

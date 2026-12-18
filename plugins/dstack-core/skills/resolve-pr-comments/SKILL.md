@@ -1,6 +1,6 @@
 ---
 name: resolve-pr-comments
-description: 'Use when resolving GitHub PR or GitLab MR review threads, top-level comments, and review bodies (single named PR/MR, current branch, comment/thread URL, explicit GitHub PR Stack or stacked PRs by stack URL or stack:N, or parallel:open and parallel:merged with auto-followup PRs). Routes adjudication, root-cause fixing, and receipt-verified closure through grill-core. Not for local review feedback or audit-tool report batches (use resolve), local defect fixing (use fix), repeated multi-round loops (use review-fix-loop), CI-only failures (use ci-fix), or merge conflicts (use resolve-merge-conflicts).'
+description: 'Use when resolving GitHub PR or GitLab MR review threads, top-level comments, and review bodies (single named PR/MR, current branch, comment/thread URL, explicit GitHub PR Stack or stacked PRs by stack URL or stack:N, or parallel:open and parallel:merged with auto-followup PRs). Routes adjudication, root-cause fixing, and receipt-verified closure through grill-core. Not for local review feedback or audit-tool report batches (use resolve), local defect fixing (use grill-core), repeated multi-round loops (use review-fix-loop), CI-only failures (use ci-fix), or merge conflicts (use resolve-merge-conflicts).'
 ---
 
 # Resolve PR comments

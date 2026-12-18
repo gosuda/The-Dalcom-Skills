@@ -17,8 +17,6 @@ Make reversible local edits inside the requested scope only, with no remote muta
 
 Your change replaces broken structure with its clean re-derived form: absorb special cases, delete the obsolete mechanism, and migrate every in-scope dependent in the same change. Adjacent improvements stay out of the change set. Mention one separately only when it materially affects the requested work.
 
-You are done when every addition has a concrete reason, intent and failure behavior are obvious from the code itself, broken structure is replaced rather than worked around, every in-scope dependent resolves to the replacement, and the resulting scope matches the ask exactly.
-
 ## What you need before starting
 
 The requested behavior and the local code surface to change, plus any explicit constraints or acceptance criteria that exist. Nearby implementations and call sites are the required evidence for reuse decisions. No input is truly optional if its absence would force you to guess at behavior. In that case stop instead of inventing it.
@@ -30,7 +28,7 @@ The requested behavior and the local code surface to change, plus any explicit c
 3. Subtract before constructing: remove dead code, redundant validators, and empty stub references in scope first, then build on the simpler base, and cut to the minimum before polishing. Try deletion first, then clean replacement of the broken structure. Add new code only when neither can produce the required behavior. When the structure in scope is broken, replace it by default (absorb special cases into the replacement, delete the obsolete mechanism, migrate every in-scope consumer in the same change), and patch around it only when replacement would exceed the disclosed scope or need withheld approval. Leave a structure that meets its contract alone.
 4. Before keeping any helper, wrapper, config key, dependency, branch, or other new surface, state its concrete necessity in one sentence. Drop anything whose removal would leave the requested outcome unchanged. Design for observed usage and stated requirements rather than speculative edge cases, avoiding speculative validators, parsers, or guards beyond what the contract demands. Keep each repeated decision behind one source of truth and pass the decided value instead of re-evaluating the same choice in several places.
 5. Keep each retained addition sufficient, not merely short: use clear names, handle the required error paths, and encode or state assumptions anywhere the code would otherwise permit a silent gap. Intent stays in the code itself, not in explanatory comments.
-6. Verify with the narrowest available check that actually exercises the changed behavior (compilation alone proves nothing about behavior), then inspect the final change set. It holds up when the check passes, every addition still has its concrete necessity, intent and failure behavior remain obvious, and nothing lies outside the ask.
+6. Verify with the narrowest available check that actually exercises the changed behavior (compilation alone proves nothing about behavior), then inspect the final change set. It holds up when the check passes, every addition still has its concrete necessity, intent and failure behavior remain obvious, broken structure is replaced rather than worked around, every in-scope dependent resolves to the replacement, and nothing lies outside the ask.
 
 ## Stop and report instead of pushing through
 

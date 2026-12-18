@@ -41,7 +41,7 @@ Each rule has a check. A failed check blocks the change.
 | Migration linter and planner | Atlas CLI: `atlas migrate lint` and `atlas schema diff` | a migration file reviewed by eye with no analyzer | the built-in analyzers run by default and flag destructive changes, backward-incompatible changes, table locks, table rewrites, and full table scans; custom rules, `force` on a check, and the declarative review policy require Atlas Pro (`atlas login`); the Atlas docs list PostgreSQL, MySQL, MariaDB, SQL Server, and SQLite; community binaries are Apache-2.0, and the default binaries ship under the Atlas MSA |
 | Data diff before and after a backfill | `reladiff`, MIT | `datafold/data-diff` | Datafold stopped developing and supporting open-source data-diff on 2024-05-17. reladiff's newest release is v0.6.0, published 2025-03-04 (GitHub API), and no later release was found on 2026-12-12; its last commit on master was 2025-08-18 with no later release, so check its commit log before a large use |
 
-Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
+Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -61,7 +61,7 @@ Standard-level and cross-engine facts only. Each row names the engine versions i
 
 ## Check the work
 
-On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
+On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Each command runs under a time bound. A non-zero exit ends the check as failed.
 
@@ -79,7 +79,7 @@ Dialect labels: `postgres`, `mysql`, `mariadb`, `sqlite`, and `tsql` for SQL Ser
 
 ## Keep this skill current
 
-These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

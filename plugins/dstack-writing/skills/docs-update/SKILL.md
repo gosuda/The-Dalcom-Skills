@@ -42,7 +42,15 @@ Discover the documentation, skipping dependency, VCS, and build directories. Det
 
 ## Map changes to coverage
 
-For each changed public surface in the kept diffs, map where it is covered across the Diataxis types (reference, how-to, tutorial, explanation). Mark surfaces with no coverage or reference-only coverage. Check maintained diagrams (ASCII, Mermaid, others) for renamed, moved, split, or removed entities and edges. Tie each gap or drift item to a specific doc change.
+For each changed public surface in the kept diffs, map where it is covered across the Diataxis types (reference, how-to, tutorial, explanation). Mark surfaces with no coverage or reference-only coverage. Check maintained diagrams (ASCII, Mermaid, others) for renamed, moved, split, or removed entities and edges.
+
+For each changed public surface, trace its owner (the entry point, parser, or config that defines it), the producer of each example showing it (source file, test, or command that produced the output), and stale callers still using the old name or form in other documents; bind each checked example to that producer, the revision it was checked at, and the actual result, run folded setup lines as part of the check, and mark an example that cannot be checked as unverified, never verified; a removed symbol or stale example is never license to invent its replacement, so when the diff shows no replacement, flag the stale claim and ask, deleting it only if the approved choice is deletion, without coining a new API, flag, or value.
+
+Tie each gap or drift item to a specific doc change.
+
+## Separate current truth, floors, and history
+
+Classify each claim before editing it as current truth (describes the kept change set and is updated to match it), a compatibility floor (minimum supported version, retained deprecated option, or supported platform range, changed only when the floor itself changes in the diff), or a historical claim (past release note or dated decision, left as history); never update a floor or a historical claim to match current behavior, and never cite a historical claim as current truth.
 
 ## Audit and classify edits
 
@@ -51,7 +59,7 @@ Check each document against the kept diffs: setup, examples, troubleshooting, co
 | Class | Covers | Handling |
 |-------|--------|----------|
 | Auto | A bounded factual correction proved by the diff: a path, count, table row, command, flag, structure tree, or stale link | Apply directly |
-| Ask | Positioning or narrative, design rationale, security model, removing or adding a section, rewriting more than about ten lines of one section, or any ambiguous claim | Present one recommendation plus a skip option; apply only the approved choice |
+| Ask | Positioning or narrative, design rationale, security model, removing or adding a section, rewriting more than about ten lines of one section, or any ambiguous claim, or deleting a stale claim that has no shown replacement | Present one recommendation plus a skip option; apply only the approved choice |
 
 Skipped text stays unchanged.
 

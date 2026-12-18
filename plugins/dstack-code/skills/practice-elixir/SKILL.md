@@ -25,7 +25,7 @@ Grounded on 2026-12-12 against Elixir `1.20.5` and Erlang/OTP `29.2`.
 | `Credo` (`only: [:dev, :test], runtime: false`) | `Dogma` | maintained linter; `Dogma` stalled at `0.1.16` in 2018 |
 | `Oban` | hand-rolled `GenServer` queues | database-backed jobs with uniqueness, cron, retries, and retained history |
 
-Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
+Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -61,7 +61,7 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 
 ## Check the work
 
-On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
+On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Run each gate under `timeout`, and prefer the project's `mix.exs` aliases when they exist. Run `credo` and `dialyzer` only when the project lists `credo` or `dialyxir`.
 
@@ -77,7 +77,7 @@ timeout 300 mix hex.audit
 
 ## Keep this skill current
 
-These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

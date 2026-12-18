@@ -22,7 +22,7 @@ Grounded on 2026-12-12 against GHC `9.14.2` (`base` `4.22.1.0`) and `cabal-insta
 | `HLint` | GHC warnings alone | flags refactorings that the compiler does not report |
 | `Hspec` | `Tasty` | runs QuickCheck properties, parallel tests, and test discovery in one package |
 
-Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
+Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -59,7 +59,7 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 
 ## Check the work
 
-On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
+On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Run each command under `timeout` from the project root. Prefer the project's own script or `Makefile` target when one exists. Add `timeout 300 cabal check` when editing `.cabal` metadata.
 
@@ -72,7 +72,7 @@ timeout 600 cabal test all:tests
 
 ## Keep this skill current
 
-These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

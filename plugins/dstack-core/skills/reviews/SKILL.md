@@ -79,6 +79,8 @@ Wait for every depth pass to return or fail before merging; never merge partial 
 
 Format depth reports using `references/review-output-template.md` (`P0 -- Critical` through `P3 -- Low`, `Actionable Findings`, `Pre-existing Issues`, `Coverage`, `Verdict`), noting which passes returned, persona attribution, skipped or failed (`not run`) personas, isolation on two separate axes in `Coverage` (`parent-turn`: `verified` or `unverified`; `host-instructions`: `excluded` or `leaked (<carrier>)`, never a bare "fresh"), and confirming zero file or remote mutations (or corrected files with check results when explicit standard-mode apply ran). Withhold a clean verdict while a presumptive blocker stands (an unjustified file-size explosion, new tangled branching, a magical abstraction, obscuring wrapper or cast churn, a layer violation, or a missed obvious decomposition) unless the author justifies it.
 
+After the independent passes return, compare the proved effect with the approved boundary before grading collateral effects; do not report the intended change itself as a defect inside the boundary. Report proved collateral impact only (excluded caller behavior change, flag-off behavior, newly required setup step), each with file/line evidence and proved downstream effect; otherwise record it as a coverage limit.
+
 Do not route findings into `grill-core` on your own. A later explicit repair request takes one batch to `grill-core`; repeated review-and-fix loops belong to `review-fix-loop`.
 
 ## When the review cannot proceed normally

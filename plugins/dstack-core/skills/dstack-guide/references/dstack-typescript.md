@@ -5,4 +5,4 @@ DStack workflows for modern TypeScript development. Install it with `claude plug
 ## Routes
 
 - Types (narrow types, strict flags, error and inference repair): dstack-code `/skill:practice-typescript`.
-- Node services (scaffolding, validation, logging, graceful shutdown): `/skill:nodejs-service-foundations`; crashes, leaks, or event-loop anomalies: `/skill:node-internals-diagnosis` (user only).
+- Node services (scaffolding, validation, logging, graceful shutdown): `/skill:nodejs-service-foundations`; crashes, leaks, or event-loop anomalies: `/skill:node-internals-diagnosis` (user only), which verifies evidence and root-cause boundaries at hand-back.

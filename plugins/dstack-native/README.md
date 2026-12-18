@@ -2,7 +2,7 @@
 
 DStack workflows for native systems, toolchains, and performance.
 
-18 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+17 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -61,11 +61,10 @@ Each row states when to reach for the skill. Invoke one as `/dstack-native:<name
 | make | Use when writing or debugging Makefiles, understanding pattern rules and automatic dependency generation, managing CFLAGS/LDFLAGS, or diagnosing incremental build, phony targets, or recursive make. |
 | memory-model | Use when choosing memory orderings for C++ or Rust atomics, reasoning about happens-before, writing lock-free patterns, or diagnosing data races. |
 | reverse-engineering | Use when triaging an unknown binary, decompiling with Ghidra, scripting radare2, or diffing two builds for patched functions. |
-| runtime-forensics | Use when a live or reproducible process misbehaves and the cause must be found from debugger, profiler, dump, logs, or process state. |
+| runtime-forensics | Use when a live or reproducible process misbehaves or hits a non-crashing syscall or library-call failure and the cause must be found from debugger, profiler, dump, logs, process state, or strace/ltrace call tracing. |
 | sanitizers | Use when building, running, or interpreting ASan, UBSan, TSan, MSan, LSan, HWASan, or Miri for native or Rust code, including memory-corruption debugging, unsafe-code validation, and sanitizer CI wiring. |
-| strace-ltrace | Use when a binary misbehaves without crashing and the question is which file, socket, syscall, or library call fails: strace for syscalls, ltrace for library calls. |
 | zig-cross | Use when building Zig or C for another platform with Zig: target triples, -mcpu features, zig cc cross-compiles, multi-target build.zig, bare-metal Cortex-M, or WebAssembly. |
 
 ## Workflows
 
-[docs/guides/workflows.md](../../docs/guides/workflows.md) shows how these skills chain with the rest of the tree.
+[docs/guides/choose-work.md](../../docs/guides/choose-work.md) shows how to choose between advice, planning, delivery, and maintenance, and how skills chain with the rest of the tree.

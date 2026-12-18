@@ -52,11 +52,15 @@ Everything else is flag-only, no matter how certain: removed or renamed exports,
 
 Two judgment rules apply while flagging. When two sources contradict each other on the same fact, surface both with their evidence and stop for a human ruling. Never resolve the conflict silently. For stacked parse-versus-enforce changes, inspect the code and docs at each tip. A base that stores a field without enforcing it must not claim enforcement, so flag the precise qualification the base tip needs and the restoring wording the enforcing tip needs, keeping semantic prose flag-only unless separately approved.
 
+Separate three kinds of truth in every flag. Current truth is what the code does now. A compatibility floor is old behavior a caller may still rely on. A historical claim was true at a past revision. For each flag, trace the doc owner, the example producer, and the stale callers. A removed symbol or a stale example is flag-only evidence. It is never license to invent its replacement.
+
 Sort the final report by severity, then file path.
 
 ## Check claims against their producer
 
 Routine sync cannot settle a claim whose proof is missing. Bind each count, pin, command example or measured claim to its checkout, revision and producer: set the working directory, verify the root, capture the producer's exit status before filtering output, and recheck a cited command or count on the current tree rather than trusting an old transcript. Keep one row per obligation with its source location, revision and producer or observation before editing. Freeze line-cited files, generated evidence, quoted output and evidence tables byte for byte, and put annotations outside them.
+
+When a flagged doc carries examples, classify each block as runnable source, a command, illustrative output, or pseudocode, and say which kind it is. Bind a checked example to its producer, revision, and actual result. Run any folded setup as part of that check, because the visible excerpt alone does not prove the example. A blocked, skipped, or unverified example stays flagged as unverified. Never describe it as verified.
 
 For a historical file, require a successful `git cat-file blob <rev>:<path>` extraction and compare its hash with `git rev-parse <rev>:<path>`; a shallow clone that lacks the blob cannot establish parity. When a rename changes paths, trace validators, generator inputs, manifests and notices as well as prose, and report the incomplete cutover if an owner is outside scope. Report any row whose evidence is unavailable or whose claim disagrees with the producer as unverified or failed; never rewrite an active promise, delete a conflicting claim or relax a guard to make the diff look clean.
 

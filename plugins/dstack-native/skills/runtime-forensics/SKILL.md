@@ -1,6 +1,6 @@
 ---
 name: runtime-forensics
-description: 'Use when a live or reproducible process misbehaves and the cause must be found from debugger, profiler, dump, logs, or process state. Not for repairing the fault once found: use grill-core.'
+description: 'Use when a live or reproducible process misbehaves or hits a non-crashing syscall or library-call failure and the cause must be found from debugger, profiler, dump, logs, process state, or strace/ltrace call tracing. Not for repairing the fault once found: use grill-core.'
 ---
 
 # Runtime forensics
@@ -28,9 +28,13 @@ Select the smallest tool that can show the class:
 
 This step is done when symptom class, target, interval, and selected tool are recorded.
 
+## Call-level diagnosis with strace and ltrace
+
+Load `references/strace-patterns.md` only for local call-level diagnosis. Never auto-attach: get explicit approval before any `-p` attach. Output is trace-only diagnosis, with no repair. Evidence must name the operation, the failure, and the cause, or stay inconclusive. Use `-o` in the working directory only when explicitly requested; otherwise write trace outputs to the temp dir and never silently choose a persistent location.
+
 ## 2. Capture the live signal
 
-Reproduce or replay the interval under the selected tool and write the artifact to the temp dir. Record the exact command, environment, and workload beside the artifact path. Keep the workload identical between passing and failing runs. For large artifacts, summarize counts and top entries in place and keep the full path for drill down.
+Reproduce or replay the interval under the selected tool and write the artifact to the temp dir, except for strace, where `-o` goes in the working directory only when explicitly requested and the temp dir applies otherwise as stated in Call-level diagnosis above. Record the exact command, environment, and workload beside the artifact path. Keep the workload identical between passing and failing runs. For large artifacts, summarize counts and top entries in place and keep the full path for drill down.
 
 This step is done when one artifact exists that covers the failing interval with its command recorded.
 

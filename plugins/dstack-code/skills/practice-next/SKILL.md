@@ -22,7 +22,7 @@ Grounded on 2026-12-12 against Next.js 16.5.1 (Active LTS line 16).
 | ORM | Drizzle ORM 0.45 | Prisma | Stable 0.45.4 is on `latest`; Prisma's `latest` tag points at 8.0.0-rc.43 on 2026-12-12. |
 | Error boundary | `catchError` from `next/error` | hand-written React error boundary | Passes `notFound` and `redirect` through, which a React boundary catches; offers `retry()`. |
 
-Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
+Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -120,7 +120,7 @@ A hand-written boundary catches the errors that `notFound()` and `redirect()` th
 
 ## Check the work
 
-On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
+On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Run these under a timeout. `next typegen` must run before `tsc`, because `PageProps` and root-param types are generated.
 
@@ -135,7 +135,7 @@ timeout 600 pnpm build
 
 ## Keep this skill current
 
-These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

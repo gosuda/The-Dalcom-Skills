@@ -21,6 +21,8 @@ Prefer static over runtime. Size, alignment, null and type safety, and exhaustiv
 
 When the surface is an HTTP API that returns errors, use one error shape everywhere: a machine-readable code, a human-readable message, and optional details. Map invalid client data to 400, unauthenticated to 401, unauthorized to 403, a missing resource to 404, conflict or version mismatch to 409, semantically invalid input to 422, and server failure to 500 with no internal detail. Never mix throwing, null returns, and error envelopes on one surface.
 
+Distinguish HTTP protocol semantics from application policy (RFC 9110 sections 15.3.2 and 15.3.5 and RFC 9457 section 3.1.2, checked 2026-12-18): a 201 succeeds when creation succeeded and the resource is identified by the target URI or a Location header; a missing Location alone does not fail it; a 204 must carry no content; an optional problem-details `status` member, when emitted, must match the actual response status, and omitting it is valid. Test the origin directly and do not infer an origin mismatch from intermediary-altered status.
+
 ## If the enforcement point moves, re-cover every entry
 
 Relocating a guard or narrowing an adapter re-opens the boundary, so treat the move as the risky part:

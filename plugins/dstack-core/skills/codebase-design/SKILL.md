@@ -1,11 +1,11 @@
 ---
 name: codebase-design
-description: 'Use when codebase-wide design or refactoring needs a cut-first decision before adding structure. Not for classifying supplied wrappers in chat (use abstract-well), module interfaces or dependency ports (use architect), or directory layout moves (use organize-directories).'
+description: 'Use when codebase-wide design or refactoring needs a cut-first decision before adding structure. Not for classifying supplied wrappers in chat (use tasty-abstraction), module interfaces or dependency ports (use architect), or directory layout moves (use organize-directories).'
 ---
 
 # Codebase design
 
-Start by removing needless structure. Keep four jobs distinct: this skill handles codebase-wide design and refactoring; `abstract-well` classifies supplied wrappers in chat as `useful`, `bad`, `busy`, or `unclassified` without editing files; `architect` covers module interfaces, seams, dependency ports, and testability; `organize-directories` handles directory layout and moves that preserve history.
+Start by removing needless structure. Keep four jobs distinct: this skill handles codebase-wide design and refactoring; `tasty-abstraction` classifies supplied wrappers in chat as `useful`, `bad`, `busy`, or `unclassified` without editing files; `architect` covers module interfaces, seams, dependency ports, and testability; `organize-directories` handles directory layout and moves that preserve history.
 
 ## Four checks
 

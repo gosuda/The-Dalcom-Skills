@@ -41,4 +41,4 @@ This step is done when the rewritten prompt keeps the original scope, embeds all
 
 ## What to hand back
 
-Return the four numbered analysis items first, followed by the rewritten prompt in one copy-ready block, and stop there. The work is finished when all four items are concrete and domain-specific, the rewritten prompt includes every item without expanding scope, experiment-settleable choices require prototyping and observation-based recommendation, and preference choices remain open for the human.
+Return the four numbered analysis items first, followed by the rewritten prompt in one copy-ready block, and stop there.

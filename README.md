@@ -1,23 +1,28 @@
-# The Dalcom Skills (dstack)
+# DStack
 
-A CI check failed. Where do you start?
+You decide what a good fix looks like.
 
-DStack provides Markdown workflows for coding agents. `dstack-guide` recommends one without running it.
+An opinionated software factory for coding agents. Give it a change and tell it what must stay true. See the difference on your own input.
 
-328 skills in 20 plugins.
+Start with **`/autoshot`**: [Try a local fix.](#quick-start)
 
-- **Install** `dstack-core` and `dstack-code` for your agent (see [Installation](#installation)).
-- **Describe** the failure to `dstack-guide`.
-- **Add** any missing plugins before running their skills.
+Start with a file that must remove repeats without changing who came first: `filter.sh` reads lines and should print each distinct line once, in first-seen order.
 
-Illustrative example, not a transcript:
+```shell
+scratch_dir=$(mktemp -d) && cd "$scratch_dir" &&
+  printf 'LC_ALL=C sort -u\n' > filter.sh &&
+  printf 'beta\nalpha\nbeta\n' | sh filter.sh
+```
+
+This prints alpha then beta. It has no repeats so a duplicate-only check passes it, and sort -u is the rejected answer because beta came first in the input.
 
 ```text
-/dstack-core:dstack-guide CI is red on my PR. Diagnose the failure and propose a repair plan without making edits.
-# Needs: the PR identifier, check name, status, and run ID or URL.
-# Next: /dstack-core:ci-fix classify (read-only).
-# Result: if classify runs with the required forge access, a diagnosis and repair plan; nothing is pushed or edited.
+/dstack-core:autoshot Fix filter.sh. Remove repeats in first-seen order, including one empty line. Change only filter.sh. Do not commit or publish.
 ```
+
+The same input then prints beta then alpha, so that one name stays on one line and one empty line stays exactly one empty line. See [First change](docs/guides/first-change.md) and [Invoke skills](docs/guides/invoke-skills.md). The spelling shown is the Claude Code and Devin form while other agents spell the same invocation differently.
+
+320 skills in 20 plugins.
 
 Contents: [Install](#install) · [Quick start](#quick-start) · [Features](#features) · [Usage](#usage) · [Installation](#installation) · [Plugins](#plugins) · [Output styles](#output-styles) · [Documentation](#documentation) · [Development](#development) · [Contributing](#contributing) · [License](#license)
 
@@ -49,13 +54,13 @@ To install the base plugins for other CLI agents, see the manual steps and scrip
 
 ## Quick start
 
-With the base plugins installed, ask the router skill where to begin:
+Start with `autoshot` as your default getting-started command: give it one bounded change and what must stay true, then inspect the observed output and cold review before committing or publishing. With the base plugins installed, use the filter example above as the first run; see [First change](docs/guides/first-change.md) for the full walkthrough:
 
 ```text
-/dstack-core:dstack-guide I want to add a feature to this repository. Where do I start?
+/dstack-core:autoshot Fix filter.sh. Remove repeats in first-seen order, including one empty line. Change only filter.sh. Do not commit or publish.
 ```
 
-The expected result is a recommendation of which skills to use, in which order, what each step does, and what must exist first; you run each step yourself.
+Asking for the narrow fix alone selects grill-core, while invoking autoshot with that fix requests the complete delivery check. An observed edit is not verified completion: without an isolated read-only reviewer the review is not run and the final verdict is blocked even when the edit is visible. dstack-guide still recommends a route and runs none of it when you do not know where to start.
 
 ## Features
 
@@ -72,24 +77,24 @@ The expected result is a recommendation of which skills to use, in which order, 
 Invoke a skill by name in the form your agent uses:
 
 ```text
-/dstack-core:dstack-guide CI is red on my PR
+/dstack-core:autoshot Fix filter.sh. Remove repeats in first-seen order, including one empty line. Change only filter.sh. Do not commit or publish.
 ```
 
 | Agent | Invocation shape | Example |
 |---|---|---|
-| Claude Code | `/<plugin>:<slug>` | `/dstack-core:dstack-guide` |
-| Codex | `$<slug>` | `$dstack-guide` |
-| Cursor | `/` then pick the skill by name | `/dstack-guide` |
-| Hermes Agent | `<plugin>:<slug>` | `dstack-core:dstack-guide` |
-| omp | `/skill:<slug>` | `/skill:dstack-guide` |
-| Devin | `/<plugin>:<slug>` | `/dstack-core:dstack-guide` |
-| Antigravity | `/` then pick the skill by name | `/dstack-guide` |
+| Claude Code | `/<plugin>:<slug>` | `/dstack-core:autoshot` |
+| Codex | `$<slug>` | `$autoshot` |
+| Cursor | `/` then pick the skill by name | `/autoshot` |
+| Hermes Agent | `<plugin>:<slug>` | `dstack-core:autoshot` |
+| omp | `/skill:<slug>` | `/skill:autoshot` |
+| Devin | `/<plugin>:<slug>` | `/dstack-core:autoshot` |
+| Antigravity | `/` then pick the skill by name | `/autoshot` |
 
 Grok and Kimi use the same authored `SKILL.md` tree; use each agent's own invocation form. Skill
 names are exact: a near miss loads nothing. A model-invoked skill may load automatically when your
 request matches the trigger sentence in its `description` field, but that match does not guarantee
 that the agent selects it. A skill with `disable-model-invocation: true` requires explicit
-invocation.
+invocation. No single slash spelling covers every client.
 
 ## Installation
 
@@ -266,12 +271,12 @@ Supported `--agent` values include `claude-code`, `codex`, `cursor`, `grok`, `ki
 
 `catalog/plugins.json` is the single record of plugin identity: it holds each plugin's name, description, category,
 and tags, and every manifest and registry is generated from it. Every plugin manifest and every
-marketplace entry the harnesses read ships at one `releaseVersion`, currently 2.2.18, held in
+marketplace entry the harnesses read ships at one `releaseVersion`, currently 3.0.0, held in
 `catalog/plugins.json`; the `"2"` at the top of `.kimi-plugin/marketplace.json`
 is the registry schema version, not the release. The inert `.codex-plugin/marketplace.json`
 forward-compat copy carries no per-entry version; Codex reads `.claude-plugin/marketplace.json`.
 
-The largest plugins are `dstack-core` at 91, `dstack-code` at 44, and `dstack-marketing` at 26.
+The largest plugins are `dstack-core` at 86, `dstack-code` at 44, and `dstack-marketing` at 26.
 
 ## Output styles
 
@@ -284,9 +289,10 @@ through `/config` or set `outputStyle` in `settings.json`. Every style embeds a 
 
 ## Documentation
 
-- [Getting started](docs/guides/getting-started.md): install the base plugins and run one skill.
-- [Using skills](docs/guides/using-skills.md): invocation forms, stacking, and choosing between overlapping skills.
-- [Workflows](docs/guides/workflows.md): skill chains mined from real sessions.
+- [SOUL.md](SOUL.md): what good work means and the choices we keep.
+- [First change](docs/guides/first-change.md): getting started with `autoshot` on one local fix and inspecting the evidence.
+- [Invoke skills](docs/guides/invoke-skills.md): covers host invocation spellings, stacking, and choosing between overlapping skills.
+- [Choose work](docs/guides/choose-work.md): contrasts advice, planning, delivery, narrow repair, and opt-in maintenance.
 - [Skill index](docs/specs/skill-index.md): every skill with its trigger sentence.
 - [Distribution surfaces](docs/specs/distribution-surfaces.md): what each agent requires and the evidence behind it.
 - Methodology: [dstack](https://github.com/gosuda/dstack); project site: [outlinedriven.github.io](https://outlinedriven.github.io).
@@ -316,5 +322,3 @@ change skills. Agent-behavior rules live in [AGENTS.md](AGENTS.md).
 
 Apache License 2.0; see [LICENSE](LICENSE). Third-party attribution is in
 [licenses/NOTICE](licenses/NOTICE).
-
-Issues: https://github.com/gosuda/The-Dalcom-Skills/issues

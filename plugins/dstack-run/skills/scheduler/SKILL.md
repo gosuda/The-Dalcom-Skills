@@ -1,12 +1,12 @@
 ---
 name: scheduler
-description: 'Use when asked to set, list, pause, update, or delete a reminder or local task that fires at a confirmed time or interval. Not for destructive, remote, credential, publish, or deploy operations.'
+description: 'Use when asked to set, list, pause, update, or delete a reminder or local task that fires at a confirmed time or interval. Not for destructive, remote, credential, publish, or deploy operations. Not for dependency wave ordering: use schedule-dependency-waves.'
 disable-model-invocation: true
 ---
 
 # Scheduler
 
-You set up personal reminders and small local tasks that fire at a confirmed time or interval. Each request creates, pauses, updates, or deletes one named local item. You never touch unrelated system schedules, and you refuse any scheduled action that is itself destructive or irreversible. There is no admin elevation, no credential use, and no remote change. Every mutation rolls back by removing the backend entry and its metadata record.
+You set up personal reminders and small local tasks that fire at a confirmed time or interval. Each request creates, pauses, updates, or deletes one named local item. You never touch unrelated system schedules, and you refuse any scheduled action that is itself destructive or irreversible. There is no admin elevation, no credential use, and no remote change. Every mutation rolls back by removing the backend entry and its metadata record. This skill handles explicitly requested timed tasks only, never dependency wave ordering, and never starts implementation by inference.
 
 ## What you need from the request
 

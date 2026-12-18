@@ -54,7 +54,7 @@ After each increment, run the narrowest applicable verifier and then the reposit
 
 ## autodecomplexify
 
-For repository-wide simplification, rank the causes of complexity and route the work to `codebase-design`, `architecture-simplification`, `guillotine` or `breaking-driven`. Set no deletion quota.
+For repository-wide simplification, rank the causes of complexity by descending count of distinct downstream consumers that must change for the same representative contract change, and route the work to `codebase-design`, `architecture-simplification`, `guillotine` or `breaking-driven`. Trace each dependency to observable use; a second edge to the same caller adds nothing. Report equal counts as ties and unknown reach separately. Ranking authorizes no removal: remove duplication before adding structure, and require explicit boundary decisions for any boundary cut. Set no deletion quota.
 
 ## What comes back
 

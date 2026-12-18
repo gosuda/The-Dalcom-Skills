@@ -7,7 +7,7 @@ description: 'Use when a user says execute with subagents or orchestrate, or han
 
 An ordered multi-task plan becomes a chain of new subagents, each implementing one task, each gated by its own reviewer, with the whole branch reviewed once more before an atomic ship. You orchestrate. The ledger at `.outline/sdd/progress.md` tracks completion, and `git log` rebuilds it when sessions compact.
 
-When verified evidence contradicts an approved premise, classify it with `autospecfeedback`. Pause only clauses that depend on that premise and continue the independent runnable clauses. Do not change the approved promise to match faulty code.
+When verified evidence contradicts an approved premise, load `references/assumption-failure.md` and emit its eight-field record for the contradiction. Pause only clauses that depend on that premise and continue the independent runnable clauses. Do not change the approved promise to match faulty code.
 
 Saying "execute with subagents" or handing over an ordered multi-task plan invokes this skill. Credential, paid, and deployment work stay out, as does any mutation outside the designated workspace. All writes other than an approved publication (commits, briefs, reports, diff packages, the ledger) stay local, with version control as the rollback. Publishing is a separate step defined under "Close the branch and ship it whole"; nothing in a task dispatch grants a worker publication authority.
 

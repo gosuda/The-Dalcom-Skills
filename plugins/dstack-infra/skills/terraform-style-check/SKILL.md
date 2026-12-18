@@ -33,7 +33,7 @@ You work reversibly and locally: write only the named local HCL files, with roll
 6. Run `terraform fmt -recursive -diff` on the target scope. When the input is a specific file list rather than a directory, run `terraform fmt -diff` on each file individually instead of `-recursive`. Capture stdout and stderr. This step passes when `terraform fmt` exits zero.
 7. Run `terraform validate` on the target directory. When the input is a specific file list rather than a directory, skip `terraform validate` (it needs a full module directory) and note the skip in the compliance report. Capture stdout and stderr. This step passes when `terraform validate` exits zero, or when the skip is recorded for single-file input.
 8. Re-enumerate the target `.tf` file set. Confirm no file outside the original set was created or modified, except conventionally named destination files from step 2. List any new conventionally named files explicitly.
-9. Report the final state. List each file touched, each check category (organization, naming, version pinning, security) with pass or fail, and the terraform fmt and validate exit codes.
+9. Report the final state.
 
 ## When something goes wrong
 

@@ -1,5 +1,5 @@
 name: "dstack-infra"
-version: "2.2.18"
+version: "3.0.0"
 description: "DStack workflows for CI, deployment, observability, cost, and infrastructure tooling."
 author: "gosuda"
 manifest_version: 2

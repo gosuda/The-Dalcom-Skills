@@ -20,7 +20,7 @@ Work the steps in order. You take one snapshot, never a running watch; continuou
 2. Compare what you observed against the severity rules and classify it into exactly one severity level. You are done when the observation sits in one level or the classification is reported as ambiguous.
 3. Look up the routing targets for that level. If the routing table has no entry for it, stop here and report the classification with a missing-route flag. You are done when targets are identified or missing-route is reported.
 4. When the on-call policy requires paging at this level, confirm the paging API endpoint is reachable, build the page carrying severity, target identity, observation summary, and routing targets, send it, and record the confirmation or the failure. You are done when the page is sent with its outcome recorded, or when this severity needs no page.
-5. Assemble the structured report: watch target, observed state, classified severity, routing targets, on-call disposition, and timestamps. You are done when the report is returned.
+5. Assemble the structured report: watch target, observed state, classified severity, routing targets, on-call disposition, and timestamps.
 
 ## When the snapshot will not cooperate
 

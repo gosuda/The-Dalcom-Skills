@@ -23,7 +23,7 @@ Read the project pins first: `pom.xml`, or the Gradle build scripts with `settin
 | Property testing | ph-unittest-property 12.9.1: `new PropertyChecker().forAll(generator, property)` inside a JUnit test | jqwik 1.10 or newer, and hand-rolled random loops | jqwik 1.10 or newer is banned: its guide says the project is not meant for any AI coding agent, and each run prints instruction text aimed at AI agents to stdout. `PropertyChecker.forAll` shrinks failures and throws `PropertyFailedError`, which extends `AssertionError` |
 | JSON | Jackson 3.3.0 (`tools.jackson`) | Jackson 2 (`com.fasterxml.jackson`) and `org.json` | the maintained databind; 3.1 is the LTS line |
 
-Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
+Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -54,7 +54,7 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 
 ## Check the work
 
-On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
+On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Run each step under a timeout, through the project wrapper or scripts when they exist:
 
@@ -68,7 +68,7 @@ Maven: `timeout 300 mvn spotless:check`, `timeout 600 mvn -B compile`, `timeout 
 
 ## Keep this skill current
 
-These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

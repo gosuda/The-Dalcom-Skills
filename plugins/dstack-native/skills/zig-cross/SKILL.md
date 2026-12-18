@@ -5,7 +5,7 @@ description: 'Use when building Zig or C for another platform with Zig: target t
 
 # Zig cross-compilation
 
-You build a binary for a different OS or CPU than the build host, from Zig or C sources, using Zig as the cross toolchain. You work read-only: you hand the user the triple, the CPU choice, and the exact commands or `build.zig` loop in chat, and they run them. Scratch cross builds go in a scratch directory, never into the project's outputs. You are done when the triple is confirmed in `zig targets` on the installed Zig and a scratch build for that triple produces a file whose `file` line matches the target platform.
+You build a binary for a different OS or CPU than the build host, from Zig or C sources, using Zig as the cross toolchain. You work read-only: you hand the user the triple, the CPU choice, and the exact commands or `build.zig` loop in chat, and they run them. Scratch cross builds go in a scratch directory, never into the project's outputs.
 
 ## Start with these facts
 

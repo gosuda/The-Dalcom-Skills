@@ -1,5 +1,5 @@
 name: "dstack-typescript"
-version: "2.2.18"
+version: "3.0.0"
 description: "DStack workflows for modern TypeScript development."
 author: "gosuda"
 manifest_version: 2

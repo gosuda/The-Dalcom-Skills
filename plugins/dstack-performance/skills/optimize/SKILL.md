@@ -12,7 +12,7 @@ Discover facts from the tree before asking the user for missing information. You
 ## Settle the target and the yardstick
 
 1. Resolve the target, the measurement method, and the exact write surface before editing. Record existing user changes on the target so this run never discards them. Move on once the target, the method, and the write surface are stated and user changes are preserved.
-2. Establish a measured baseline: the metric, its units, the tool, the input, the conditions, the result, and the available noise evidence. A symptom is not proof of its cause. Move on once all seven baseline facts are recorded, or stop as blocked.
+2. Establish a measured baseline: the metric, its units, the tool, the input, the conditions, the result, and the available noise evidence, record run count, limiter, and predeclared noise floor alongside baseline spread (max minus min over repeated runs under identical conditions). A symptom is not proof of its cause. Move on once all baseline facts are recorded, or stop as blocked.
 3. Name the specific bottleneck from relevant evidence: a query plan, CPU trace, heap profile, bundle analysis, or frontend measurement. Move on once the bottleneck is named with the evidence that selects it.
 
 When the full workload or the full validation run is too big or heavy to repeat for each measurement, measure on a small set: a scaled-down input or a subset that still exercises the named bottleneck. Use the same small set for the baseline and the re-measurement, label every number from it `small-set`, and say what it leaves unproven, such as behavior at full size. Run the full case once at the end as a separate check, when it can run inside the budget; otherwise record that it did not run. That one run proves no full-size speedup and replaces no required repository check.
@@ -31,7 +31,7 @@ A reference supplies principles and failure modes. The one-change rule, the same
 
 4. Apply one complete targeted change. A cache, an index, a pagination strategy, or a memoization layer are examples only: each needs its own evidence and preserved semantics. Move on once the one change is fully coded.
 5. Re-measure with the same metric, method, workload, and conditions. One change at a time. Move on once the after-measurement under identical conditions is recorded.
-6. Keep only an improvement distinguishable from measured noise, with required behavior and repository checks passing. Revert neutral results, regressions, and wins obtained by dropping required work. Correctness gates the metric. Move on once the change is kept past noise and green, or reverted with its reason.
+6. Claim a speedup only when the median gain exceeds `max(baseline spread, candidate spread, predeclared noise floor)`, where each spread is max minus min over repeated runs under identical conditions; smaller or equal gain is inconclusive; the ordinary measured path reverts neutral and inconclusive changes; rule out skipped, cached, or failed work before comparing, and keep run count and limiter evidence in the ledger. Keep the change only with required behavior and repository checks passing. Revert regressions and wins obtained by dropping required work. Correctness gates the metric. Move on once the change is kept past noise and green, or reverted with its reason.
 
 ## Hold the gain and write the ledger
 
@@ -46,7 +46,7 @@ This owner does not use five candidates, floor arithmetic, a 5 percent hotspot t
 
 - Baseline unavailable: measurement tools or the codebase cannot produce the metric. The result is blocked. Never proceed without baseline evidence.
 - No bottleneck found: profiling shows no measurable code-level cause. Report the uncertainty and whether environmental or statistical noise is suspected.
-- Fix inside noise: the gain sits within the baseline noise band. Revert. Neutral is a revert.
+- Fix inside noise: claim a speedup only when the median gain exceeds `max(baseline spread, candidate spread, predeclared noise floor)`, where each spread is max minus min over repeated runs under identical conditions; smaller or equal gain is inconclusive. Revert neutral and inconclusive changes; rule out skipped, cached, or failed work before comparing.
 - Correctness regression: tests fail or behavior changes. Revert immediately.
 - Beyond authority: the fix needs unavailable credentials, remote mutation, deployment, paid services, or infrastructure changes. Document the requirement and stop without widening authority.
 

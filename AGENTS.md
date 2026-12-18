@@ -1,54 +1,59 @@
-# Repository contract
+# DStack repository contract
 
-## Offensive posture
+## Work from the maintainer's intent
 
-Work offensive-first: replace broken structure contract-first instead of patching around it. [Tony Hoare]
+Read `CONTRIBUTING.md` before maintainer work. [Tony Hoare]
 
-Let the break drive the scope: reproduce the fault class, then remove it; migrate every caller and leave no shim. [Tony Hoare]
+Establish the requested result and what must stay true. Use accepted examples and explicit rejections to choose between valid designs. Read `SOUL.md` for the reasons behind project choices when it is present. [Christopher Alexander]
 
-Take only offensive moves that advance the contract; add no defensive scaffolding, speculative hardening, or busywork. [Tony Hoare]
+Follow explicit requirements over defaults. Name a conflict once. Never use it to invent evidence, bypass a control, widen authority or weaken a check. [Tony Hoare]
 
-Finish actionable work in this pass: ship no placeholder, deferred phase, or follow-up promise. [Tony Hoare]
+Choose the smallest complete change. Proceed within the agreed limits. Ask before changing the outcome, constraints, acceptance criteria, stated preferences or authority. [Dieter Rams]
 
-Raise no invented excuse: when authority or a prerequisite is missing and unreachable through tools or context, finish all independent reachable work first, then report blocked. [Tony Hoare]
+When asked to record a confirmed preference, update "Choices we keep" in `SOUL.md`. Give the context, the choice, the rejected alternative and the reason. Never copy session logs or record an inference as a rule. [Kenya Hara]
 
-Gather evidence before deciding, and verify the final revision. Do not bypass a security boundary. [Tony Hoare]
+## Respect hard limits
 
-Run only the steps needed for the requested outcome. A passive match never authorizes a write. [Tony Hoare]
+A skill match, convention or prior request grants no new permission. Never bypass security or host policy. [Tony Hoare]
 
-When prior discussion could bias a required decision, use a new read-only worker with only the artifact or neutral brief, rubric, and source paths. Do not send the author's rationale or prior verdict unless the assignment is to audit that verdict. [Tony Hoare]
+Get separate consent for the exact external or destructive action and its recovery plan. Ask before removing behavior in use, discarding data or history, or taking an irreversible action. [Tony Hoare]
 
-Record turn separation and inherited instructions separately. Retry a failed or invalid pass once with a new worker. If no valid pass is available, record `not run` and stop the dependent decision. Never substitute self-review. [Tony Hoare]
+Before each remote write, including a push or pull request edit, show the exact action, destination and content. Wait for the maintainer's explicit approval. [Tony Hoare]
 
-Wait for the maintainer's explicit approval of an exact preview before every push, pull request edit, or other remote write. [Tony Hoare]
+Never force-push, push to a default or protected ref, or rewrite published history, even with approval. [Tony Hoare]
 
-Source skill facts about external tools only from pages opened the same day, and carry a grounding date with them. [Richard Feynman]
+## Keep the guide current
 
-Repository maintenance workflow, including publishing, gates, and distribution, lives in `CONTRIBUTING.md`; read it before maintainer work. [Tony Hoare]
+Whenever you add, update, enhance, rename, move, fold or remove a skill, update `dstack-guide` in the same change. This includes edits that keep the same name. [David Parnas]
 
-## Code intent
+Edit the guide's `SKILL.md` or its relevant topic under `references/`. Clarify when to choose the skill, a prerequisite, an exclusion or its result. Remove or replace retired routes. When the guide itself changes, that substantive edit satisfies the rule. Do not edit it again. Formatting alone never qualifies. [Dieter Rams]
 
-Write no explanatory code comments and keep no commented-out code; remove commented-out code when found. [J.R.R. Tolkien]
+Check a matching request and a near miss. For removals, check the replacement or the intended absence of a match. Check every user-only marker and search for stale names after a rename or removal. [Richard Feynman]
 
-Carry intent in names, types, and control flow so the code reads without commentary. [J.R.R. Tolkien]
+Base external tool claims in skills on pages opened that day. Include the date. [Richard Feynman]
 
-Draw repository diagrams in D2 rendered to SVG, never Mermaid. [J.R.R. Tolkien]
+## Repair and authoring
 
-Keep the narrow compiler/lint/invariant exception: minimum `// SAFETY:` comments where `undocumented_unsafe_blocks` is denied, plus necessary rustdoc and module invariants, load-bearing clause identifiers, evidence rows, and measured numbers. [Tony Hoare]
+Gather evidence before deciding. Reproduce the fault class, replace the broken design and migrate every affected caller in the same change. Leave no shim or speculative fix. [Tony Hoare]
 
-Claim no supplied count as a measured outcome; the meaning and proof floor outranks any reduction percentage. [Tony Hoare]
+Express intent in names, types and control flow. Write no explanatory comments. Remove commented-out code. [J.R.R. Tolkien]
 
-Weaken no existing lint and invent no new lint requirement. [Tony Hoare]
+Preserve legal notices, necessary rustdoc, module invariants, required clause identifiers, evidence rows and measured numbers. Keep the minimum `// SAFETY:` comment where the project denies `undocumented_unsafe_blocks`. [Tony Hoare]
 
-## Test strength
+Draw repository diagrams in D2 and render them to SVG. Never use Mermaid. [J.R.R. Tolkien]
 
-Reject any weak test; a test that cannot fail on a plausible real fault earns no place in the tree. [Tony Hoare]
+## Prove the result
 
-Accept only independent invariant or adversarial oracles that detect a plausible real fault and survive equivalent refactors. [Tony Hoare]
+Keep only independent invariant or adversarial checks that catch distinct plausible faults and survive equivalent refactors. Show each fail on the fault and pass on correct behavior. [Tony Hoare]
 
-Fixture inputs and setup are allowed; fixture oracles are not: reject snapshot fixture oracles, contract literal pins, naive regression captures, mock echoes, and source-text assertions. [Tony Hoare]
+Use fixtures for inputs and setup, never as the answer. Reject snapshot oracles, literal pins, naive regression captures, mock echoes and source-text assertions. [Tony Hoare]
 
-Keep the proof set selective: keep only oracles that each detect a distinct plausible fault; reject the rest. [Tony Hoare]
+If prior discussion could bias a decision, give a new read-only reviewer only the artifact or neutral brief, rubric and source paths. Omit author rationale and prior verdicts unless auditing that verdict. [Richard Feynman]
 
-Use each proof as an offensive move: break the fault class first, then hold the invariant. [Tony Hoare]
+In the review result, record turn separation and inherited instructions separately. Require a separate turn and neutral instructions. Never substitute self-review. [Tony Hoare]
 
+Retry a missing or invalid assessment once with a new reviewer. If neither is valid, report `not run` and block only the dependent decision. Keep adverse findings and review the repair. [Tony Hoare]
+
+Verify the final revision against the acceptance criteria. Never present supplied counts as measurements. Never weaken a gate or lint, or invent a lint requirement. Meaning and proof take priority over reduction targets. [Richard Feynman]
+
+Finish every authorized part you can. Leave no placeholders or deferred steps. If permission or a prerequisite remains unavailable after checking accessible sources, name the blocked outcome and what would unblock it. [Tony Hoare]

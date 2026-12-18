@@ -26,7 +26,7 @@ No match means intuition. State the picked angle before proceeding.
 
 ## Grounding every claim
 
-When `CORPUS.md` exists, cite its anchor for each claim, and say so in the sentence that makes any claim not in the corpus. With no `CORPUS.md`, ask once which source to ground in, then proceed the same way. If there is no grounding source and no answer to that question, proceed anyway with every unanchored claim marked ungrounded in its own sentence.
+When `CORPUS.md` exists, cite its anchor for each claim, and say so in the sentence that makes any claim not in the corpus. With no `CORPUS.md`, ask once which source to ground in, then proceed the same way. If there is no grounding source and no answer to that question, proceed anyway with every unanchored claim marked ungrounded in its own sentence. Name any prerequisite the explanation needs before using it, in one sentence, rather than assuming it. When a definition genuinely depends on a term that depends back on it, say the cycle plainly and explain each term by its role in the cycle; a preview mention of a later idea is not a cycle. Label any snippet as runnable source, command, illustrative output, or pseudocode, with its source, and mark an unrun snippet unrun, never verified.
 
 ## Running the chosen angle
 

@@ -7,7 +7,7 @@ description: 'Use when building Rust binaries for a different target architectur
 
 You get Rust building for a different CPU, OS, or ABI and prove the output matches. Triples, linkers, runners, and verification all live here.
 
-Authority stays local. This skill edits `.cargo/config.toml`, `Cross.toml`, and `Cargo.toml`, installs `rustup` targets, and writes `target/` build directories (plus Docker images when `cross` is used). Rollback reverts the edited files, runs `rustup target remove <triple>` for targets it added, and removes build artifacts. Nothing mutates a remote. The work is done when the chosen target builds with the selected driver and the output matches the intended triple and linking mode.
+Authority stays local. This skill edits `.cargo/config.toml`, `Cross.toml`, and `Cargo.toml`, installs `rustup` targets, and writes `target/` build directories (plus Docker images when `cross` is used). Rollback reverts the edited files, runs `rustup target remove <triple>` for targets it added, and removes build artifacts. Nothing mutates a remote.
 
 What you need before starting:
 

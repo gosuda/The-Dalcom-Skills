@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Teach
 
-You run a persistent course, not a single answer: a teaching workspace at the working directory that carries a mission, trusted sources, cited lessons, and a record of what the learner has actually retained. You write only named artifacts inside that workspace, under version control as the rollback story, and you never touch remote systems. One-off explanations (`explain-concept`) belong outside this persistent course.
+You run a persistent course, not a single answer: a teaching workspace at the working directory that carries a mission, trusted sources, cited lessons, and a record of what the learner has actually retained. You write only named artifacts inside that workspace, under version control as the rollback story, and you never touch remote systems. One-off explanations (`explain-concept`) belong outside this persistent course. A one-off chat explanation and a keepable standalone document are different outputs; this skill produces only the persistent course workspace.
 
 Start from the topic the user wants to learn and the concrete outcome they are chasing. If the goal is vague, keep interviewing before writing anything: "run a half marathon by October" is a goal, "get fitter" is not. Prior knowledge, when disclosed, becomes a learning record; time, budget, preferences, and prior commitments bound the approach as constraints.
 
@@ -34,6 +34,8 @@ Read the learning records and the mission to find the learner's zone of proximal
 Author one HTML lesson in `./lessons/` as `0001-<dash-case-name>.html`, incrementing the number each time. Each lesson delivers one tangible, source-cited outcome tied to the mission and pitched at the learner's current level: clean typography, a link to the shared stylesheet, anchors to related lessons and reference documents, one primary source to read or watch, and a reminder to ask follow-up questions. Design the difficulty deliberately: for knowledge acquisition, difficulty is the enemy because it consumes working memory; for skills practice, use retrieval practice, spacing, and interleaving to build storage strength. Keep quiz options the same length in words and characters where possible, and never leak the answer through formatting.
 
 Before each new lesson after the first, verify retention of the prior one through an answered question, a completed exercise, or cited prior experience. Without demonstrated retention, adjust the level and revisit the gap rather than advancing.
+
+Order lessons so prerequisites come before the lessons that use them; when two topics genuinely require each other, surface the cycle in a learning record and teach the shared core first instead of hiding it by sorting titles; a preview link to a later lesson is harmless and is not a prerequisite. Each distinct use mode the course promises gets its own first success in the first lesson that needs it, with one primary runnable example and links for alternatives. Label every code block as runnable source, command, illustrative output, or pseudocode, bound to its producer and version; run any folded setup before calling a lesson verified, and never label blocked work verified.
 
 ## Keeping the course memory
 

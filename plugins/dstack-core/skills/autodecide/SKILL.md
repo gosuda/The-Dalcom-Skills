@@ -62,6 +62,4 @@ This step is done when every blocked fork names the blocking rules, every standi
 
 ## What you hand back
 
-The work, and the ledger printed in full: the directives with their one-line readings, every decision in order, the rows marked `irreversible` or `fact missing` listed again at the end, and the remote acts that wait for the user's word.
-
-This step is done when the work is complete and the full ledger, end-of-ledger callouts, and waiting remote acts are printed in the final reply.
+The work, and the ledger printed in full in the final reply: the directives with their one-line readings, every decision in order, the rows marked `irreversible` or `fact missing` listed again at the end, and the remote acts that wait for the user's word.

@@ -26,7 +26,7 @@ Target PowerShell 7.6 LTS for new code unless the project pins 7.7. PowerShell 7
 | Strict mode | `Set-StrictMode -Version 3.0` | `Set-StrictMode -Version Latest` | A version above 3 means Latest, and Latest tightens when newer releases add rules |
 | Native failures | `$PSNativeCommandUseErrorActionPreference = $true` with `$ErrorActionPreference = 'Stop'`, in 7.4 and later | Checking `$LASTEXITCODE` after each native call by hand | With the default `$false`, `Stop` does not stop on a failing native command. Keep `$LASTEXITCODE` checks in code that must also run on 5.1 |
 
-Picks apply to new code and new projects. In an existing project, follow its choice and say so once; never migrate unless asked.
+Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -64,7 +64,7 @@ Picks apply to new code and new projects. In an existing project, follow its cho
 
 ## Check the work
 
-On a checkout you do not trust, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a sandbox that holds no credentials, because a build or a test runs project code with your process access and a timeout limits only its duration.
+On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Each check runs in its own child process with a deadline, inside a PowerShell runner. `Invoke-Check` waits with `WaitForExit` and kills the process tree at the deadline, so a hung check fails instead of blocking. Bound the whole runner too, above the sum of the inner deadlines: 1500 seconds for the checks below, 1620 with the Windows PowerShell 5.1 check. Save the runner as `tools/check.ps1` and run it from the project root.
 
@@ -107,7 +107,7 @@ A new check needs a case that fails before it counts: the lint canary for the se
 
 ## Keep this skill current
 
-These facts age. When the grounding date is more than 90 days old, or a command here fails as written, open the release pages listed in references/versions-and-sources.md, correct the facts, and update the grounding date.
+When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

@@ -2909,6 +2909,8 @@ def run_self_check() -> int:
             ("--provider", "github", "--repo", "acme/app", "--state", "open", "--stack", "7", "--base", "main"),
             ("--provider", "github", "--repo", "acme/app", "--state", "open", "--stack", "https://github.com/acme/app/pull/7"),
             ("--provider", "gitlab", "--host", "gitlab.example.com", "--project", "group/proj", "--state", "open", "--stack", "7"),
+            ("--provider", "github", "--repo", "acme/app", "--state", "open", "--stack", "8", "--stack", "7"),
+            ("--provider", "github", "--repo", "acme/app", "--state", "open", "--stack=8", "--stack=7"),
         ]
         for argv in stack_usage_cases:
             proc = run_cli(*argv, fixture_dir=stack_good_dir)
@@ -3180,7 +3182,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--provider", choices=("github", "gitlab"), help="Forge provider")
     parser.add_argument("--state", choices=("open", "merged"), help="PR/MR lifecycle state to fetch")
     parser.add_argument("--repo", help="GitHub OWNER/REPO (defaults to current repository checkout)")
-    parser.add_argument("--stack", metavar="URL|NUMBER", help="GitHub native stack NUMBER (requires --repo) or canonical https://github.com/OWNER/REPO/stack/N URL; requires --provider github --state open")
+    parser.add_argument("--stack", action="append", metavar="URL|NUMBER", help="GitHub native stack NUMBER (requires --repo) or canonical https://github.com/OWNER/REPO/stack/N URL; requires --provider github --state open")
     parser.add_argument("--host", help="GitLab bare hostname (required for --provider gitlab)")
     parser.add_argument("--project", help="GitLab GROUP/PROJECT path (required for --provider gitlab)")
     parser.add_argument("--limit", help="Max records to scan (default 0/all for open and merged)")
@@ -3221,7 +3223,11 @@ def main(argv: list[str] | None = None) -> int:
         trusted_heads = parse_trusted_heads(args.trust_head, args.state)
         timeout_s = check_timeout(args.timeout)
         stack_number: int | None = None
-        if args.stack is not None:
+        stack_arg: str | None = None
+        if args.stack:
+            if len(args.stack) > 1:
+                raise HelperError("usage", "--stack may be specified only once")
+            stack_arg = args.stack[0]
             check_stack_filters(
                 args.provider,
                 args.state,
@@ -3235,8 +3241,8 @@ def main(argv: list[str] | None = None) -> int:
             )
 
         if args.provider == "github":
-            if args.stack is not None:
-                repo_slug, stack_number = parse_github_stack_arg(args.stack, args.repo)
+            if stack_arg is not None:
+                repo_slug, stack_number = parse_github_stack_arg(stack_arg, args.repo)
             else:
                 repo_slug = resolve_github_repo(args.repo, timeout_s)
             result = fetch_github_targets(

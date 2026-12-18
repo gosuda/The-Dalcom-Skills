@@ -23,19 +23,13 @@ gcc -O2 -march=native -fopt-info-vec-missed src.c
 
 | Blocker | Fix |
 |---------|-----|
-| Loop-carried dependency | Restructure so iteration `i` reads only `i-1` or earlier |
+| Loop-carried dependency | A true recurrence (`dst[i]` uses `dst[i-1]`) stays scalar or becomes a scan for an associative operation. A reduction becomes independent partial accumulators per lane, combined at the end; for floats that reassociation changes rounding |
 | Early exit or data-dependent break | Move the exit into a mask or split the loop |
 | Non-contiguous memory | Gather, scatter, or restructure to stride one |
-| Possible aliasing | Add `__restrict` to the pointers |
+| Possible aliasing | Prove the ranges disjoint and publish that precondition before adding `__restrict`. Otherwise keep an overlap check and route overlapping calls to the plain-pointer scalar loop |
 | Unknown trip count | Keep a scalar tail loop |
 
-```c
-void addf(float *__restrict dst,
-          const float *__restrict a, const float *__restrict b, size_t n) {
-    for (size_t i = 0; i < n; i++)
-        dst[i] = a[i] + b[i];
-}
-```
+The sample in step 4 states the same split in code: `__restrict` appears only on `add_avx2`, reached after the overlap check passes, and overlapping calls take `add_scalar` with plain pointers.
 
 ## Dispatch on the running CPU
 
@@ -44,68 +38,82 @@ void addf(float *__restrict dst,
 ```c
 #include <stdbool.h>
 
-bool have_avx2(void) {
-    return __builtin_cpu_supports("avx2");
+static bool have_avx2(void) {
+    return __builtin_cpu_supports("avx2") != 0;
 }
 ```
 
-For finer control, use `__cpuid` with `__builtin_cpu_supports` covering the common cases, and check `xgetbv` state through the compiler builtin for OS AVX support rather than reading registers by hand.
+`have_avx2` delegates detection to GCC: `__builtin_cpu_supports("avx2")` returns nonzero when the running CPU and OS support AVX2, so no manual CPUID or XCR0 read and no global `-mavx2` or `-mxsave` is needed in this baseline function. Call it from ordinary code; no ifunc resolver is needed. No FMA check belongs here: the kernel in step 4 uses no FMA, and an FMA kernel checks `__builtin_cpu_supports("fma")` separately.
 
 ## The x86 kernels
 
-4. Write the x86 paths. SSE2 moves four floats per `__m128`; AVX2 moves eight per `__m256`. Unaligned loads on modern x86 cost little, so use them unless profiling proves otherwise. Move on once each path compiles under its own feature guard and the tail stays correct.
+4. Write the x86 paths. SSE2 moves four floats per `__m128`; AVX2 moves eight per `__m256`. `_mm256_loadu_ps` and `_mm256_storeu_ps` accept any valid `float` address, so use them unless profiling proves aligned forms pay. Move on once the AVX2 path compiles under its target attribute, the tail handles the remainder, and dispatch routes overlapping ranges to scalar.
 
 ```c
 #include <immintrin.h>
+#include <stddef.h>
+#include <stdint.h>
 
-#ifdef __AVX2__
-void sum8_avx2(float *dst, const float *a, const float *b, int n) {
-    int i = 0;
+static void add_scalar(float *dst, const float *a, const float *b, size_t n) {
+    for (size_t i = 0; i < n; i++)
+        dst[i] = a[i] + b[i];
+}
+
+__attribute__((target("avx2")))
+static void add_avx2(float *__restrict dst, const float *__restrict a,
+                     const float *__restrict b, size_t n) {
+    size_t i = 0;
     for (; i + 8 <= n; i += 8) {
         __m256 va = _mm256_loadu_ps(a + i);
         __m256 vb = _mm256_loadu_ps(b + i);
-        __m256 vc = _mm256_add_ps(va, vb);
-        _mm256_storeu_ps(dst + i, vc);
+        _mm256_storeu_ps(dst + i, _mm256_add_ps(va, vb));
     }
     for (; i < n; i++)
         dst[i] = a[i] + b[i];
 }
-#endif
+
+static bool ranges_overlap(const float *x, const float *y, size_t n) {
+    uintptr_t x0 = (uintptr_t)x;
+    uintptr_t y0 = (uintptr_t)y;
+    uintptr_t len = (uintptr_t)n * sizeof(float);
+    return x0 < y0 + len && y0 < x0 + len;
+}
+
+void add_f32(float *dst, const float *a, const float *b, size_t n) {
+    if (n == 0)
+        return;
+    if (!ranges_overlap(dst, a, n) && !ranges_overlap(dst, b, n) &&
+        !ranges_overlap(a, b, n) && have_avx2())
+        add_avx2(dst, a, b, n);
+    else
+        add_scalar(dst, a, b, n);
+}
 ```
 
-`<immintrin.h>` provides every x86 intrinsic through AVX-512; include it and skip the per-level headers.
+The detector fence in step 3 and this fence compose one complete GCC x86-64 Linux sample when placed in that order in a single translation unit, with no global `-mavx2`. Including `<immintrin.h>` does not enable any feature. The `target("avx2")` attribute scopes AVX2 code generation to `add_avx2`, and `have_avx2` gates every call. Valid inputs are `dst`, `a`, and `b` each addressing `n` floats when `n > 0`, with `n` small enough that `n * sizeof(float)` fits `size_t`. Any pairwise overlap takes the scalar path, which also keeps in-place addition correct.
 
 ### x86 vector types
 
 | Type | Width | Elements |
 |------|-------|----------|
-| `__m128` | 128-bit | 4 x f32 |
-| `__m128d` | 128-bit | 2 x f64 |
-| `__m128i` | 128-bit | integer variants |
-| `__m256` | 256-bit | 8 x f32 |
-| `__m256d` | 256-bit | 4 x f64 |
-| `__m256i` | 256-bit | integer variants |
-| `__m512` | 512-bit | 16 x f32 |
-| `__m512d` | 512-bit | 8 x f64 |
-| `__m512i` | 512-bit | integer variants |
+| `__m128`, `__m128d`, `__m128i` | 128-bit | 4 x f32, 2 x f64, integer variants |
+| `__m256`, `__m256d`, `__m256i` | 256-bit | 8 x f32, 4 x f64, integer variants |
+| `__m512`, `__m512d`, `__m512i` | 512-bit | 16 x f32, 8 x f64, integer variants |
 
 ### Float intrinsics, SSE2 versus AVX2
 
+Scope note: the 128-bit column gives the vector shape. Several rows need more than SSE2, and the table names the extra feature (SSE3, SSE4.1, or FMA) per row.
+
 | Operation | SSE2 (4 x f32) | AVX2 (8 x f32) |
 |-----------|----------------|----------------|
-| Aligned load | `_mm_load_ps` | `_mm256_load_ps` |
-| Unaligned load | `_mm_loadu_ps` | `_mm256_loadu_ps` |
-| Aligned store | `_mm_store_ps` | `_mm256_store_ps` |
-| Unaligned store | `_mm_storeu_ps` | `_mm256_storeu_ps` |
-| Add | `_mm_add_ps` | `_mm256_add_ps` |
-| Subtract | `_mm_sub_ps` | `_mm256_sub_ps` |
-| Multiply | `_mm_mul_ps` | `_mm256_mul_ps` |
-| Divide | `_mm_div_ps` | `_mm256_div_ps` |
+| Load, aligned and unaligned | `_mm_load_ps`, `_mm_loadu_ps` | `_mm256_load_ps`, `_mm256_loadu_ps` |
+| Store, aligned and unaligned | `_mm_store_ps`, `_mm_storeu_ps` | `_mm256_store_ps`, `_mm256_storeu_ps` |
+| Add, subtract | `_mm_add_ps`, `_mm_sub_ps` | `_mm256_add_ps`, `_mm256_sub_ps` |
+| Multiply, divide | `_mm_mul_ps`, `_mm_div_ps` | `_mm256_mul_ps`, `_mm256_div_ps` |
 | FMA, needs FMA feature | `_mm_fmadd_ps` | `_mm256_fmadd_ps` |
 | Min, max | `_mm_min_ps`, `_mm_max_ps` | `_mm256_min_ps`, `_mm256_max_ps` |
 | Sqrt | `_mm_sqrt_ps` | `_mm256_sqrt_ps` |
-| Broadcast | `_mm_set1_ps` | `_mm256_set1_ps` |
-| Zero | `_mm_setzero_ps` | `_mm256_setzero_ps` |
+| Broadcast, zero | `_mm_set1_ps`, `_mm_setzero_ps` | `_mm256_set1_ps`, `_mm256_setzero_ps` |
 | Compare equal | `_mm_cmpeq_ps` | `_mm256_cmp_ps(v, v, _CMP_EQ_OQ)` |
 | Blend, needs SSE4.1 | `_mm_blend_ps` | `_mm256_blend_ps` |
 | Shuffle | `_mm_shuffle_ps` | `_mm256_shuffle_ps` |
@@ -115,55 +123,60 @@ void sum8_avx2(float *dst, const float *a, const float *b, int n) {
 
 | Operation | 32-bit integer, 8 lanes |
 |-----------|-------------------------|
-| Load | `_mm256_loadu_si256` |
-| Store | `_mm256_storeu_si256` |
+| Load, store (unaligned) | `_mm256_loadu_si256`, `_mm256_storeu_si256` |
 | Add | `_mm256_add_epi32` |
 | Multiply low | `_mm256_mullo_epi32` |
 | And, or, xor | `_mm256_and_si256`, `_mm256_or_si256`, `_mm256_xor_si256` |
 | Shift left or right | `_mm256_slli_epi32`, `_mm256_srli_epi32` |
 | Gather | `_mm256_i32gather_epi32(base, idx, scale)` |
-| Broadcast | `_mm256_set1_epi32` |
-| Compare equal | `_mm256_cmpeq_epi32` |
-| Blend by mask | `_mm256_blendv_epi8` |
+| Broadcast, compare equal | `_mm256_set1_epi32`, `_mm256_cmpeq_epi32` |
+| Blend 32-bit lanes by immediate | `_mm256_blend_epi32` |
+| Blend bytes by mask sign bits | `_mm256_blendv_epi8` |
 
-FMA combines multiply and add and needs its own feature, so guard it:
+`_mm256_blendv_epi8` selects each byte by the sign bit of the matching mask byte. For example, mask `0x80000000` repeated in each 32-bit lane sets only the top byte's sign bit, so only that byte blends in each lane; an all-ones mask sets every byte's sign bit and selects all bytes. Use `_mm256_blend_epi32` for lane granularity, or `_mm256_blendv_ps` on a float cast for sign-bit-per-float-lane selection.
 
-```c
-#if defined(__FMA__)
-    __m256 vsum = _mm256_fmadd_ps(va, vb, vacc);
-#endif
-```
-
-Compile the AVX2 translation unit with `-mavx2 -mfma`, or mark the single function:
+FMA is separate from AVX2: `have_avx2()` never proves FMA, so an FMA kernel also needs `__builtin_cpu_supports("fma") != 0`. A per-function `target` attribute enables code generation for that function without redefining translation-unit macros such as `__FMA__`, so do not guard the intrinsic with `#if defined(__FMA__)` in a baseline translation unit, and do not guard the definition with `#ifdef __AVX2__` or dispatch names a missing function. The per-function form needs no translation-unit flag:
 
 ```c
 __attribute__((target("avx2,fma")))
-void kernel_avx2(float *dst, const float *a, const float *b, int n) { }
+static void fmadd_once(float *dst, const float *a, const float *b, const float *c) {
+    __m256 va = _mm256_loadu_ps(a);
+    __m256 vb = _mm256_loadu_ps(b);
+    __m256 vc = _mm256_loadu_ps(c);
+    _mm256_storeu_ps(dst, _mm256_fmadd_ps(va, vb, vc));
+}
 ```
+
+Preconditions: `dst`, `a`, `b`, and `c` each address eight floats, `dst` does not partially overlap `a`, `b`, or `c`, and call only after `have_avx2()` and `__builtin_cpu_supports("fma")` both return true. No `__m256` crosses the dispatch call because only pointers pass between the baseline caller and the attributed function.
 
 ## The ARM kernel and the final choice
 
-5. Write the NEON path for ARM. NEON is baseline on AArch64, so no runtime check is needed there. Move on once the NEON path builds for `aarch64` and the 128-bit vector shape matches.
+5. Write the NEON path for ARM. NEON is baseline on AArch64, so the 128-bit float add needs no runtime feature check there. Move on once the NEON path builds for `aarch64` and handles a count that is not a multiple of four.
 
 ```c
 #include <arm_neon.h>
+#include <stddef.h>
 
-void sum4_neon(float *dst, const float *a, const float *b, int n) {
-    for (int i = 0; i + 4 <= n; i += 4) {
+void add4_neon(float *dst, const float *a, const float *b, size_t n) {
+    size_t i = 0;
+    for (; i + 4 <= n; i += 4) {
         float32x4_t va = vld1q_f32(a + i);
         float32x4_t vb = vld1q_f32(b + i);
         vst1q_f32(dst + i, vaddq_f32(va, vb));
     }
+    for (; i < n; i++)
+        dst[i] = a[i] + b[i];
 }
 ```
+
+Valid inputs match the x86 contract: `dst`, `a`, and `b` each address `n` floats when `n > 0`, and `n` is an element count small enough that `i + 4` cannot wrap. The scalar tail handles remainders. This kernel requires disjoint ranges, because a shifted overlap can overwrite an input element before a later block loads it. Overlapping callers use the plain scalar loop. `vld1q_f32` and `vst1q_f32` accept any valid `float` address on AArch64.
 
 ### ARM NEON types
 
 | Type | Elements | Width |
 |------|----------|-------|
 | `uint8x16_t` | 16 x u8 | 128-bit |
-| `uint32x4_t` | 4 x u32 | 128-bit |
-| `int32x4_t` | 4 x i32 | 128-bit |
+| `uint32x4_t`, `int32x4_t` | 4 x u32 or i32 | 128-bit |
 | `float32x4_t` | 4 x f32 | 128-bit |
 | `float64x2_t` | 2 x f64 | 128-bit, AArch64 |
 
@@ -183,41 +196,20 @@ void sum4_neon(float *dst, const float *a, const float *b, int n) {
 
 6. Decide between intrinsics and compiler builtins. Reach for intrinsics when the code needs shuffles, gathers, or horizontal reduction that auto-vectorization will not find, or when the report from step 1 names a pattern the compiler refuses. Prefer compiler auto-vectorization plus builtins like `__builtin_popcount` for element-wise arithmetic. Move on once the choice is written next to the kernel.
 
-7. Mind alignment where it matters. Heap buffers can be aligned with `aligned_alloc(32, ...)` for AVX2, and `posix_memalign` covers POSIX builds. Unaligned loads are correct everywhere and nearly free on recent x86, so pay for alignment only with a measurement. Move on once alignment claims carry the measurement that justifies them.
+7. Mind alignment where it matters. `aligned_alloc(32, bytes)` requires `bytes` to be a multiple of 32 under C11, so round the allocation size up, check for null, and release it with `free`. `posix_memalign` takes the alignment as a power-of-two argument and writes through a pointer parameter instead. Alignment pays only for aligned forms such as `_mm256_load_ps`, which fault when misaligned. The unaligned forms used above accept any valid `float` address and can cost more when an access crosses a cache line or page. Move on once alignment claims carry the measurement that justifies them.
 
 8. Measure on the target machine. Compare against the scalar baseline with the real data size and record the counters or timing. Move on once the speedup number exists and names the machine and build flags.
 
 ## Feature guards and dispatch
 
-Compile one function for a wider target than the file:
-
-```c
-__attribute__((target("avx2,fma")))
-void kernel_avx2(float *dst, const float *src, int n) { }
-
-__attribute__((target("sse4.2")))
-uint32_t crc32_sse42(const char *data, size_t len) { }
-```
-
-Runtime dispatch through an indirect resolver:
-
-```c
-__attribute__((ifunc("resolve_kernel")))
-void kernel(float *dst, const float *src, int n);
-
-static void *resolve_kernel(void) {
-    __builtin_cpu_init();
-    if (__builtin_cpu_supports("avx2")) return kernel_avx2;
-    if (__builtin_cpu_supports("sse4.2")) return kernel_sse42;
-    return kernel_scalar;
-}
-```
+A per-function `target` attribute scopes AVX2 code generation to the attributed function and leaves the rest of a baseline translation unit unchanged, so the sample in step 4 needs no global `-mavx2`. Define the wider function unconditionally under its attribute, as `add_avx2` does in step 4, and gate the call at runtime. Dispatch is the explicit branch in `add_f32`: overlap first, then the feature check, once per call instead of per element.
 
 ## When it breaks
 
-- Illegal instruction on an older CPU: the intrinsic path ran without its feature check, or the file was compiled with a global `-mavx2`. Restore the dispatch and scope the flag to the function.
+- Illegal instruction on an older CPU: the wider path ran without its runtime check, the translation unit was compiled with a global `-mavx2`, or a `#ifdef __AVX2__` guard removed the baseline definition dispatch expected. Restore the dispatch and scope the flag to the function or a dedicated translation unit.
+- Fault on an aligned load or a dereferenced null allocation: `_mm256_load_ps` used on a pointer without 32-byte alignment, or an `aligned_alloc` size that was not a multiple of the alignment with the null result unchecked. Use unaligned forms, or prove alignment and round the size up.
 - Auto-vectorization still refuses the loop: read the analysis remark. It names the memory dependence or the exit, so fix the named cause before writing intrinsics.
-- Results differ from the scalar path: reassociation or FMA changed rounding. Compile with the intended FP contract and state it, or keep strict scalar for that kernel.
+- Results differ from the scalar path: reassociation or FMA changed rounding. Compile with the intended FP contract and state it, or keep strict scalar for that kernel. One byte in each 32-bit lane changed points to `_mm256_blendv_epi8` used at lane granularity; use `_mm256_blend_epi32` there.
 - NEON path fails on 32-bit ARM: AArch32 NEON types differ. Use the `aarch64` types only under `__aarch64__` and provide an AArch32 variant.
 - No speedup on the target: memory bandwidth may be the wall. Measure with the cache counters before tuning the vector code further.
 
@@ -227,6 +219,7 @@ The guarded vector kernel with its scalar fallback, the dispatch check, and the 
 
 ## References
 
+- GCC x86 built-in functions (`__builtin_cpu_supports`), inspected 2026-12-18: <https://gcc.gnu.org/onlinedocs/gcc/x86-Built-in-Functions.html>
 - Intel intrinsics guide: <https://www.intel.com/content/www/us/en/docs/intrinsics-guide/>
 - ARM intrinsics pages: <https://developer.arm.com/architectures/instruction-sets/intrinsics/>
 - Instruction timings: <https://uops.info/>

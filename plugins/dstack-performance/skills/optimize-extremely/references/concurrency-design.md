@@ -47,7 +47,7 @@ Structure a concurrent computation so every task has an owner, a scope, and a de
 
 ## Atomic ordering proofs
 
-Any lock-free or atomic-sharing decision needs a memory-ordering argument: name the happens-before edge each atomic operation creates or consumes and write that edge next to the operation. This reference does not restate the ordering rules. Route atomic ordering proofs to the `memory-model` skill (`plugins/dstack-native/skills/memory-model/SKILL.md`), which maps C++ and Rust orderings one to one and requires an ordering justified by its edge. Do not rely on x86's strong ordering to make a relaxed operation correct on another architecture, and do not claim a race-free design from a stress test alone.
+Any lock-free or atomic-sharing decision needs a memory-ordering argument: name the happens-before edge each atomic operation creates or consumes and write that edge next to the operation. This reference does not restate the ordering rules. Route atomic ordering proofs to the `memory-model` skill, which maps C++ and Rust orderings one to one and requires an ordering justified by its edge. Do not rely on x86's strong ordering to make a relaxed operation correct on another architecture, and do not claim a race-free design from a stress test alone.
 
 ## Measure and gate the change
 
@@ -57,6 +57,8 @@ Any lock-free or atomic-sharing decision needs a memory-ordering argument: name 
 - Revert on data races, lock-order cycles, deadlocks, lost wakeups, unbounded queuing, non-deterministic output, or a race detector that cannot be run for the changed sharing (record `not run`, do not call the candidate verified).
 
 ## Sources
+
+All sources below were opened and checked on 2026-12-18.
 
 - Rust `std::sync` and `std::thread`: <https://doc.rust-lang.org/std/sync/>
 - Tokio shared state and channels: <https://tokio.rs/tokio/tutorial/shared-state>

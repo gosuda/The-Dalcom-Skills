@@ -42,7 +42,7 @@ A change whose balance of work is unclear is a hypothesis, not an edit. Changes 
 
 Make one change at a time. Before each change, take the baseline measurement the next section describes on the code as it stands, or record why no workload fits. Apply the change, rerun the covering checks, take the matching after-measurement when they are green, and keep or revert the change before you start the next one. A change that fails a check is reverted at once. This step is done when every admitted change is kept and green, or reverted with its reason.
 
-When the named path's cost is allocation, layout, vectorization, or contention, read the matching shared reference for the principle and failure modes:
+When the named path's cost evidence meets a reference condition, read each matching shared reference for the principle and failure modes, including more than one when the evidence combines topics, such as a hot arithmetic loop that allocates on every iteration and has a missed-vectorization report:
 
 - Allocation, copying, cloning, or layout: `references/zero-copy-and-allocation.md`.
 - A hot arithmetic loop the compiler did not vectorize: `references/simd-vectorization.md`.

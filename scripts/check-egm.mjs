@@ -649,12 +649,13 @@ function hasNotRunOnFailure(text) {
         const tail = part.slice(index + outcome.length);
         const condition = tail.match(/^\s+(?:only\s+)?(?:if|when|whenever)\b([^;]*)/);
         const trigger = condition ? condition[1] : sentence;
-        const initial = trigger.search(/\b(?:first|initial|1st) (?:attempt|pass|try|run|review)\b|\bbefore (?:the )?retry\b/);
-        if (initial >= 0) {
-          const retry = trigger.match(/\b(?:retry|second attempt)\b/);
-          if (!retry) continue;
-          const retryClause = retry.index < initial ? trigger.slice(retry.index, initial) : trigger.slice(retry.index);
-          if (hasReviewFailure(retryClause)) return true;
+        if (/\bbefore (?:the )?(?:retry|second attempt)\b/.test(trigger)) continue;
+        if (/\b(?:first|initial|1st) (?:attempt|pass|try|run|review)\b/.test(trigger)) {
+          const clauses = trigger.split(/[,;]|\b(?:after|then|but|while|because)\b/);
+          const coversRetry = clauses.some(clause =>
+            /\b(?:retry|second attempt)\b/.test(clause) && hasReviewFailure(clause)
+          );
+          if (coversRetry) return true;
           continue;
         }
         if (hasReviewFailure(trigger)) return true;
@@ -1300,6 +1301,8 @@ function selfTest() {
     check("never record not run does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "If the reviewer fails, never record not run.")));
     check("not run bound to optional tests during review is rejected", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if optional tests fail during review.")));
     for (const [outcome, expected] of [
+      ["record not run before the retry if the reviewer fails on the first attempt", 1],
+      ["record not run if the reviewer fails again on the retry after the first attempt", 0],
       ["record not run if the reviewer returns empty on the first attempt", 1],
       ["record not run if the initial attempt fails", 1],
       ["record not run if the retry fails after the first attempt times out", 0],

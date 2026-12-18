@@ -8,7 +8,7 @@ Recorded runs against this tree, each under its own run date and qualifications.
 
 The GitHub CLI validates every skill against the Agent Skills specification. (The retired Agent Plugins specification adopted the same skill format; the skill tree is unchanged by the surface retirement.)
 
-Run 2026-12-18 with `gh version 2.108.0 (2026-12-16)` against this tree at `releaseVersion` 3.0.0. The counts match the tree as it stood: `check-plugin-surfaces` and `check-skill-routes` printed the same 320 skills across 20 plugins.
+Run 2026-12-18 with `gh version 2.108.0 (2026-12-16)` against this tree at `releaseVersion` 3.0.0. The counts match the tree as it stood: `check-plugin-surfaces` and `check-skill-routes` printed the same 320 skills across 20 plugins. The abridged transcript preserves the per-skill warning shape; it is not a complete warning inventory.
 
 ```shell
 $ gh skill publish --dry-run
@@ -21,9 +21,27 @@ $ echo $?
 0
 ```
 
-All 320 skill directories were discovered under the `[plugins]` label, which is the `plugins/{scope}/skills/*/SKILL.md` convention that `gh skill publish --help` enumerates. The only per-skill finding was `recommended field missing: license`, 320 times.
+All 320 skill directories were discovered under the `[plugins]` label, which is the `plugins/{scope}/skills/*/SKILL.md` convention that `gh skill publish --help` enumerates. In that abridged transcript, the only per-skill finding recorded was `recommended field missing: license`, 320 times.
 
 That warning is accepted, not fixed. `license` is optional in the Agent Skills specification, this tree has mixed provenance, and third-party attribution lives in `licenses/NOTICE`. A uniform per-skill value would misstate the provenance of an adapted skill.
+
+### Repository-level warning rerun
+
+Run 2026-12-19 with `gh version 2.108.0 (2026-12-16)` against commit `79298a31495a03169f29f7f7eeb0f04392ae250b` in a clean extracted copy of that commit, using an isolated empty `HOME` and the canonical GitHub remote `https://github.com/gosuda/The-Dalcom-Skills.git`. The repository rulesets API on the same date returned active branch rulesets only and no tag ruleset.
+
+```shell
+$ gh skill publish --dry-run
+warning	[plugins] dstack-code/ast-grep	recommended field missing: license
+warning	[plugins] dstack-code/cli-for-agents	recommended field missing: license
+... 318 more lines of the same shape, one per skill ...
+warning		no active tag protection rulesets found. Consider protecting tags to ensure immutable releases (Settings > Rules > Rulesets)
+
+Dry run complete. Use without --dry-run to publish.
+$ echo $?
+0
+```
+
+The transcript is abridged and preserves warning order. The run produced 321 warnings: 320 per-skill license warnings plus one repository-level tag-protection warning, while the only per-skill finding remained `recommended field missing: license`, 320 times.
 
 ## Per-skill install
 

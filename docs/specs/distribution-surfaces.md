@@ -238,17 +238,16 @@ Validation checks, from the help text (Tier 1, source: `gh skill publish --help`
 - `allowed-tools` is a string, not an array.
 - Install metadata `metadata.github-*` is stripped.
 
-### Dry-run result, 2026-12-18
+### Dry-run result, 2026-12-19
 
-Run 2026-12-18 against this tree at `releaseVersion` 3.0.0, when the tree held 320 skills in 20
-plugins. Installed version: `gh version 2.108.0 (2026-12-16)` (Tier 1, source: `gh --version`, verified).
-The verbatim output is in `docs/specs/install-proof.md`; the shape:
+Run 2026-12-19 against commit `79298a31495a03169f29f7f7eeb0f04392ae250b` at `releaseVersion` 3.0.0, when the tree held 320 skills in 20 plugins. The rerun used a clean extracted copy of that commit, an isolated empty `HOME`, and the canonical GitHub remote. Same-date rulesets API evidence showed active branch rulesets only and no tag ruleset. Installed version: `gh version 2.108.0 (2026-12-16)` (Tier 1, source: `gh --version`, verified).
+The abridged output is in `docs/specs/install-proof.md`; the shape:
 
 Command: `gh skill publish --dry-run` from the repository root (Tier 1, source: local execution, verified).
 
 - Exit code: 0.
 - Skills discovered: 320, all under the `[plugins]` label, matching the 320 `plugins/<module>/skills/<slug>/` directories on disk.
-- Warnings: 320 of type `recommended field missing: license`, one per skill.
+- Warnings: 321 total warnings in that environment, comprising 320 per-skill warnings of type `recommended field missing: license`, one per skill, plus one repository-level warning of type `no active tag protection rulesets found`.
 - Final line: "Dry run complete. Use without --dry-run to publish."
 The current plugin and skill set is in `catalog/plugins.json` and the generated
 `docs/specs/skill-index.md`.
@@ -261,7 +260,7 @@ The tree carries no blanket per-skill `license` frontmatter field, and this is d
 - A uniform value would misstate the provenance of adapted skills.
 - `license` is optional in the Agent Skills specification (Tier 1, source: https://agentskills.io/specification, verified).
 
-The 320 license warnings from that run are advisory and do not fail the run.
+The 320 per-skill license warnings from that run are advisory and do not fail the run.
 
 ## Hermes Agent plugins
 

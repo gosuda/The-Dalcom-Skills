@@ -197,7 +197,7 @@ const PROHIBITION = new RegExp(
     "no same-context review",
   ].join("|")})\\b`,
 );
-const REVIEW_SUBJECTS = new Set(["reviewer","reviewers","worker","workers","review","reviews","judge","judges","evaluator","evaluators","critic","critics","assessor","assessors","assessment","assessments","response","responses","pass","passes","subagent","subagents"]);
+const REVIEW_SUBJECTS = new Set(["audit","audits","reviewer","reviewers","worker","workers","review","reviews","judge","judges","evaluator","evaluators","critic","critics","assessor","assessors","assessment","assessments","response","responses","pass","passes","subagent","subagents"]);
 const NON_REVIEWER_SUBJECTS = new Set(["test","tests","check","checks","build","builds","formatter","server","network","optional","suite","suites","job","jobs","command","commands"]);
 const NEGATION_TOKEN = /[.!?;\n]+|,|\bbut\b|\bif\b|\bwhenever\b|\bwhen\b|\bunless\b|\band\b(?=\s+(?:run|perform|review|use|reuse|resume|proceed|treat|count|mark|report|judge|evaluate|retry|start|give|send|strip|exclude|omit)\b)|\b(?:never|do not|don't|must not|cannot|can't|should not|shall not|not allowed|not for|forbid\w*|prohibit\w*|refus\w*|no self-review|no same-context substitution|no same-context review)\b|\bnot\b/g;
 const PASSIVE_WORDS = new Set(["is", "are", "was", "were", "be", "been", "being", "must", "should", "shall", "can", "cannot", "can't", "will", "would", "may", "might"]);
@@ -645,7 +645,10 @@ function hasNotRunOnFailure(text) {
         if (subject && !REVIEW_SUBJECTS.has(subject)) continue;
         const tail = part.slice(index + outcome.length);
         const condition = tail.match(/^\s+(?:only\s+)?(?:if|when|whenever)\b([^;]*)/);
-        if (hasReviewFailure(condition ? condition[1] : sentence)) return true;
+        const trigger = condition ? condition[1] : sentence;
+        if (/\b(?:first|initial|1st) (?:attempt|pass|try|run|review)\b|\bbefore (?:the )?retry\b/.test(trigger) &&
+            !/\b(?:and|or|after|on) (?:the )?(?:retry|second attempt)\b/.test(trigger)) continue;
+        if (hasReviewFailure(trigger)) return true;
       }
     }
   }
@@ -1288,6 +1291,10 @@ function selfTest() {
     check("never record not run does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "If the reviewer fails, never record not run.")));
     check("not run bound to optional tests during review is rejected", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if optional tests fail during review.")));
     for (const [outcome, expected] of [
+      ["record not run if the reviewer returns empty on the first attempt", 1],
+      ["record not run if the initial attempt fails", 1],
+      ["record not run if the first attempt and the retry fail", 0],
+      ["record the audit of the test suite as not run if the retry fails", 0],
       ["record the optional tests as not run when unavailable", 1],
       ["record the status of the optional tests as not run if unavailable", 1],
       ["record the review of the test suite as not run if the retry fails", 0],

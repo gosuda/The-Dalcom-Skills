@@ -197,8 +197,8 @@ const PROHIBITION = new RegExp(
     "no same-context review",
   ].join("|")})\\b`,
 );
-const REVIEW_SUBJECTS = new Set(["reviewer","reviewers","worker","workers","review","reviews","judge","judges","evaluator","evaluators","critic","critics","assessor","assessors","assessment","assessments","response","responses","pass","passes","subagent","subagents"]);
-const NON_REVIEWER_SUBJECTS = new Set(["test","tests","check","checks","build","builds","formatter","server","network","optional","suite","suites","job","jobs","command","commands"]);
+const REVIEW_SUBJECTS = new Set(["audit","audits","reviewer","reviewers","worker","workers","review","reviews","judge","judges","evaluator","evaluators","critic","critics","assessor","assessors","assessment","assessments","response","responses","pass","passes","subagent","subagents"]);
+const NON_REVIEWER_SUBJECTS = new Set(["dependency","dependencies","test","tests","check","checks","build","builds","formatter","server","network","optional","suite","suites","job","jobs","command","commands"]);
 const NEGATION_TOKEN = /[.!?;\n]+|,|\bbut\b|\bif\b|\bwhenever\b|\bwhen\b|\bunless\b|\band\b(?=\s+(?:run|perform|review|use|reuse|resume|proceed|treat|count|mark|report|judge|evaluate|retry|start|give|send|strip|exclude|omit)\b)|\b(?:never|do not|don't|must not|cannot|can't|should not|shall not|not allowed|not for|forbid\w*|prohibit\w*|refus\w*|no self-review|no same-context substitution|no same-context review)\b|\bnot\b/g;
 const PASSIVE_WORDS = new Set(["is", "are", "was", "were", "be", "been", "being", "must", "should", "shall", "can", "cannot", "can't", "will", "would", "may", "might"]);
 
@@ -635,17 +635,38 @@ function hasFindingMatch(text, pattern, firstProhibition) {
 
 function hasNotRunOnFailure(text) {
   for (const sentence of text.split(/[.!?]+/)) {
-    const parts = sentence.split(/\bbut\b(?=\s+(?:(?:record|report|mark|return|set|writ|emit)\w*\b|(?:status|outcome|verdict)\b))/);
-    for (const part of parts) {
-      for (const index of affirmativeMatchIndexes(part, NOT_RUN_OUTCOME)) {
-        const outcome = part.slice(index).match(NOT_RUN_OUTCOME)[0];
-        const subject = outcome.split(/\bof\b/)
-          .map(phrase => phrase.match(/[a-z0-9'-]+/g)?.findLast(isFailureSubject))
-          .find(Boolean);
-        if (subject && !REVIEW_SUBJECTS.has(subject)) continue;
-        const tail = part.slice(index + outcome.length);
-        const condition = tail.match(/^\s+(?:only\s+)?(?:if|when|whenever)\b([^;]*)/);
-        if (hasReviewFailure(condition ? condition[1] : sentence)) return true;
+    const boundary = /\b(?:and|but|then)\b(?=\s+(?:(?:do not|must not|should not|never|cannot|don't)\s+)?(?:record|report|mark|return|set|write|emit)\b)/g;
+    for (const clause of sentence.split(";")) {
+      const instructions = clause.split(boundary);
+      const sharedCondition = instructions[0].match(/^\s*(?:if|when|whenever)\b([^,]+),/)?.[1];
+      for (const [position, instruction] of instructions.entries()) {
+        for (const index of affirmativeMatchIndexes(instruction, NOT_RUN_OUTCOME)) {
+          const outcome = instruction.slice(index).match(NOT_RUN_OUTCOME)[0];
+          const assignment = outcome.split(/\bas\s+[^,]*?(?:,|\b(?:and|but|then)\b)\s*/).at(-1);
+          const subject = assignment.split(/\b(?:of|in|on|for|from|during|within|by|under|with|as|after|before)\b/)
+            .map(phrase => {
+              const words = phrase.match(/[a-z0-9'-]+/g) ?? [];
+              if (words.includes("optional")) return "optional";
+              return words.findLast(isFailureSubject);
+            })
+            .find(Boolean);
+          if (subject && !REVIEW_SUBJECTS.has(subject)) continue;
+          const tail = instruction.slice(index + outcome.length);
+          const condition = tail.match(/^\s+(?:only\s+)?(?:if|when|whenever)\b([^;]*)/);
+          const prefix = instruction.slice(0, index);
+          const preceding = prefix.match(/\b(?:if|when|whenever)\b([^,;]+),?\s*$/);
+          const trigger = condition?.[1] ?? preceding?.[1] ?? (position > 0 ? sharedCondition : undefined) ?? sentence;
+          if (/\bbefore (?:the )?(?:retry|second attempt)\b/.test(trigger)) continue;
+          if (/\b(?:first|initial|1st) (?:attempt|pass|try|run|review)\b/.test(trigger)) {
+            const clauses = trigger.split(/[,;]|\b(?:after|then|but|while|because)\b/);
+            const coversRetry = clauses.some(clause =>
+              /\b(?:retry|second attempt)\b/.test(clause) && hasReviewFailure(clause)
+            );
+            if (coversRetry) return true;
+            continue;
+          }
+          if (hasReviewFailure(trigger)) return true;
+        }
       }
     }
   }
@@ -684,6 +705,7 @@ function hasReviewFailure(text) {
         if (next && (NON_REVIEWER_SUBJECTS.has(next) || next.startsWith("lint"))) continue;
         return true;
       }
+      if (subject === "other" && /^audits?$/.test(word)) continue;
       if (isFailureSubject(word)) subject = REVIEW_SUBJECTS.has(word) ? "review" : "other";
     }
   }
@@ -1287,7 +1309,40 @@ function selfTest() {
     check("not run when optional tests are skipped does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run when optional tests are skipped.")));
     check("never record not run does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "If the reviewer fails, never record not run.")));
     check("not run bound to optional tests during review is rejected", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if optional tests fail during review.")));
+    for (const [condition, expected] of [["that worker fails", 0], ["optional tests fail", 1]]) {
+      const body = validBody("audit-project").replace(
+        "Retry once with a new worker if the review fails; record not run when unavailable.",
+        "If the first attempt fails, retry once with a new worker, then if " + condition + ", record not run.",
+      );
+      check("fronted condition: " + condition, expected, expected ? "not-run-on-failure" : null, () => change(target, body));
+    }
     for (const [outcome, expected] of [
+      ["if the worker fails, log the first attempt, stop and mark the review as not run", 0],
+      ["if optional tests fail, log the retry failure, stop and mark the review as not run", 1],
+      ["if the first attempt fails, record the reason; if the retry fails, stop and mark the review as not run", 0],
+      ["if the retry fails, record the reason; if optional tests fail, stop and mark the review as not run", 1],
+      ["mark tests as not run and record the review as not run if the retry fails", 0],
+      ["mark the optional test report as not run if the retry fails", 1],
+      ["record not run if the first attempt fails and report an error if the retry fails", 1],
+      ["if the first attempt fails, record the reason and mark the review as not run; retry once if the worker fails", 1],
+      ["record not run if the retry completes and returns empty output", 0],
+      ["record tests as skipped and do not mark the review as not run if the retry fails", 1],
+      ["do not record tests as skipped and mark the review as not run if the retry fails", 0],
+      ["record the tests as skipped and the review as not run if the retry fails", 0],
+      ["record the review as blocked and the tests as not run if the retry fails", 1],
+      ["record not run before the retry if the reviewer fails on the first attempt", 1],
+      ["record not run if the reviewer fails again on the retry after the first attempt", 0],
+      ["record not run if the reviewer returns empty on the first attempt", 1],
+      ["record not run if the initial attempt fails", 1],
+      ["record not run if the retry fails after the first attempt times out", 0],
+      ["record not run if the retry succeeds after the first attempt times out", 1],
+      ["record not run if the first attempt and the retry fail", 0],
+      ["record the audit of the test suite as not run if the retry fails", 0],
+      ["record the audit of tests and builds as not run if the retry fails", 0],
+      ["record the tests in the audit as not run if the retry fails", 1],
+      ["record the test suite audit as not run if the retry fails", 0],
+      ["record the optional dependency audit as not run if unavailable", 1],
+      ["record not run if the optional dependency audit fails", 1],
       ["record the optional tests as not run when unavailable", 1],
       ["record the status of the optional tests as not run if unavailable", 1],
       ["record the review of the test suite as not run if the retry fails", 0],

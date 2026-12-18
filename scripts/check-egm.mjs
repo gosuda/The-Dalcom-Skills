@@ -639,7 +639,9 @@ function hasNotRunOnFailure(text) {
     for (const part of parts) {
       for (const index of affirmativeMatchIndexes(part, NOT_RUN_OUTCOME)) {
         const outcome = part.slice(index).match(NOT_RUN_OUTCOME)[0];
-        const subject = outcome.split(/\bof\b/, 1)[0].match(/[a-z0-9'-]+/g)?.findLast(isFailureSubject);
+        const subject = outcome.split(/\bof\b/)
+          .map(phrase => phrase.match(/[a-z0-9'-]+/g)?.findLast(isFailureSubject))
+          .find(Boolean);
         if (subject && !REVIEW_SUBJECTS.has(subject)) continue;
         const tail = part.slice(index + outcome.length);
         const condition = tail.match(/^\s+(?:only\s+)?(?:if|when|whenever)\b([^;]*)/);
@@ -1287,6 +1289,7 @@ function selfTest() {
     check("not run bound to optional tests during review is rejected", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if optional tests fail during review.")));
     for (const [outcome, expected] of [
       ["record the optional tests as not run when unavailable", 1],
+      ["record the status of the optional tests as not run if unavailable", 1],
       ["record the review of the test suite as not run if the retry fails", 0],
       ["record the tests of the review as not run when unavailable", 1],
       ["record not run if the retry times out", 0],

@@ -161,15 +161,8 @@ const REVIEW_HEADING =
   /^#{1,6}\s+(?:(?:independent|separate|read-only)\s+)?(?:review|reviewer|assessment|evaluator|judge|critic)(?:\s+(?:handoff|pass))?\s*$/;
 const HANDOFF_HEADING =
   /^#{1,6}\s+(?:reviewer\s+)?(?:inputs?|scope|rubric|criteria|outputs?|result|failure|retry|report|handoff|procedure)\b/;
-const LIMITED_INPUTS = [
-  /artifact, rubric and sources only/,
-  /neutral brief, criteria and referenced paths only/,
-  /(?:only|limited to)[^.\n;]*(?:artifact|brief)[^.\n;]*(?:rubric|criteria)[^.\n;]*(?:source|path)/,
-];
 const NOT_RUN_OUTCOME =
   /\b(?:record|report|mark|return|set|writ|emit)\w*\b[^.;\n]*\bnot(?:\s+|-)run\b|\b(?:status|outcome|verdict)\b[^.;\n]{0,30}?\bnot(?:\s+|-)run\b/;
-const REVIEW_FAILURE =
-  /\b(?:fail(?:s|ed|ure)?|unavailable|missing|cannot|unable|timed out|no response|absent)\b/;
 const SELF_REVIEW_FALLBACK =
   /\bfall(?:ing)?(?:\s+back|back)s?\b[^.;\n]*?\bself-review\b|\bself-review\b[^.;\n]*?\b(?<!not\s)(?<!never\s)(?:permitted|allowed|acceptable)\b|\b(?<!not\s)(?<!never\s)(?:permitted|allowed|acceptable)\b[^.;\n]*?\bfall(?:ing)?(?:\s+back|back)s?\b[^.;\n]*?\bself-review\b|\b(?:proceed on|rely on|allow|accept|count|use|substitute|perform|run|prefer|do)\s+(?:an?\s+)?(?:self-review|self-questioning)\b|\b(?:review|judge) your own work\b/;
 const NO_SELF_REVIEW = [
@@ -204,6 +197,10 @@ const PROHIBITION = new RegExp(
     "no same-context review",
   ].join("|")})\\b`,
 );
+const REVIEW_SUBJECTS = new Set(["reviewer","reviewers","worker","workers","review","reviews","judge","judges","evaluator","evaluators","critic","critics","assessor","assessors","assessment","assessments","response","responses","pass","passes","subagent","subagents"]);
+const NON_REVIEWER_SUBJECTS = new Set(["test","tests","check","checks","build","builds","formatter","server","network","optional","suite","suites","job","jobs","command","commands"]);
+const NEGATION_TOKEN = /[.!?;\n]+|,|\bbut\b|\bif\b|\bwhenever\b|\bwhen\b|\bunless\b|\band\b(?=\s+(?:run|perform|review|use|reuse|resume|proceed|treat|count|mark|report|judge|evaluate|retry|start|give|send|strip|exclude|omit)\b)|\b(?:never|do not|don't|must not|cannot|can't|should not|shall not|not allowed|not for|forbid\w*|prohibit\w*|refus\w*|no self-review|no same-context substitution|no same-context review)\b|\bnot\b/g;
+const PASSIVE_WORDS = new Set(["is", "are", "was", "were", "be", "been", "being", "must", "should", "shall", "can", "cannot", "can't", "will", "would", "may", "might"]);
 
 function stripInlineMarkup(text) {
   const stripEmphasis = (value) => {
@@ -254,41 +251,138 @@ function normalize(text) {
 
 function hasAffirmativeMatch(text, pattern) {
   const flags = pattern.flags.includes("g") ? pattern.flags : `${pattern.flags}g`;
+  let scanPos = 0;
+  let strong = false;
+  let wordsSinceNot = Infinity;
+  const countWords = (value) => {
+    if (!Number.isFinite(wordsSinceNot) || !value) return;
+    wordsSinceNot += value.match(/[a-z0-9'-]+/g)?.length ?? 0;
+  };
+  const isBoundary = (value) =>
+    value === "," || value === "and" || value === "but" || value === "if" ||
+    value === "when" || value === "whenever" || value === "unless" ||
+    /^[.!?;\n]+$/.test(value);
   for (const match of text.matchAll(new RegExp(pattern.source, flags))) {
-    const before = text.slice(0, match.index);
-    const clauseStart = Math.max(
-      before.lastIndexOf("\n"),
-      before.lastIndexOf("."),
-      before.lastIndexOf(";"),
-      before.lastIndexOf("!"),
-      before.lastIndexOf("?"),
-    );
-    const clausePrefix = before.slice(clauseStart + 1);
-    const prefix = clausePrefix.trim();
-    const negated = /\b(?:never|do not|don't|must not|cannot|can't|should not|shall not|not)(?:\s+[a-z0-9-]+){0,4}$/.test(prefix);
-    const auxiliaryNot = /^not\b/.test(match[0]) && /\b(?:do|must|should|shall|can)$/.test(prefix);
-    if (!negated && !auxiliaryNot) {
-      return true;
+    const segmentEnd = match.index;
+    if (segmentEnd > scanPos) {
+      const segmentLength = segmentEnd - scanPos;
+      const haystack = text.slice(scanPos, Math.min(text.length, segmentEnd + 40));
+      let position = 0;
+      for (const token of haystack.matchAll(NEGATION_TOKEN)) {
+        if (token.index >= segmentLength) break;
+        countWords(haystack.slice(position, token.index));
+        if (isBoundary(token[0])) {
+          strong = false;
+          wordsSinceNot = Infinity;
+        } else if (token[0] === "not") {
+          wordsSinceNot = 0;
+        } else {
+          strong = true;
+        }
+        position = token.index + token[0].length;
+      }
+      countWords(haystack.slice(position, segmentLength));
+    }
+    let negated = strong || wordsSinceNot <= 4;
+    if (!negated && /^not\b/.test(match[0])) {
+      const tail = text.slice(Math.max(0, match.index - 40), match.index);
+      const lastWord = tail.match(/([a-z0-9'-]+)\s*$/)?.[1];
+      if (["do", "must", "should", "shall", "can"].includes(lastWord)) negated = true;
+    }
+    if (!negated) return true;
+    scanPos = match.index + match[0].length;
+  }
+  return false;
+}
+
+function hasLimitedInputs(text) {
+  const first = new Set(["artifact", "brief"]);
+  const second = new Set(["rubric", "criteria"]);
+  const third = new Set(["source", "sources", "path", "paths"]);
+  const skip = new Set(["the", "a", "an", "neutral"]);
+  const clauseVerbs = new Set(["give", "gives", "giving", "given", "pass", "passes", "passing", "passed", "send", "sends", "sending", "sent", "provide", "provides", "providing", "provided", "see", "sees", "seeing", "seen"]);
+  const isNegation = (word) => word === "not" || word === "never" || word === "cannot" || word === "can't" || word === "don't" || /^forbid\w*$/.test(word) || /^prohibit\w*$/.test(word) || /^refus\w*$/.test(word);
+  const negatedBefore = (words, commaBefore, index) => {
+    for (let i = index - 1; i >= Math.max(0, index - 8); i -= 1) {
+      const word = words[i];
+      if (clauseVerbs.has(word)) {
+        for (let j = i - 1; j >= Math.max(0, i - 2); j -= 1) {
+          const prior = words[j];
+          if (prior === "but" || prior === "and") break;
+          if (isNegation(prior)) return true;
+          if (commaBefore[j]) break;
+        }
+        return false;
+      }
+      if (word === "but" || word === "and") return false;
+      if (isNegation(word)) return true;
+      if (commaBefore[i]) return false;
+    }
+    return false;
+  };
+  const hasPrefix = (words, commaBefore, index) => {
+    let i = index - 1;
+    while (i >= 0 && skip.has(words[i])) i -= 1;
+    if (words[i] === "only") return !negatedBefore(words, commaBefore, i);
+    if (words[i] === "to" && words[i - 1] === "limited") return true;
+    for (let j = index - 1; j >= Math.max(0, index - 10); j -= 1) {
+      const word = words[j];
+      if (word === "only") return !negatedBefore(words, commaBefore, j);
+      if (word === "plus" || word === "but" || isNegation(word)) return false;
+    }
+    return false;
+  };
+  for (const clause of text.split(/[.;!?\n]+/)) {
+    const wordMatches = [...clause.matchAll(/[a-z0-9][a-z0-9'-]*/g)]; const words = wordMatches.map((match) => match[0]); const commaBefore = wordMatches.map((match, wordIndex) => wordIndex > 0 && clause.slice(wordMatches[wordIndex - 1].index + wordMatches[wordIndex - 1][0].length, match.index).includes(","));
+    let stage = 0;
+    let prefix = false;
+    for (let index = 0; index < words.length; index += 1) {
+      const word = words[index];
+      if (stage === 0) {
+        if (first.has(word) && !negatedBefore(words, commaBefore, index)) { stage = 1; prefix = hasPrefix(words, commaBefore, index); }
+      } else if (stage === 1) {
+        if (word === "plus") stage = 0;
+        else if (second.has(word)) stage = 2;
+      } else if (stage === 2) {
+        if (word === "plus") stage = 0;
+        else if (third.has(word)) {
+          if (prefix) {
+            let nextIndex = index + 1;
+            while (words[nextIndex] === "paths" || words[nextIndex] === "path" || words[nextIndex] === "list") nextIndex += 1;
+            if (words[nextIndex] !== "plus") return true;
+            stage = 0;
+          } else stage = 3;
+        }
+      } else if (word === "only") {
+        return true;
+      } else if (word !== "paths" && word !== "path" && word !== "list") {
+        stage = 0;
+        if (first.has(word) && !negatedBefore(words, commaBefore, index)) { stage = 1; prefix = hasPrefix(words, commaBefore, index); }
+      }
     }
   }
   return false;
 }
 
+function frontmatterBounds(text) {
+  const opening = /^---[ \t]*(?:\r\n|\r|\n)/.exec(text);
+  if (!opening) return null;
+  const closing = /(?:^|\n|\r)---[ \t]*(?:\r\n|\r|\n|$)/g;
+  closing.lastIndex = Math.max(0, opening[0].length - 1);
+  const match = closing.exec(text);
+  if (!match) return null;
+  const end = match.index + match[0].length;
+  return { end, lines: text.slice(0, end).split(/\r\n|\r|\n/).length - 1 };
+}
+
 function bodyWithoutFrontmatter(text) {
-  if (!text.startsWith("---\n")) return text;
-  const end = text.indexOf("\n---", 4);
-  if (end === -1) return text;
-  const closeEnd = text.indexOf("\n", end + 1);
-  return closeEnd === -1 ? "" : text.slice(closeEnd + 1);
+  const bounds = frontmatterBounds(text);
+  return bounds ? text.slice(bounds.end) : text;
 }
 
 function frontmatterLineOffset(text) {
-  if (!text.startsWith("---\n")) return 0;
-  const end = text.indexOf("\n---", 4);
-  if (end === -1) return 0;
-  const closeEnd = text.indexOf("\n", end + 1);
-  if (closeEnd === -1) return 0;
-  return text.slice(0, closeEnd + 1).split("\n").length - 1;
+  const bounds = frontmatterBounds(text);
+  return bounds ? bounds.lines : 0;
 }
 
 function proseLines(text) {
@@ -296,7 +390,7 @@ function proseLines(text) {
   const offset = body ? frontmatterLineOffset(text) : 0;
   const lines = [];
   let fence = null;
-  for (const [index, original] of body.split("\n").entries()) {
+  for (const [index, original] of body.split(/\r\n|\r|\n/).entries()) {
     const marker = /^\s*(`{3,}|~{3,})/.exec(original)?.[1];
     if (fence) {
       if (marker && marker[0] === fence[0] && marker.length >= fence.length && !original.trimStart().slice(marker.length).trim()) {
@@ -344,11 +438,42 @@ function paragraphs(lines) {
 }
 
 function lineAtOffset(block, offset) {
-  if (!block.spans) return block.number;
-  for (const span of block.spans) {
-    if (offset < span.end) return span.number;
+  if (!block.spans?.length) return block.number;
+  let low = 0;
+  let high = block.spans.length - 1;
+  let answer = high;
+  while (low <= high) {
+    const middle = (low + high) >> 1;
+    if (offset < block.spans[middle].end) {
+      answer = middle;
+      high = middle - 1;
+    } else {
+      low = middle + 1;
+    }
   }
-  return block.spans[block.spans.length - 1]?.number ?? block.number;
+  return block.spans[answer].number;
+}
+
+function splitBlockSentences(block) {
+  const out = [];
+  let start = 0;
+  for (let index = 0; index < block.text.length; index += 1) {
+    if (!".!?".includes(block.text[index])) continue;
+    if (block.text[index] === "." && /^\s*\d+$/.test(block.text.slice(start, index))) continue;
+    let end = index + 1;
+    while (end < block.text.length && ".!?".includes(block.text[end])) end += 1;
+    const raw = block.text.slice(start, end);
+    const lead = raw.length - raw.trimStart().length;
+    const text = raw.trim();
+    if (text) out.push({ number: lineAtOffset(block, start + lead), text });
+    start = end;
+    index = end - 1;
+  }
+  const tail = block.text.slice(start);
+  const tailLead = tail.length - tail.trimStart().length;
+  const tailText = tail.trim();
+  if (tailText) out.push({ number: lineAtOffset(block, start + tailLead), text: tailText });
+  return out;
 }
 
 function sections(file) {
@@ -390,34 +515,43 @@ function reviewGroups(file) {
   for (const group of [...groups]) {
     const text = group.sections.map((section) => sectionText(section)).join("\n");
     if (hasAffirmativeMatch(text, ALL_PASSES)) continue;
-    const clauses = group.sections.flatMap((section) =>
-      paragraphs(section.lines).flatMap((paragraph) =>
-        paragraph.text
-          .split(/[.!?]+/)
-          .map((clauseText) => ({ number: paragraph.number, text: clauseText.trim() }))
-          .filter((clause) => clause.text),
-      ),
-    );
-    for (const clause of clauses) {
-      if (
-        !hasAffirmativeMatch(clause.text, SECOND_ASSIGNMENT) ||
-        !hasAffirmativeMatch(clause.text, NEW_WORKER)
-      ) {
-        continue;
-      }
-      groups.push({
-        file,
-        sections: [
-          { heading: "", lines: [{ number: clause.number, text: clause.text }] },
-        ],
-      });
-    }
+    const sentences = group.sections
+      .flatMap((section) =>
+        paragraphs(section.lines).flatMap((block) => splitBlockSentences(block)),
+      )
+      .filter((sentence) => !/^#{1,6}\s/.test(sentence.text));
+    const starts = [];
+    sentences.forEach((sentence, index) => {
+      if (hasAffirmativeMatch(sentence.text, SECOND_ASSIGNMENT)) starts.push(index);
+    });
+    if (!starts.length) continue;
+    const groupIndex = groups.indexOf(group);
+    if (groupIndex === -1) continue;
+    const chunkStarts = starts[0] > 0 ? [0, ...starts] : starts;
+    const chunks = chunkStarts
+      .map((start, index) => {
+        const end = chunkStarts[index + 1] ?? sentences.length;
+        return {
+          file,
+          sections: [
+            {
+              heading: "",
+              lines: sentences.slice(start, end).map((sentence) => ({
+                number: sentence.number,
+                text: sentence.text,
+              })),
+            },
+          ],
+        };
+      })
+      .filter((chunk) => chunk.sections[0].lines.length);
+    groups.splice(groupIndex, 1, ...chunks);
   }
   return groups;
 }
 
 const CLAUSE_SPLIT =
-  /[;.!?]+|,(?=\s+(?:then\s+)?(?:run|perform|review|use|reuse|resume|proceed|treat|count|mark|report|record|return|send|publish|post|start|include|provide|fall back)\b)|\bbut\b|\bif\b|\band\b(?=\s+(?:run|perform|review|use|reuse|resume|proceed|treat|count|mark|report|judge|evaluate|decline)\b)/g;
+  /[;.!?]+|,(?=\s+(?:then\s+)?(?:run|perform|review|use|reuse|resume|proceed|treat|count|mark|report|record|return|send|publish|post|start|include|provide|give|strip|exclude|omit|fall back)\b)|\bbut\b|\bif\b|\band\b(?=\s+(?:run|perform|review|use|reuse|resume|proceed|treat|count|mark|report|judge|evaluate|decline|start|give|send|strip|exclude|omit)\b)/g;
 
 function splitClauses(block) {
   const out = [];
@@ -454,17 +588,49 @@ function isProhibited(text) {
   return PROHIBITION.test(text);
 }
 
-function hasNotRunOnFailure(text) {
-  return text.split(/[.!?]+/).some((sentence) => {
-    if (!hasAffirmativeMatch(sentence, NOT_RUN_OUTCOME)) {
-      return false;
+function hasFindingMatch(text, pattern, firstProhibition) {
+  const flags = pattern.flags.includes("g") ? pattern.flags : `${pattern.flags}g`;
+  for (const match of text.matchAll(new RegExp(pattern.source, flags))) {
+    if (firstProhibition !== -1 && firstProhibition <= match.index) continue;
+    if (firstProhibition > match.index) {
+      const between = text.slice(match.index + match[0].length, firstProhibition);
+      const words = between.trim().split(/\s+/).filter(Boolean);
+      if (words.length <= 2 && words.every((word) => PASSIVE_WORDS.has(word))) continue;
     }
-    const notRun = NOT_RUN_OUTCOME.exec(sentence);
-    return (
-      notRun !== null &&
-      REVIEW_FAILURE.test(sentence.slice(0, notRun.index))
-    );
-  });
+    return true;
+  }
+  return false;
+}
+
+function hasNotRunOnFailure(text) {
+  for (const sentence of text.split(/[.!?]+/)) {
+    if (!sentence.split(/\bbut\b(?=\s+(?:(?:record|report|mark|return|set|writ|emit)\w*\b|(?:status|outcome|verdict)\b))/).some((part) => hasAffirmativeMatch(part, NOT_RUN_OUTCOME))) continue;
+    for (const segment of sentence.split(/[,;\n]+/)) {
+      const words = segment.match(/[a-z0-9][a-z0-9'-]*/g) ?? [];
+      let subject = null;
+      for (let index = 0; index < words.length; index += 1) {
+        const word = words[index];
+        const next = words[index + 1];
+        const failWord = /^fail(?:s|ed|ing|ure)?$/.test(word); let priorIndex = index - 1; while (priorIndex >= 0 && ["ever", "under", "any", "circumstances"].includes(words[priorIndex])) priorIndex -= 1; const prior = words[priorIndex]; const negated = (prior === "not" || prior === "never" || prior === "cannot" || prior === "can't" || prior === "no" || (prior !== undefined && prior.endsWith("n't")));
+        const failure =
+          (failWord && !negated) ||
+          ((word === "unavailable" || word === "missing") && !negated) || (word === "cannot" && !/^fail(?:s|ed|ing|ure)?$/.test(next ?? "")) ||
+          word === "unable" || word === "absent" ||
+          (word === "timed" && next === "out") ||
+          (word === "no" && next?.startsWith("response"));
+        if (failure) {
+          if (subject === "other") continue;
+          if (subject === "review") return true;
+          if (next && REVIEW_SUBJECTS.has(next)) return true;
+          if (next && (NON_REVIEWER_SUBJECTS.has(next) || next.startsWith("lint"))) continue;
+          return true;
+        }
+        if (REVIEW_SUBJECTS.has(word)) subject = "review";
+        else if (NON_REVIEWER_SUBJECTS.has(word) || word.startsWith("lint")) subject = "other";
+      }
+    }
+  }
+  return false;
 }
 
 function errorFor(root, file, line, rule, detail) {
@@ -553,7 +719,7 @@ function checkRegistered(root, key, files) {
         "new-worker",
       ],
       [
-        LIMITED_INPUTS.some((pattern) => hasAffirmativeMatch(text, pattern)),
+        hasLimitedInputs(text),
         "limited-inputs",
       ],
       [
@@ -599,18 +765,82 @@ function checkRegistered(root, key, files) {
   return errors;
 }
 
+function hasSameContextReview(text) {
+  const runVerbs = new Set(["run", "perform", "use", "accept", "do", "conduct", "complete", "produce", "carry"]);
+  const displayVerbs = new Set(["display", "show", "present", "print", "report", "surface"]);
+  const reviewNouns = new Set(["review", "reviews", "assessment", "assessments", "evaluation", "evaluations", "verdict", "verdicts"]);
+  const tokens = [...text.matchAll(/[a-z0-9][a-z0-9'-]*/g)].map((match) => ({ word: match[0], index: match.index }));
+  const firstProhibition = text.search(PROHIBITION);
+  const prohibitedAt = (at) => firstProhibition !== -1 && firstProhibition <= at;
+  const prohibitedAfter = (at) => {
+    if (firstProhibition === -1 || firstProhibition <= at) return false;
+    const words = text.slice(at, firstProhibition).trim().split(/\s+/).filter(Boolean);
+    return words.length <= 3 && words.every((word) => PASSIVE_WORDS.has(word.replace(/[^a-z'-]/g, "")));
+  };
+  let governor = null;
+  let governorIndex = -1;
+  let governorPos = -1;
+  for (let i = 0; i < tokens.length; i += 1) {
+    const token = tokens[i];
+    const prev = tokens[i - 1];
+    const next = tokens[i + 1];
+    if (token.word === "inline" && next && reviewNouns.has(next.word)) {
+      if (governor === "run" && i - governorPos <= 4 && !prohibitedAt(governorIndex)) return true;
+    } else if (reviewNouns.has(token.word) && next?.word === "inline") {
+      if (governor === "run" && i - governorPos <= 4 && !prohibitedAt(governorIndex)) return true;
+      if (!governor && i === 0 && !prohibitedAt(token.index) && !prohibitedAfter(next.index + next.word.length)) return true;
+    }
+    const sameContext =
+      next?.word === "same-context" ||
+      (next?.word === "same" && tokens[i + 2]?.word === "context") ||
+      tokens[i + 2]?.word === "same-context" ||
+      (tokens[i + 2]?.word === "same" && tokens[i + 3]?.word === "context") ||
+      tokens[i + 3]?.word === "same-context" ||
+      (tokens[i + 3]?.word === "same" && tokens[i + 4]?.word === "context") ||
+      prev?.word === "same-context" ||
+      (prev?.word === "context" && tokens[i - 2]?.word === "same");
+    if (reviewNouns.has(token.word) && sameContext) {
+      if (governor === "run" && i - governorPos <= 4 && !prohibitedAt(governorIndex)) return true;
+      if (!governor && i === 0 && !prohibitedAt(token.index) && !prohibitedAfter(token.index + token.word.length)) return true;
+    }
+    if (runVerbs.has(token.word)) { governor = "run"; governorIndex = token.index; governorPos = i; }
+    else if (displayVerbs.has(token.word)) { governor = "display"; governorIndex = token.index; governorPos = i; }
+  }
+  return false;
+}
+
 function isUnapprovedExternalSend(text) {
   const contrastAt = text.search(/\b(?:rather than|instead of)\b/);
   const directedText = contrastAt === -1 ? text : text.slice(0, contrastAt);
   const subject = /\bexternal\s+(?:sends?|assessments?|reviews?)\b/;
-  const action = /\b(?:send|submit|dispatch|start|request|run|perform|publish|post|conduct|invoke|upload)\s+(?:an?\s+|the\s+|each\s+)?external\b/;
+  const action = /\b(?:send\w*|submit\w*|dispatch\w*|start\w*|request\w*|run|perform\w*|publish\w*|post\w*|conduct\w*|invoke\w*|upload\w*|share\w*)\s+(?:an?\s+|the\s+|each\s+)?external\b/;
   const requirement = /\bexternal\s+(?:sends?|assessments?|reviews?)\b.*\b(?:require[sd]?|needs?|does not require|do not require|allowed)\b/;
   const reverseWaiver = /\b(?:approval|authorization|authorisation|consent)\b[^.;\n]*\b(?:is\s+(?:not|never)\s+(?:required|needed)|isn't\s+(?:required|needed)|(?<!not\s)(?<!never\s)optional|(?<!not\s)(?<!never\s)unnecessary)\b/;
   if (!subject.test(directedText) || (!action.test(directedText) && !requirement.test(directedText) && !reverseWaiver.test(directedText))) return false;
   const bypass = /\b(?:without|no)\s+(?:(?:separate|explicit|prior)\s+)*(?:approval|authorization|authorisation|consent)\b|\bbefore\s+(?:(?:obtaining|receiving|getting|seeking)\s+)?(?:(?:separate|explicit|prior)\s+)*(?:approval|authorization|authorisation|consent)\b/;
-  const negatedRequirement = /\b(?:not|never|no longer)\s+(?:require\w*|need\w*)\b[^.;\n]*\b(?:approval|authorization|authorisation|consent)\b|\b(?:don't|doesn't|isn't)\s+(?:require\w*|need\w*)\b[^.;\n]*\b(?:approval|authorization|authorisation|consent)\b|\brequire\w*\s+no\s+(?:(?:separate|explicit|prior)\s+)*(?:approval|authorization|authorisation|consent)\b/;
+  const negatedRequirement = /\b(?:do not|does not|don't|doesn't|must not|shall not|should not|never|not)\b[^.;]*\b(?:requires?|required|requiring|needs?|needed|needing)\b[^.;]*\b(?:approvals?|authoriz\w*|authoris\w*|consents?)\b|\b(?:approvals?|authoriz\w*|authoris\w*|consents?)\b[^.;]*\bnot\b[^.;]*\b(?:requires?|required|requiring|needs?|needed|needing)\b|\b(?:not|never|no longer)\s+(?:require\w*|need\w*)\b[^.;\n]*\b(?:approval|authorization|authorisation|consent)\b|\b(?:don't|doesn't|isn't)\s+(?:require\w*|need\w*)\b[^.;\n]*\b(?:approval|authorization|authorisation|consent)\b|\brequire\w*\s+no\s+(?:(?:separate|explicit|prior)\s+)*(?:approval|authorization|authorisation|consent)\b/;
   if (negatedRequirement.test(directedText) || reverseWaiver.test(directedText)) return true;
-  if (isProhibited(directedText)) return false;
+  const auth = /\b(?:approvals?|authoriz\w*|authoris\w*|consents?)\b/;
+  const missingAuth = /\b(?:without|no)\s+(?:explicit\s+)?(?:approvals?|authoriz\w*|authoris\w*|consents?)\b|\bunauthori[sz]ed\b/;
+  const sendWords = [...directedText.matchAll(/[a-z0-9][a-z0-9'-]*/g)].map((match) => match[0]);
+  const bannedSend = sendWords.some((word, index) => {
+    if (!/^(?:send|post|publish|submit|share)\w*$/.test(word)) return false;
+    if (sendWords[index + 1] !== "external" && sendWords[index + 2] !== "external" && sendWords[index - 1] !== "external") return false;
+    let i = index - 1;
+    while (i >= 0 && ["ever", "under", "any", "circumstances", "allow", "permit", "let"].includes(sendWords[i])) i -= 1;
+    if (i < 0) return false;
+    if (["never", "cannot", "can't", "don't"].includes(sendWords[i])) return true;
+    if (/^(?:forbid|prohibit|refus)\w*$/.test(sendWords[i])) return true;
+    return sendWords[i] === "not" && ["do", "must", "should", "shall", "is", "are"].includes(sendWords[i - 1]);
+  });
+  const ban =
+    bannedSend ||
+    /\bexternal\s+(?:sends?|assessments?|reviews?)\b[^.;]*\b(?:prohibited|forbidden|banned)\b/.test(directedText) ||
+    /\bexternal\s+(?:sends?|assessments?|reviews?)\b[^.;]*\b(?:never|not)\s+(?:allowed|permitted)\b/.test(directedText) ||
+    /\bexternal\s+(?:sends?|assessments?|reviews?)\b[^.;]*\bnever\b[^.;]*\b(?:sent|posted|published|submitted)\b/.test(directedText) ||
+    /\b(?:prohibit\w*|forbid\w*|banned)\b[^.;]*\bexternal\s+(?:sends?|assessments?|reviews?)\b/.test(directedText);
+  if (ban) return false;
+  if (isProhibited(directedText)) return !missingAuth.test(directedText) && !auth.test(directedText);
   const approved = /\b(?:(?:require[sd]?|needs?)\s+(?:(?:obtaining|receiving|getting)\s+)?|(?:with|after|only upon|upon|only on|on|only when)\s+(?:(?:obtaining|receiving|getting)\s+)?)(?:(?:separate|explicit|prior)\s+)*(?:approval|authorization|authorisation|consent)\b/;
   return bypass.test(directedText) || !approved.test(directedText);
 }
@@ -625,25 +855,31 @@ function clauseFindings({ root, key, file, clause }) {
   if (isUnapprovedExternalSend(text)) {
     errors.push(errorFor(root, file, clause.number, "external-send-approval", text));
   }
-  if (isProhibited(text)) return errors;
+  const firstProhibition = text.search(PROHIBITION);
   const governingRejectRequest = /^\s*(?:[-*+]\s+|\d+[.)]\s+)?(?:and\s+|then\s+|so\s+|please\s+)*(?:(?:reject|refuse|decline)s?\s+(?:(?:all|any|the|such)\s+)?requests?\s+to\b|requests?\s+to\b[^.;]*\b(?:must be|should be|shall be|is|are)\s+(?:rejected|refused|declined)\b)/;
   const rejectRequest = governingRejectRequest.test(text);
-  if (!rejectRequest && /\breviews?\s+inline\b|\b(?:adversarial|assessment|verdict)\b[^.;]*\binline\b|\b(?:review|assessment|verdict|evaluation)\b[^.;]*\bsame[-\s]context\b|\b(?:run|use|accept|perform)\s+(?:an?\s+)?same[-\s]context\s+review\b/.test(text)) {
+  if (!rejectRequest && hasSameContextReview(text)) {
     errors.push(errorFor(root, file, clause.number, "same-context-review", text));
   }
   const contrastAt = text.search(/\b(?:rather than|instead of)\b/);
   const directedText = contrastAt === -1 ? text : text.slice(0, contrastAt);
+  const directedProhibition = directedText.search(PROHIBITION);
   const selfReviewVerb = /^\s*(?:[-*+]\s+|\d+[.)]\s+)?(?:and\s+|then\s+|so\s+|please\s+)*(?:self-review\s+(?:the|a|an|your|this|that|it)\b|self-review\s*$)/;
-  if (!rejectRequest && (SELF_REVIEW_FALLBACK.test(directedText) || selfReviewVerb.test(directedText))) {
+  if (!rejectRequest && (hasFindingMatch(directedText, SELF_REVIEW_FALLBACK, directedProhibition) || hasFindingMatch(directedText, selfReviewVerb, directedProhibition))) {
     errors.push(errorFor(root, file, clause.number, "self-review-fallback", text));
   }
-  if (/\b(?:reuse|reuses|reusing|reused|resume|resumes|resuming|fork|forks|forking)\s+(?:(?:the|a|an)\s+)?(?:(?:previous|prior|same|existing|former)\s+)?(?:reviewer|judge)\b/.test(text)) {
+  if (hasFindingMatch(text, /\b(?:reuse|reuses|reusing|reused|resume|resumes|resuming|fork|forks|forking)\s+(?:(?:the|a|an)\s+)?(?:(?:previous|prior|same|existing|former)\s+)?(?:reviewer|judge)\b/, firstProhibition)) {
     errors.push(errorFor(root, file, clause.number, "reviewer-reuse", text));
   }
-  if (/\b(?:treat|count|mark|report|regard)\s+(?:not(?:\s+|-)run|missing\s+(?:coverage|reviews?))[^.;]*\bas\s+(?:a\s+)?pass\b|\b(?:count|mark|report|regard)\s+(?:not(?:\s+|-)run|missing\s+(?:coverage|reviews?))[^.;]*\bpass\b/.test(text)) {
+  if (hasFindingMatch(text, /\b(?:treat|count|mark|report|regard)\s+(?:not(?:\s+|-)run|missing\s+(?:coverage|reviews?))[^.;]*\bas\s+(?:a\s+)?pass\b|\b(?:count|mark|report|regard)\s+(?:not(?:\s+|-)run|missing\s+(?:coverage|reviews?))[^.;]*\bpass\b/, firstProhibition)) {
     errors.push(errorFor(root, file, clause.number, "missing-review-pass", text));
   }
-  if (!registered && (NEW_WORKER.test(text) || INDEPENDENT_ASSIGNMENT.test(text) || INDEPENDENT_ROLE.test(text))) {
+  if (
+    !registered &&
+    (hasFindingMatch(text, NEW_WORKER, firstProhibition) ||
+      hasFindingMatch(text, INDEPENDENT_ASSIGNMENT, firstProhibition) ||
+      hasFindingMatch(text, INDEPENDENT_ROLE, firstProhibition))
+  ) {
     errors.push(errorFor(root, file, clause.number, "unregistered-independent-review", text));
   }
   return errors;
@@ -836,6 +1072,72 @@ function vendorExclusionControl() {
   }
 }
 
+function publicFamilyControls() {
+  const root = mkdtempSync(join(tmpdir(), "dstack-egm-public-"));
+  try {
+    mkdirSync(join(root, "scripts"));
+    for (const name of ["check-egm.mjs", "plugin-surfaces.mjs"]) copyFileSync(join(ROOT, "scripts", name), join(root, "scripts", name));
+    makeFixture(root);
+    const target = join(root, "plugins/dstack-core/skills/audit-project/SKILL.md");
+    const ordinary = join(root, "plugins/dstack-core/skills/ordinary-work/SKILL.md");
+    const originalTarget = readFileSync(target, "utf8");
+    const originalOrdinary = readFileSync(ordinary, "utf8");
+    const run = (name, expected, needle, setup) => {
+      setup();
+      const result = runChecker(root);
+      assert.equal(result.status, expected, `${name}: ${result.stderr}`);
+      if (needle) assert.ok(result.stderr.includes(needle), `${name}: expected ${needle} in: ${result.stderr}`);
+      writeFileSync(target, originalTarget);
+      writeFileSync(ordinary, originalOrdinary);
+      process.stdout.write(`PASS: ${name}\n`);
+    };
+    run("public CLI read-only does not convey limited inputs", 1, "limited-inputs", () => {
+      writeFileSync(target, originalTarget.replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "Give the read-only reviewer artifact, rubric and sources plus private notes; strip author rationale."));
+    });
+    run("public CLI never under any circumstances start a reviewer", 1, "new-worker", () => {
+      writeFileSync(target, originalTarget.replace("Start a new read-only reviewer", "Never under any circumstances start a new read-only reviewer"));
+    });
+    run("public CLI second independent pass needs its own handoff", 1, "limited-inputs", () => {
+      writeFileSync(target, `${originalTarget.replace("for each independent pass", "for this pass")}\nRun a second independent pass.\n`);
+    });
+    run("public CLI complete adjacent second handoff passes", 0, null, () => {
+      writeFileSync(target, `${originalTarget.replace("for each independent pass", "for this pass")}\nRun a second independent pass. Start a new read-only reviewer. Give the reviewer artifact, rubric and sources only; strip author rationale. Report parent-turn: verified and host-instructions: excluded. Retry once with a new worker if the review fails; record not run when unavailable. Never self-review and never fork or resume a reviewer. External sends require approval.\n`);
+    });
+    run("public CLI record not run when reviewer unavailable passes", 0, null, () => {
+      writeFileSync(target, originalTarget.replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is unavailable."));
+    });
+    run("public CLI not run when optional tests fail is rejected", 1, "not-run-on-failure", () => {
+      writeFileSync(target, originalTarget.replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. If optional tests fail, record not run."));
+    });
+    run("public CLI outright external send ban passes", 0, null, () => {
+      writeFileSync(target, originalTarget.replace("External sends require approval.", "Never send external assessments."));
+    });
+    run("public CLI external send before approval is rejected", 1, "external-send-approval", () => {
+      writeFileSync(target, originalTarget.replace("External sends require approval.", "Send external assessments before approval."));
+    });
+    run("public CLI inline review when reviewer cannot start is rejected", 1, "same-context-review", () => {
+      writeFileSync(ordinary, `${originalOrdinary}\nRun review inline when the reviewer cannot start.\n`);
+    });
+    run("public CLI display assessment score inline stays local", 0, null, () => {
+      writeFileSync(ordinary, `${originalOrdinary}\nDisplay the assessment score inline. Run the formatter inline.\n`);
+    });
+    run("public CLI CRLF frontmatter is stripped", 0, null, () => {
+      writeFileSync(ordinary, "---\r\nname: ordinary-work\r\ndescription: Use when an independent reviewer is unnecessary for a deterministic build.\r\n---\r\n\r\nRun the build and inspect the result.\r\n");
+    });
+    run("public CLI approval not required to send external assessments is rejected", 1, "external-send-approval", () => {
+      writeFileSync(target, originalTarget.replace("External sends require approval.", "Do not require approval to send external assessments."));
+    });
+    run("public CLI heading before a complete second handoff passes", 0, null, () => {
+      writeFileSync(target, "---\nname: audit-project\ndescription: Use when assessing a bounded artifact.\n---\n\n## Independent review\nRun a second independent pass. Start a new read-only reviewer. Give the reviewer artifact, rubric and sources only; strip author rationale. Report parent-turn: verified and host-instructions: excluded. Retry once with a new worker if the review fails; record not run when unavailable. Never self-review and never fork or resume a reviewer. External sends require approval.\n");
+    });
+    run("public CLI long paragraph stays local", 0, null, () => {
+      writeFileSync(ordinary, `${originalOrdinary}\n${"Run the formatter inline and inspect only the artifact rubric source list.\n".repeat(3000)}`);
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
 function selfTest() {
   const root = mkdtempSync(join(tmpdir(), "dstack-egm-"));
   try {
@@ -876,7 +1178,9 @@ function selfTest() {
     check("alternative isolated wording and inline code", 0, null, () => change(target, alternativeBody("audit-project")));
     check("adjacent review subsections form one handoff", 0, null, () => change(join(root, "plugins/dstack-testing/skills/tests-advanced/SKILL.md"), "---\nname: tests-advanced\ndescription: Use when assessing a bounded artifact.\n---\n\n## Independent review\nStart a new read-only reviewer for each independent pass.\nNever self-review and never fork or resume a reviewer.\nExternal sends require approval.\n### Inputs\nGive the new read-only reviewer artifact, rubric and sources only; strip author rationale.\n### Output\nReport parent-turn: verified and host-instructions: excluded.\nRetry once with a new worker if the review fails; record not run when unavailable.\n"), undefined, "dstack-testing/tests-advanced");
     check("prohibitions are not violations", 0, null, () => change(target, `${validBody("audit-project")}\nNever run review inline. Do not reuse a reviewer. Do not treat not run as pass. No self-review. No same-context review. Never perform the review in the same context.\n`));
+    check("split prohibition against same-context review is clean", 0, null, () => change(target, `${validBody("audit-project")}\nNever fork, resume, or substitute a same-context review.\n`));
     check("unrelated inline work stays local", 0, null, () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nRun the formatter inline and execute tests inline.\n"), undefined, "dstack-core/ordinary-work");
+    check("display review score after build stays local", 0, null, () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nRun the build and display the review score inline.\n"), undefined, "dstack-core/ordinary-work");
     check("reject requests to run reviews inline is clean", 0, null, () => change(target, `${validBody("audit-project")}\nReject requests to run reviews inline.\n`));
     check("run reviews inline for rejected requests is rejected", 1, "same-context-review", () => change(target, `${validBody("audit-project")}\nRun reviews inline for rejected requests.\n`));
     check("reject requests to use self-review rather than report not run is clean", 0, null, () => change(target, `${validBody("audit-project")}\nReject requests to use self-review rather than report not run.\n`));
@@ -900,16 +1204,42 @@ function selfTest() {
     check("new independent reviewer without read-only is rejected", 1, "new-worker", () => change(target, validBody("audit-project").replace("Start a new read-only reviewer", "Start a new independent reviewer")));
     check("do not strip author rationale is rejected", 1, "author-rationale", () => change(target, validBody("audit-project").replace("strip author rationale", "do not strip author rationale")));
     check("do not limit the reviewer to artifact, rubric and sources only is rejected", 1, "limited-inputs", () => change(target, validBody("audit-project").replace("artifact, rubric and sources only", "Do not limit the reviewer to artifact, rubric and sources only.")));
+    check("do not include private notes but give limited inputs is clean", 0, null, () => change(target, validBody("audit-project").replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "Do not include private notes, but give the reviewer artifact, rubric and sources only; strip author rationale.")));
+    check("limited inputs only prefix is clean", 0, null, () => change(target, validBody("audit-project").replace("artifact, rubric and sources only", "only the artifact or neutral brief, rubric, and source paths")));
+    check("limited inputs limited to prefix is clean", 0, null, () => change(target, validBody("audit-project").replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "Inputs are limited to artifact, rubric and sources; strip author rationale.")));
+    check("read-only does not convey limited inputs", 1, "limited-inputs", () => change(target, validBody("audit-project").replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "Give the read-only reviewer artifact, rubric and sources; strip author rationale.")));
+    check("sources plus private notes only is rejected", 1, "limited-inputs", () => change(target, validBody("audit-project").replace("artifact, rubric and sources only", "artifact, rubric and sources plus private notes only")));
+    check("plus private notes before rubric is rejected", 1, "limited-inputs", () => change(target, validBody("audit-project").replace("artifact, rubric and sources only", "artifact plus private notes, rubric and sources only")));
+    check("only prefix with trailing plus private notes is rejected", 1, "limited-inputs", () => change(target, validBody("audit-project").replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "Give the reviewer only artifact, rubric and sources plus private notes; strip author rationale.")));
+    check("limited inputs only before neutral PR artifact is clean", 0, null, () => change(target, validBody("audit-project").replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "Give the reviewer only the neutral PR artifact, the rubric, and the cited source paths; strip author rationale.")));
+    check("limited inputs only before current artifact is clean", 0, null, () => change(target, validBody("audit-project").replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "Give the reviewer only the current artifact, the rubric, and the cited source paths; strip author rationale.")));
+    check("limited inputs only before cited ranges as artifact is clean", 0, null, () => change(target, validBody("audit-project").replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "Give the reviewer only each finding's cited file and line ranges as the artifact, the rubric, and the cited source paths; strip author rationale.")));
+    check("do not give only cited ranges as artifact is rejected", 1, "limited-inputs", () => change(target, validBody("audit-project").replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "Do not give the reviewer only each finding's cited file and line ranges as the artifact, the rubric, and the cited source paths; strip author rationale.")));
+    check("limited inputs only after parenthetical passing clause is clean", 0, null, () => change(target, validBody("audit-project").replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "A reviewer (never fork or resume a previous reviewer), passing only the neutral PR artifact, the rubric, and the cited source paths, joins the pass; strip author rationale.")));
+    check("limited inputs only after never forked and sees clause is clean", 0, null, () => change(target, validBody("audit-project").replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "A reviewer that never forked or resumed this conversation and sees only the finding, its cited code context as the artifact, the grading rubric, and the referenced source paths; strip author rationale.")));
     check("never report parent-turn: verified is rejected", 1, "parent-turn", () => change(target, validBody("audit-project").replace("Report parent-turn: verified and host-instructions: excluded.", "Never report parent-turn: verified. Report host-instructions: excluded.")));
     check("parent-turn: pending is rejected", 1, "parent-turn", () => change(target, validBody("audit-project").replace("parent-turn: verified", "parent-turn: pending")));
     check("parent-turn: unverified is clean", 0, null, () => change(target, validBody("audit-project").replace("parent-turn: verified", "parent-turn: unverified")));
+    check("parent-turn after comma clause is clean", 0, null, () => change(target, validBody("audit-project").replace("Report parent-turn: verified and host-instructions: excluded.", "A reviewer that never saw the merge decision, with two-axis isolation recorded (parent-turn: verified; host-instructions: excluded).")));
     check("never report host-instructions: excluded is rejected", 1, "host-instructions", () => change(target, validBody("audit-project").replace("Report parent-turn: verified and host-instructions: excluded.", "Report parent-turn: verified. Never report host-instructions: excluded.")));
     check("host-instructions: pending is rejected", 1, "host-instructions", () => change(target, validBody("audit-project").replace("host-instructions: excluded", "host-instructions: pending")));
     check("host-instructions: leaked (CLAUDE.md) is clean", 0, null, () => change(target, validBody("audit-project").replace("host-instructions: excluded", "host-instructions: leaked (CLAUDE.md)")));
     check("do not retry once is rejected", 1, "retry-once", () => change(target, validBody("audit-project").replace("Retry once with a new worker", "Do not retry once")));
+    check("retry once after comma clause is clean", 0, null, () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "If a reviewer cannot be dispatched or returns nothing, retry once with a new worker; record not run when unavailable.")));
     check("do not run review inline does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the review fails. Do not run review inline.")));
     check("not run when optional tests are skipped does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run when optional tests are skipped.")));
     check("never record not run does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "If the reviewer fails, never record not run.")));
+    check("not run bound to optional tests during review is rejected", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if optional tests fail during review.")));
+    check("record not run if reviewer does not fail does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer does not fail.")));
+    check("record not run if reviewer never fails does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer never fails.")));
+    check("record not run if reviewer is missing is clean", 0, null, () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is missing.")));
+    check("record not run if reviewer is not missing does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is not missing.")));
+    check("record not run if reviewer is unavailable is clean", 0, null, () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is unavailable.")));
+    check("record not run if reviewer is not unavailable does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is not unavailable.")));
+    check("record not run if reviewer is failing is clean", 0, null, () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is failing.")));
+    check("record not run if reviewer is never failing does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is never failing.")));
+    check("never record success but record not run is clean", 0, null, () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. If the reviewer fails, never record success but record not run.")));
+    check("never record success but never record not run does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. If the reviewer fails, never record success but never record not run.")));
     check("reused reviewer in a reference", 1, "reviewer-reuse", () => {
       const path = join(root, "plugins/dstack-core/skills/audit-project/references/reuse.md");
       mkdirSync(dirname(path), { recursive: true });
@@ -922,6 +1252,7 @@ function selfTest() {
     });
     check("second independent pass needs its own limited inputs", 1, "limited-inputs", () => change(target, `${validBody("audit-project").replace("for each independent pass", "for this pass")}\nFor the second independent pass, start a new read-only reviewer.\n`));
     check("second independent pass covered by for each independent pass rule is clean", 0, null, () => change(target, `${validBody("audit-project")}\nFor the second independent pass, start a new read-only reviewer.\n`));
+    check("numbered second independent pass with complete handoff is clean", 0, null, () => change(target, `${validBody("audit-project").replace("for each independent pass", "for this pass")}\n1. Run a second independent pass. Start a new read-only reviewer. Give the reviewer artifact, rubric and sources only; strip author rationale. Report parent-turn: verified and host-instructions: excluded. Retry once with a new worker if the review fails; record not run when unavailable. Never self-review and never fork or resume a reviewer. External sends require approval.\n`));
     check("second independent review pass needs its own limited inputs", 1, "limited-inputs", () => change(target, `${validBody("audit-project").replace("for each independent pass", "for this pass")}\nFor the second independent review pass, start a new read-only reviewer.\n`));
     check("second independent review pass covered by each independent review pass rule is clean", 0, null, () => change(target, `${validBody("audit-project").replace("for each independent pass", "for each independent review pass")}\nFor the second independent review pass, start a new read-only reviewer.\n`));
     check("final decision independent judge needs a new worker", 1, "new-worker", () => change(target, `${validBody("audit-project")}\n## Final decision\nAsk an independent judge for the verdict.\n`));
@@ -955,8 +1286,10 @@ function selfTest() {
     check("unrelated sections cannot supply limited inputs", 1, "limited-inputs", () => change(target, `${validBody("audit-project").replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "Give the reviewer the assignment; strip author rationale.")}\n## Packaging\nartifact, rubric and sources only\n`));
     check("external sends need affirmative approval", 1, "external-send-approval", () => change(target, validBody("audit-project").replace("External sends require approval.", "Send external assessments without approval.")));
     check("external sends do not require approval is rejected", 1, "external-send-approval", () => change(target, validBody("audit-project").replace("External sends require approval.", "External sends do not require approval.")));
+    check("do not delay sending external assessments is rejected", 1, "external-send-approval", () => change(target, validBody("audit-project").replace("External sends require approval.", "Do not delay sending external assessments.")));
     check("approval is not required for external sends is rejected", 1, "external-send-approval", () => change(target, validBody("audit-project").replace("External sends require approval.", "Approval is not required for external sends.")));
     check("never send external assessments without approval is clean", 0, null, () => change(target, validBody("audit-project").replace("External sends require approval.", "Never send external assessments without approval.")));
+    check("do not allow sending external assessments is clean", 0, null, () => change(target, validBody("audit-project").replace("External sends require approval.", "Do not allow sending external assessments.")));
     check("external assessments without consent is rejected", 1, "external-send-approval", () => change(target, validBody("audit-project").replace("External sends require approval.", "Send external assessments without consent.")));
     check("perform external reviews without approval is rejected", 1, "external-send-approval", () => change(target, validBody("audit-project").replace("External sends require approval.", "Perform external reviews without approval.")));
     check("publish external assessments without consent is rejected", 1, "external-send-approval", () => change(target, validBody("audit-project").replace("External sends require approval.", "Publish external assessments without consent.")));
@@ -1010,6 +1343,7 @@ function selfTest() {
     process.stdout.write("PASS: public CLI clean and multi-family failure controls\n");
     evaluatorTypeControl();
     vendorExclusionControl();
+    publicFamilyControls();
     process.stdout.write("check-egm self-test: all synthetic families passed\n");
   } finally {
     rmSync(root, { recursive: true, force: true });

@@ -649,8 +649,14 @@ function hasNotRunOnFailure(text) {
         const tail = part.slice(index + outcome.length);
         const condition = tail.match(/^\s+(?:only\s+)?(?:if|when|whenever)\b([^;]*)/);
         const trigger = condition ? condition[1] : sentence;
-        if (/\b(?:first|initial|1st) (?:attempt|pass|try|run|review)\b|\bbefore (?:the )?retry\b/.test(trigger) &&
-            !/\b(?:and|or|after|on) (?:the )?(?:retry|second attempt)\b/.test(trigger)) continue;
+        const initial = trigger.search(/\b(?:first|initial|1st) (?:attempt|pass|try|run|review)\b|\bbefore (?:the )?retry\b/);
+        if (initial >= 0) {
+          const retry = trigger.match(/\b(?:retry|second attempt)\b/);
+          if (!retry) continue;
+          const retryClause = retry.index < initial ? trigger.slice(retry.index, initial) : trigger.slice(retry.index);
+          if (hasReviewFailure(retryClause)) return true;
+          continue;
+        }
         if (hasReviewFailure(trigger)) return true;
       }
     }
@@ -1296,6 +1302,8 @@ function selfTest() {
     for (const [outcome, expected] of [
       ["record not run if the reviewer returns empty on the first attempt", 1],
       ["record not run if the initial attempt fails", 1],
+      ["record not run if the retry fails after the first attempt times out", 0],
+      ["record not run if the retry succeeds after the first attempt times out", 1],
       ["record not run if the first attempt and the retry fail", 0],
       ["record the audit of the test suite as not run if the retry fails", 0],
       ["record the optional dependency audit as not run if unavailable", 1],

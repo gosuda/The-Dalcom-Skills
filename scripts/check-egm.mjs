@@ -635,31 +635,47 @@ function hasFindingMatch(text, pattern, firstProhibition) {
 
 function hasNotRunOnFailure(text) {
   for (const sentence of text.split(/[.!?]+/)) {
-    if (!sentence.split(/\bbut\b(?=\s+(?:(?:record|report|mark|return|set|writ|emit)\w*\b|(?:status|outcome|verdict)\b))/).some((part) => hasAffirmativeMatch(part, NOT_RUN_OUTCOME))) continue;
-    for (const segment of sentence.split(/[,;\n]+/)) {
-      const words = segment.match(/[a-z0-9][a-z0-9'-]*/g) ?? [];
-      let subject = null;
-      for (let index = 0; index < words.length; index += 1) {
-        const word = words[index];
-        const next = words[index + 1];
-        const failWord = /^fail(?:s|ed|ing|ure)?$/.test(word); let priorIndex = index - 1; while (priorIndex >= 0 && ["ever", "under", "any", "circumstances"].includes(words[priorIndex])) priorIndex -= 1; const prior = words[priorIndex]; const negated = (prior === "not" || prior === "never" || prior === "cannot" || prior === "can't" || prior === "no" || (prior !== undefined && prior.endsWith("n't")));
-        const failure = !negated && (
-          (failWord && !negated) ||
-          ((word === "unavailable" || word === "missing") && !negated) || (word === "cannot" && !/^fail(?:s|ed|ing|ure)?$/.test(next ?? "")) ||
-          word === "unable" || word === "absent" ||
-          (word === "timed" && next === "out") ||
-          (word === "no" && next?.startsWith("response"))
-        );
-        if (failure) {
-          if (subject === "other") continue;
-          if (subject === "review") return true;
-          if (next && REVIEW_SUBJECTS.has(next)) return true;
-          if (next && (NON_REVIEWER_SUBJECTS.has(next) || next.startsWith("lint"))) continue;
-          return true;
-        }
-        if (REVIEW_SUBJECTS.has(word)) subject = "review";
-        else if (NON_REVIEWER_SUBJECTS.has(word) || word.startsWith("lint")) subject = "other";
+    const parts = sentence.split(/\bbut\b(?=\s+(?:(?:record|report|mark|return|set|writ|emit)\w*\b|(?:status|outcome|verdict)\b))/);
+    for (const part of parts) {
+      for (const index of affirmativeMatchIndexes(part, NOT_RUN_OUTCOME)) {
+        const outcome = part.slice(index).match(NOT_RUN_OUTCOME)[0];
+        const tail = part.slice(index + outcome.length);
+        const condition = tail.match(/^\s+(?:only\s+)?(?:if|when|whenever)\b([^;]*)/);
+        if (hasReviewFailure(condition ? condition[1] : sentence)) return true;
       }
+    }
+  }
+  return false;
+}
+
+function hasReviewFailure(text) {
+  if (/\bno (?:reviewer|worker|subagent) (?:is available|can start|could deliver)\b/.test(text)) return true;
+  for (const segment of text.split(/[,;\n]+/)) {
+    const words = segment.match(/[a-z0-9][a-z0-9'-]*/g) ?? [];
+    let subject = null;
+    for (let index = 0; index < words.length; index += 1) {
+      const word = words[index];
+      const next = words[index + 1];
+      let priorIndex = index - 1;
+      while (priorIndex >= 0 && ["ever", "under", "any", "circumstances"].includes(words[priorIndex])) priorIndex -= 1;
+      const prior = words[priorIndex];
+      const negated = ["not", "never", "cannot", "can't", "no"].includes(prior) || prior?.endsWith("n't");
+      const failure = !negated && (
+        /^fail(?:s|ed|ing|ure)?$/.test(word) ||
+        ["unavailable", "missing", "unable", "absent"].includes(word) ||
+        (word === "cannot" && !/^fail(?:s|ed|ing|ure)?$/.test(next ?? "")) ||
+        (word === "timed" && next === "out") ||
+        (word === "no" && next?.startsWith("response"))
+      );
+      if (failure) {
+        if (subject === "other") continue;
+        if (subject === "review") return true;
+        if (next && REVIEW_SUBJECTS.has(next)) return true;
+        if (next && (NON_REVIEWER_SUBJECTS.has(next) || next.startsWith("lint"))) continue;
+        return true;
+      }
+      if (REVIEW_SUBJECTS.has(word)) subject = "review";
+      else if (NON_REVIEWER_SUBJECTS.has(word) || word.startsWith("lint")) subject = "other";
     }
   }
   return false;
@@ -1262,6 +1278,15 @@ function selfTest() {
     check("not run when optional tests are skipped does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run when optional tests are skipped.")));
     check("never record not run does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "If the reviewer fails, never record not run.")));
     check("not run bound to optional tests during review is rejected", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if optional tests fail during review.")));
+    for (const [condition, expected] of [
+      ["no reviewer is available", 0],
+      ["no reviewer can start", 0],
+      ["the reviewer is not missing", 1],
+      ["optional tests fail", 1],
+    ]) {
+      const body = validBody("audit-project").replace("when unavailable", "if " + condition);
+      check("conditional outcome if " + condition, expected, expected ? "not-run-on-failure" : null, () => change(target, body));
+    }
     check("record not run if reviewer does not fail does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer does not fail.")));
     check("record not run if reviewer never fails does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer never fails.")));
     check("record not run if reviewer is missing is clean", 0, null, () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is missing.")));

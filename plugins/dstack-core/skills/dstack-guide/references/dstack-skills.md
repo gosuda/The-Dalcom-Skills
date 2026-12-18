@@ -1,6 +1,6 @@
 # DStack Skills
 
-DStack workflows for authoring, auditing, benchmarking, and publishing agent skills. Install it with `claude plugin install dstack-skills@dstack` in Claude Code. Or install it with `codex plugin add dstack-skills@dstack` in Codex. Claude Code invokes its skills as `/dstack-skills:<slug>`. Read a skill's SKILL.md before you recommend it.
+DStack workflows for authoring, auditing, benchmarking, and publishing agent skills. Install it with `claude plugin install dstack-skills@dstack` in Claude Code or `codex plugin add dstack-skills@dstack` in Codex; Claude Code invokes its skills as `/dstack-skills:<slug>`. Read a skill's SKILL.md before you recommend it.
 
 ## Routes
 

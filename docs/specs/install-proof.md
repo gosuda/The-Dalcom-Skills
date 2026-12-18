@@ -1,17 +1,8 @@
 # Install proof
 
-Each supported surface, exercised against this tree rather than read from a document. These runs
-were recorded against 28 job-named plugins and 543 skills on branch `feat/prompt-stack-2.1` at
-`releaseVersion` 2.1.0; for the current topology see `catalog/plugins.json` and the generated
-`docs/specs/skill-index.md`.
+Recorded runs against this tree, each under its own run date and qualifications. The Agent Skills validation below was re-run 2026-09-05 against the tree as it then stood; every other section keeps the run it recorded, with its own date where one was captured. A section that gives a command shape rather than a run, or names a lane nobody could exercise here, says which.
 
-The Agent Skills validation below was re-run 2026-09-05 against the tree as it then stood.
-Every other section keeps the run it recorded, with its own date where one was captured. A
-section that gives a command shape rather than a run, or names a lane nobody could exercise
-here, says which.
-
-`docs/specs/distribution-surfaces.md` carries the specifications and their citations. This file
-carries what was executed and what it returned, plus any command shape it labels as such.
+`docs/specs/distribution-surfaces.md` carries the specifications and their citations. This file carries what was executed and what it returned, plus any command shape it labels as such. The dated Hermes record (run 2026-10-30) remains in `docs/specs/distribution-surfaces.md` and is not repeated here.
 
 ## Agent Skills validation
 

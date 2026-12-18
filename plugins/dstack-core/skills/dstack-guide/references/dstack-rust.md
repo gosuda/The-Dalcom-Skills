@@ -5,4 +5,4 @@ DStack workflows for Rust development: cargo, async, FFI, cross-compilation, deb
 ## Routes
 
 - Writing or reviewing Rust: dstack-code `/skill:practice-rust`.
-- Builds: `/skill:cargo-workflows`, `/skill:rustc-basics`, core `/skill:reduce-compile-time` (Rust timings, sccache, Cranelift, LTO, linker), `/skill:rust-cross`. The hard parts: `/skill:rust-async-internals`, `/skill:rust-ffi`, `/skill:rust-unsafe`, `/skill:rust-debugging`, `/skill:rust-security`.
+- Builds: `/skill:cargo-workflows`, `/skill:rustc-basics`, core `/skill:reduce-compile-time` (Rust timings, the Forge store, sccache for bare Cargo, Cranelift, LTO, linker), `/skill:rust-cross`. Async, FFI, unsafe code, debugging, and security: `/skill:rust-async-internals`, `/skill:rust-ffi`, `/skill:rust-unsafe`, `/skill:rust-debugging`, `/skill:rust-security`.

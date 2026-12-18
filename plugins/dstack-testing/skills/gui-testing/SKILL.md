@@ -1,0 +1,69 @@
+---
+name: gui-testing
+description: 'Use when testing a native desktop application window through AT-SPI2, AXUIElement or Windows UI Automation with real keyboard or pointer input and persisted-state checks. Not for browser or Electron pages: use browser-testing. Not for terminal interfaces: use tui-testing.'
+---
+
+# Testing native desktop windows
+
+Exercise a real application window on Linux, macOS or Windows. You launch the built application, drive it with keyboard or pointer input, confirm the effect through state the application persists or serves, and capture a screenshot only when the claim is visual. This skill runs in the parent; it does not start a subagent. If a platform driver or input path is unavailable, record that scenario as not run and name the missing capability. Never claim behavior for a platform you did not exercise.
+
+## Route the request first
+
+- Browser-rendered page or Electron app: use `browser-testing` instead.
+- Terminal or PTY interface: use `tui-testing` instead.
+- Journey across several services or processes: use `e2e` instead.
+
+## Pick the platform accessibility driver
+
+- Linux uses AT-SPI2 (`atspi` 2.0). Accessible objects expose a role and name, actions through `AtspiAction`, and onscreen bounds through `AtspiComponent`; `ATSPI_RELATION_LABELLED_BY` links a control to its label. `atspi_generate_keyboard_event` synthesizes a keyboard event as if hardware input occurred, and `atspi_generate_mouse_event` synthesizes pointer input at a screen coordinate. The library default method-call timeout is 800 ms, so raise it only for genuinely slow applications. [AT-SPI2, inspected 2026-12-18]
+- macOS uses AXUIElement (`AXUIElement.h`). Find elements through `AXUIElementCreateApplication(pid)` and `AXUIElementCopyAttributeValue`, list actions with `AXUIElementCopyActionNames`, invoke them with `AXUIElementPerformAction`, and resolve a point with `AXUIElementCopyElementAtPosition`. Check `AXIsProcessTrusted()` first. Treat `kAXErrorAPIDisabled` as "accessibility API off", `kAXErrorCannotComplete` as "unresponsive or waiting for input", and `kAXErrorInvalidUIElement` as "refetch the element". [AXUIElement.h, inspected 2026-12-18]
+- Windows uses Microsoft UI Automation, the Win32 accessibility framework that exposes most desktop UI elements programmatically and is designed for automated test scripts. Query elements through the UI Automation client and assert on the reported control type and name. [Microsoft UI Automation, inspected 2026-12-18]
+
+## Find controls by role and name
+
+Prefer the accessible role and name over screen coordinates. Locate the target control by role and name in the accessibility tree, act on it through its exposed input path, and wait for its state to change. Use coordinates or bounds only when the control has no accessible role or name.
+
+When a canvas or custom-drawn region exposes no accessible children, use image matching or OCR against the captured window as the locator, limited to that region. Record the reason accessibility lookup failed, the template or OCR input, and the match location. Never fall back to image matching for a control that role and name can identify.
+
+## Send real input to a real window
+
+Launch the built executable, wait for its top-level window to be mapped, and bring that window to the foreground through the platform window manager. Record the window id and geometry. Drive keyboard and pointer events into that window through the host input path or the accessibility input API above, rather than setting widget values directly; a direct setter bypasses focus, event handling and the user path the test claims to cover. Use an action interface only when the scenario is specifically about action-level semantics.
+
+## Pin the environment
+
+Before launch, set and record the settings that change rendering and input:
+
+- Locale, for example `LANG` and `LC_ALL`.
+- Theme, including light or dark and the toolkit theme in use.
+- Display scale, DPI and font scale, through the toolkit's scale variables.
+- Screen size and the window's position and size; confirm the applied geometry from the reported window bounds.
+
+In CI, run the application under a headless virtual display with a fixed screen size and DPI, plus the same locale and theme. Never depend on a developer desktop's settings.
+
+Isolate the profile, settings and data for each run. Point `HOME`, config, cache and data directories at disposable paths, install only the fixture needed by the scenario, and discard them afterwards. Do not touch the user's real profile.
+
+## Wait on conditions, not delays
+
+Wait for an observable condition with a bounded deadline: the window is mapped, an element with the expected role and name is present, the element state changed, a file was written, or a server replied. Poll the condition or subscribe to accessibility events. A fixed sleep is not a wait. After the last read of a settling period, recheck the condition before asserting, because the UI can change during that read.
+
+## Verify application state, not only pixels
+
+Check the effect through state the application itself produces: a persisted file, a database record, an IPC reply, a second launch that reads the stored state, or a request to a local test server. Screenshots are reserved for visual claims such as layout, clipping, theme, contrast or DPI scaling. A matching screenshot does not prove a save, and a state check does not prove a rendering claim.
+
+## Exercise every requested scenario
+
+There is no separate cap on scenario count. Exercise every scenario in the request within the repository time budget, and when the budget is spent, stop and report what was covered and what was not. Do not drop scenarios to fit a count. Report each scenario as pass, fail or not run with its evidence; missing accessibility or input support is not a pass.
+
+## Clean up the process group
+
+Start the application in its own process group or session and record the handle before driving it. In a cleanup step that always runs, terminate the whole process group, stop any helper processes the application started, and verify the group is gone. Remove the disposable profile and data directories, and stop the virtual display if you started one. Keep cleanup signals and timeouts separate from product failures.
+
+## Return the evidence
+
+For each scenario report the steps, the input events sent, the condition waited on, the state evidence with its path or reply, any screenshot and the visual claim it supports, the verdict and the cleanup result. Include the driver and platform you actually ran. Mark unverifiable anything the run could not show.
+
+## Sources
+
+- AT-SPI2 libatspi 2.0 reference (library 2.62.0.1), GNOME: https://gnome.pages.gitlab.gnome.org/at-spi2-core/libatspi/ (inspected 2026-12-18).
+- Apple Application Services AXUIElement.h: https://developer.apple.com/documentation/applicationservices/axuielement_h (inspected 2026-12-18).
+- Microsoft UI Automation, Win32 documentation (page updated 2025-07-16): https://learn.microsoft.com/en-us/windows/win32/winauto/entry-uiauto-win32 (inspected 2026-12-18).

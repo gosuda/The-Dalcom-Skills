@@ -76,6 +76,8 @@ Read back the authoritative state using the target's read-only CLI or HTTP clien
 
 For binary releases, verify that the published assets include a build and matching checksum for every target listed in step 2.
 
+For a package, installer or CLI, install the published artifact by its public name and version into an empty prefix outside the checkout with an isolated home, config and cache, and run one real operation; a build or matching checksum alone does not prove the consumer can run it. A checksum does not authenticate the publisher: verify any signature or attestation against the expected issuer and publisher identity. Never move or delete a public tag, even after a failed build; choose a fresh approved version. A passing read-back never widens the original approval or authorizes the next stage, retry or rollback; those keep their own exact previews and consent.
+
 Finish when read-back matches the intended artifact and health criteria, a failed check is recorded with live evidence for step 6, or an unreachable source stops the run as `blocked`.
 
 ## 6. Roll back when live checks fail

@@ -2,7 +2,7 @@
 
 DStack workflows for CI, deployment, observability, cost, and infrastructure tooling.
 
-6 skills, category Infrastructure. Install the whole plugin below, or take a single skill with `gh skill install`.
+7 skills, category Infrastructure. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -51,6 +51,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-infra:<name>
 | environment-contract-audit | Use when environment-dependent code, templates, or deployment configuration changes, or when runtime configuration is missing. |
 | observability | Use when adding telemetry, setting up observability, reviewing alerts, shipping a production feature, or diagnosing a production issue. |
 | release-and-deploy | Use when shipping a merged or ready change to running users: release gating, publishing or deploying through the repository mechanism, live verification of the destination, and rollback. |
+| shell-gate-authoring | Use when writing or checking shell and just recipes for builds, tests, lint, formatting, config, generated files, corpus rejects, shards, background jobs and gate ledgers. |
 | terraform-style-check | Use when writing, reviewing, or generating Terraform HCL that must pass fmt and validate. |
 | trace-forensics | Use when one failed or slow request must be explained by ordering its spans, logs, and events across services. |
 

@@ -48,4 +48,6 @@ These are never admitted, whatever name they carry: a snapshot, golden file, or 
 
 ## Where a style has a deeper procedure
 
-This file is enough to choose a style and write the test inside a slice. A whole campaign in one style has its own skill, which this skill never runs for you: `proof-driven` for properties that must all be proven, `tests-adversarial` for hardening error paths, `metamorphic-testing`, `differential-testing`, `simulation-testing`, `chaos-testing`, `load-testing`, `exploratory-testing`, `agent-evals`, `e2e`, `fuzzing`, and `writing-tla-plus-specs`.
+For one clause, choose a style here and write the test inside the slice. For a campaign, `tests-advanced` selects the procedure for output relations, reference comparisons, deterministic simulation, live faults, open-loop load, exploratory sessions, repeated model trials, quick journey checks, CLI reproduction, formal verification or TLA+ and Alloy models.
+
+Use `proof-driven` for properties that must all be proven, `tests-adversarial` for hardening error paths, `fuzzing` for random parser inputs and `e2e` for full user journeys. Browser and Electron checks belong to `browser-testing`, native desktop checks to `gui-testing` and repeatable terminal checks to `tui-testing`. This reference only selects a style. It runs no campaign.

@@ -101,10 +101,10 @@ Each plugin outside dstack-core has a reference beside this file. Read the one w
 | `references/dstack-planning.md` | framing a vague product idea, comparing options or viewpoints, a second opinion on a decision, an overbuilt plan that needs cutting, state machines, goal-state contracts, 3D direction workflows, sharpening a task or prompt with domain practices |
 | `references/dstack-code.md` | writing or reviewing code in a named language or framework, structural search and rewrite, unit mixing, a question about one symbol or file, agent-friendly CLIs |
 | `references/dstack-review.md` | visual or per-finding review walkthroughs, adversarial interrogation, concealment patterns |
-| `references/dstack-testing.md` | end-to-end journeys, exploratory sessions, chaos, load, simulation, metamorphic and differential testing, agent evals, browser or Electron testing, CLI and TUI verification, smoke tests, TLA+ specs, reusable formal verification skills, verification loops that repeat |
+| `references/dstack-testing.md` | end-to-end journeys, exploratory sessions, chaos, load, simulation, metamorphic and differential testing, agent evals, browser or Electron testing, CLI and TUI verification, smoke tests, TLA+ specs, reusable formal verification skills, verification loops that repeat, native desktop windows and repeatable PTY checks |
 | `references/dstack-git.md` | publishing a feature branch, maintaining a repository backlog, atomic pull request series, worktrees, stacked commits, gating and merging pull request queues, issue triage |
 | `references/dstack-run.md` | splitting work across subagents, tasks that must run in order, sizing a run, watching a target, a loop that misbehaves, steps only a human can take, a long autonomous run |
-| `references/dstack-infra.md` | CI/CD pipelines, releasing and deploying changes, deployment configuration, observability, cross-service trace forensics, Terraform, workflow capacity |
+| `references/dstack-infra.md` | CI/CD pipelines, releasing and deploying changes, deployment configuration, observability, cross-service trace forensics, Terraform HCL validation, local shell and `just` gates, workflow capacity |
 | `references/dstack-security.md` | security findings and triage, CodeQL, fuzzing campaigns and harnesses, smart contracts, supply chain, crypto and zeroization audits |
 | `references/dstack-research.md` | sourced research reports, drift between docs and code, GitHub solution search, how a code path works, why code or a design choice works a certain way |
 | `references/dstack-knowledge.md` | saving and cleaning memory files, syncing after a gap, weekly reviews, summarizing past work |
@@ -115,5 +115,5 @@ Each plugin outside dstack-core has a reference beside this file. Read the one w
 | `references/dstack-typescript.md` | TypeScript types, Node.js services, graceful shutdown, Node internals |
 | `references/dstack-native.md` | C, C++, assembly, ABI, linking, ELF, GDB, sanitizers, kernels, Go, Zig cross-builds, reverse engineering, live process forensics |
 | `references/dstack-rust.md` | Cargo, idiomatic Rust, async internals, FFI, unsafe, cross-compilation, Rust debugging and build times |
-| `references/dstack-performance.md` | measured optimization, hot paths, heap profiling, SIMD, CPU kernels, a first screen that ships too many bytes, vetting benchmark claims |
+| `references/dstack-performance.md` | measured optimization, hot paths, heap profiling, SIMD, CPU kernels, a first screen that ships too many bytes, vetting benchmark claims, allocation and concurrency design |
 | `references/dstack-marketing.md` | developer marketing, launches, communities, content, search, competitive research |

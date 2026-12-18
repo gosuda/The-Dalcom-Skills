@@ -75,7 +75,7 @@ Only bold and dash checks use density thresholds. The other checks reject indivi
 
 | Gate | Threshold | Rationale |
 |---|---|---|
-| Bold run | One walk over every line that opens with a bold span, bulleted or not, classified by what the finished run holds: two colon-bearing labels in the run trips at 2, five lines otherwise trips at 5 | Repeated line-start bold is fake structure, so the remedy is a real list or table whose labels are plain text. A `- ` prefix does not exempt a line, because the pattern allows one: `- **Name:** value` repeated still fails, and `- Name: value` passes. Two label-and-value lines read as a disguised definition list, while colon-less lead-ins are ordinary emphasis until five stack up |
+| Bold run | One walk over every line that opens with a bold span, bulleted or not, classified by what the finished run holds: two colon-bearing labels in the run trips at 2, five lines otherwise trips at 5 | Repeated line-start bold is fake structure, so the remedy is a real list or table whose labels are plain text. A dash, star, or plus bullet prefix does not exempt a line, because both patterns allow one (a `-`, `*`, or `+` marker followed by a space): `- **Name:** value` repeated still fails, and `- Name: value` passes. Two label-and-value lines read as a disguised definition list, while colon-less lead-ins are ordinary emphasis until five stack up |
 | Dash run | Five or more em or en dashes within 600 characters | A single parenthetical pair is fine; a dense run is the tell |
 | Title-case heading | A minor word capitalized past the first position, followed by another capitalized word | Sentence case, proper nouns only |
 | Banned words | The filler senses of `delve`, `leverage`, `seamless`, `underscore`, plus `holistic` and `synergy` | Named in the doctrine as AI-marker vocabulary |
@@ -134,7 +134,7 @@ inside a five-line run is incidental emphasis, not a list of one, so that run is
 threshold: adding a colon to a line can no longer drop a run below every threshold.
 
 The fix is to drop the bold, not to restructure the list. A bullet prefix does not exempt a line:
-both patterns allow a leading `- `, so `- **Name:** value` repeated is a run and fails, while
+both patterns allow a leading dash, star, or plus marker, so `- **Name:** value` repeated is a run and fails, while
 `- Name: value` passes. A run of plain `- Label: text` bullets is not a defect and the gate does
 not flag one, because the doctrine bans the bold-header pseudo-list specifically and bans plain
 bullet lists only where prose would be clearer, which is a judgment no regex makes. A list that already works as a list keeps its bullets, colons, and wording. Remove only the bold formatting that creates the false header. Use a table for label-and-value pairs and prose for conditions or cases.

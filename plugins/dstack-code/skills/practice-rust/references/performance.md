@@ -158,6 +158,10 @@ fn compute_total(records: &[u32]) -> u32 {
 }
 ```
 
+## Shared references
+
+Cross-language principles and failure modes live in `optimize-extremely/references/zero-copy-and-allocation.md` (allocation, slicing, layout, buffer reuse) and `optimize-extremely/references/simd-vectorization.md` (vectorization reports, dispatch, intrinsics). Use the shared copies in `optimize/references/` or `fastopt/references/` when those skills are active. This file keeps the Rust-specific tools, APIs, and commands.
+
 ## Sources
 https://docs.rs/criterion/latest/criterion/
 https://github.com/flamegraph-rs/flamegraph

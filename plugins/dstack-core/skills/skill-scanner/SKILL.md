@@ -28,6 +28,8 @@ Inventory every file under the skill directory, recording path, extension, and s
 
 Run each of these read-only passes over every file. If analysis of one file fails, record that failure as a `low` finding, keep going through the rest, and note the incomplete coverage in the report.
 
+For an independent hostile scan, start a new read-only reviewer. Give it only the artifact, rubric and sources; strip author rationale and earlier verdicts unless the assignment audits a verdict. Never fork or resume a reviewer. Report `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. If the reviewer fails, retry once with a new worker; if the retry fails or no reviewer is available, record `not run` and keep the dependent decision blocked. Never substitute self-review.
+
 - Command execution. Shell exec patterns, subprocess spawning, `os.system`, `eval`, `exec`, backtick execution, pipe-to-shell, and `child_process` calls.
 - Network access. HTTP client usage, fetch calls, socket connections, DNS resolution, and outbound URL references outside documentation.
 - File system scope. Write operations (`open(..., 'w')`, `fs.writeFile`, `writeFileSync`, `mkdir`, `rm`, `rename`) and path traversal (`..`, absolute paths outside the skill directory).

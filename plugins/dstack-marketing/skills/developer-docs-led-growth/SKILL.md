@@ -13,7 +13,7 @@ This is a read only audit and plan, written in chat from actual docs paths and o
 
 You need the docs tree or the explicit page set under review (`docs`). You may narrow to some of acquisition, activation, retention, and referral (`jobs`), or cover all four by default.
 
-Start by walking the path a new developer actually takes, from landing to quickstart to first call to next step. Record each step with its real path and real outcome. The walk is done when it names real paths and what happened at each one. If some paths are inaccessible, audit the reachable set and name the blocked paths as gaps.
+Start by walking the path a new developer actually takes, from landing to quickstart to first call to next step. Record each step with its real path and real outcome. The walk is done when it names real paths and what happened at each one. If some paths are inaccessible, audit the reachable set and name the blocked paths as gaps. Before handing back, the author re-examines the completed audit for consistency and coverage: every reachable path and page has a verdict, and unresolved paths are listed as gaps. This examination is the author's own.
 
 ## Give every page a job
 

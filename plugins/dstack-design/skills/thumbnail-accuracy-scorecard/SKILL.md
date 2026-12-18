@@ -29,7 +29,7 @@ You also need the exact platform pixel dimensions sourced from the platform publ
 ## Render, score, and rank
 
 1. Render each asset at the real platform dimensions. Do not score at non standard sizes.
-2. Score each render against the fixed rubric. Record every per dimension score, the aggregate, whether the aggregate clears the threshold, and whether claim accuracy disqualifies the entry.
+2. Score each render against the fixed rubric via an independent scoring worker. Spawn a new read-only worker for each score: it sees the artifact, rubric and sources only: the frozen rubric and bound, the actual-size render, and the factual summary of the content; strip author rationale along with author claims, prior scores and earlier rankings. Record two-axis isolation (`parent-turn`: `verified` or `unverified`; `host-instructions`: `excluded` or `leaked (<carrier>)`) for the worker. Never score inline or via self-review; never self-review; never fork or resume a reviewer. Retry once on failure/timeout/empty with a new worker; a second failure records the score as `not run` and blocks the run's terminal class and report; no success or winner may be reported. Record every per dimension score, the aggregate, whether the aggregate clears the threshold, and whether claim accuracy disqualifies the entry.
 3. Rank by aggregate, apply the tie breaking order, and select the winner (highest aggregate, threshold cleared, not disqualified) plus two runners up. When no entry qualifies, report that instead of forcing a winner.
 
 Stopping states and what to report:
@@ -43,4 +43,4 @@ Stopping states and what to report:
 
 ## Leave a receipt
 
-When the outcome is durable, persist `receipt.json` under `.outline/loops/thumbnail-accuracy-scorecard/<run_id>/` with the terminal class, the bound, and the per thumbnail scorecard evidence: per dimension scores, aggregate, threshold, disqualification status, rank, and the winner and runners up or the non success terminal.
+When the outcome is durable, persist `receipt.json` under `.outline/loops/thumbnail-accuracy-scorecard/<run_id>/` with the terminal class, the bound, and the per thumbnail scorecard evidence: per dimension scores, aggregate, threshold, disqualification status, rank, two-axis isolation (`parent-turn`: `verified` or `unverified`; `host-instructions`: `excluded` or `leaked (<carrier>)`) for the independent scoring worker, any `not run` score after a second worker failure, and the winner and runners up or the non success terminal.

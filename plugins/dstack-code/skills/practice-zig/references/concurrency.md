@@ -16,6 +16,10 @@ Zig 0.17 runs concurrent work through the `std.Io` interface rather than languag
 | Detached thread nobody settles | `std.Thread.spawn` then dropping the handle; the thread outlives the scope that started it <https://codeberg.org/ziglang/zig/raw/tag/0.17.1/lib/std/Thread.zig> | `join` every spawned thread, or `detach` deliberately with a shutdown protocol the thread honors | A `--test-timeout` kill or a hang at exit points at the missing settle |
 | Unbounded producer flooding memory | Hand-rolled queue with no backpressure between producers and consumers | Use a bounded `Queue(T)`: consumers suspend when it is empty and producers suspend when it is full <https://codeberg.org/ziglang/zig/raw/tag/0.17.1/lib/std/Io.zig> | Memory stays flat under burst load; producers block instead of buffering forever |
 
+## Shared references
+
+Cross-language concurrency structure (sharding, bounded queues versus lock-free designs, false sharing, structured concurrency) lives in `optimize-extremely/references/concurrency-design.md`; use the shared copies in `optimize/references/` or `fastopt/references/` when those skills are active. Atomic ordering proofs route to `memory-model`. This file keeps the Zig and `std.Io` APIs.
+
 ## Sources
 
 - https://ziglang.org/download/0.16.0/release-notes.html

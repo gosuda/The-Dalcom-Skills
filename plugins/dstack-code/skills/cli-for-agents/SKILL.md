@@ -65,6 +65,12 @@ This mode is done when every touched command meets all nine rules and the runtim
 
 This mode is done when every command in scope is audited across all nine criteria and every gap carries a concrete location and fix.
 
+### When deriving an installed CLI's contract offline
+
+Resolve the launcher to the executable it actually selects and record its version and the applicable local manual or schema; a wrapper can invoke a different binary from the one on `PATH`. Identify a documented offline, echo or dry-run mode before invoking the CLI. Run only in an approved disposable environment that blocks external network access and holds no credentials, production state or service sockets, with updates and interactive prompts disabled. A network trace such as `strace -f -e trace=network` is diagnostic, not isolation; stop on an attempted external connection or an unexplained relay, and stop at static evidence when isolation cannot be established.
+
+Use synthetic input and save stdout, stderr and the producer's exit status separately. For structured output record framing, fields, order and terminal status, and compare the installed records with the schema by version instead of generalizing one capture to other modes. Try an invalid flag, a missing required input and an invalid workspace through the same isolated path; check whether rejection precedes any protocol record, and preserve a sanitized error even when no frame arrives. Label failures the offline mode cannot produce as unverified, parse captured records against independently derived outcomes, and report a missing binary as skipped rather than passed.
+
 ## Stop conditions
 
 - No target CLI path, command tree, or specification named: ask which CLI to design or review instead of inventing one.

@@ -27,6 +27,14 @@ Execute the named action after the last relevant edit to the code. A run from be
 
 Read the producer's actual final status and the complete diagnostics. When output is filtered or piped, trust the producer's status, not the final consumer's exit. Confirm the intended tests, rules, paths, or branches were actually exercised. A suspiciously short run is a reason to inspect the execution evidence, not a failure verdict by itself.
 
+## Match conditions and evidence
+
+For a CI claim, match the exact run attempt and tested SHA before reading its result. Distinguish a missing event, a job that never started, and an expired or unreadable result: none of them is a test failure. Read the failed step and its own log, not only a rollup, check-runs listing, or review status for another head. A cancellation, missing log, skipped job, or run on a different SHA does not establish the candidate; record the run identity with the classification.
+
+For a byte-exact fixture claim, compare the produced raw bytes with the authoritative fixture or archive, including intentional CRLF, lone CR, padding, and final newlines; never refresh a digest to accept a mismatch. A working-tree comparison does not prove what Git stored: extract `git archive <revision>` into fresh scratch space and verify the manifest or compare each golden with `cmp` against its independent expected file. For a generator change, record the sorted path-and-SHA-256 inventory before and after each of two further successful runs on identical inputs and require all three lists to match.
+
+For a host-load claim, compare the same test, runner, flags, features, environment, and deadlines before assigning a cause, and vary one condition at a time. Bound each check with an agreed task cap, wall-clock deadline, and concurrency slot, and report the observed load. When the bound cannot be enforced or a run was interrupted, report the exact covered candidate and the measured blocker; a partial or unbounded run is never a pass.
+
 ## Classify
 
 For an absence claim, establish that the producer succeeded and searched the intended scope. Empty output can be valid; an errored producer, an empty input population, the wrong target, or an inactive rule cannot establish absence. For exact-content claims, compare against the authoritative full content at the required byte, line, or structural granularity.

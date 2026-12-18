@@ -72,7 +72,7 @@ Before delegation, verify independently: recompute the fixed-point estimate and 
 
 ## Delegation and checking the answer
 
-Send a fresh read-only worker exactly three things: the task string, the packet bytes exactly as serialized, and the worker response schema below. No conversation history, no architecture notes, no expected conclusion, no repository access, no additional source.
+Give a new read-only worker the artifact, rubric and sources only: the task string, the packet bytes exactly as serialized, and the worker response schema below; strip author rationale, conversation history, architecture notes, expected conclusions, repository access, and any additional source. Never fork or resume an earlier worker, and never self-review. Report `parent-turn: verified` or `parent-turn: unverified` separately from `host-instructions: excluded` or `host-instructions: leaked (<carrier>)` for each worker pass. If the worker fails, times out, or returns nothing, retry once with a new read-only worker; if the retry fails or no worker can run, record `not run` with the missing capability and return the packet with an incomplete validation report.
 
 The worker returns exactly:
 
@@ -93,7 +93,7 @@ When the worker answers `cannot_answer`, report its reason with the packet summa
 
 ## The one allowed second packet
 
-Only `status: needs_context` permits expansion, and only once. Each `missing_context` request must name an exact symbol or `FILE:START-END` and explain why it is necessary. Build one replacement packet from the original anchors plus only the valid requested ranges, under the same single aggregate budget and algorithm, and send it to a fresh worker with the full task. Never stack packets or allow browsing. If the replacement response still needs context, stop delegation and report the unresolved request.
+Only `status: needs_context` permits expansion, and only once. Each `missing_context` request must name an exact symbol or `FILE:START-END` and explain why it is necessary. Build one replacement packet from the original anchors plus only the valid requested ranges, under the same single aggregate budget and algorithm, and send it to a fresh read-only worker with the full task. Never stack packets or allow browsing. If the replacement response still needs context, stop delegation and report the unresolved request.
 
 ## Named failures
 
@@ -101,4 +101,4 @@ Anchor and traversal failures return deterministically: `symbol_not_found` retur
 
 ## What gets returned
 
-The canonical packet, then the worker response, then a validation report ordered by budget check, citation containment, consequential-claim checks, and proposed-edit disposition. An edit is never applied.
+The canonical packet, then the worker response, then a validation report ordered by budget check, citation containment, consequential-claim checks, and proposed-edit disposition. An edit is never applied. The report states `parent-turn: verified` or `parent-turn: unverified` separately from `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`, and names any `not run` pass with the missing capability that prevented it.

@@ -61,13 +61,13 @@ file carries two fields under `interface` and one top-level policy field:
 | Field | Derivation |
 |---|---|
 | `display_name` | The frontmatter `name`, split on hyphens and title-cased, with an in-script acronym table (`api` to `API`, `mcp` to `MCP`, and so on) and a whole-name literal table (`agents-md` to `AGENTS.md`) |
-| `short_description` | The first sentence of `description`, emitted whole. A sentence longer than 1024 characters is cut at its last clause boundary; none in the tree approaches that |
+| `short_description` | The first sentence of `description`, emitted whole. A sentence longer than 1024 characters is cut at its last clause boundary |
 | `policy.allow_implicit_invocation` | `false` when `disable-model-invocation: true`; `true` when it is false or absent |
 
 A `short_description` under 25 characters is an error, not a warning: the first sentence is where a
 skill states its trigger, and a fragment that short states none.
 
-The 64 character ceiling the generator once imposed was a local choice, not an Agent Plugins requirement. The Codex skill parser in `codex-rs/skills/src/interface.rs` resolves `interface.short_description` against `MAX_DESCRIPTION_LEN = 1024` and only warns above that. The upstream `openai.yaml` reference calls 25 to 64 characters a soft "for quick scanning" guideline, not an enforced limit. Cutting a sentence at 64 characters left dangling conjunctions, articles, prepositions, and mid-clause fragments on the user-facing surface, so the first sentence is now emitted in full. The defensive 1024 cap cuts at the last clause boundary (comma, semicolon, colon, or spaced dash) at or before 1024, strips trailing punctuation, and falls back to the last space. No current first sentence approaches 1024. The longest observed first sentence is 342 characters, so this branch is unreachable on this tree.
+The 64 character ceiling the generator once imposed was a local choice, not an Agent Plugins requirement. The Codex skill parser in `codex-rs/skills/src/interface.rs` resolves `interface.short_description` against `MAX_DESCRIPTION_LEN = 1024` and only warns above that. The upstream `openai.yaml` reference calls 25 to 64 characters a soft "for quick scanning" guideline, not an enforced limit. Cutting a sentence at 64 characters left dangling conjunctions, articles, prepositions, and mid-clause fragments on the user-facing surface, so the first sentence is now emitted in full. The defensive 1024 cap cuts at the last clause boundary (comma, semicolon, colon, or spaced dash) at or before 1024, strips trailing punctuation, and falls back to the last space. Then, the longest observed first sentence was 342 characters, so the cap branch was unreachable.
 
 `--only <slug>[,<slug>...]` limits the run to named skills, which is how a fixture is checked while
 the tree is mid-edit. Any other invocation processes every skill the catalog reaches.
@@ -79,7 +79,7 @@ manifests.
 
 ### sync-knowledge-copies.mjs
 
-Mirrors authored canonical sources into destination skills as byte-identical copies with source permissions preserved. `grill-core` is canonical for `gitlab-mr.py`, mirrored to `gate-and-merge`, `reviews` and `parallel-review`, and for `get-pr-comments`, `get-thread-for-comment`, `reply-to-pr-thread` and `resolve-pr-thread`, mirrored to `gate-and-merge`. `grill-core` `list-pr-targets.py`, the PR selector, is mirrored to `autowatch` and `review-fix-loop`. `autowatch` `provider_pacing.py` is mirrored to `parallel-review` and `automaintain`. `ci-fix` `inspect_branch_ci.py`, `inspect_pr_checks.py` and `inspect_mr_checks.py` are mirrored into their consuming bundles across `dstack-core`, `dstack-git`, `dstack-run` and `dstack-infra`.
+Mirrors authored canonical sources into destination skills as byte-identical copies with source permissions preserved. `grill-core` is canonical for `gitlab-mr.py`, mirrored to `gate-and-merge`, `reviews` and `parallel-review`, and for `get-pr-comments`, `get-thread-for-comment`, `reply-to-pr-thread` and `resolve-pr-thread`, mirrored to `gate-and-merge`. `grill-core` `list-pr-targets.py`, the PR selector, is mirrored to `autowatch` and `review-fix-loop`. `autowatch` `provider_pacing.py` is mirrored to `parallel-review` and `automaintain`. `ci-fix` `inspect_branch_ci.py`, `inspect_pr_checks.py` and `inspect_mr_checks.py` are mirrored into their consuming bundles across `dstack-core`, `dstack-git`, `dstack-run` and `dstack-infra`. The three shared performance references `zero-copy-and-allocation.md`, `simd-vectorization.md` and `concurrency-design.md` flow one way from `optimize-extremely/references/` to `optimize/references/` and `fastopt/references/`.
 
 Direction is strictly one-way: canonical sources are authored and never overwritten; destinations are generated mirrors. Default mode writes missing or drifted destinations with exact source bytes and preserves source permissions (`chmod` matching source mode). `--check` reports missing or drifted files and exits 1 without writing, which is how the pre-commit hook runs it.
 
@@ -96,23 +96,25 @@ which the checks import too, so one module defines both what is generated and wh
 
 | Output | Per | Notes |
 |---|---|---|
-| `.claude-plugin/marketplace.json` | tree | Codex reads this file too, so each entry carries `policy` |
-| `.codex-plugin/marketplace.json` | tree | Forward-compat; Codex's candidate list has no `.codex-plugin/` entry today |
+| `.claude-plugin/marketplace.json` | tree | Active registry with a string source; Codex parses this file today, so each entry carries policy |
+| `.codex-plugin/marketplace.json` | tree | Separate forward-compat registry with a source path object; inert today because Codex's candidate list has no .codex-plugin/ entry |
 | `.cursor-plugin/marketplace.json` | tree | |
 | `.grok-plugin/marketplace.json` | tree | Local source spelled `{"type": "local", "path"}` |
 | `.kimi-plugin/marketplace.json` | tree | Sources read `../plugins/<id>`, resolved against `.kimi-plugin/` |
+| `.antigravity-plugin/marketplace.json` | tree | |
 | `.omp-plugin/marketplace.json` | tree | Same field set as Cursor; omp reads it before `.claude-plugin/` |
 | `.devin-plugin/plugin.json` | tree | Devin root meta-plugin; disables direct skill loading and requires every catalog plugin |
 | `.claude-plugin/plugin.json` | plugin | Adds `mcpServers` when `mcp.json` exists and `outputStyles` when `output-styles/` exists |
 | `.codex-plugin/plugin.json` | plugin | No `$schema`; adds `mcpServers: "./mcp.json"` when `mcp.json` exists |
 | `.cursor-plugin/plugin.json` | plugin | Identity only |
 | `.grok-plugin/plugin.json` | plugin | Adds `mcpServers: "./mcp.json"` when `mcp.json` exists |
-| `.kimi-plugin/plugin.json` | plugin | Always declares `skills: "./skills"`; inlines the `mcpServers` map from `mcp.json` |
+| `.kimi-plugin/plugin.json` | plugin | Always declares `skills: "./skills"`; when mcp.json exists, inlines its mcpServers map |
+| `.antigravity-plugin/plugin.json` | plugin | Adds `mcpServers: "./mcp.json"` when `mcp.json` exists |
 | `.omp-plugin/plugin.json` | plugin | Adds `mcpServers: "./mcp.json"` when `mcp.json` exists; no `outputStyles` |
 | `.devin-plugin/plugin.json` | plugin | Devin manifest; declares `mcpServers: "mcp.json"` when `mcp.json` exists |
 | `plugin.yaml`, `__init__.py` | plugin | Hermes Agent manifest and entry point; `__init__.py` is identical across plugins |
 | `README.md`, `LICENSE`, `NOTICE` | plugin | README lists the skills; LICENSE and NOTICE are byte copies of the root `LICENSE` and `licenses/NOTICE` |
-| The plugin table, skill count, and largest-plugin sentence in the root `README.md` | tree | The plugin table, skill count, and largest-plugin sentence are generated; the rest is authored. |
+| The plugin table, the skills-in-plugins sentence, and the largest-plugins sentence in the root `README.md` | tree | Those three spans are generated; the rest is authored. |
 
 The run reports `plugin surfaces match (<files> files, <plugins> plugins)` when clean. On drift it
 lists each file and ends with `run: just render`.
@@ -189,10 +191,10 @@ this script holds the invariants no renderer can restate.
 | All eight dotdir manifests exist, parse, and carry `name` equal to the catalog `id` | `<id>: missing <dotdir>/plugin.json` or `name is X, catalog id is Y` |
 | `.codex-plugin/plugin.json` declares no `$schema` | `must not declare $schema` |
 | `.kimi-plugin/plugin.json` declares `skills` | `must declare skills` |
-| A plugin shipping `mcp.json` declares `mcpServers: "./mcp.json"` in its Codex, Grok, and omp manifests and `mcpServers: "mcp.json"` in its Devin manifest | `must declare mcpServers` |
+| A plugin shipping `mcp.json` declares `mcpServers: "./mcp.json"` in its Codex, Grok, and omp manifests and `mcpServers: "mcp.json"` in its Devin manifest; this row lists only those lanes. Rendered manifests also carry the conditional ./mcp.json value in Claude and Antigravity manifests when mcp.json exists, inline the map for Kimi, and carry no mcpServers for Cursor. | `must declare mcpServers` |
 | Every plugin carries the Hermes `plugin.yaml` and `__init__.py`, and `plugin.yaml` names the catalog `id` | `<id>: missing Hermes <file>` or `plugin.yaml name does not match the catalog id` |
 | Every skill directory holds `SKILL.md` and no nested `SKILL.md` one level down | `missing SKILL.md` or `nested SKILL.md at <dir>/ never loads` |
-| All seven registries exist, list exactly as many plugins as the catalog, and every source starts with `./plugins/` (`../plugins/` for Kimi) | `missing registry`, `N plugins, catalog has M`, or `source is not a repository path` |
+| All seven registries exist, list exactly as many plugins as the catalog, and every entry source is a repository path: string sources start with `./plugins/` (`../plugins/` for Kimi), and object sources carry a path starting with `./plugins/` | `missing registry`, `N plugins, catalog has M`, or `source is not a repository path` |
 | The root Devin meta-plugin exists, carries the release version, disables direct skills, names no MCP servers, and requires every catalog plugin in catalog order | `missing root .devin-plugin/plugin.json`, `must disable direct skill loading`, or `requiredPlugins does not list every catalog plugin in order` |
 
 The name-parity rule exists because Codex resolves a plugin's namespace from the dotdir manifest list
@@ -201,14 +203,11 @@ and nothing else reports it.
 
 Retired surfaces stay listed because each one regrew at least once from a generator that outlived its purpose.
 
-Passing output: `plugin surfaces ok: 20 plugins, 330 skills`.
+Historical passing output example (quoted): `plugin surfaces ok: 20 plugins, 330 skills`. The numbers in a live run are the catalog plugin count and skill total from the current tree, so the quoted counts are not current release evidence.
 
 ### check-skill-routes.mjs
 
-Proves each skill resolves on both install routes, `gh skill install <repo> plugins/<plugin>/skills/<slug>`
-and `plugin install <plugin>@dstack`. Both read `<dir>/SKILL.md` and expect the frontmatter
-`name` to equal the directory, so a mismatch drops the skill from one route while the other keeps
-working.
+Validates the metadata behind both install routes, `gh skill install <repo> plugins/<plugin>/skills/<slug>` and `plugin install <plugin>@dstack`. It checks that each `<dir>/SKILL.md` exists and that its frontmatter `name` equals the directory slug. It also checks quoting, description triggers, pointers, router mentions and generated display names. It does not execute either install, and it does not prove selection, complete router coverage, or user-only labels in the generated manifests.
 
 | Check | Rule |
 |---|---|
@@ -245,8 +244,7 @@ It reads the skill body after frontmatter, ignores fenced examples, and keeps in
 It skips the exact vendored paths named by the voice checker and audits authored files beside them.
 Findings include a path, line, and rule.
 `--self-test` uses a synthetic catalog; it does not prove runtime isolation.
-Run the full catalog scan only after every registered owner and required evaluator reference exists.
-Keep the hook disabled until then.
+The full scan and fixture checks run in `just check`. The full scan fails if a registered owner or required evaluator reference is missing.
 
 The checker uses Python 3's standard-library runpy to read the vendored-path inventory from check-voice.py.
 
@@ -284,7 +282,7 @@ The f-string check is measured on Python 3.9 and 3.14, thirteen cases on each, w
 
 ### check-voice.py
 
-Enforces the measurable half of `docs/specs/voice.md`: five density-based formatting tells. Fenced
+Enforces the measurable half of [`docs/specs/voice.md`](voice.md): five formatting tells, of which bold runs and dash runs are density-based and the title-case, banned-word, and curly-quote checks reject individual matches. Fenced
 blocks and inline code spans are stripped first, so a shell flag or a sample never trips a gate,
 and hiding prose in backticks to silence a finding is gaming the gate.
 
@@ -369,7 +367,7 @@ behavior without a configured server or network access. It covers both wire form
 pinning, RPC errors, crashes, timeouts, cleanup, usage errors, and interrupts.
 
 Invalid CLI arguments exit 2. A failed live probe or self-test exits 1.
-`just check-mcp` and CI run the live probe; it is not a pre-commit hook.
+`just check-mcp` and CI run the live probe; it is not a pre-commit hook. The self-test cannot show that a configured server initializes, because it runs local peers and a stub instead.
 
 ### check-skill-scripts.py
 Compile-, syntax-, and self-checks shipped skill executables before commit. This gates shipped executables; it is not a test suite. `--self-test` flags planted defects, and the hook pair runs the gate plus its fixtures.
@@ -450,7 +448,7 @@ Diverged names load one plugin's components under another plugin's namespace.
 | Codex Legacy (`RawPluginManifest` in `codex-rs/core-plugins/src/manifest.rs`) | Omit `skills`. Omit `$schema`. Set `mcpServers` to `./mcp.json` where `mcp.json` exists. | The Legacy default is the dotted `.mcp.json`. `resolve_manifest_path` drops a value without the leading `./`. The published schemastore schema is closed and rejects `$schema`, while the Rust deserializer ignores it. |
 | Cursor | Carry identity only. | Cursor discovers `skills/` and the dotless `mcp.json` by default. |
 | Grok | Omit `skills`. Set `mcpServers` to `./mcp.json` where `mcp.json` exists. | Grok defaults to the dotted `.mcp.json`. |
-| Kimi | Always declare `skills: "./skills"`. Inline the `mcpServers` map from `mcp.json`. Carry name only in `author`. | Without `skills` Kimi loads zero skills from `skills/`. Kimi's schema strips the non-standard `alwaysLoad` key instead of erroring. Kimi's `readAuthor` accepts no `url` field. |
+| Kimi | Always declare `skills: "./skills"`. When `mcp.json` exists, inline its `mcpServers` map. Carry name only in `author`. | Without `skills` Kimi loads zero skills from `skills/`. Kimi's schema strips the non-standard `alwaysLoad` key instead of erroring. Kimi's `readAuthor` accepts no `url` field. |
 | Antigravity | Omit `skills`. Set `mcpServers` to `./mcp.json` where `mcp.json` exists. | Skills default to `skills/`. |
 | omp | Omit `skills` and `outputStyles`. Set `mcpServers` to `./mcp.json` where `mcp.json` exists. | omp reads `.omp-plugin/plugin.json` before `.claude-plugin/plugin.json`, and a declared `mcpServers` replaces the dotted `.mcp.json` default. omp has no output-style component. |
 | Devin | In each module, omit `skills` and set `mcpServers` to `mcp.json` where `mcp.json` exists. In the root meta-plugin, set `skills` to `[]` and `requiredPlugins` to every module path. | Module skills default to `skills/`. Devin accepts declaration-file paths in `mcpServers`; its dotless `mcp.json` convention applies only to Agent Plugins root manifests. Devin has no output-style component. |
@@ -467,11 +465,9 @@ Each Claude marketplace entry carries `policy.authentication: "ON_USE"`.
 Codex parses this registry too with a path-agnostic entry parser and would
 otherwise default authentication to `ON_INSTALL`.
 
-`source.path` in the Codex marketplace resolves against the marketplace root.
-Start it with `./` and keep it inside the repository.
-The Grok marketplace spells the local source as `{"type": "local", "path"}`.
-Codex uses `source` for the same role.
-`path` resolves against the marketplace root and rejects `..` and absolute paths.
+Claude marketplace entries use a string source starting with `./`.
+Codex marketplace entries use a separate source object with local source and path keys, and Grok spells its local source as `{"type": "local", "path"}`.
+Each object path resolves against its marketplace root and, as emitted, starts with `./` and stays inside the repository. The renderer source does not show whether the Codex or Grok parsers reject `..` or absolute paths.
 Grok `owner` carries name only because `IndexOwner` has no `url` field.
 Kimi resolves a relative source against the registry directory, so the source
 climbs one level to `../plugins/<id>`.

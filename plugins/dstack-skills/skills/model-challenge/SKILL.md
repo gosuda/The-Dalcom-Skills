@@ -4,7 +4,7 @@ description: 'Use when a user requests an independent Codex or Gemini review of 
 disable-model-invocation: true
 ---
 
-# Second opinion external review
+# Second opinion reviewer dispatch
 
 You send a selected code diff to an independent external reviewer, Codex or Gemini or both, and return structured findings with exact locations and confidence where supported. When both reviewers run, you also summarize where they agree and disagree. The run is complete when each selected reviewer has returned findings on the complete diff or is explicitly reported unavailable, with empty and oversized scopes handled before anything is sent.
 
@@ -20,11 +20,11 @@ Then validate scope. An empty diff means stop and report that there is nothing t
 
 ## Confirming the send
 
-Before anything leaves the local environment, present a single preview naming which reviewer or reviewers will run, the exact diff scope that will be sent, the sandbox or execution mode, and the fact that this is a paid external send with code leaving the local machine. Proceed only on explicit user approval. When the user declines, stop and send nothing.
+Before anything leaves the local environment, present a single preview naming which reviewer or reviewers will run, the exact diff scope that will be sent, the sandbox or execution mode, and the fact that this is a paid external send with code leaving the local machine, and only proceed on explicit user approval. When the user declines, stop and send nothing.
 
 ## Running the reviewers
 
-Invoke each selected reviewer without mutating local source files. Codex runs in a read-only sandboxed environment; Gemini runs read-only with no tool auto-approval outside the user's confirmed invocation. Collect each reviewer's structured findings response. Never substitute one reviewer for another without user approval: when a reviewer is unavailable or returns an error, report that reviewer explicitly. When one reviewer succeeds and the other fails, include the findings you have and note the failure. When both are unavailable, report both and stop.
+Invoke each selected reviewer without mutating local source files. Codex runs in a read-only sandboxed environment; Gemini runs read-only with no tool auto-approval outside the user's confirmed invocation. Collect each reviewer's structured findings response. Never substitute one reviewer for another without user approval: when a reviewer is unavailable or returns an error, report that reviewer explicitly. When one reviewer succeeds and the other fails, include the findings you have and note the failure. When both are unavailable, report both and stop. Report isolation and coverage explicitly: record `parent-turn: verified | unverified` (a fresh turn with no inherited conversation) and `host-instructions: excluded | leaked (<carrier>)` for any locally assembled reviewer prompt and for each reviewer run. List every selected external reviewer that did not run (declined, unavailable, errored, or skipped because the scope was rejected) as a missed external reviewer, never as passing and never silently replaced by another reviewer or self-review. Retry a failed reviewer launch once under the same approved send; if the retry fails or the reviewer is still unavailable, record it `not run` and report it as missed. Each reviewer run is a new read-only reviewer; never fork or resume a reviewer and never self-review; give it the artifact, rubric and sources only (the diff, the focus area, and the project guidance), and strip author rationale and prior verdicts. Report `parent-turn: verified` or `unverified` and `host-instructions: excluded` or `leaked (<carrier>)` for each run; a second failed launch records that reviewer as `not run` in the missed list.
 
 When more than one reviewer ran, synthesize: list the agreements (both reviewers flag the same issue) alongside the per-reviewer findings behind them, and the disagreements (one flags what the other does not). A single-reviewer run skips this step.
 
@@ -41,4 +41,4 @@ Compile the final report with one section per reviewer that ran (exact file path
 
 ## What you hand back
 
-A structured review report: per-reviewer findings with exact file paths, line numbers, and confidence where supported; multi-reviewer synthesis of agreements and disagreements when more than one reviewer ran; and notes on unavailable reviewers, scope limits, and partial results.
+A structured review report: per-reviewer findings with exact file paths, line numbers, and confidence where supported; multi-reviewer synthesis of agreements and disagreements when more than one reviewer ran; and notes on unavailable reviewers, scope limits, and partial results and the two-axis isolation fields plus the missed external reviewer list (or explicit none).

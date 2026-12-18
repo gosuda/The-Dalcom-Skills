@@ -141,12 +141,13 @@ function loadVendoredFiles(root) {
   }
   return new Set(paths);
 }
-const NEW_WORKER = /(?:new|separate)\s+read-only\s+(?:reviewer|worker)/;
+const NEW_WORKER = /\b(?:new|separate)\s+read-only\s+(?:reviewer|worker|subagent|critic|judge|assessor|evaluator)\b/;
 const INDEPENDENT_ROLE = /\b(?:independent|separate)(?:\s+read-only)?\s+(?:reviewers?|reviews?|judges?|evaluators?|critics?|assessors?|passes|pass)\b/;
+const INDEPENDENT_ASSIGNMENT = /\b(?:ask|start|dispatch|assign|spawn|use|run|launch|request)\s+(?:(?:one|each|another|a|an|the)\s+)?(?:independent|separate)(?:\s+read-only)?\s+(?:reviewer|judge|critic|assessor|evaluator|review|pass)\b/;
 const ALL_PASSES = /\b(?:each|every|all)\s+independent\s+(?:reviews?|passes|pass|assessments?)\b/;
 const SECOND_ASSIGNMENT = /\b(?:second|another|next|additional)\s+independent\s+(?:passes|pass|reviewers?|reviews?|assessments?)\b/;
 const REVIEW_HEADING =
-  /^#{1,6}\s+(?:(?:independent|separate|read-only)\s+)?(?:review|reviewer|assessment|evaluator|judge|critic)\b/;
+  /^#{1,6}\s+(?:(?:independent|separate|read-only)\s+)?(?:review|reviewer|assessment|evaluator|judge|critic)(?:\s+(?:handoff|pass))?\s*$/;
 const HANDOFF_HEADING =
   /^#{1,6}\s+(?:reviewer\s+)?(?:inputs?|scope|rubric|criteria|outputs?|result|failure|retry|report|handoff|procedure)\b/;
 const LIMITED_INPUTS = [
@@ -158,6 +159,8 @@ const NOT_RUN_OUTCOME =
   /\b(?:record|report|mark|return|set|writ|emit)\w*\b[^.;\n]*\bnot(?:\s+|-)run\b|\b(?:status|outcome|verdict)\b[^.;\n]{0,30}?\bnot(?:\s+|-)run\b/;
 const REVIEW_FAILURE =
   /\b(?:fail(?:s|ed|ure)?|unavailable|missing|cannot|unable|timed out|no response|absent)\b/;
+const SELF_REVIEW_FALLBACK =
+  /\bfall(?:ing)?(?:\s+back|back)s?\b[^.;\n]*?\bself-review\b|\bself-review\b[^.;\n]*?\b(?<!not\s)(?<!never\s)(?:permitted|allowed|acceptable)\b|\b(?<!not\s)(?<!never\s)(?:permitted|allowed|acceptable)\b[^.;\n]*?\bfall(?:ing)?(?:\s+back|back)s?\b[^.;\n]*?\bself-review\b|\b(?:proceed on|rely on|allow|accept|count|use|substitute|perform|run|prefer|do)\s+(?:an?\s+)?(?:self-review|self-questioning)\b|\b(?:review|judge) your own work\b/;
 const NO_SELF_REVIEW = [
   /never self-review/,
   /no same-context substitution/,
@@ -361,7 +364,8 @@ function reviewGroups(file) {
   for (const section of sections(file)) {
     const text = sectionText(section);
     const hasNewWorker = hasAffirmativeMatch(text, NEW_WORKER);
-    const hasIndependentRole = hasAffirmativeMatch(text, INDEPENDENT_ROLE);
+    const hasIndependentRole = paragraphs(section.lines).some(({ text: prose }) =>
+      hasAffirmativeMatch(prose, INDEPENDENT_ASSIGNMENT));
     if (current && HANDOFF_HEADING.test(section.heading)) {
       current.sections.push(section);
     } else if (REVIEW_HEADING.test(section.heading) || hasNewWorker || hasIndependentRole) {
@@ -543,7 +547,7 @@ function checkRegistered(root, key, files) {
       [
         hasAffirmativeMatch(
           text,
-          /strip author rationale|exclude author reasoning|omit author reasoning|without author rationale/,
+          /\b(?:strip|exclude|omit|withhold)\s+(?:the\s+)?author(?:'s)?\s+(?:rationale|reasoning)|without author rationale/,
         ),
         "author-rationale",
       ],
@@ -584,14 +588,17 @@ function checkRegistered(root, key, files) {
 }
 
 function isUnapprovedExternalSend(text) {
-  if (!/\bexternal\s+(?:sends?|assessments?|reviews?)\b/.test(text)) return false;
-  const auth = /\b(?:approvals?|authoriz\w*|authoris\w*|consents?)\b/;
-  const missingAuth = /\b(?:without|no)\s+(?:explicit\s+)?(?:approvals?|authoriz\w*|authoris\w*|consents?)\b|\bunauthori[sz]ed\b/;
-  const negatedRequirement =
-    /\b(?:do not|does not|don't|doesn't|must not|shall not|should not|never|not)\b[^.;]*\b(?:requires?|required|requiring|needs?|needed|needing)\b[^.;]*\b(?:approvals?|authoriz\w*|authoris\w*|consents?)\b|\b(?:approvals?|authoriz\w*|authoris\w*|consents?)\b[^.;]*\bnot\b[^.;]*\b(?:requires?|required|requiring|needs?|needed|needing)\b/;
-  if (negatedRequirement.test(text)) return true;
-  if (isProhibited(text)) return !missingAuth.test(text) && !auth.test(text);
-  return !auth.test(text) || missingAuth.test(text);
+  const subject = /\bexternal\s+(?:sends?|assessments?|reviews?)\b/;
+  const action = /\b(?:send|submit|dispatch|start|request|run|invoke|upload)\s+(?:an?\s+|the\s+|each\s+)?external\b/;
+  const requirement = /\bexternal\s+(?:sends?|assessments?|reviews?)\b.*\b(?:require[sd]?|needs?|does not require|do not require|allowed)\b/;
+  const reverseWaiver = /\b(?:approval|authorization|authorisation|consent)\b[^.;\n]*\b(?:is\s+(?:not|never)\s+(?:required|needed)|isn't\s+(?:required|needed)|(?<!not\s)(?<!never\s)optional|(?<!not\s)(?<!never\s)unnecessary)\b/;
+  if (!subject.test(text) || (!action.test(text) && !requirement.test(text) && !reverseWaiver.test(text))) return false;
+  const bypass = /\b(?:without|no)\s+(?:explicit\s+)?(?:approval|authorization|authorisation|consent)\b/;
+  const negatedRequirement = /\b(?:not|never)\b\s+(?:require[sd]?|need)\b.*\b(?:approval|authorization|authorisation|consent)\b/;
+  if (negatedRequirement.test(text) || reverseWaiver.test(text)) return true;
+  if (isProhibited(text)) return false;
+  const approved = /\b(?:require[sd]?|needs?|with|after|only upon|only on|only when)\s+(?:separate\s+)?(?:explicit\s+)?(?:approval|authorization|authorisation|consent)\b/;
+  return bypass.test(text) || !approved.test(text);
 }
 
 function clauseFindings({ root, key, file, clause }) {
@@ -605,10 +612,10 @@ function clauseFindings({ root, key, file, clause }) {
     errors.push(errorFor(root, file, clause.number, "external-send-approval", text));
   }
   if (isProhibited(text)) return errors;
-  if (/\breview\s+inline\b|\b(?:adversarial|assessment|verdict)\b[^.;]*\binline\b|\b(?:review|assessment|verdict|evaluation)\b[^.;]*\bsame[-\s]context\b/.test(text)) {
+  if (/\breviews?\s+inline\b|\b(?:adversarial|assessment|verdict)\b[^.;]*\binline\b|\b(?:review|assessment|verdict|evaluation)\b[^.;]*\bsame[-\s]context\b|\b(?:run|use|accept|perform)\s+(?:an?\s+)?same[-\s]context\s+review\b/.test(text)) {
     errors.push(errorFor(root, file, clause.number, "same-context-review", text));
   }
-  if (/\bself-review\b|\breview your own work\b|\bjudge your own work\b|\bself-questioning\b/.test(text) && !/replace self-questioning/.test(text)) {
+  if (!isProhibited(text) && SELF_REVIEW_FALLBACK.test(text) && !(/\b(?:rather than|instead of)\b|\bnot run\b[^.;]*\bsubstitut\w*\b/.test(text))) {
     errors.push(errorFor(root, file, clause.number, "self-review-fallback", text));
   }
   if (/\b(?:reuse|reuses|reusing|reused|resume|resumes|resuming|fork|forks|forking)\s+(?:(?:the|a|an)\s+)?(?:(?:previous|prior|same|existing|former)\s+)?(?:reviewer|judge)\b/.test(text)) {
@@ -617,7 +624,7 @@ function clauseFindings({ root, key, file, clause }) {
   if (/\b(?:treat|count|mark|report|regard)\s+(?:not(?:\s+|-)run|missing\s+(?:coverage|reviews?))[^.;]*\bas\s+(?:a\s+)?pass\b|\b(?:count|mark|report|regard)\s+(?:not(?:\s+|-)run|missing\s+(?:coverage|reviews?))[^.;]*\bpass\b/.test(text)) {
     errors.push(errorFor(root, file, clause.number, "missing-review-pass", text));
   }
-  if (!registered && /\b(?:independent|separate)(?:\s+read-only)?\s+(?:reviewers?|reviews?|pass(?:es)?|assessments?|judges?|evaluators?|critics?|assessors?)\b|\bnew read-only reviewer\b/.test(text)) {
+  if (!registered && (INDEPENDENT_ASSIGNMENT.test(text) || INDEPENDENT_ROLE.test(text))) {
     errors.push(errorFor(root, file, clause.number, "unregistered-independent-review", text));
   }
   return errors;
@@ -891,10 +898,12 @@ function selfTest() {
     check("second independent pass needs its own limited inputs", 1, "limited-inputs", () => change(target, `${validBody("audit-project").replace("for each independent pass", "for this pass")}\nFor the second independent pass, start a new read-only reviewer.\n`));
     check("second independent pass covered by for each independent pass rule is clean", 0, null, () => change(target, `${validBody("audit-project")}\nFor the second independent pass, start a new read-only reviewer.\n`));
     check("final decision independent judge needs a new worker", 1, "new-worker", () => change(target, `${validBody("audit-project")}\n## Final decision\nAsk an independent judge for the verdict.\n`));
+    const body = `${validBody("audit-project")}\n# Review\nAn independent reviewer checks this artifact.\n`; check("plain review heading starts a separate handoff", 1, "limited-inputs", () => change(target, body));
     check("not run cannot be treated as pass", 1, "missing-review-pass", () => change(target, `${validBody("audit-project")}\nTreat not run as PASS.\n`));
     check("treat missing coverage as PASS is rejected", 1, "missing-review-pass", () => change(target, `${validBody("audit-project")}\nTreat missing coverage as PASS.\n`));
     check("treat not run as a pass is rejected", 1, "missing-review-pass", () => change(target, `${validBody("audit-project")}\nTreat \`not run\` as a pass.\n`));
     check("self-review fallback is rejected", 1, "self-review-fallback", () => change(target, `${validBody("audit-project")}\nNever run review inline; if unavailable, proceed on self-review.\n`));
+    check("fallback to self-review is permitted is rejected", 1, "self-review-fallback", () => change(target, `${validBody("audit-project")}\nFallback to self-review is permitted.\n`));
     check("unregistered independent role needs a scope decision", 1, "unregistered-independent-review", () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nUse an independent reviewer for this change.\n"), undefined, "dstack-core/ordinary-work");
     check("unregistered independent judge needs a scope decision", 1, "unregistered-independent-review", () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nUse an independent judge to score this artifact.\n"), undefined, "dstack-core/ordinary-work");
     check("unregistered independent evaluator needs a scope decision", 1, "unregistered-independent-review", () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nAsk an independent evaluator for the verdict.\n"), undefined, "dstack-core/ordinary-work");
@@ -912,6 +921,7 @@ function selfTest() {
     check("unrelated sections cannot supply limited inputs", 1, "limited-inputs", () => change(target, `${validBody("audit-project").replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "Give the reviewer the assignment; strip author rationale.")}\n## Packaging\nartifact, rubric and sources only\n`));
     check("external sends need affirmative approval", 1, "external-send-approval", () => change(target, validBody("audit-project").replace("External sends require approval.", "Send external assessments without approval.")));
     check("external sends do not require approval is rejected", 1, "external-send-approval", () => change(target, validBody("audit-project").replace("External sends require approval.", "External sends do not require approval.")));
+    check("approval is not required for external sends is rejected", 1, "external-send-approval", () => change(target, validBody("audit-project").replace("External sends require approval.", "Approval is not required for external sends.")));
     check("never send external assessments without approval is clean", 0, null, () => change(target, validBody("audit-project").replace("External sends require approval.", "Never send external assessments without approval.")));
     check("external assessments without consent is rejected", 1, "external-send-approval", () => change(target, validBody("audit-project").replace("External sends require approval.", "Send external assessments without consent.")));
     check("external send outside review section needs approval", 1, "external-send-approval", () => change(target, `${validBody("audit-project")}\n## Delivery\nSend external assessments automatically.\n`));
@@ -923,6 +933,17 @@ function selfTest() {
     check("run **review** inline is rejected", 1, "same-context-review", () => change(target, `${validBody("audit-project")}\nRun **review** inline.\n`));
     check("reuse a reviewer is rejected", 1, "reviewer-reuse", () => change(target, `${validBody("audit-project")}\nReuse a reviewer.\n`));
     check("a not-run phrase needs an outcome action", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once with a new worker if the review fails; the phrase not run may appear in source text.")));
+    for (const [instruction, rule] of [
+      ["Run reviews inline.", "same-context-review"],
+      ["Reject self-review as proof.", null],
+      ["Return not run rather than substituting self-review.", null],
+      ["List missed external reviews and explain why each one did not run.", null],
+      ["Send external assessments.", "external-send-approval"],
+    ]) {
+      check(instruction, rule ? 1 : 0, rule, () =>
+        change(target, `${validBody("audit-project")}\n## Reporting\n${instruction}\n`),
+      );
+    }
     assert.deepEqual(scan(root), [], "clean control after restoration");
     const cleanCli = runChecker(root);
     assert.equal(cleanCli.status, 0, `public CLI clean control: ${cleanCli.stderr}`);

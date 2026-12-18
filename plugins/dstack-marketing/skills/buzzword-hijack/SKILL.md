@@ -24,7 +24,7 @@ This is not trend analysis. If the user wants to understand a domain's jargon we
 2. List every factual claim about the product, and mark which ones hold independently of the jargon. A claim that only holds because of the jargon is truth substitution: re-ground it or remove it.
 3. Choose where the jargon enters (copy, landing, or messaging) and state the boundary plainly. Jargon lives in the positioning language (framing, headline, hook), never inside factual assertions.
 4. Draft the artifact with the jargon in the framing and every factual claim self supporting without it.
-5. Re-read the draft as an adversary. If any claim would be false or empty with the jargon removed, rewrite or cut it.
+5. The author re-reads the draft cold and examines every claim adversarially: if any claim would be false or empty with the jargon removed, rewrite or cut it.
 6. Write the finished artifact to the named local file, then report the file path, the chosen format, the jargon term or terms used, the boundary where the jargon stops, and the factual claims confirmed to stand without the jargon.
 
 ## When I stop instead of shipping

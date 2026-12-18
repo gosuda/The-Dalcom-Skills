@@ -13,7 +13,7 @@ Research here is read-only. On save or planning handoff, the single permitted wr
 
 Set `mode` to select the job. `dump` (the default) accepts a transcript, voice-to-text output, bullets, a document link or path, or loose narration. With no material supplied, ask for it. Never invent a dump. `refine` accepts an existing idea or brainstorm plus the aspect to sharpen. When the aspect is unstated, derive it from the supplied material before asking. `visual` accepts a mockup, layout, diagram, state comparison, behavior comparison, or spatial question. Ask for browser approval once for that decision, not for the entire session.
 
-Requests to invent divergent candidates from an open subject belong to `ideate-multiple-agents`. Neither retain an `ideate` mode nor run a single-agent substitute here. Refining an existing thought stays here even when refinement exposes alternatives. Generating an independent candidate pool is a separate job.
+Requests to invent divergent candidates from an open subject belong to `ideate-multiple-agents`. Neither retain an `ideate` mode nor run a single-agent substitute here. Refining an existing thought stays here even when refinement exposes alternatives. Generating an independent candidate pool is a separate job; never open a generation pool here.
 
 ## Capture what is there
 
@@ -34,6 +34,12 @@ Name recurring themes, conflicting ideas, tradeoffs, and evidence gaps across th
 ## Ask only what decides the direction
 
 Resolve only load-bearing intent questions: scope, audience, priority, timeline, decision authority, or resource ceiling. Look up factual answers first, and never reopen decisions the user already settled in the prompt when scanning initial context. Ask at most three questions at once, using concrete options drawn from the material. Further questions get recorded rather than hidden, and the exchange never widens into an exhaustive interview. When no question changes the direction, say why none needs asking. A structural blocker is never deferred to implementation.
+
+## Verify before recommending or saving
+
+The parent keeps `dump` and `refine`; only this one check leaves it. Before a final recommendation or a save, ask one new read-only reviewer to look for omissions and unsupported claims. Send a neutral brief, criteria and referenced paths only: the captured material, extracted elements, prior findings, themes, tensions, and gaps; strip author rationale and preferred answers from the packet so the check stays blind to your recommendation. Never fork or resume an earlier reviewer, and never self-review. Record two-axis isolation: `parent-turn: verified` or `parent-turn: unverified`, and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. If the reviewer fails, times out, or returns empty, retry once with a new read-only reviewer; if the retry fails or no worker can run, record `not run`, keep partial results, and withhold the final recommendation or save.
+
+Run the check once per direction, not on every turn or on an unchanged save whose content was already checked. Skip quick visual-only probes and report the skip in one line. The check is not a candidate generator: never open a generation pool here, and route requests for divergent candidates to `ideate-multiple-agents`.
 
 ## Recommend, then offer the next step
 
@@ -66,7 +72,7 @@ Missing material means asking for it, then stopping if none arrives. Missing pri
 
 ## What comes back
 
-Capture or refinement returns the structured understanding, prior findings or their explicit absence, themes, tensions, evidence gaps, settled and open intent questions, and one reasoned direction. A save or planning handoff also returns the written origin path, without which the planning handoff is never claimed ready. Visual work also returns the resolved or unresolved question, the feedback basis, process stop or timeout status, and any retained paths. Display-only feedback is chat-based; interactive feedback holds only validated current-screen events.
+Capture or refinement returns the structured understanding, prior findings or their explicit absence, themes, tensions, evidence gaps, settled and open intent questions, and one reasoned direction when the check completes; when the check is `not run`, the direction stays withheld and only the check's two-axis isolation or `not run` status is reported. A save or planning handoff also returns the written origin path, without which the planning handoff is never claimed ready. Visual work also returns the resolved or unresolved question, the feedback basis, process stop or timeout status, and any retained paths. Display-only feedback is chat-based; interactive feedback holds only validated current-screen events.
 
 ## Reach for more only when
 

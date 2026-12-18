@@ -17,10 +17,12 @@ Last `run` record wins for overall status.
 |---|---|---|
 | `run` | candidate fan-out start (`in-progress`), landing (`done`) | `status`, `run_id`, `target`, `started_at`, `fingerprint`, `stop` config, `exit_code` |
 | `baseline` | baseline pinning | `median_ms`, `stddev_ms`, `bench_cmd` |
-| `candidate` | as each agent returns, including failures | `lens`, `after_median_ms`, `speedup_ratio`, `behavior_self_assessment`, `test_result`, `readability_cost`, `status` |
+| `candidate` | as each agent returns, including failures | `lens`, `after_median_ms`, `speedup_ratio`, `behavior_self_assessment`, `test_result`, `readability_cost`, `parent_turn`, `host_instructions`, `status` |
 | `rank` | scoring | `winner`, `runner_up`, `composite` |
 | `gate` | behavior gate, each pass | `candidate`, `passed`, `failure_scenario`, `iteration` |
 | `integrated` | integrated re-measurement | `median_ms`, `integrated_speedup` |
+
+A `candidate` or `gate` record carries its isolation fields (`parent_turn` and `host_instructions`) and `not run` when the pass never ran; a dispatch failure retries once with a new worker before that status is recorded.
 
 ## Telling a crash apart from a clean stop
 

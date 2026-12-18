@@ -19,18 +19,17 @@ Pick investigative stances that fit the question, such as an optimist, a skeptic
 
 ## Running the round
 
-1. Spawn one subagent per stance. Each investigates independently from its stance, gathers evidence, and comes back with a position, its supporting evidence, and the risks it sees.
+1. Spawn one separate read-only worker per stance, never reusing the parent or another stance's worker. Send each a neutral brief, criteria and referenced paths only, and strip author rationale, other members' positions, and any preferred answer. Never fork or resume an earlier member, and never self-review. Each investigates independently from its stance, gathers evidence, and comes back with a position, its supporting evidence, and the risks it sees. If a member fails, times out, returns empty or biased context, or omits the isolation fields: retry once with a new read-only worker for that stance; if the retry still fails or no worker can run, record that stance `not run` and inconclusive, carry on with the rest, and note the gap in the memo. A memo with some inconclusive stances is still valid as long as every gap is written down. Never silently drop a stance.
 2. Collect every position before reconciling any of them. Merging early buries disagreement.
 3. Compare across stances and mark three things: where they agree, where they disagree, and which risks stay unresolved.
-4. Synthesize the decision memo: the recommendation, the consensus behind it, dissenting views, residual risks, and the evidence supporting each point.
+4. Synthesize the decision memo: the recommendation, the consensus behind it, dissenting views, residual risks, and the evidence supporting each point. Record two-axis isolation per member: `parent-turn: verified` or `parent-turn: unverified`, and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`, rather than claiming bare "fresh".
 
 ## When the round wobbles
 
-- A member comes back with nothing usable: mark that stance inconclusive, carry on with the rest, and note the gap in the memo. A memo with some inconclusive stances is still valid as long as every gap is written down. Never silently drop a stance.
 - Nobody converges, or the evidence is too thin: return a non-converged memo stating the blocker plainly. Never fabricate consensus or pretend the round succeeded.
 - The investigation drifts past the user's criteria: stop, restate the criteria, and re-bind the scope before continuing.
 - A subagent attempts a mutation the user never scoped: exclude the action as out of scope and record the violation in the memo.
 
 ## The memo you hand back
 
-A decision memo with the recommendation, the consensus reached, dissenting views, residual risks, and evidence for each point. Classify it honestly: converged means the members reached consensus, non-converged means the evidence was insufficient or disagreement stands.
+A decision memo with the recommendation, the consensus reached, dissenting views, residual risks, and evidence for each point. Classify it honestly: converged means the members reached consensus, non-converged means the evidence was insufficient or disagreement stands. Include each member's two-axis isolation or `not run` status.

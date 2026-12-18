@@ -22,6 +22,8 @@ Nothing here touches remotes, credentials, publishing, deployment, or anything i
 4. Record the primitive or composition forcing each derived element. Label any element without a primitive basis as an open assumption, never as primitive-forced.
 5. Write the rebuild specification to the local artifact: enumerated primitives, derived structure, per-element derivation steps, open assumptions, and a diff against the existing target showing what changed and what dropped as non-primitive. When integrating a new requirement, propagate the redesign across every affected reference (types, docs, examples, and rationale) and sequence the full redesign into incremental delivery steps. Emit completed sections plus open assumptions honestly if a section cannot be finished.
 
+In `rebuild` mode, steps 3 and 4 run in a separate read-only worker. Send a neutral brief, criteria and referenced paths only: the target kind, the new requirement or constraints, and the enumerated primitives, with the existing shape, your preferred structure, and prior debate stripped; strip author rationale as well so the derivation does not anchor on today's design. Never fork or resume an earlier worker, and never self-review. The parent keeps steps 1, 2 and 5, including the diff against the existing target and the written artifact, and the `prune` mode stays in the parent. Record two-axis isolation: `parent-turn: verified` or `parent-turn: unverified`, and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. If the worker fails, times out, or returns empty, retry once with a new read-only reviewer; if the retry fails or no worker can run, record `not run` and write no rebuild specification.
+
 ## Prune to a primitives map
 
 1. Inventory every named component inside the target boundary: modules, classes, functions, data structures, and abstractions, skipping nothing including deprecated and generated sections.
@@ -33,6 +35,6 @@ If decomposition circles without reaching primitives, stop and mark the conteste
 
 ## What you hand back
 
-In `rebuild`: the local rebuild specification ordered as enumerated primitives, derived structure, per-element derivation steps, change-and-elimination diff against the existing target (including affected types, docs, examples, rationale, and incremental delivery steps when integrating a new requirement), and open assumptions.
+In `rebuild`: the local rebuild specification ordered as enumerated primitives, derived structure, per-element derivation steps, change-and-elimination diff against the existing target (including affected types, docs, examples, rationale, and incremental delivery steps when integrating a new requirement), and open assumptions. Include the derivation worker's two-axis isolation or `not run`.
 
 In `prune`: `<target-name>-primitives.md` with primitive leaves, decision annotations, and any `loop-detected` or `non-converged` markers.

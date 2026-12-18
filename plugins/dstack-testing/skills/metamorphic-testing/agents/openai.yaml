@@ -1,5 +1,0 @@
-interface:
-  display_name: "Metamorphic Testing"
-  short_description: "Use when code has no practical expected output to check against (search and ranking, numeric and scientific code, compilers) and needs metamorphic relations that tie the outputs of related inputs together."
-policy:
-  allow_implicit_invocation: true

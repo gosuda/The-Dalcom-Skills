@@ -13,9 +13,19 @@ A team is about to check in or deploy and wants the same safety pass run the sam
 - The deployment target (network name or configuration) when the team has one. Without it, judge deployment readiness against generic mainnet assumptions and say so.
 - The existing test suite when there is one, so new properties can be measured against current coverage gaps.
 
+## Isolated reviewer passes
+
+Stage 1 property generation and Stage 3 manual review each run in a new read-only reviewer pass. Never fork or resume an earlier reviewer, and never self-review. Give the reviewer the artifact, rubric and sources only: the contract source paths, that stage's checklist, and the existing property or test list for context; strip author rationale, other stages' notes, and prior reviewer reasoning. Report `parent-turn: verified` or `parent-turn: unverified` separately from `host-instructions: excluded` or `host-instructions: leaked (<carrier>)` for each pass. The reviewer returns its artifact for the parent to write under the named local output directory. If a reviewer fails, times out, or returns nothing, retry once with a new read-only worker; if the retry fails or no worker can run, record `not run` for that stage and mark the stage blocked; never treat the missing review as clean.
+
+### Reviewer inputs
+
+Stage 1 receives the contract source paths and the property rubric (public and external functions, state variables, access-control modifiers, and invariant candidates) and returns named defensive safety assertions tied to the function or state each constrains. Properties state what must hold and never include exploit steps or reproduction procedures.
+
+Stage 3 receives the contract source paths, the Stage 1 property list, and the manual-review checklist (reentrancy entry points, unchecked external calls, integer overflow and underflow in arithmetic, access-control gaps, front-running vectors, and oracle manipulation surfaces), and returns each finding with severity, affected function, and recommended fix.
+
 ## Stage 1: name the properties
 
-Read the contract source and pull out the public and external functions, state variables, access-control modifiers, and invariant candidates. Write each one down as a named assertion tied to the function or state it constrains. When the codebase is bigger than the tooling can cover, say exactly which subset you analyzed and list the skipped files.
+Run Stage 1 in the isolated property reviewer pass above. Read the contract source and pull out the public and external functions, state variables, access-control modifiers, and invariant candidates. Write each one down as a named assertion tied to the function or state it constrains. When the codebase is bigger than the tooling can cover, say exactly which subset you analyzed and list the skipped files.
 
 ## Stage 2: turn properties into tests
 
@@ -23,7 +33,7 @@ For every Stage 1 property, generate a runnable test asserting it holds. Build o
 
 ## Stage 3: review by hand
 
-Work through the code looking for reentrancy entry points, unchecked external calls, integer overflow and underflow in arithmetic, access-control gaps, front-running vectors, and oracle manipulation surfaces. For each finding record the severity (critical, high, medium, low, informational), the affected function, and a recommended fix. A review area that genuinely does not apply to the codebase is marked `not-applicable` with its justification.
+Run Stage 3 in the isolated manual-review pass above. Work through the code looking for reentrancy entry points, unchecked external calls, integer overflow and underflow in arithmetic, access-control gaps, front-running vectors, and oracle manipulation surfaces. For each finding record the severity (critical, high, medium, low, informational), the affected function, and a recommended fix. A review area that genuinely does not apply to the codebase is marked `not-applicable` with its justification.
 
 ## Stage 4: fuzz the properties
 
@@ -37,4 +47,4 @@ Read the deployment scripts and configuration for hardcoded addresses, missing c
 
 Give each stage a truthful status (completed, unavailable-with-compensating-analysis, or blocked) along with its artifact count and unresolved-risk count. The overall status follows one precedence: `blocked` if any stage could neither proceed nor compensate, `passed-with-unresolved` if any stage carries unresolved risks, `passed` otherwise. A stage with zero findings is a valid completed result recorded as zero; never re-run it with a widened scope to hunt for more. Never mark a skipped or blocked stage completed. Keep every completed stage's artifacts even when later stages fail. A stage that loops without settling, such as fuzzing finding and fixing the same property repeatedly, stops after three iterations: record the oscillation and mark the stage `non-converged`. A stage whose tool is missing is marked `unavailable`, compensated within its own scope with its coverage limit documented, and the workflow continues.
 
-Return the consolidated Markdown status report first, then the documented properties, generated tests and raw tool outputs, manual-review notes, deployment checks, and visualizations; keep stages 1 to 5 in order and findings ordered by severity.
+Return the consolidated Markdown status report first, then the documented properties, generated tests and raw tool outputs, manual-review notes, deployment checks, and visualizations; keep stages 1 to 5 in order and findings ordered by severity. Report each stage's reviewer isolation fields (`parent-turn`, `host-instructions`) and any `not run` stage.

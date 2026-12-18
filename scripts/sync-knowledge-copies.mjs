@@ -109,6 +109,30 @@ const PAIRS = [
     "plugins/dstack-core/skills/autowatch/scripts/provider_pacing.py",
     "plugins/dstack-git/skills/automaintain/scripts/provider_pacing.py",
   ],
+  [
+    "plugins/dstack-performance/skills/optimize-extremely/references/zero-copy-and-allocation.md",
+    "plugins/dstack-performance/skills/optimize/references/zero-copy-and-allocation.md",
+  ],
+  [
+    "plugins/dstack-performance/skills/optimize-extremely/references/zero-copy-and-allocation.md",
+    "plugins/dstack-performance/skills/fastopt/references/zero-copy-and-allocation.md",
+  ],
+  [
+    "plugins/dstack-performance/skills/optimize-extremely/references/simd-vectorization.md",
+    "plugins/dstack-performance/skills/optimize/references/simd-vectorization.md",
+  ],
+  [
+    "plugins/dstack-performance/skills/optimize-extremely/references/simd-vectorization.md",
+    "plugins/dstack-performance/skills/fastopt/references/simd-vectorization.md",
+  ],
+  [
+    "plugins/dstack-performance/skills/optimize-extremely/references/concurrency-design.md",
+    "plugins/dstack-performance/skills/optimize/references/concurrency-design.md",
+  ],
+  [
+    "plugins/dstack-performance/skills/optimize-extremely/references/concurrency-design.md",
+    "plugins/dstack-performance/skills/fastopt/references/concurrency-design.md",
+  ],
 ];
 
 const CANONICAL_SOURCES = new Set(PAIRS.map(([src]) => src));

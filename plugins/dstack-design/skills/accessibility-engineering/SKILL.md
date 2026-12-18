@@ -20,7 +20,7 @@ Group candidate findings by severity:
 - Moderate: creates extra navigation effort (skipped heading levels, redundant ARIA).
 - Minor: progressive enhancement gaps (missing `lang` attribute on inner foreign-language spans).
 
-Verify each automated or reported issue against the live DOM to discard false positives before modifying code. Done when every candidate finding is confirmed or dismissed against rendered elements and grouped by severity.
+Verify each automated or reported issue against the live DOM and accessibility tree to discard false positives before modifying code. Done when every candidate finding is confirmed or dismissed against rendered elements and grouped by severity.
 
 ## Complete manual keyboard, screen-reader, and visual audits
 
@@ -38,7 +38,7 @@ Apply fixes in strict priority order:
 
 1. Semantic HTML first: replace clickable `<div>` or `<span>` elements with `<button>` or `<a href>`, associate `<label for>` with every input, provide `alt` text (or `alt=""` for decorative images), use native `<dialog>` or `<select>` where possible, and restrict `tabindex` to `0` or `-1`.
 2. ARIA bridge second: add `role`, `aria-label`/`aria-labelledby`, `aria-describedby`, `aria-expanded`, or `aria-live` (`polite` for status, `assertive` for errors) only when native HTML cannot convey the widget state or update.
-3. Re-verify after each change: re-run available local checks plus manual keyboard and visual inspection on the modified surface.
+3. Re-verify after each change in a new read-only worker. Give the worker the artifact, rubric and sources only: the surface under test with its rendered DOM and accessibility tree, the re-run local check output, and the WCAG 2.2 AA rubric; strip author rationale along with prior audit verdicts, parent rationale, and the claimed fix. Record two-axis isolation (`parent-turn`: `verified` or `unverified`; `host-instructions`: `excluded` or `leaked (<carrier>)`). If the worker fails, times out, or returns nothing, retry once with a new read-only worker; a second failure records the recheck as `not run` and blocks conformance. Never recheck inline or via self-review; never self-review; never fork or resume a reviewer.
 
 Reject common rationalizations: passing an automated scan alone, claiming internal tools need no accessibility, deferring remediation after launch, adding `aria-label` on top of broken markup, or assuming a design system makes composition automatically accessible.
 
@@ -52,5 +52,6 @@ Confirm every item before closing the audit:
 - Keyboard traversal covers Tab, Enter/Space, Escape, and Arrow keys in visual focus order with no traps.
 - Screen-reader navigation (headings, landmarks, links, forms, live announcements) passed on a named browser + AT pair or is explicitly recorded `manual-untested`.
 - Contrast ratios (>= 4.5:1 text, >= 3:1 large text and UI controls), 200% zoom, reduced motion, forced colors, `alt` attributes, form labels, and SC 2.5.8 target sizing hold.
+- The rendered DOM and accessibility tree are rechecked after every remediation by the separate recheck worker, not inferred from the automated scan; the two-axis isolation fields are recorded and any unavailable recheck is recorded `not run`.
 
 When a check still fails or a surface remains blocked, report the exact file, element, and failing criterion without claiming conformance.

@@ -21,13 +21,13 @@ Remove scaffolding residue, stale deltas, duplicated process noise, deprecated i
 
 ## Rewrite from what is true now
 
-Write the artifact fresh, keeping its useful voice and structure and cutting the rest. Fold an interrupting parenthetical into its own clause or cut it, and state a repeated point once. Then re-read the result cold and tighten what remains.
+Write the artifact fresh, keeping its useful voice and structure and cutting the rest. Fold an interrupting parenthetical into its own clause or cut it, and state a repeated point once. Then the author re-reads the result cold, examines it for patch traces, changelog scars, source noise and any claim, structure or scope the original lacked, and tightens what remains.
 
 Source formatting follows the content. Put each paragraph and each list item on one source line, unwrapping hard breaks that split a sentence, and keep plain-text pointers to sections or files followable. Make text replacements per occurrence with unicode-safe edits, not as one blanket find-and-replace. Script large structural moves as explicit steps, and repair from the source of truth when in doubt.
 
 ## Verify before writing
 
-The rewrite passes only when it reads as a clean v0 with no patch traces, changelog scars, or source noise, and introduces no claim, structure, or scope the original lacked. On any drift, discard the rewrite, restore from the snapshot, and report what drifted. A failed verification means no write. A pass that finds nothing genuinely worth improving changes nothing.
+The rewrite passes only when it reads as a clean v0 with no patch traces, changelog scars, or source noise, and introduces no claim, structure, or scope the original lacked. The author performs this examination alone. On any drift, discard the rewrite, restore from the snapshot, and report what drifted. A failed verification means no write. A pass that finds nothing genuinely worth improving changes nothing.
 
 An interruption leaves the file in whatever state the last completed step produced; version-control history is the way back.
 

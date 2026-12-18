@@ -42,6 +42,14 @@ A change whose balance of work is unclear is a hypothesis, not an edit. Changes 
 
 Make one change at a time. Before each change, take the baseline measurement the next section describes on the code as it stands, or record why no workload fits. Apply the change, rerun the covering checks, take the matching after-measurement when they are green, and keep or revert the change before you start the next one. A change that fails a check is reverted at once. This step is done when every admitted change is kept and green, or reverted with its reason.
 
+When the named path's cost is allocation, layout, vectorization, or contention, read the matching shared reference for the principle and failure modes:
+
+- Allocation, copying, cloning, or layout: `references/zero-copy-and-allocation.md`.
+- A hot arithmetic loop the compiler did not vectorize: `references/simd-vectorization.md`.
+- Existing synchronization, shards, queues, or shared state: `references/concurrency-design.md`, with atomic ordering proofs routed to `memory-model`.
+
+The admission test above still decides what may be edited: fastopt never adds a cache, a new concurrency scheme, shared state, or a new layer; a trade that needs one stays a hypothesis for `optimize`.
+
 ## Measure on a short workload or a small set
 
 A short workload exercises the path and finishes in under ten seconds, enforced by a timeout on every run. When the baseline times out, shrink the input or treat the change as unmeasured. When only the changed code times out, revert the change and report the timeout. A small set counts: when the full workload or the full validation run is too big or heavy, use a scaled-down input or a subset that still exercises the path, and label its numbers `small-set`.

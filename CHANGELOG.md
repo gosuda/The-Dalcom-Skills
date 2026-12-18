@@ -5,6 +5,13 @@ All notable changes to The Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.16] - 2026-12-18
+### Changed
+- `review` is now `reviews`. Use `plan-review` for plans and `parallel-review` for a set of issues, PRs, or MRs. Required independent review records when it could not run.
+- `lighter-checks` is now `reduce-testing-time` with `select-only`. `simd-intrinsics` is now the `simd-vectorization.md` reference in `optimize-extremely`, `optimize`, and `fastopt`.
+- Use `tests-advanced` for the former `agent-evals`, `chaos-testing`, `control-cli`, `differential-testing`, `e2e-light`, `exploratory-testing`, `formal-verification-skill`, `load-testing`, `metamorphic-testing`, `simulation-testing`, and `writing-tla-plus-specs` procedures. Each keeps its name as a Markdown reference. Repeatable desktop and terminal checks use `gui-testing` and `tui-testing`.
+- `autowatch` can inspect the full watch scope, including drafts, without changing draft status. A request to automate work does not approve a remote write or a push to the default branch.
+
 ## [2.2.15] - 2026-12-14
 ### Changed
 - Thirty-four skills gained rules that past agent sessions showed were missing. Each rule was checked against the skill's existing text and reviewed in place before it landed.

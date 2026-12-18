@@ -16,7 +16,7 @@ This repository dropped npm distribution. It now ships one skill tree through ex
 8. The omp plugin marketplace, installed via `.omp-plugin/` manifests
 9. Devin native plugins, installed through the repository-root meta-plugin or per plugin directory through `.devin-plugin/` manifests
 
-The Agent Plugins standard surface was retired on 2026-09-03; no root `plugins/<id>/plugin.json` ships anymore. This document records what each surface requires, the repository layout that satisfies all nine at once, and the toolchain versions the gates run on.
+The Agent Plugins standard surface was retired on 2026-09-03; no root `plugins/<id>/plugin.json` ships anymore. This document records what each surface requires, the repository layout that satisfies all nine at once, and the toolchain versions the gates run on (dated readings and live CI pins are distinguished in the toolchain section).
 
 ## How to read the evidence
 
@@ -35,7 +35,7 @@ Corrections applied to earlier findings:
 
 - The Claude Code manifest-authority field is `strict`, not `requireManifest`. Neither the vendor docs nor the schemastore schema contains `requireManifest`.
 - The Cursor skills reference moved. `cursor.com/docs/reference/skills` no longer serves; the live page is `cursor.com/docs/skills`.
-- "Repository doctrine pins the Node LTS" could not be confirmed. The tree pins no Node version. See the toolchain section.
+- "Repository doctrine pins the Node LTS" could not be confirmed. No `engines` field or package-manager manifest pins Node, while CI separately pins `node-version: "26.15.0"` in `.github/workflows/ci.yml`; the toolchain section separates that live CI pin from dated local readings.
 
 ## SKILL.md format
 
@@ -52,7 +52,7 @@ Skill files follow the Agent Skills specification (Tier 1, source: https://agent
 
 Codex reads repo marketplaces from the first of, in order: `.agents/plugins/marketplace.json`, `.agents/plugins/api_marketplace.json`, `.claude-plugin/marketplace.json`, `.cursor-plugin/marketplace.json`. The constant is `MARKETPLACE_MANIFEST_RELATIVE_PATHS` (Tier 1, source: openai/codex `codex-rs/core-plugins/src/marketplace.rs` lines 20-25, verified). The vendor docs describe `$REPO_ROOT/.agents/plugins/marketplace.json` as the repo-scoped list and call the `.claude-plugin/` layout "legacy-compatible" (Tier 2, source: https://developers.openai.com/plugins/build/plugins.md, verified).
 
-This tree ships no `.agents/` directory, so Codex resolves `.claude-plugin/marketplace.json`. `.codex-plugin/marketplace.json` is not in the candidate list; it is generated as forward-compat and is inert today (Tier 1, source: repository files and `scripts/plugin-surfaces.mjs`, verified 2026-09-03).
+This tree ships no `.agents/` directory, so Codex resolves `.claude-plugin/marketplace.json`. `.codex-plugin/marketplace.json` is not in the candidate list; it is generated as forward-compat and is inert today (Tier 1, source: repository files and `scripts/plugin-surfaces.mjs`, verified 2026-09-03). The active `.claude-plugin/marketplace.json` entries use plain string sources `"./plugins/<module>"` (`renderClaudeMarketplace`); the object form `{"source": "local", "path": "./plugins/<module>"}` appears only in the separate forward-compatible `.codex-plugin/marketplace.json` (`renderCodexMarketplace`), not in the file Codex currently reads.
 
 ### Marketplace entry
 
@@ -123,9 +123,9 @@ Claude Code reads plugin MCP configuration from `.mcp.json` at the plugin root b
 
 The manifest `mcpServers` field accepts a path: type `string|array|object`, described as "MCP config paths or inline config", example `"./my-extra-mcp-config.json"` (Tier 2, source: plugins-reference, "Component path fields" table, verified).
 
-Shared-file claim, stated precisely: one shared `mcp.json` serves every MCP-capable plugin surface. Claude Code, Codex, Grok, Antigravity, omp, and Devin load it only through an explicit `mcpServers` entry: the first five otherwise default to the dotted `.mcp.json` or their own manifest format, and Devin's dotless-file convention applies only to Agent Plugins root manifests. Cursor discovers the dotless file by default. Kimi takes the servers inline instead: its `mcpServers` is a server map, not a path, so the generator reads `mcp.json` and inlines its `mcpServers` value verbatim. Mechanism verified at Tier 2 for Claude Code and Devin and Tier 1 for Codex and Grok.
+Shared-file claim, stated precisely: one shared `mcp.json` serves every MCP-capable plugin surface. Claude Code, Codex, Grok, Antigravity, omp, and Devin load it, where a plugin ships it, only through an explicit conditional `mcpServers` entry (added only when the plugin ships `mcp.json`): the first five otherwise default to the dotted `.mcp.json` or their own manifest format, and Devin's dotless-file convention applies only to Agent Plugins root manifests. Cursor discovers the dotless file by default. Kimi takes the servers inline instead: its `mcpServers` is a server map, not a path, so the generator reads `mcp.json` and inlines its `mcpServers` value verbatim. Mechanism verified at Tier 2 for Claude Code and Devin and Tier 1 for Codex and Grok.
 
-Repository state as read 2026-12-13: the Claude Code, Codex, Grok, Antigravity, and omp manifests for `dstack-core` declare `"mcpServers": "./mcp.json"`, while the Devin manifest declares `"mcpServers": "mcp.json"`, and `plugins/dstack-core/.kimi-plugin/plugin.json` carries the inlined server map. Cursor relies on its dotless-file default. No other plugin ships `mcp.json`, so the other 19 plugin directories omit the key. The renderers add the entry whenever a plugin ships an `mcp.json` (Tier 1, source: repository files and `scripts/plugin-surfaces.mjs`, verified 2026-12-13).
+Repository state as read 2026-12-13: the Claude Code, Codex, Grok, Antigravity, and omp manifests for `dstack-core` declare `"mcpServers": "./mcp.json"`, while the Devin manifest declares `"mcpServers": "mcp.json"`, and `plugins/dstack-core/.kimi-plugin/plugin.json` carries the inlined server map. Cursor relies on its dotless-file default. No other plugin ships `mcp.json`, so the other 19 plugin directories omit the key. The Claude Code, Codex, Grok, Antigravity, and omp renderers add `"./mcp.json"` only when a plugin ships `mcp.json`; the Devin renderer adds `"mcp.json"` under the same condition; Kimi inlines under that condition; the Cursor manifest renderer adds no `mcpServers` key, conditionally or otherwise, and Cursor relies on its dotless-file default (Tier 1, source: repository files and `scripts/plugin-surfaces.mjs`, verified 2026-12-13).
 
 ### Skill discovery
 
@@ -141,7 +141,7 @@ Plugin marketplace support arrived in Cursor 2.5, released 2026-02-17 (Tier 4, s
 
 ### Registry file
 
-The registry is one combined `.cursor-plugin/marketplace.json` at the repository root. Required: `name` (kebab-case), `owner` (`name` required, `email` optional), `plugins`. The plugins array takes at most 500 entries (Tier 2, source: https://cursor.com/docs/reference/plugins, "Marketplace manifest fields" table, verified).
+The registry is one combined `.cursor-plugin/marketplace.json` at the repository root. Required: `name` (kebab-case), `owner` (`name` required, `email` optional), `plugins`. The plugins array takes at most 500 entries (Tier 2, source: https://cursor.com/docs/reference/plugins, "Marketplace manifest fields" table, verified). The generated registry also carries `metadata` with `description` and the catalog `releaseVersion` (`renderCursorMarketplace` in `scripts/plugin-surfaces.mjs`).
 
 ### Formats
 
@@ -150,7 +150,7 @@ Cursor loads both formats, identified by manifest location (Tier 2, source: http
 - Agent Plugins: root `plugin.json`, components skills and MCP servers. This tree ships no root manifests, so this format never fires here.
 - Cursor Plugins: `.cursor-plugin/plugin.json`, components skills, MCP servers, rules, agents, commands, hooks, variables.
 
-This tree ships the Cursor Plugins format only: `.cursor-plugin/plugin.json` declares identity alone and lets Cursor's defaults resolve `skills/` and the dotless `mcp.json` (Tier 1, source: repository files and `scripts/plugin-surfaces.mjs`, verified 2026-09-03).
+This tree ships the Cursor Plugins format only: `.cursor-plugin/plugin.json` declares identity alone and lets Cursor's defaults resolve `skills/` and the dotless `mcp.json` (Tier 1, source: repository files and `scripts/plugin-surfaces.mjs`, verified 2026-09-03). `renderCursorPluginManifest` emits no `mcpServers` key; a conditional declaration for plugins shipping `mcp.json` is only the fallback in open question 4, not current generated output.
 
 Entry `source` is a relative path string or an object with `path` and options (Tier 2, source: "Plugin entry fields" table, verified). The submission checklist requires "All paths in manifest are relative and valid (no `..`, no absolute paths)" (Tier 2, source: same page, verified). Whether a bare `.` (the marketplace root itself) is rejected is not settled by the docs; see open questions.
 
@@ -258,7 +258,7 @@ Historical run; the current plugin and skill set is in `catalog/plugins.json` an
 
 The tree carries no blanket per-skill `license` frontmatter field, and this is deliberate:
 
-- The skill tree has mixed provenance. Third-party attribution lives in `licenses/` and `NOTICE` files.
+- The skill tree has mixed provenance. Third-party attribution lives in `licenses/NOTICE`.
 - A uniform value would misstate the provenance of adapted skills.
 - `license` is optional in the Agent Skills specification (Tier 1, source: https://agentskills.io/specification, verified).
 
@@ -272,14 +272,14 @@ Hermes also reads a root Agent Plugins `plugin.json`, but this tree does not shi
 
 There is no registry file. Each plugin installs from its subdirectory with `hermes plugins install gosuda/The-Dalcom-Skills/plugins/<id> --enable`, and the installer clones only that folder. Plugins are opt-in: discovery lists them, and nothing loads until the plugin is in `plugins.enabled` (Tier 2, source: https://hermes-agent.nousresearch.com/docs/user-guide/features/plugins, verified 2026-10-30).
 
-`plugin.yaml` carries `name`, `version`, `description`, `author`, `manifest_version: 2`, `license`, `homepage`, and `tags`, each scalar written as a JSON string so YAML reads it double-quoted. `__init__.py` is byte-identical across plugins and imports only `json` and `pathlib`; it reads each description with the closed scalar grammar that `check-skill-frontmatter.py` enforces. The `mcp.json` in `dstack-core` is not registered for Hermes: the native plugin API has no MCP registration, and the file uses the Claude Code shape rather than the portable one.
+`plugin.yaml` carries `name`, `version`, `description`, `author`, `manifest_version: 2`, `license`, `homepage`, and `tags`, each scalar written as a JSON string so YAML reads it double-quoted. `__init__.py` is byte-identical across plugins and imports only the standard library (`json`, `pathlib`, and `typing`); it reads each description with the closed scalar grammar that `check-skill-frontmatter.py` enforces. The `mcp.json` in `dstack-core` is not registered for Hermes: the native plugin API has no MCP registration, and the file uses the Claude Code shape rather than the portable one.
 
 Install proof, run 2026-10-30 against hermes-agent `6337f1f2` with a throwaway `HERMES_HOME` (Tier 1, verified):
 
 - With all 22 plugins enabled, discovery registered 304 skills under 22 namespaces, each with a non-empty description. With none enabled, it registered zero.
 - `hermes plugins install file://<clone>#plugins/dstack-writing --enable` cloned the subdirectory, ran admission, and enabled the plugin. `skill_view("dstack-writing:humanizer-korean-plain")` then returned the skill with its sibling banner and its `references/` files.
 - The install-time security scan (`tools/plugin_guard.py`) reads every Markdown file as if it were executable. Twelve plugins scan `safe`. Nine scan `caution`, mostly on backtick spans that start with `!`, such as Rust macros, which match its `inline_shell_exec` pattern; a caution plugin installs after one confirmation, or with `--force`.
-- `dstack-native` scans `dangerous` and cannot be installed into Hermes. Its findings are teaching examples: `../../etc/passwd` path-traversal cases, `strace` output that opens `/etc/passwd`, `sudo ldconfig`, and Go configuration tables. `--force` does not override a dangerous verdict. The examples stay, because rewriting correct security material to pass a pattern scanner would remove what the skills teach; use `dstack-native` from the other five surfaces or `gh skill install` until the scanner treats Markdown examples as inert.
+- `dstack-native` scans `dangerous` and cannot be installed into Hermes. Its findings are teaching examples: `../../etc/passwd` path-traversal cases, `strace` output that opens `/etc/passwd`, `sudo ldconfig`, and Go configuration tables. `--force` does not override a dangerous verdict. The examples stay, because rewriting correct security material to pass a pattern scanner would remove what the skills teach; use `dstack-native` from the other supported surfaces or `gh skill install` until the scanner treats Markdown examples as inert.
 
 ## Antigravity
 
@@ -331,13 +331,15 @@ Devin treats one repository or one `git-subdir` folder as one plugin. This repos
 
 ### MCP configuration
 
-Devin reads root `.mcp.json` by default. Its manifest `mcpServers` field also accepts one declaration-file path, a path list, an exclusive path object, or an inline server map. This tree ships dotless `mcp.json` for the other harnesses, so the renderer declares `"mcpServers": "mcp.json"` in `.devin-plugin/plugin.json`; the alternative would be a second copy of the same server definition. Plugin MCP configuration may use `${NAME}` credential placeholders and must not carry an OAuth client secret (Tier 2, source: plugin overview and plugin MCP documentation, verified).
+Devin reads root `.mcp.json` by default. Its manifest `mcpServers` field also accepts one declaration-file path, a path list, an exclusive path object, or an inline server map. This tree ships dotless `mcp.json` for the other harnesses, so the renderer's conditional declaration, added only when a plugin ships `mcp.json`, is `"mcpServers": "mcp.json"` in `.devin-plugin/plugin.json`; the alternative would be a second copy of the same server definition. Plugin MCP configuration may use `${NAME}` credential placeholders and must not carry an OAuth client secret (Tier 2, source: plugin overview and plugin MCP documentation, verified).
 
 Devin has no output-style component. The `output-styles/` tree remains declared only in the Claude Code manifest.
 
 ## Repository layout
 
-The current layout satisfies all nine surfaces from one tree (Tier 1, source: repository files and `catalog/plugins.json`; nine-surface shape verified 2026-12-13):
+The layout verified 2026-12-13 satisfies all nine surfaces from one tree (Tier 1, source: repository files and `catalog/plugins.json`; nine-surface shape verified 2026-12-13):
+
+Snapshot of the generated layout, not a release contract:
 
 ```
 .
@@ -372,26 +374,26 @@ The current layout satisfies all nine surfaces from one tree (Tier 1, source: re
 Why this shape works for each surface:
 
 - Claude Code reads `.claude-plugin/marketplace.json`; each `./plugins/<module>` source resolves from the repository root; skills are discovered one level deep.
-- Codex reads `.claude-plugin/marketplace.json` (its candidate list holds no `.codex-plugin/` entry); entries use `{"source": "local", "path": "./plugins/<module>"}` with `policy` and `category`. Each plugin resolves through `.codex-plugin/plugin.json` in Legacy format, first in `DISCOVERABLE_PLUGIN_MANIFEST_PATHS`.
-- Cursor reads `.cursor-plugin/marketplace.json` with the same relative sources, and would walk each `skills/` root recursively if nested skills ever appear.
+- Codex reads `.claude-plugin/marketplace.json` (its candidate list holds no `.codex-plugin/` entry); the active entries Codex reads there use string sources `"./plugins/<module>"` (with `policy` and `category`); the object form appears only in the separate forward-compatible `.codex-plugin/marketplace.json`, which the Codex candidate list does not read. Each plugin resolves through `.codex-plugin/plugin.json` in Legacy format, first in `DISCOVERABLE_PLUGIN_MANIFEST_PATHS`.
+- Cursor reads `.cursor-plugin/marketplace.json` with the same relative sources, and would walk each `skills/` root recursively if nested skills ever appear; its manifest declares no `mcpServers` (dotless file relies on Cursor default; see open question 4).
 - Grok reads `.grok-plugin/marketplace.json` with `{"type": "local", "path": "./plugins/<module>"}` sources resolving against the marketplace root.
 - Kimi reads `.kimi-plugin/marketplace.json` from a local clone; each `../plugins/<module>` source resolves against the registry's own directory.
 - Antigravity reads `.antigravity-plugin/marketplace.json`; each `./plugins/<module>` source resolves from the repository root; skills default to `skills/`.
-- omp reads `.omp-plugin/marketplace.json` before `.claude-plugin/marketplace.json`; each `./plugins/<module>` source resolves from the repository root; each `.omp-plugin/plugin.json` points `mcpServers` at the dotless `mcp.json`; skills load one level deep under `skills/`.
-- Devin installs the repository root as a meta-plugin, follows each relative `requiredPlugins` entry into `plugins/<module>`, reads that module's `.devin-plugin/plugin.json`, loads ordinary one-level `skills/<slug>/SKILL.md` directories, and follows the module manifest's `mcpServers` declaration to the shared dotless `mcp.json`. Each `plugins/<module>` directory also remains directly installable as a `git-subdir` plugin.
-- Hermes Agent installs each `plugins/<module>` directory on its own, reads `plugin.yaml`, and imports `__init__.py`, which registers every `skills/<slug>/SKILL.md` as `<module>:<slug>`.
+- omp reads `.omp-plugin/marketplace.json` before `.claude-plugin/marketplace.json`; each `./plugins/<module>` source resolves from the repository root; an `.omp-plugin/plugin.json` points `mcpServers` at the dotless `mcp.json` only when its plugin ships that file (currently only `dstack-core`); skills load one level deep under `skills/`.
+- Devin installs the repository root as a meta-plugin, follows each relative `requiredPlugins` entry into `plugins/<module>`, reads that module's `.devin-plugin/plugin.json`, loads ordinary one-level `skills/<slug>/SKILL.md` directories, and follows the module manifest's conditional `mcpServers` declaration, where present (`dstack-core`), to the shared dotless `mcp.json`. Each `plugins/<module>` directory also remains directly installable as a `git-subdir` plugin.
+- Hermes Agent installs each `plugins/<module>` directory on its own, reads `plugin.yaml`, and imports `__init__.py` (standard library only: `json`, `pathlib`, `typing`), which registers every `skills/<slug>/SKILL.md` as `<module>:<slug>`.
 - `gh skill` discovers the fourth convention `plugins/{scope}/skills/*/SKILL.md`, so per-skill install works without any manifest.
 
 ## Toolchain set
 
-All versions read 2026-09-03. Harness-surface rows re-verified that day; the remaining rows below are unchanged since 2026-09-01.
+The table readings were taken 2026-09-03 (harness-surface rows re-verified that day; the remaining rows below are unchanged since 2026-09-01). Live CI pins in `.github/workflows/ci.yml` are configuration in this tree, stated separately in the Node pin row and Notes below, not dated local readings. The dated `Current` values preserve what the readings showed then.
 
 | Tool | Pin or line | Current | Released | End of support | Source and tier |
 |---|---|---|---|---|---|
-| Node.js | no project Node.js pin; historical snapshot | 24.20.0 | 2026-08-26 | 2028-04-30 | (Tier 3, source: https://endoflife.date/api/v1/products/nodejs/, probable) |
+| Node.js | pinned `26.15.0` in [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) | 26.15.0 | | | (Tier 1, source: `.github/workflows/ci.yml`, verified) |
 | Node.js, this machine | none | v26.8.1, Current, not LTS; line 26 becomes LTS 2026-10-28 | | | (Tier 1, source: `node --version`, verified 2026-09-03; Tier 3, source: endoflife.date, probable) |
-| Python | 3.14 is the project line | 3.14.7 | 2026-08-05 | 2030-10-31 | (Tier 3, source: https://endoflife.date/api/v1/products/python/, probable) |
-| Python, this machine | | 3.14.7, equals current | | | (Tier 1, source: `python3 --version`, verified) |
+| Python | 3.14 was the project line in the 2026-09-03 reading | 3.14.7 | 2026-08-05 | 2030-10-31 | (Tier 3, source: https://endoflife.date/api/v1/products/python/, probable) |
+| Python, this machine | | 3.14.7, equals current in that reading | | | (Tier 1, source: `python3 --version`, verified) |
 | prek | gate runner | 0.5.1 | | | (Tier 1, source: `prek --version`, verified 2026-09-03; release notes not re-read) |
 | pre-commit/pre-commit-hooks | pinned v6.0.0 | v6.0.0, equals latest | 2025-08-09 | | (Tier 2, source: https://github.com/pre-commit/pre-commit-hooks/releases, verified) |
 | tombi-toml/tombi-pre-commit | pinned v1.5.0 | v1.5.0, not a prerelease | 2026-08-29 | | (Tier 2, source: https://github.com/tombi-toml/tombi-pre-commit/releases, verified) |
@@ -400,23 +402,14 @@ Notes:
 
 - prek is the only gate runner: the Justfile `check` task calls `prek run --all-files` (Tier 1, source: repository files, verified).
 - tombi hook ids `tombi-lint` and `tombi-format` are byte-identical in `.pre-commit-hooks.yaml` at tags v1.1.3 and v1.5.0, so the pin raise changes no hook interface (Tier 1, source: raw.githubusercontent.com at both tags, verified).
-- The repository has no runtime dependencies. The README states it: "There is no package manager here. Every script is dependency-free Node ESM or standard-library Python.", and the maintainer rules bar package-registry publication. An import audit agrees: every `scripts/*.mjs` import resolves to a `node:` builtin or a local project module (`./plugin-surfaces.mjs`), and `scripts/sync-baseline.py` imports only the standard library (`__future__`, `argparse`, `sys`, `pathlib`) (Tier 1, source: README, CONTRIBUTING.md, and scripts imports, verified).
-- No Node version is pinned, and there is no enforcement point: the repository has no CI, no build,
-  and no `engines` field to read. Every script imports `node:` builtins only, so the real minimum is
-  whatever ships `node:fs`, `node:path`, and `node:url`, which is every supported line.
-  This is about the repository's own toolchain, not the `<languages>` doctrine row: the baseline sets Node 26 LTS as the target line for code the agent writes, with the runtime pinned per-project. No Node version is pinned for this repository's own scripts, which import only `node:` builtins and local project modules. (Tier 1, source: repository files, verified.)
+- Earlier README wording, not a current fact: "There is no package manager here. Every script is dependency-free Node ESM or standard-library Python.", and the maintainer rules bar package-registry publication. Within audit scope, an import audit agrees: every `scripts/*.mjs` import resolves to a `node:` builtin or `./plugin-surfaces.mjs`, and `scripts/sync-baseline.py` imports only `__future__`, `argparse`, `sys`, `pathlib`; the audit does not cover CI-installed tooling (Node, uv/Python, prek, just setup) in `.github/workflows/ci.yml` or plugin scripts outside the audited `scripts/` set; the rendered Hermes `__init__.py` imports only the standard library (`json`, `pathlib`, `typing`) (Tier 1, source: README, CONTRIBUTING.md, and scripts imports, verified).
+- CI runs on depot-ubuntu-24.04-4 with a 15-minute timeout. The workflow pins Node 26.15.0, uv 0.13.13, Python 3.15, and just 4.0.0. The repository has no package-manager manifest and no `engines` field.
 
 ## Open questions
 
 1. Cursor marketplace entry `source`: does the parser reject a bare `.` (the marketplace root itself)? The docs reject `..` and absolute paths but say nothing about `.`. Attempted at Tier 2 (full plugins reference, plugin-template README) and web search. Cursor's parser is not public, so this needs a live probe against Cursor 2.5 or later.
 2. Claude Code and an unknown `policy` entry field: `policy` in `.claude-plugin/marketplace.json` entries is schema-valid and honored by Codex's path-agnostic parser, but not verified against Claude Code's runtime loader, which may warn. If it warns, drop the key from `renderClaudeMarketplace` and accept Codex's `ON_INSTALL` default.
-3. Cursor marketplace load. `cursor-agent plugin marketplace add` accepts a git repository URL
-   only, and rejects a local path, so the Cursor surface cannot be exercised until this branch
-   reaches the remote. `docs/specs/install-proof.md` records the rejection verbatim. The registry
-   itself is generated to the documented schema and gated by `check-plugin-surfaces`.
-4. Cursor's MCP file shape: the docs name `mcp.json` as the default MCP path but do not state whether the `mcpServers` wrapper object or a bare server map is expected. Needs a live probe against Cursor 2.5 or later. Fallback if it fails: declare `"mcpServers": "./mcp.json"` in the Cursor manifest for plugins shipping `mcp.json`.
+3. Cursor marketplace source parsing. The open question is client parsing, not the merge. `docs/specs/install-proof.md` records that the registry reached the default branch at `31d7c15c`; Cursor's own parse of the current registry remains untested because the local cache still holds the feature-branch entry, and `cursor-agent plugin marketplace add` accepts a git repository URL only and rejects a local path (recorded verbatim there). The registry itself is generated to the documented schema and gated by `check-plugin-surfaces`.
+4. Cursor's MCP file shape: the docs name `mcp.json` as the default MCP path but do not state whether the `mcpServers` wrapper object or a bare server map is expected. Needs a live probe against Cursor 2.5 or later. Fallback if it fails: declare `"mcpServers": "./mcp.json"` in the Cursor manifest for plugins shipping `mcp.json`. No such declaration is emitted today; `renderCursorPluginManifest` emits no `mcpServers` key, conditionally or otherwise.
 
-Two questions from the first draft are now closed against the tree rather than left open. Node
-carries no pin and no enforcement point, which the toolchain section states outright. Claude Code
-does load the shared MCP file, because `plugins/dstack-core/.claude-plugin/plugin.json` declares
-`"mcpServers": "./mcp.json"`.
+Two questions from the first draft are now closed against the tree rather than left open. Node carries no `engines` or package-manifest pin. For Claude Code, `plugins/dstack-core/.claude-plugin/plugin.json` declares `"mcpServers": "./mcp.json"`. This declaration shows the configured path and does not by itself prove verified runtime loading of the shared MCP file.

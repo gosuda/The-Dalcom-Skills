@@ -19,6 +19,14 @@ When the full workload or the full validation run is too big or heavy to repeat 
 
 When instrumentation cannot separate a stage's useful work from dispatch overhead, first estimate whether removing that stage entirely could meet the target. If mutation is authorized, disable only that stage in an isolated, temporary experiment under the same workload and measurement protocol. Label the result an attribution bound, never a correct implementation or a shippable speedup, and restore the experiment without overwriting unrelated changes. Before rebuilding a reverted design, measure the dominant operation across input sizes and distinguish write-only staging that can be deleted from state coupled to live behavior. For synchronous regex prescreens, measure adversarial inputs at the supported size limit and check both complexity and match semantics after a rewrite. A timeout on the same blocked execution thread is not an interruption mechanism. Oversized input must follow the documented safety posture. Never truncate away a risky suffix.
 
+Load one shared reference when the named bottleneck calls for it:
+
+- Allocation, copying, cloning, pointer chasing, or data layout: `references/zero-copy-and-allocation.md`.
+- A hot arithmetic loop the compiler did not vectorize, or a proposed intrinsic kernel: `references/simd-vectorization.md`.
+- Threads, locks, shards, queues, false sharing, or structured concurrency: `references/concurrency-design.md`; route atomic ordering proofs to `memory-model`.
+
+A reference supplies principles and failure modes. The one-change rule, the same-protocol re-measurement, and the noise check still govern what lands.
+
 ## Make one change and measure it twice
 
 4. Apply one complete targeted change. A cache, an index, a pagination strategy, or a memoization layer are examples only: each needs its own evidence and preserved semantics. Move on once the one change is fully coded.

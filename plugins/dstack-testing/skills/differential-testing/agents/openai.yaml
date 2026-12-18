@@ -1,5 +1,0 @@
-interface:
-  display_name: "Differential Testing"
-  short_description: "Use when one implementation must be checked against a reference (an older version, a port, an upstream tool, a second engine) by running both over a corpus and classifying every difference."
-policy:
-  allow_implicit_invocation: true

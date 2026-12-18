@@ -65,6 +65,16 @@ A negative-path test must witness entry into the protected path and assert the i
 
 Temporary production mutations used to establish causal test coverage need a separately authorized regression-proof workflow. The authority to fix discovered silent failures below is not blanket authority to mutate arbitrary production guards.
 
+## Containing test processes and blocked writes
+
+Under `go test`, `os.Executable()` and `/proc/self/exe` resolve to the test binary, so a child without a helper branch enters `m.Run()` and spawns the test again. In every package that exercises the real launcher, match each supported helper mode in `TestMain` before `m.Run()`, call the same entry point as production and exit with its status; only ordinary invocations reach `os.Exit(m.Run())`. Apply this guard before changing timing that may mask the recursion. If a test depends on a second read or a live child, inject that fault deterministically and assert it occurred.
+
+A timeout alone cannot contain a growing process tree. Pause new launches, trace PID and PPID across generations to the same executable, helper argument and run directory, and stop only verified members of the job's dedicated scope. Before any signal, verify ancestry, executable, command line and start time; suspend with `SIGSTOP`, terminate, and send `SIGCONT` only to verified survivors. Never loop `pkill -f`: it races new children and can match the invoking shell. After exit, require zero live matches for this run with an independent exact-name check such as `pgrep -fc '[TestName]'` and a fresh process tree, and check free inodes on the temp filesystem.
+
+Bound the rerun with a fresh private `TMPDIR`, a unique scope, a hard task cap and a wall-clock deadline that forces a stop, using limits from a comparable healthy run. A task-cap hit with repeated helper ancestry, or a passing test with surviving children, is a failure.
+
+Before cancelling a subprocess write, prove the pipe is blocked. A request deadline alone does not establish that the writer reached the OS write. Use `net.Pipe` or paired `io.Pipe` streams and receive exactly one byte via `io.ReadFull` before starting cancellation or queueing another writer; an unbuffered read prevents read-ahead from draining the frame. For a native subprocess test, forward one byte to the real OS writer, signal a barrier after success, then forward the rest of the same frame and cancel only after that signal. Reap the child on every exit path, preserve partial counts, errors and `Close`, and run the real deadline case without the wrapper. Require a meaningful behavioral failure on the unfixed code or an isolated faulty variant, not an unused import, build error or package timeout.
+
 ## Fixing the silent failures you find
 
 Every failure path must produce a descriptive error. Silent corruption and generic messages are failures. When a test exposes one, apply the minimal production fix that makes the path signal: add an error return, raise a typed exception, or log and propagate. Do not refactor unrelated code or widen scope.

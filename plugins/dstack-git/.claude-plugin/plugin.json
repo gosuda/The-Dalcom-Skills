@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "dstack-git",
   "displayName": "DStack Git",
-  "version": "2.2.17",
+  "version": "2.2.18",
   "description": "Git workflows for commits, branches, GitHub pull requests, GitLab merge requests, review feedback, and issues.",
   "author": {
     "name": "gosuda",

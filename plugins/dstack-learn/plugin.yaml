@@ -1,5 +1,5 @@
 name: "dstack-learn"
-version: "2.2.17"
+version: "2.2.18"
 description: "DStack workflows for teaching, explaining, and onboarding."
 author: "gosuda"
 manifest_version: 2

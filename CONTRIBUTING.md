@@ -41,7 +41,7 @@ Give iterative review-and-fix orchestration one owner, `review-fix-loop`, rather
 
 Balance session-wide essentials and frequently used cross-project workflows in core; keep technology-specific skills in modules. [J.R.R. Tolkien]
 
-Preserve consent and host-policy boundaries when placing remote publishing workflows in core; placement grants no additional authority. [Tony Hoare]
+Run only the steps needed for the requested outcome. A skill trigger or its placement in core gives no additional authority. Follow host policy. Obtain separate approval of the exact action, target, and content before each remote write. [Tony Hoare]
 
 Keep native development and toolchains in `dstack-native`, Rust in `dstack-rust`, and hardware performance in `dstack-performance`; fold singleton systems and Zig skills into `dstack-native`. The Apple plugin has no retained skills and is retired. [Tony Hoare]
 

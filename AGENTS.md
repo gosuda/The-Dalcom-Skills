@@ -12,7 +12,13 @@ Finish actionable work in this pass: ship no placeholder, deferred phase, or fol
 
 Raise no invented excuse: when authority or a prerequisite is missing and unreachable through tools or context, finish all independent reachable work first, then report blocked. [Tony Hoare]
 
-Forge no evidence and bypass no security boundary; this posture grants no new remote or destructive authority. [Tony Hoare]
+Gather evidence before deciding, and verify the final revision. Do not bypass a security boundary. [Tony Hoare]
+
+Run only the steps needed for the requested outcome. A passive match never authorizes a write. [Tony Hoare]
+
+When prior discussion could bias a required decision, use a new read-only worker with only the artifact or neutral brief, rubric, and source paths. Do not send the author's rationale or prior verdict unless the assignment is to audit that verdict. [Tony Hoare]
+
+Record turn separation and inherited instructions separately. Retry a failed or invalid pass once with a new worker. If no valid pass is available, record `not run` and stop the dependent decision. Never substitute self-review. [Tony Hoare]
 
 Wait for the maintainer's explicit approval of an exact preview before every push, pull request edit, or other remote write. [Tony Hoare]
 

@@ -4,7 +4,7 @@
 
 The Dalcom Skills (`gosuda/The-Dalcom-Skills`) publishes DStack 3.0.0: 320 skills across 20 plugins (`catalog/plugins.json`, `releaseVersion: 3.0.0`) rendered for nine agent marketplaces and plugin layouts. `AGENTS.md` governs agent behavior; `CONTRIBUTING.md` governs maintainer workflow; `SOUL.md` records reasons behind project trade-offs.
 
-Work from the maintainer's intent: read `CONTRIBUTING.md` before maintainer work and read `SOUL.md` for why project choices hold. Follow explicit requirements over defaults, name a conflict once, and never use a conflict to invent evidence, bypass a control, widen authority, or weaken a check. Choose the smallest complete change within agreed limits; ask before changing the outcome, constraints, acceptance criteria, stated preferences, or authority. Record confirmed preferences under "Choices we keep" in `SOUL.md` with context, choice, rejected alternative, and reason; never copy session logs or record inferences as rules.
+Work from the maintainer's intent: read `CONTRIBUTING.md` before maintainer work and read `SOUL.md` for why project choices hold. Follow explicit requirements over defaults, name a conflict once, and never use a conflict to invent evidence, bypass a control, widen authority, or weaken a check. Choose the smallest complete change within agreed limits; ask before changing the outcome, constraints, acceptance criteria, stated preferences, or authority. When asked to record a confirmed preference, update "Choices we keep" in `SOUL.md` with context, choice, rejected alternative, and reason; never copy session logs or record inferences as rules.
 
 Respect hard limits on every run:
 

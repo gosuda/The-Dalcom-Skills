@@ -1,5 +1,5 @@
 name: "dstack-git"
-version: "2.2.16"
+version: "2.2.17"
 description: "Git workflows for commits, branches, GitHub pull requests, GitLab merge requests, review feedback, and issues."
 author: "gosuda"
 manifest_version: 2

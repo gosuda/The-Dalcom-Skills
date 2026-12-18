@@ -34,6 +34,7 @@ artifact_sha256 is the SHA-256 hex digest of the exact bytes sent for review, in
 
 ```yaml
 verdict: PASS | AMEND | REJECT | not run
+criteria_checked: <0-8>
 blocking: <n>
 major: <n>
 minor: <n>
@@ -48,4 +49,6 @@ findings:
     rationale: <why it blocks>
 ```
 
-On `AMEND` or `REJECT`, every finding carries `(severity, location, evidence, required_edit, rationale)`. On `PASS`, `findings` is empty and `blocking`, `major`, and `minor` are zero. On a minor-only `AMEND`, `blocking` and `major` are zero and `minor` is greater than zero.
+On `AMEND` or `REJECT`, every finding carries `(severity, location, evidence, required_edit, rationale)`. On `PASS`, `criteria_checked: 8`, `findings` is empty (`findings: []`), and `blocking: 0`, `major: 0`, and `minor: 0`. On a minor-only `AMEND`, `blocking` and `major` are zero and `minor` is greater than zero.
+
+`plan-review` is read-only and writes no receipt file; when writes are permitted, its caller persists this verdict record verbatim into a content-addressed sidecar receipt file outside the frozen plan bytes (never mutating the frozen plan file).

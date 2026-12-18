@@ -1,17 +1,17 @@
 # Skill lifecycle
 
-The lifecycle starts with an authored `SKILL.md` under a plugin. Shipped ends a release cycle. A maintainer can start another cycle by recording a revision or a rename. Merged and Purged retire the old slug. This specification does not cover what a skill does after installation.
+The lifecycle starts with an authored `SKILL.md` under a plugin. Shipped ends a release cycle only; it does not retire the slug, which remains active. A maintainer can start another cycle for the same slug by recording a revision, or for a new slug by recording a rename. A rename retires the former slug, and only the new identity enters Drafted. Merged and Purged also retire the old slug. This specification does not cover what a skill does after installation.
 
-Run the automated gates in `.pre-commit-config.yaml`. Record manual decisions and notice checks with the maintainer's name. A passing automated gate does not replace a manual check.
+Run the automated gates in `.pre-commit-config.yaml`. Record manual decisions and checks of notices, the guide route, and the guide marker against the effective invocation policy with the maintainer's name. A passing automated gate does not replace a manual check.
 
 ## States
 
 | State | Entry condition | Outgoing |
 |---|---|---|
 | Drafted | A `SKILL.md` exists at `plugins/<plugin>/skills/<slug>/` and no gate has cleared it | contract, merge, purge, restore |
-| Contracted | The frontmatter has valid syntax, its name matches the directory, and a model-invoked skill states a trigger | manifest, quarantine, restore |
+| Contracted | The frontmatter parses, the name matches the directory, and a model-invoked skill states a trigger; the named maintainer records this assessment, with no manifest or guide entry required yet | manifest, quarantine, restore |
 | Manifested | `agents/openai.yaml` is generated and matches the frontmatter it derives from | route, quarantine, restore |
-| Routable | The voice contract and the route gate both pass, and any licensed upstream carries its notice | ship, merge, quarantine, restore |
+| Routable | The voice contract and the route gate pass after manifest generation; the guide marker matches the effective invocation policy (except `dstack-guide`), and any licensed upstream carries its notice | ship, merge, quarantine, restore |
 | Quarantined | A gate reports red, and the skill is held out of the release rather than shipped broken | reenter, restore |
 | Restored | A write verification failed and the checkpoint bytes are back in place | resume |
 | Shipped | Release checks pass for the skill's plugin. The slug remains active. | revise, rename, merge, purge |
@@ -22,12 +22,12 @@ Run the automated gates in `.pre-commit-config.yaml`. Record manual decisions an
 
 | Transition | From | To | Event | Guard | Outcome |
 |---|---|---|---|---|---|
-| contract | Drafted | Contracted | The metadata gates run | `check-skill-frontmatter` accepts the syntax and `check-skill-routes` accepts the directory name and invocation metadata | The skill has valid metadata |
+| contract | Drafted | Contracted | The metadata gates run | `check-skill-frontmatter` accepts the syntax; the maintainer named in the record confirms the name matches the directory, the effective invocation policy (an explicit `disable-model-invocation` value or the implicit model-invoked default when the flag is absent), and a stated trigger for a model-invoked skill. No manifest or guide entry is required yet | The skill has valid metadata |
 | manifest | Contracted | Manifested | The generator runs | `render-skill-manifests --check` exits 0 | The skill has a generated Codex manifest |
-| route | Manifested | Routable | The automated prose and route gates run and the maintainer reviews notices | `check-voice` and `check-skill-routes` both exit 0 as automated gates; the maintainer's recorded notice review confirms `licenses/NOTICE` covers any upstream | The skill has a valid route for its invocation policy |
+| route | Manifested | Routable | The automated prose and route gates run | `check-voice` and the `check-skill-routes` exit 0; the maintainer's recorded review confirms the guide names this slug and its `(user only)` marker matches the effective `disable-model-invocation` policy, except for `dstack-guide` itself, and `licenses/NOTICE` covers any licensed upstream. | The skill has a verified guide route for its invocation policy |
 | ship | Routable | Shipped | The surface render runs | `check-plugin-surfaces` and `render-plugin-surfaces --check` both exit 0, verifying the distribution structure across the plugin surfaces | The catalog and distribution files agree |
-| revise | Shipped | Drafted | The maintainer records a revision | The record names the slug and changed revision | The same slug repeats the release gates |
-| rename | Shipped | Drafted | The maintainer records a rename | The record names both slugs. Migrate all callers and attribution in the same change. Do not advance if any live invocation still names the old slug. | The old slug retires. The new slug repeats the release gates. |
+| revise | Shipped | Drafted | The maintainer records a revision | The record names the slug and changed revision | The same slug re-enters Drafted and repeats the release gates |
+| rename | Shipped | Drafted | The maintainer records a rename | The record names both slugs; the new slug is neither an active slug nor a retired slug (Merged, Purged, or a former rename slug). Migrate all callers and attribution in the same change; do not advance if any live invocation still names the old slug. | The old slug retires and never re-enters Drafted; only the new slug enters Drafted and repeats the release gates |
 | merge | Drafted, Routable, or Shipped | Merged | The maintainer records a merge decision | The record names the survivor. Move the content, preserve notices, and check that no live caller uses the old slug. | The old slug retires |
 | purge | Drafted | Purged | The maintainer records a purge decision | The maintainer records the classification as template filler, environment-bound, or narrow novelty. A check finds no live consumers. | The slug is gone |
 | purge | Shipped | Purged | The maintainer records a purge decision | A recorded maintainer decision authorizes the purge, and a check confirms no live consumers remain | The slug is gone |
@@ -59,6 +59,8 @@ Run the automated gates in `.pre-commit-config.yaml`. Record manual decisions an
 | Routable to Merged without a recorded decision | A passing route gate does not authorize retirement; retirement requires a recorded decision |
 | Restored to Shipped | A restored tree has no verified ladder behind it |
 | Merged or Purged to Restored | Only work in progress is restored; a merged or purged slug has no work in progress to restore |
+| Rename to Drafted under the former slug | The former slug is retired; only the new slug restarts |
+| Rename to an active or retired slug | It would collide with a live skill or revive a retired slug |
 
 ## Completeness
 

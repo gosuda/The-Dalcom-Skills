@@ -371,17 +371,54 @@ export function parseScalar(raw) {
 }
 
 export function parseFrontmatterRaw(text) {
-  if (!text.startsWith("---\n")) return null;
-  const end = text.indexOf("\n---", 4);
-  if (end === -1) return null;
-  const afterFence = text.slice(end + 4);
-  if (!/^[ \t]*(\n|$)/.test(afterFence)) return null;
-  const out = {};
-  for (const line of text.slice(4, end).split("\n")) {
-    const m = /^([a-zA-Z0-9_-]+):(.*)$/.exec(line);
-    if (m) out[m[1]] = m[2].trim();
+  function* lines() {
+    let pos = 0;
+    for (const m of text.matchAll(/\r\n|\r|\n/g)) {
+      yield text.slice(pos, m.index);
+      pos = m.index + m[0].length;
+    }
+    if (pos < text.length) {
+      yield text.slice(pos);
+    }
   }
-  return out;
+  const iterator = lines();
+  const first = iterator.next();
+  if (first.done || first.value !== "---") return null;
+  const out = {};
+  for (const line of iterator) {
+    if (/^---[ \t]*$/.test(line)) return out;
+    if (!line.trim()) continue;
+    if (line.startsWith("---")) return null;
+    if (/^\s/.test(line)) return null;
+    const m = /^([A-Za-z0-9_-]+):[ \t]([\s\S]*)$/.exec(line);
+    if (!m) return null;
+    if (!m[2].trim()) return null;
+    if (Object.hasOwn(out, m[1])) return null;
+    out[m[1]] = m[2].replace(/^[ \t]+|[ \t]+$/g, "");
+  }
+  return null;
+}
+
+const EXPLICIT_BOOLEANS = new Map([
+  ["true", true],
+  ["True", true],
+  ["TRUE", true],
+  ["false", false],
+  ["False", false],
+  ["FALSE", false],
+]);
+
+export function parseExplicitBoolean(raw) {
+  if (raw === undefined) return undefined;
+  if (typeof raw === "string") {
+    const trimmed = raw.replace(/^[ \t]+|[ \t]+$/g, "");
+    if (EXPLICIT_BOOLEANS.has(trimmed)) {
+      return EXPLICIT_BOOLEANS.get(trimmed);
+    }
+  }
+  throw new Error(
+    `invalid boolean ${JSON.stringify(raw)}: expected unquoted true, True, TRUE, false, False, or FALSE`,
+  );
 }
 
 export function parseFrontmatter(text) {
@@ -406,6 +443,7 @@ export function tableCell(text) {
 export function skillTrigger(entry, slug) {
   const path = join(ROOT, entry.directory, "skills", slug, "SKILL.md");
   const front = parseFrontmatter(readFileSync(path, "utf8"));
+  if (front === null) throw new Error(`${slug}: invalid frontmatter in ${path}`);
   return firstSentence(front.description ?? "").trim();
 }
 

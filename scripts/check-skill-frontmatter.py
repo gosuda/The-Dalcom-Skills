@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ALLOWED_KEYS = {"name", "description", "disable-model-invocation", "argument-hint", "allowed-tools"}
+BOOLEAN_VALUES = {"true", "True", "TRUE", "false", "False", "FALSE"}
 REQUIRED_KEYS = ("name", "description")
 PLAIN_INDICATORS = "[]{}&*!|>%@`\"'#,"
 PLAIN_INDICATORS_BEFORE_SPACE = "-?:"
@@ -76,15 +77,28 @@ def scan_plain(value: str) -> str | None:
 
 
 def check_frontmatter(text: str) -> list[str]:
-    if not text.startswith("---\n"):
-        return ["missing opening frontmatter fence"]
-    end = text.find("\n---", 4)
-    if end == -1:
-        return ["missing closing frontmatter fence"]
-
     reasons = []
     seen = []
-    for lineno, line in enumerate(text[4:end].splitlines(), start=2):
+    closing = False
+    opened = False
+
+    def iter_lines() -> Iterator[str]:
+        pos = 0
+        for match in re.finditer(r"\r\n|\r|\n", text):
+            yield text[pos:match.start()]
+            pos = match.end()
+        if pos < len(text):
+            yield text[pos:]
+
+    for lineno, line in enumerate(iter_lines(), 1):
+        if lineno == 1:
+            if line != "---":
+                return ["missing opening frontmatter fence"]
+            opened = True
+            continue
+        if line.rstrip(" \t") == "---":
+            closing = True
+            break
         if not line.strip():
             continue
         if line[0].isspace():
@@ -104,6 +118,11 @@ def check_frontmatter(text: str) -> list[str]:
         if not value:
             reasons.append(f"line {lineno}: key {key!r} has an empty value")
             continue
+        if key == "disable-model-invocation":
+            token = raw.strip(" \t")
+            if token not in BOOLEAN_VALUES:
+                reasons.append(f"line {lineno}: key {key!r} must be an unquoted boolean (true, True, TRUE, false, False, FALSE), got {token!r}")
+                continue
         why = (
             scan_single_quoted(value) if value[0] == "'"
             else scan_double_quoted(value) if value[0] == '"'
@@ -112,6 +131,10 @@ def check_frontmatter(text: str) -> list[str]:
         if why:
             reasons.append(f"line {lineno}: key {key!r}: {why}")
 
+    if not opened:
+        return ["missing opening frontmatter fence"]
+    if not closing:
+        return ["missing closing frontmatter fence"]
     for key in REQUIRED_KEYS:
         if key not in seen:
             reasons.append(f"missing required key {key!r}")
@@ -189,6 +212,48 @@ CASES = [
      '---\nname: x\ndescription: "Use when \\u0041 appears."\n---\n', True),
     ("an eight-digit \\U hex escape is clean",
      '---\nname: x\ndescription: "Use when \\U00000041 appears."\n---\n', True),
+    ("a True disable flag is clean",
+     "---\nname: x\ndescription: 'y'\ndisable-model-invocation: True\n---\n", True),
+    ("a TRUE disable flag is clean",
+     "---\nname: x\ndescription: 'y'\ndisable-model-invocation: TRUE\n---\n", True),
+    ("a False disable flag is clean",
+     "---\nname: x\ndescription: 'y'\ndisable-model-invocation: False\n---\n", True),
+    ("a FALSE disable flag is clean",
+     "---\nname: x\ndescription: 'y'\ndisable-model-invocation: FALSE\n---\n", True),
+    ("a CRLF header with a TRUE disable flag is clean",
+     "---\r\nname: x\r\ndescription: 'y'\r\ndisable-model-invocation: TRUE\r\n---\r\n", True),
+    ("a spaces/tabs-padded true disable flag is clean",
+     "---\nname: x\ndescription: 'y'\ndisable-model-invocation: \t true \t\n---\n", True),
+    ("a disable flag surrounded by \\u0085 characters is caught",
+     "---\nname: x\ndescription: 'y'\ndisable-model-invocation: \u0085true\u0085\n---\n", False),
+    ("a disable flag in the body after the closing fence is ignored",
+     "---\nname: x\ndescription: 'y'\ndisable-model-invocation: true\n---\ndisable-model-invocation: false\n", True),
+    ("a double-quoted disable flag is caught",
+     "---\nname: x\ndescription: 'y'\ndisable-model-invocation: \"true\"\n---\n", False),
+    ("a single-quoted disable flag is caught",
+     "---\nname: x\ndescription: 'y'\ndisable-model-invocation: 'true'\n---\n", False),
+    ("a yes disable flag is caught",
+     "---\nname: x\ndescription: 'y'\ndisable-model-invocation: yes\n---\n", False),
+    ("a mixed-case tRue disable flag is caught",
+     "---\nname: x\ndescription: 'y'\ndisable-model-invocation: tRue\n---\n", False),
+    ("an empty disable flag value is caught",
+     "---\nname: x\ndescription: 'y'\ndisable-model-invocation:\n---\n", False),
+    ("a disable flag with trailing words is caught",
+     "---\nname: x\ndescription: 'y'\ndisable-model-invocation: true later\n---\n", False),
+    ("a disable flag with a trailing comment is caught",
+     "---\nname: x\ndescription: 'y'\ndisable-model-invocation: true # later\n---\n", False),
+    ("a duplicate disable flag is caught",
+     "---\nname: x\ndescription: 'y'\ndisable-model-invocation: true\ndisable-model-invocation: false\n---\n", False),
+    ("an indented disable flag is caught",
+     "---\nname: x\ndescription: 'y'\n  disable-model-invocation: true\n---\n", False),
+    ("a disable flag with no space after the colon is caught",
+     "---\nname: x\ndescription: 'y'\ndisable-model-invocation:true\n---\n", False),
+    ("a polluted closing fence is caught",
+     "---\nname: x\ndescription: 'y'\ndisable-model-invocation: true\n--- # end\n", False),
+    ("a closing fence with a trailing space is clean",
+     "---\nname: x\ndescription: 'y'\ndisable-model-invocation: true\n--- \n", True),
+    ("an empty header stops at the first closing fence",
+     "---\n---\nname: x\ndescription: 'y'\n---\n", False),
 ]
 
 

@@ -8,6 +8,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -472,7 +473,7 @@ async function runSelfTest() {
   writeFileSync(
     mockPath,
     `import { spawn } from "node:child_process";
-import { existsSync, readdirSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, realpathSync, renameSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const mode = process.argv[2];
@@ -513,7 +514,7 @@ if (mode === "descendant") {
       JSON.stringify({
         serverPid: process.pid,
         grandchildPid,
-        cacheDir: process.env.XDG_CACHE_HOME ?? "",
+        cacheDir: process.env.XDG_CACHE_HOME ? realpathSync(process.env.XDG_CACHE_HOME) : "",
       }),
     );
     renameSync(tmpReady, arg1);
@@ -578,9 +579,10 @@ if (mode === "descendant") {
       return;
     }
     const sendOk = () => {
-      const cacheDir = process.env.NPM_CONFIG_CACHE ?? "";
-      const entryCount = cacheDir ? readdirSync(cacheDir).length : -1;
-      const workDir = process.cwd();
+      const rawCacheDir = process.env.NPM_CONFIG_CACHE ?? "";
+      const entryCount = rawCacheDir ? readdirSync(rawCacheDir).length : -1;
+      const cacheDir = rawCacheDir ? realpathSync(rawCacheDir) : "";
+      const workDir = realpathSync(process.cwd());
       const workEntryCount = readdirSync(workDir).length;
       const res = {
         jsonrpc: "2.0",
@@ -665,10 +667,10 @@ if (mode === "descendant") {
     assert(ndjsonRes.serverInfo.name === ndjsonName, "ndjson server name mismatch");
     const envMeta = JSON.parse(ndjsonRes.serverInfo.version);
     assert(typeof envMeta.cacheDir === "string" && envMeta.cacheDir.length > 0, "missing cacheDir");
-    assert(envMeta.cacheDir !== parentCache, "cacheDir reused parent NPM_CONFIG_CACHE");
+    assert(envMeta.cacheDir !== realpathSync(parentCache), "cacheDir reused parent NPM_CONFIG_CACHE");
     assert(envMeta.entryCount === 0, `expected empty temp cache dir, found ${envMeta.entryCount} entries`);
     assert(typeof envMeta.workDir === "string" && envMeta.workDir.length > 0, "missing workDir");
-    assert(envMeta.workDir !== process.cwd(), "workDir reused caller cwd");
+    assert(envMeta.workDir !== realpathSync(process.cwd()), "workDir reused caller cwd");
     assert(envMeta.workEntryCount === 0, `expected empty temp work dir, found ${envMeta.workEntryCount} entries`);
     assert(envMeta.cacheDir !== envMeta.workDir, "cacheDir and workDir must be distinct");
     const ndjsonSandboxDir = dirname(envMeta.cacheDir);
@@ -860,6 +862,8 @@ process.stdin.on("data", (chunk) => {
         NPM_CONFIG_CACHE: directStubCache,
         npm_config_offline: "true",
         npm_config_prefer_offline: "true",
+        npm_config_loglevel: "error",
+        NPM_CONFIG_LOGLEVEL: "error",
       },
       timeout: 5000,
     });
@@ -881,7 +885,7 @@ process.stdin.on("data", (chunk) => {
           {
             command: "npx",
             args: ["-y", "dstack-local-stub-mcp@1.0.0"],
-            env: { npm_config_offline: "true", npm_config_prefer_offline: "true" },
+            env: { npm_config_offline: "true", npm_config_prefer_offline: "true", npm_config_loglevel: "error", NPM_CONFIG_LOGLEVEL: "error" },
           },
           15000,
         ),

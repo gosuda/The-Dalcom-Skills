@@ -240,14 +240,16 @@ def self_test() -> int:
         )
         good_a = directory / "good-a.md"
         good_b = directory / "good-b.md"
-        good_a.write_text(drift_text, encoding="utf-8")
-        good_b.write_text(drift_text, encoding="utf-8")
+        drift_bytes = drift_text.replace("unauthorised drift\n", "unauthorised drift\r\n", 1).encode("utf-8")
+        good_a.write_bytes(drift_bytes)
+        good_b.write_bytes(drift_bytes)
         clean_omp = directory / "clean-omp.md"
         clean_omp.write_text(baseline_text, encoding="utf-8")
         absent = directory / "absent.md"
         missing_target = directory / "no-such-target.md"
         dangling_override = directory / "dangling-override.md"
         dangling_override.symlink_to(missing_target)
+        before_bytes = {good_a: good_a.read_bytes(), good_b: good_b.read_bytes(), clean_omp: clean_omp.read_bytes()}
 
         def cli_carriers(*pairs):
             argv = [sys.executable, str(script), "--check"]
@@ -266,7 +268,7 @@ def self_test() -> int:
             and "not found, skipped" in proc.stdout
             and not absent.exists()
             and not absent.is_symlink()
-            and clean_omp.read_text(encoding="utf-8") == baseline_text,
+            and clean_omp.read_bytes() == before_bytes[clean_omp],
         ))
 
         proc = cli_carriers(("codex", dangling_override), ("omp", clean_omp))
@@ -276,7 +278,7 @@ def self_test() -> int:
             and "symlink" in proc.stderr
             and dangling_override.is_symlink()
             and not missing_target.exists()
-            and clean_omp.read_text(encoding="utf-8") == baseline_text,
+            and clean_omp.read_bytes() == before_bytes[clean_omp],
         ))
 
         proc = cli_carriers(("codex", absent), ("omp", good_b))
@@ -295,8 +297,7 @@ def self_test() -> int:
         checks.append((
             "CLI --check leaves every path and directory entry untouched",
             before == after
-            and good_a.read_text(encoding="utf-8") == drift_text
-            and good_b.read_text(encoding="utf-8") == drift_text,
+            and good_a.read_bytes() == before_bytes[good_a] and good_b.read_bytes() == before_bytes[good_b],
         ))
 
         proc = cli_carriers(("codex", dangling_override), ("omp", good_b))
@@ -313,7 +314,7 @@ def self_test() -> int:
         ))
         checks.append((
             "CLI --check leaves the regular omp carrier bytes unchanged",
-            good_b.read_text(encoding="utf-8") == drift_text,
+            good_b.read_bytes() == before_bytes[good_b],
         ))
 
     passed = 0

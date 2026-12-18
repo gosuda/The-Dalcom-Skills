@@ -95,7 +95,19 @@ const PAIRS = [
 
   [
     "plugins/dstack-core/skills/grill-core/scripts/gitlab-mr.py",
-    "plugins/dstack-core/skills/review/scripts/gitlab-mr.py",
+    "plugins/dstack-core/skills/reviews/scripts/gitlab-mr.py",
+  ],
+  [
+    "plugins/dstack-core/skills/grill-core/scripts/gitlab-mr.py",
+    "plugins/dstack-core/skills/parallel-review/scripts/gitlab-mr.py",
+  ],
+  [
+    "plugins/dstack-core/skills/autowatch/scripts/provider_pacing.py",
+    "plugins/dstack-core/skills/parallel-review/scripts/provider_pacing.py",
+  ],
+  [
+    "plugins/dstack-core/skills/autowatch/scripts/provider_pacing.py",
+    "plugins/dstack-git/skills/automaintain/scripts/provider_pacing.py",
   ],
 ];
 

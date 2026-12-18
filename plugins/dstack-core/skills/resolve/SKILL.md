@@ -16,9 +16,9 @@ Match writes strictly to the active mode:
 | `analyze` (local) or `summary` (remote) | Read-only classification and reporting; zero file edits, commits, branches, pushes, or remote writes (even with parallel selectors) |
 | `reception` (local) | Local reversible edits and behavior tests for accepted items plus unposted pushback drafts; zero remote writes |
 | `interactive` (remote) | Local repairs and verification; every push, follow-up PR/MR, reply, and thread resolution waits for exact-text human approval covering exact bytes, commit SHAs, expected full 40-hex head OID, destination ref, and acting account |
-| `autonomous` or standing review grant | Authorizes fast-forward pushes, 1:1 follow-up PRs/MRs in `parallel:merged`, and reply-first, resolve-second closure only when the human explicitly names `autonomous`, `parallel:open`, or `parallel:merged` (without scoping to `summary` or `interactive`), or when a `watch-and-repair-pr` or `autowatch` caller packet grants standing authority for that scope |
+| `autonomous` (remote, including `parallel:open` or `parallel:merged` not scoped to `summary` or `interactive`, and watcher-driven runs) | Local reversible repairs and verification under the named scope only. An explicit automation request authorizes that local repair, not remote publication. Every remote write (fast-forward push, 1:1 follow-up PR/MR in `parallel:merged`, reply, thread resolution) requires separate exact approval of its preview for that operation, covering exact bytes, commit SHAs, expected full 40-hex head OID, destination ref, and acting account, even under a `watch-and-repair-pr` or `autowatch` caller. Never push to default or protected refs. |
 
-Hard bans apply in every mode: never force-push or rewrite history, never merge, close, reopen, approve, toggle draft status, change base branches, recreate deleted merged branches, open empty or duplicate follow-up PRs/MRs, or modify credentials. A timeout or auto-selected option is never consent.
+Hard bans apply in every mode: never force-push or rewrite history, never merge, close, reopen, approve, toggle draft status, change base branches, recreate deleted merged branches, open empty or duplicate follow-up PRs/MRs, or modify credentials. A timeout or auto-selected option is never consent. If the head changes after approval, refresh all evidence and the preview, obtain approval for the new revision, and never reuse consent. Continue independent targets while awaiting approval and keep disputes open.
 
 ## 1. Bind the mode, target, and scope
 
@@ -39,6 +39,10 @@ Load and run `grill-core` on the matching resolution reference:
 Keep all repairs on `grill-core`'s owning-boundary discipline: adjudicate centrally before editing, partition concurrent repair lanes into disjoint scopes (isolated git worktrees for multi-PR runs), add contract-derived regression proofs where behavior changes, and verify once on the final candidate before any commit or remote write.
 
 This step is done when `grill-core` finishes adjudication, verified repairs, and any authorized receipt-checked closeout.
+
+## Feedback roles
+
+Use the two feedback references in `grill-core` to judge batches from `resolve` and `resolve-pr-comments`. Start a new read-only reviewer to check validity. Send the artifact, rubric and sources only; strip author rationale and earlier verdicts. Never fork or resume a reviewer. Report `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)` separately. If the reviewer fails, retry once with a new worker; if the retry fails or no reviewer is available, record `not run` and keep the decision blocked. Never substitute self-review. The executor reproduces, repairs and tests. The parent checks authority and evidence before replying or resolving. Before each remote write, confirm the approved preview still matches the current head and evidence; if the head changed, refresh all evidence and the preview and obtain new approval. Verify the push, then the reply, then resolution on the pinned target. Keep disputes and failed checks open. Preserve the one-to-one merged follow-up and Main CI duplicate checks.
 
 ## 3. Reconcile and report
 

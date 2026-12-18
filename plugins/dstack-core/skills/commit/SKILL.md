@@ -9,7 +9,7 @@ Shape messages to repository conventions. Two jobs share this skill. `create` st
 
 ## Yours and not yours
 
-This skill owns local commits, local branch placement, and message shape. It does not push, open or edit a PR or MR, compose a PR or MR body, watch CI, or resolve review threads. Push and PR or MR publication belong to `commit-push-pr` (which also owns title and body composition, including the `## Demo` / `## Screenshots` / `## Evidence` section and preserved `Related:` / `Fixes` trailers). Watching belongs to `watch-and-repair-pr`.
+This skill owns local commits, local branch placement, and message shape. It does not push, open or edit a PR or MR, compose a PR or MR body, watch CI, or resolve review threads. Push and PR or MR publication belong to `commit-push-pr` (which also owns title and body composition, including the `## Demo` / `## Screenshots` / `## Evidence` section and preserved `Related:` / `Fixes` trailers). A push to the checked-out non-default branch with no pull request belongs to `commit-push-current`. Watching belongs to `watch-and-repair-pr`.
 
 Everything here is reversible and local. `create` writes only the local index, one local feature branch, and local commits. `rewrite` writes only local commit messages. Rollbacks are `git reset --hard <prior-HEAD>`, `git branch -D <created-branch>`, and the reflog with original refs. No remote mutation happens in this skill.
 
@@ -43,7 +43,7 @@ At each major phase boundary where the user requests a commit, run the full `cre
 
 When `git status` shows no staged, modified, or untracked files, report nothing to commit and stop. Do not use `git diff HEAD` alone; it misses untracked files.
 
-On detached HEAD, ask whether to create a feature branch (use the platform blocking question tool). On yes, derive a typed name as below, run `git checkout -b <branch-name>`, and re-read the branch. On no, continue detached with the commit.
+On detached HEAD, commit on the detached HEAD: local work can remain detached, and creating a branch is a reversible choice that needs no prompt.
 
 Name the branch `<type>/[issue-]<description>`: lowercase, hyphens, under 50 chars, with the type matched to the work.
 
@@ -71,6 +71,8 @@ git commit -F <message-file> -- file1 file2 file3
 
 The `-F` file avoids shell quoting for `$`, quotes, backticks, and multiline bodies. The trailing path list is required: a bare `git commit` would sweep anything already staged. Never include customer names, emails, secrets, PII, an AI signature, AI attribution, or a `Co-authored-by` trailer for an AI agent. When the commit carries someone else's ported work, end with one `Co-authored-by: Name <email>` trailer per credited person, copied exactly from their commits or patch trailers; when no email is recorded, name them in the body instead of guessing.
 
+Before changing a shared checkout, read the intended repository root, .git identity, HEAD, and expected parent from the request. Read the actual root, .git identity, HEAD, and actual parent (the parent commit of HEAD) from that repository. Compare actual to intended. Do not use the shell start directory as the root. Stop on any mismatch. Preserve staged and unstaged work unchanged. Apply this check before trusting branch or default-branch probes. Those probes resolve from the shell directory. They do not prove the root, .git identity, or HEAD.
+
 Before changing a shared index, establish exclusive ownership and record existing staged paths, modes, and blob identities. Leave foreign staged entries unchanged; an ordinary commit without pathspec includes the whole index, so do not commit while unapproved staged entries remain in that index. Use an isolated construction index or workspace when necessary, without racing the real index.
 
 Run `git status` after the commit and report hash and subject.
@@ -78,7 +80,6 @@ Run `git status` after the commit and report hash and subject.
 ## When it goes wrong
 
 - Clean tree: report nothing to commit. No mutation.
-- Declined branch on detached HEAD: stop. No commit.
 - Gate failure: that group stays unstaged. Committed groups remain; report the failing gate.
 - Sensitive or unrelated file in scope: exclude by naming files. Never broaden to `add -A`.
 - Breaking change stated only in body: add `!` or a `BREAKING CHANGE:` footer.

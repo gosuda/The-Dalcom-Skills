@@ -1,6 +1,6 @@
 ---
 name: simplify
-description: 'Use when the user asks to simplify a change-set, diff, branch, module, file set, or dependency slice without losing required behavior, or to refactor through a behavior-preserving restructure that pins the contract and migrates callers, removing dead code, unused settings, and redundant wrappers or routing structural cuts to the owning level.'
+description: 'Use when the user asks to autodecomplexify or simplify a change-set, diff, branch, module, file set, or dependency slice without losing required behavior, or to refactor through a behavior-preserving restructure that pins the contract and migrates callers, removing dead code, unused settings, and redundant wrappers or routing structural cuts to the owning level.'
 ---
 
 # Simplify
@@ -51,6 +51,10 @@ Run the baseline verifier first. If new baseline failures exist (outside matchin
 Delete residue, collapse special cases into the general case, inline single-use indirection, and migrate every in-scope caller, test reference, and doc pointer in the same change. Leave zero shims, aliases, tombstones, dual paths, or deprecated wrappers behind. Apply cuts as atomic single-concern commits (or uncommitted increments when the caller withholds commit authority).
 
 After each increment, run the narrowest applicable verifier and then the repository's own test command, plus every named invariant check; revert the increment immediately on red. Test edits cover mechanical migration to the new internal contract only (or approved contract updates with reasons), never deleting, suppressing, or weakening assertions. For non-trivial changes, run one second pass over the surviving result after verification passes, because removing the first layer of residue often exposes further dead wrappers or state. Close with a ghost sweep across code, tests, docs, configs, env/deployment wiring, errors, and logs so zero stale references to removed symbols remain.
+
+## autodecomplexify
+
+For repository-wide simplification, rank the causes of complexity and route the work to `codebase-design`, `architecture-simplification`, `guillotine` or `breaking-driven`. Set no deletion quota.
 
 ## What comes back
 

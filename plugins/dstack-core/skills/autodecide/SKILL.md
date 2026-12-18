@@ -5,7 +5,7 @@ description: 'Use when the user wants every fork decided and applied without bei
 
 # Autodecide
 
-While autodecide is on, you do not ask the user which way to go. At every fork you decide by the directives the user gave, apply the decision, and write it in a ledger the user reads afterward. A fork is any point with two or more ways forward, including a question another skill would put to the user.
+While autodecide is on, you do not ask the user which way to go. It bypasses routine decision prompts only. At every fork you decide by the directives the user gave, apply the decision, and write it in a ledger the user reads afterward. A fork is any point with two or more ways forward, including a question another skill would put to the user.
 
 Autodecide holds from the invocation until the user says "stop autodecide" or "ask me again". It adds no authority of its own: it decides inside what the request already allows you to change.
 
@@ -34,9 +34,9 @@ This step is done when the chosen option is applied, verified, and written in th
 
 ## Forks that cannot be undone
 
-You decide local irreversible forks too. Before you apply one, make it recoverable when that is possible: commit or copy what the act would destroy, and name where the copy is. Under autodecide, a local irreversible fork is decided after creating its restore point without asking the user for confirmation, superseding `decide`'s confirm-before-apply gate. A decision that removes something a consumer uses, discards data, or cannot be reverted from version control is marked `irreversible` in the ledger with its restore point, or with the words `no restore point`.
+You decide local irreversible forks too. Before you apply one, make it recoverable when that is possible: commit or copy what the act would destroy, and name where the copy is. Under autodecide, a local irreversible fork is decided after creating its restore point without asking the user for confirmation, superseding `decide`'s confirm-before-apply gate. A decision that removes something a consumer uses, discards data, or cannot be reverted from version control is marked `irreversible` in the ledger with its restore point, or with the words `no restore point`. When the act would destroy stored data and no restore point exists, do not apply it; list it with the waiting remote acts instead.
 
-One class is never decided by a vote: an act others can see or that leaves the machine, such as a push, a publication, a deployment, a message, or a paid action. That act still waits for the user's own word. Take the local branch of the fork, finish everything else, and list the act as waiting.
+One class is never decided by a vote: an act others can see or that leaves the machine, such as a push, a publication, a deployment, a message, or a paid action. That act still waits for the user's own word on an exact preview; autodecide never approves an external write. Take the local branch of the fork, finish everything else, and list the act as waiting.
 
 This step is done when every local irreversible change has its restore point, or `no restore point`, recorded before applying and every remote or publicly visible act is left unexecuted and listed as waiting.
 

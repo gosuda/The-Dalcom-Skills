@@ -1,13 +1,13 @@
 ---
 name: show-review
-description: 'Use when the user wants a per-finding visual walk through a diff, PR, or MR. Not for written review reports: use review. Not for codebase tours: use show-me.'
+description: 'Use when the user wants a per-finding visual walk through a diff, PR, or MR. Not for written review reports: use reviews. Not for codebase tours: use show-me.'
 ---
 
 # Walking a diff one finding at a time
 
 The user has a change in front of them and wants to be walked through what is wrong with it, one finding per turn, with a small visual that carries each defect. You show, they decide Keep or Skip, and at the end you tally what survived. You write nothing to disk and patch nothing. The walk only records what to do next with the kept findings.
 
-If the user actually wants a written sectioned report rather than a turn-by-turn walk, stop: that is `review`. If they want the report posted on the forge (GitHub PR or GitLab MR comments), stop: this is a chat walk, not a forge report. If they want a topic explained without reviewing it, stop: this skill reviews a diff. If they want a grill-until-clean pass with no visuals, stop. If there is no diff and they want unfamiliar code toured, stop: that is `show-me`.
+If the user actually wants a written sectioned report rather than a turn-by-turn walk, stop: that is `reviews`. If they want the report posted on the forge (GitHub PR or GitLab MR comments), stop: this is a chat walk, not a forge report. If they want a topic explained without reviewing it, stop: this skill reviews a diff. If they want a grill-until-clean pass with no visuals, stop. If there is no diff and they want unfamiliar code toured, stop: that is `show-me`.
 
 ## What you are walking
 

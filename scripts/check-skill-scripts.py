@@ -12,6 +12,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SELF_CHECKS = [
     ("plugins/dstack-performance/skills/cpu-kernel-authoring/scripts/benchmark_cpu.py", 2),
     ("plugins/dstack-core/skills/grill-core/scripts/list-pr-targets.py", None),
+    ("plugins/dstack-core/skills/grill-core/scripts/gitlab-mr.py", None),
+    ("plugins/dstack-core/skills/autowatch/scripts/provider_pacing.py", None),
     ("plugins/dstack-core/skills/ci-fix/scripts/inspect_branch_ci.py", None),
 ]
 

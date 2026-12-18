@@ -1,6 +1,6 @@
 # Task reviewer prompt template
 
-Fill this template when dispatching a task reviewer. Spawn a new read-only subagent for each task review and re-review; never fork or resume an earlier reviewer. It sees only the task brief, diff package, objective verification outputs, and Global Constraints; never pass the implementer's narrative report, claims, reasoning, deliberation, or prior-cycle fix justifications. The reviewer reads the task's diff once and returns two verdicts: spec compliance and code quality. Those verdicts gate the loop.
+Fill this template when dispatching a task reviewer. Spawn a new read-only subagent for each task review and re-review; never fork or resume an earlier reviewer. Send a neutral brief, criteria and referenced paths only: the task brief, diff package, parent-run objective verification outputs, and Global Constraints. Strip author rationale, narrative reports, prior verdicts, claims, deliberation, and prior-cycle fix justifications. Never self-review. Inspect the subagent's launch settings and inherited inputs. Record `parent-turn: verified` or `parent-turn: unverified` separately from `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. Accept only `parent-turn: verified` with host instructions excluded or disclosed and demonstrably limited to neutral conventions. The reviewer judges only the supplied evidence and runs no tests or commands; the parent owns deterministic proof. The reviewer reads the task's diff once and returns two verdicts: spec compliance and code quality. Those verdicts gate the loop.
 
 Purpose: verify that one task's implementation matches its requirements (nothing more, nothing less) and is well-built.
 
@@ -38,9 +38,9 @@ Subagent:
     full diff with surrounding context, and it is your view of the change. The
     diff's context lines ARE the changed files: do not Read a changed file
     separately unless a hunk you must judge is cut off mid-function (say so in
-    your report). Do not re-run git commands. If the diff file is missing, fetch
-    it yourself: `git diff --stat [BASE_SHA]..[HEAD_SHA]` and
-    `git diff [BASE_SHA]..[HEAD_SHA]`. Do not crawl the broader codebase.
+    your report). Do not run git commands. If the diff file is missing, ask the
+    parent for the review package for [BASE_SHA]..[HEAD_SHA]. Return no verdict
+    until the parent supplies it. Do not crawl the broader codebase.
     Inspect code outside the diff only to evaluate a concrete risk you can name:
     one focused check per named risk, and name both the risk and what you
     checked. Cross-cutting changes are legitimate named risks: if the diff
@@ -54,13 +54,12 @@ Subagent:
     ## Tests
 
     Objective verification commands already ran for this diff and appear in
-    [VERIFICATION_OUTPUTS]. Do not re-run the full suite. Run a focused test only
-    when reading the code raises a specific doubt no supplied command output
-    answers: keep any run to a focused test, never a package-wide suite, race
-    detector, or high-count loop. If heavy validation seems warranted, recommend
-    it instead of running it. If you cannot run commands here, name the test you
-    would run. Warnings, skipped checks, or noise in the verification output are
-    findings: output should be pristine.
+    [VERIFICATION_OUTPUTS]; the parent owns deterministic proof. You judge only.
+    Do not run tests, commands, or the suite, and do not replace any supplied
+    output. When reading the code raises a specific doubt no supplied command
+    output answers, report the gap or finding and name the check the parent
+    should run instead. Warnings, skipped checks, or noise in the verification
+    output are findings: output should be pristine.
 
     ## Part 1: Spec Compliance
 
@@ -160,10 +159,4 @@ Placeholders:
 Reviewer returns: Spec Compliance verdict (PASS, FAIL, or WARN), Code Quality verdict
 (PASS or FAIL), Strengths, Issues (Critical/Important/Minor), Task quality verdict.
 
-A fix dispatch can address spec gaps and quality findings together; re-review
-after fixes covers both verdicts using a new read-only reviewer subagent (never
-fork or resume the prior reviewer, and never pass fix rationales or debate history).
-Retry a failed, timed-out, or empty reviewer once, then record `not run` (never zero
-findings and never same-context self-review). Record isolation on two separate axes:
-`parent-turn` (`verified` or `unverified`) and `host-instructions` (`excluded` or
-`leaked (<carrier>)`).
+A fix dispatch can address spec gaps and quality findings together; re-review after fixes covers both verdicts using a new read-only reviewer subagent (never fork or resume the prior reviewer, and never pass fix rationales, prior verdicts, or debate history). A missing field, unverified turn separation, bias, or unknown influence invalidates the pass. For an invalid, failed, empty, or timed-out pass, retry once with a new read-only reviewer and the same neutral input. If the retry fails or no reviewer can run, record `not run`, retain partial evidence, and block the verdict and dependent task. Never count missing coverage as a pass or zero findings. Never retry a disagreement. Resolve it against the cited evidence.

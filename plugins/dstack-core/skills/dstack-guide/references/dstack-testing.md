@@ -10,5 +10,5 @@ DStack workflows for tests, properties, mutation, and behavioral verification. I
 - No expected output to check against: output relations across related inputs, `/skill:metamorphic-testing`; one implementation against a reference over a corpus, `/skill:differential-testing`. An LLM feature or agent measured by tasks, graders, and repeated trials: `/skill:agent-evals`. Each of these nine skills spends a stated budget and stops when it is spent.
 - Browser-rendered code and Electron UI: `/skill:browser-testing` tests affected routes and captures before-and-after UI evidence.
 - CLI or TUI behavior with evidence: `/skill:control-cli`; a local build smoke test: `/skill:run-smoke-tests` (user only).
-- Verification that keeps re-running untouched code: `/skill:lighter-checks`. Protocols and concurrent algorithms: `/skill:writing-tla-plus-specs`.
+- Verification that keeps re-running untouched code: `/skill:reduce-testing-time`. Protocols and concurrent algorithms: `/skill:writing-tla-plus-specs`.
 - Building a reusable project-local skill that states one property over a stated scope and checks it with a model checker, prover, or code verifier plus a rerun record: `/skill:formal-verification-skill`.

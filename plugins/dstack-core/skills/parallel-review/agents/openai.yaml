@@ -1,0 +1,5 @@
+interface:
+  display_name: "Parallel Review"
+  short_description: "Use when reviewing every issue, PR, or MR in named repositories or filters with independent per-target reviewers and duplicate-safe comments."
+policy:
+  allow_implicit_invocation: true

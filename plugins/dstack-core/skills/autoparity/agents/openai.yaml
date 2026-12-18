@@ -1,0 +1,5 @@
+interface:
+  display_name: "Autoparity"
+  short_description: "Use during autowatch drift checks and autopilot finalization to classify changed copies and route them to their owning source."
+policy:
+  allow_implicit_invocation: true

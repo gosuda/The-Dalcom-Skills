@@ -1,4 +1,4 @@
-# Review output template
+# Output template for findings
 
 Use this skeleton for deep-mode review output. Copy the section structure. The example shows one good rendering, not the only permitted layout. Shape each finding for the reader's next action. Group findings by severity, not by persona.
 

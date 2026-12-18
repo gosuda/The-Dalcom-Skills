@@ -20,7 +20,7 @@ A paired run is one request that invokes autoplan together with `autopilot`, or 
 
 ## Read-only until approval
 
-If the user reserves writes until plan approval, defer every write, including the plan, ledger, and TODOs. This overrides all write instructions below, even in plan mode and paired runs. Keep the register in chat. Present the reviewed plan, tasks, and proposed paths there for approval. Wait for the user's approval before writing or handing off. Leaving plan mode does not grant approval. After approval, follow the artifact rules for the current mode.
+If the user reserves writes until plan approval, defer every write, including the plan, ledger, and TODOs. This overrides all write instructions below, even in plan mode and paired runs. Keep the register in chat. Wait for the user's approval before writing or handing off. Leaving plan mode does not grant approval. After approval, follow the artifact rules for the current mode.
 
 ## The ledger and task naming
 
@@ -41,19 +41,36 @@ For human presentation, plans, tasks, headings, and TODOs must use the actual pu
 
 ## Plan mode
 
-Plan mode makes the repository read-only and leaves the plan file writable. Write the amended plan to the plan file for this session: the path the user named, or a new `local://<slug>-plan.md` where `<slug>` is a short semantic name. End the plan file with the ledger lines this run produces, one per line, inside one fenced `jsonl` block. On the first turn that is not in plan mode, re-scan the ledger, renumber the block's IDs for any phase prefix whose highest sequence moved, skip any `id` already present in the ledger, append the rest to the resolved ledger path, and report the count appended. Ledger presence proves a task was planned, not completed.
+Plan mode makes the repository read-only and leaves the plan file writable. Write the amended plan to the plan file for this session: the path the user named, or a new `local://<slug>-plan.md` where `<slug>` is a short semantic name. End the plan file with the ledger lines this run produces, one per line, inside one fenced `jsonl` block. On the first turn that is not in plan mode, re-scan the ledger, renumber the block's IDs for any phase prefix whose highest sequence moved, skip any `id` already present in the ledger, append the rest to the resolved ledger path, and report the count appended. Ledger presence proves a task was planned, not completed. The ledger file itself stays read-only during plan mode; this run's ledger lines live only in the plan file's `jsonl` block until plan mode ends.
 
 ## How the review runs
 
-Read the subject as the Read the invocation section defines. Ground only in the paths the subject names. A file subject is read in full, every line, and the report states the line count. Before launching the review phases, run a deterministic baseline check over existing linters, schemas, or git-state facts in the subject's target tree so reviews start from verified state. Then run the four review phases: CEO, design, DX, and engineering. Each phase judges the idea against clarity, impact, audience, risk, sequencing, and reversibility, recording its decisions in the register. A phase that cannot reach a decision records the open question and the remaining phases continue. If subagents are unavailable or a phase has not settled after one health check, run that phase inline and record `coverage: inline` in the register. Settle all four review phases before consolidating decisions into the amended plan.
+Read the subject as the Read the invocation section defines. Ground only in the paths the subject names. A file subject is read in full, every line, and the report states the line count. Before launching the review phases, run a deterministic baseline check over existing linters, schemas, or git-state facts in the subject's target tree so reviews start from verified state. Then run the four review phases: CEO, design, DX, and engineering. Each phase judges the idea against clarity, impact, audience, risk, sequencing, and reversibility, recording its decisions in the register. A phase that cannot reach a decision records the open question and the remaining phases continue. If subagents are unavailable or a drafting phase has not settled after one health check, run that drafting phase inline and record `coverage: inline` in the register. In a paired run, ask only the questions the phases left open and resolve them before consolidation. Settle all four review phases before consolidating decisions into the amended plan.
 
 From the four phases come implementation tasks. Assign internal deterministic IDs per the rules above. Append one JSON line per task to the ledger or, in plan mode, to the plan file's `jsonl` block. Update TODOs to reflect the aggregated tasks using their actual purpose and semantic description.
 
-Present the amended plan and aggregated tasks, naming tasks and headings by their actual purpose without opaque coded labels. Quote the plan file path. Autoplan records no approval and never executes.
+## Independent plan review
+
+Once the four drafting phases converge, freeze one artifact. If writes are reserved, use a verbatim snapshot of the chat register. Otherwise use the amended plan, including the embedded `jsonl` ledger block in plan mode. Compute `artifact_sha256` from those bytes.
+
+Run one independent assessment with `plan-review`. Start a new read-only reviewer. Never fork or resume. Give the reviewer the artifact, rubric and sources only: the frozen plan, all eight criteria and the cited source paths. Strip author rationale. Omit earlier verdicts unless the reviewer must audit one. Never self-review. Drafting does not count, and an inline verdict counts as `not run`.
+
+Report `parent-turn: verified` or `unverified` separately from `host-instructions: excluded` or `leaked (<carrier>)`. Require verified turn separation and either excluded host instructions or disclosed, demonstrably neutral conventions. A missing field, unverified separation, bias or unknown influence invalidates the pass.
+
+If the pass is invalid, fails, times out or returns nothing, retry once with a new read-only worker and the same neutral input. This replaces a failed reviewer, not a verdict. Never retry a disagreement or seek a second opinion. If the retry fails or no worker can run, keep partial evidence and record `not run`.
+
+The verdict binds to `artifact_sha256`. Any later byte change, including ledger renumbering, invalidates the digest and requires a new independent review, even if no drafting phase needs repeating.
+
+- `PASS`: record the verdict and digest with the run.
+- `AMEND`: fix every supported blocking and major finding. Ask only about unresolved preferences. Record why each unsupported finding does not apply. Save the amended plan or, if writes are reserved, keep it in chat. Send the revision to a new reviewer.
+- `REJECT`: stop and report the verdict.
+- `not run`, missing coverage, no progress toward a supported verdict, or a repeated combination of plan digest and blocking findings: stop and report the blocker. Never count missing coverage as a pass.
+
+Only `PASS` on the current digest permits presentation, the `Run:` line or handoff. Present the amended plan and aggregated tasks by purpose and quote the plan file path. If writes are reserved, present them in chat with all proposed paths for approval. Autoplan records no approval and never executes.
 
 In a standalone run, stop at the final human approval gate. End the report with one line: `Run: /autopilot <plan path>`.
 
-In a paired run, skip the usual approval stop. Ask only the questions the review phases left open. Once those questions are resolved and the user has granted any required plan approval, save the amended plan at the quoted path. Pass that path directly to autopilot.
+In a paired run, skip the usual approval stop. Only if the user explicitly requested execution and granted any required plan approval, save the reviewed plan at the quoted path and pass that path directly to autopilot.
 
 Invoking autopilot with that path approves its local work, and its gate still fires for outward, irreversible, credential, paid, and data-at-rest acts.
 
@@ -63,4 +80,4 @@ When the user adds requirements to a plan already in this conversation, amend th
 
 ## When the run stops instead
 
-A missing subject stops everything before any write. An undecided phase never blocks the others: its open question lands in the register, the rest continue, and the question surfaces with the amended plan. A ledger write failure discards the partial append, and the result is reported as blocked with the phase reached rather than done. Until a standalone run presents the approval gate or a paired run hands the plan to autopilot, the outcome is blocked, never done.
+A missing subject stops everything before any write. In a standalone run, include any open questions from the register with the amended plan. A ledger write failure discards the partial append, and the result is reported as blocked with the phase reached rather than done. Until a standalone run presents the approval gate or a paired run hands the plan to autopilot, the outcome is blocked, never done.

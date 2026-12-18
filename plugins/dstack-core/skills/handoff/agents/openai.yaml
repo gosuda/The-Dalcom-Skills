@@ -1,3 +1,5 @@
 interface:
   display_name: "Handoff"
   short_description: "Use when work reaches a session boundary or the user asks to hand off, delegate, or get a clipboard-ready prompt."
+policy:
+  allow_implicit_invocation: true

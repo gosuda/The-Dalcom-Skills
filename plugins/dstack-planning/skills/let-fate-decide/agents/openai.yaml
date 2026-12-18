@@ -1,3 +1,5 @@
 interface:
   display_name: "Let Fate Decide"
   short_description: "Use when the user says let fate decide, YOLO, dealer choice, surprise me, whatever, or delegates a vague choice in a casual or playful tone, or when you are about to pick arbitrarily between valid options."
+policy:
+  allow_implicit_invocation: false

@@ -244,10 +244,12 @@ def self_check() -> int:
     """Prove the comparator catches the defects the old one hid.
 
     Exit 0 when every expectation holds, 1 when one fails, and 2 when torch is
-    missing so the check fails closed on a host without torch.
+    missing. Exit 2 is the registered skip code in
+    ``scripts/check-skill-scripts.py``: a skip, not a pass, so a host without
+    torch neither passes nor silently succeeds.
     """
     if torch is None:
-        print("FAIL: torch is not installed; the comparator operates on torch tensors and cannot be exercised here.")
+        print("SKIP: torch is not installed; the comparator operates on torch tensors and cannot be exercised here (skipped, not passed).")
         return 2
 
     torch.manual_seed(0)

@@ -6,8 +6,7 @@ Two sources define it. The DStack doctrine in `system-prompt-baseline.md` sets t
 register: opinion rather than options, special-case elimination, cleanup on the touched surface. The
 spine sets the taste register through sixteen ranked anchors and a two-sided ban list.
 
-The spine itself is user-private, at `~/.claude/skills/spine/`. It is read from this repository and
-never edited here. This document carries what a maintainer needs to author or rewrite a skill
+The spine itself is user-private, at `~/.agents/skills/spine/`. Read it when authoring, but do not edit or vendor it in this repository. This document carries what a maintainer needs to author or rewrite a skill
 without loading it, and `scripts/check-voice.py` enforces the part a script can measure.
 
 ## The sixteen anchors
@@ -72,9 +71,7 @@ Overkill, decoration over a thin idea:
 
 ## Measured gates
 
-`scripts/check-voice.py` fails on five formatting tells. Each threshold is density-based, because
-one instance is usually fine and a run is the defect. The patterns are heuristics, not proofs; the
-known limits below are part of the contract.
+Only bold and dash checks use density thresholds. The other checks reject individual matches. The patterns are heuristics, not proofs; their known limits below are part of the contract.
 
 | Gate | Threshold | Rationale |
 |---|---|---|
@@ -102,6 +99,11 @@ repaired three times by closing one, so the list is gone rather than extended. A
 generated output, such as a plugin README, still names the generator as the defect site, not the
 file it wrote. Passing explicit file arguments overrides the default list and gates only those
 files.
+
+The pinned vendor inventory comes from
+`plugins/dstack-planning/skills/let-fate-decide/scripts/draw.py` through the public
+`expected_asset_files()` list. The gate excludes only those paths. It still checks the authored
+`SKILL.md`, `agents/draw.md` and `references/SOURCE-MAP.md` files beside the assets.
 
 Two harness carriers live outside the repo, at `~/.omp/agent/AGENTS.md` and `~/.codex/AGENTS.md`.
 Git cannot enumerate them, so they stay named additions. They are machine-local, and the two ways
@@ -135,25 +137,21 @@ The fix is to drop the bold, not to restructure the list. A bullet prefix does n
 both patterns allow a leading `- `, so `- **Name:** value` repeated is a run and fails, while
 `- Name: value` passes. A run of plain `- Label: text` bullets is not a defect and the gate does
 not flag one, because the doctrine bans the bold-header pseudo-list specifically and bans plain
-bullet lists only where prose would be clearer, which is a judgment no regex makes. The sweep this
-phase ran confirms which of the two is the real remedy: the content of every cleared item was
-already a genuine list, so the asterisks came off and the bullets, the colons, and the wording
-stayed put. Use a table for label-and-value pairs and prose for conditions or cases. Do not reshape
-a list that already reads as a list.
+bullet lists only where prose would be clearer, which is a judgment no regex makes. A list that already works as a list keeps its bullets, colons, and wording. Remove only the bold formatting that creates the false header. Use a table for label-and-value pairs and prose for conditions or cases.
 
 The rule carries a self-test, run with `python3 scripts/check-voice.py --self-test`. It pins the
 cases that decide whether the rule works, each naming the kind it must classify as when caught:
 labels with and without an internal colon, the alternating five that the two-walk design let
 through, one label plus four leads, two labels plus one lead, four leads alone, blank lines not
 breaking a run, fenced blocks, mid-sentence emphasis at any density, a bulleted pair of labels, and
-runs whose spans run past 120 characters. Four more cases pin the scope: a tracked file is a
-target, a file that exists but is not tracked is not, an ignored file is not, and both carriers are
-when present. The rule has been silently wrong four times, once for a colon inside the label, once
+runs whose spans run past 120 characters. Ten target checks cover a tracked file, an existing untracked path, an ignored file, a
+nonignored untracked Markdown file, and carriers present or absent. They also check the
+exact vendor inventory, exclude vendor assets, retain authored siblings, compare the
+complete tracked-file set, and preserve explicit vendor paths. The rule has been
+silently wrong four times, once for a colon inside the label, once
 for the split walk, once for a span bound, and once for an interposed-text cap that made membership
-and classification disagree, and an evadable rule is worse than no rule because it reports clean.
-The cases are inline string literals rather than fixture files because
-every tracked markdown file is gated, so a fixture that carries a finding by design would have to
-be ignored, and an ignored directory the gate can see is the escape hatch the scope rule removes.
+and classification disagree. An evadable rule is worse than no rule because it reports clean.
+Bold classification cases use inline string literals. File-selection cases create controlled temporary files and compare their exact paths with the index and vendor inventory. This keeps the test input isolated without saving expected output.
 
 ## Known limits
 

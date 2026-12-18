@@ -1,3 +1,5 @@
 interface:
   display_name: "Writing Tla Plus Specs"
   short_description: "Use when a protocol, concurrent algorithm, or design needs a model-checked TLA+ or Alloy spec, split into modules that check inside a complexity and compute budget, or a TLC or Apalache trace needs reading."
+policy:
+  allow_implicit_invocation: true

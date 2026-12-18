@@ -4,6 +4,7 @@ import importlib.util
 import io
 import os
 import re
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -226,6 +227,93 @@ def self_test() -> int:
         checks.append((
             "main rejects a dangling-symlink carrier override",
             ret == 1 and "symlink" in captured.getvalue(),
+        ))
+
+        script = Path(__file__).resolve()
+        shared_tags = [t for t, _ in ordered if t not in TOOL_LAYER and t not in OVERLAY_TAGS]
+        victim = shared_tags[0]
+        body = canonical[victim]
+        drift_text = baseline_text.replace(
+            f"<{victim}>{body}</{victim}>",
+            f"<{victim}>{body}\nunauthorised drift\n</{victim}>",
+            1,
+        )
+        good_a = directory / "good-a.md"
+        good_b = directory / "good-b.md"
+        good_a.write_text(drift_text, encoding="utf-8")
+        good_b.write_text(drift_text, encoding="utf-8")
+        clean_omp = directory / "clean-omp.md"
+        clean_omp.write_text(baseline_text, encoding="utf-8")
+        absent = directory / "absent.md"
+        missing_target = directory / "no-such-target.md"
+        dangling_override = directory / "dangling-override.md"
+        dangling_override.symlink_to(missing_target)
+
+        def cli_carriers(*pairs):
+            argv = [sys.executable, str(script), "--check"]
+            for name, path in pairs:
+                argv += ["--carrier", f"{name}={path}"]
+            return subprocess.run(
+                argv, capture_output=True, text=True, timeout=20
+            )
+
+        before = sorted(p.name for p in directory.iterdir())
+
+        proc = cli_carriers(("codex", absent), ("omp", clean_omp))
+        checks.append((
+            "CLI --check with a missing codex path and a clean omp carrier exits 0 and keeps both untouched",
+            proc.returncode == 0
+            and "not found, skipped" in proc.stdout
+            and not absent.exists()
+            and not absent.is_symlink()
+            and clean_omp.read_text(encoding="utf-8") == baseline_text,
+        ))
+
+        proc = cli_carriers(("codex", dangling_override), ("omp", clean_omp))
+        checks.append((
+            "CLI --check with a dangling codex symlink and a clean omp carrier exits 1 and keeps both untouched",
+            proc.returncode == 1
+            and "symlink" in proc.stderr
+            and dangling_override.is_symlink()
+            and not missing_target.exists()
+            and clean_omp.read_text(encoding="utf-8") == baseline_text,
+        ))
+
+        proc = cli_carriers(("codex", absent), ("omp", good_b))
+        after = sorted(p.name for p in directory.iterdir())
+        checks.append((
+            "CLI --check with a missing codex path exits 1 and keeps it absent",
+            proc.returncode == 1
+            and "not found, skipped" in proc.stdout
+            and not absent.exists()
+            and not absent.is_symlink(),
+        ))
+        checks.append((
+            "CLI --check still reports the surviving omp carrier's drift",
+            f"would rewrite <{victim}>" in proc.stdout and "good-b.md" in proc.stdout,
+        ))
+        checks.append((
+            "CLI --check leaves every path and directory entry untouched",
+            before == after
+            and good_a.read_text(encoding="utf-8") == drift_text
+            and good_b.read_text(encoding="utf-8") == drift_text,
+        ))
+
+        proc = cli_carriers(("codex", dangling_override), ("omp", good_b))
+        checks.append((
+            "CLI --check with a dangling codex symlink exits 1 and keeps it dangling",
+            proc.returncode == 1
+            and "symlink" in proc.stderr
+            and dangling_override.is_symlink()
+            and not missing_target.exists(),
+        ))
+        checks.append((
+            "CLI --check still reports the regular omp carrier after the symlink error",
+            f"would rewrite <{victim}>" in proc.stdout and "good-b.md" in proc.stdout,
+        ))
+        checks.append((
+            "CLI --check leaves the regular omp carrier bytes unchanged",
+            good_b.read_text(encoding="utf-8") == drift_text,
         ))
 
     passed = 0

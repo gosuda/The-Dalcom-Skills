@@ -1,3 +1,5 @@
 interface:
   display_name: "Prototype"
   short_description: "Use when committing the wrong product answer would be expensive to unwind and a cheap sketch cannot settle how it should work, feel, or read."
+policy:
+  allow_implicit_invocation: true

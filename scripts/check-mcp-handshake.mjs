@@ -646,22 +646,37 @@ if (mode === "descendant") {
   try {
     const ndjsonProto = `proto-${nonce()}`;
     const ndjsonName = `srv-${nonce()}`;
-    const ndjsonRes = await probeServer("self/ndjson", {
-      command: process.execPath,
-      args: [mockPath, "ndjson"],
-      env: { MOCK_PROTOCOL_VERSION: ndjsonProto, MOCK_SERVER_NAME: ndjsonName },
-    });
+    const parentCache = join(dir, "parent-npm-cache");
+    mkdirSync(parentCache);
+    const savedParentCache = process.env.NPM_CONFIG_CACHE;
+    process.env.NPM_CONFIG_CACHE = parentCache;
+    let ndjsonRes;
+    try {
+      ndjsonRes = await probeServer("self/ndjson", {
+        command: process.execPath,
+        args: [mockPath, "ndjson"],
+        env: { MOCK_PROTOCOL_VERSION: ndjsonProto, MOCK_SERVER_NAME: ndjsonName },
+      });
+    } finally {
+      if (savedParentCache === undefined) delete process.env.NPM_CONFIG_CACHE;
+      else process.env.NPM_CONFIG_CACHE = savedParentCache;
+    }
     assert(ndjsonRes.protocolVersion === ndjsonProto, "ndjson protocolVersion mismatch");
     assert(ndjsonRes.serverInfo.name === ndjsonName, "ndjson server name mismatch");
     const envMeta = JSON.parse(ndjsonRes.serverInfo.version);
     assert(typeof envMeta.cacheDir === "string" && envMeta.cacheDir.length > 0, "missing cacheDir");
-    assert(envMeta.cacheDir !== process.env.NPM_CONFIG_CACHE, "cacheDir reused parent NPM_CONFIG_CACHE");
+    assert(envMeta.cacheDir !== parentCache, "cacheDir reused parent NPM_CONFIG_CACHE");
     assert(envMeta.entryCount === 0, `expected empty temp cache dir, found ${envMeta.entryCount} entries`);
     assert(typeof envMeta.workDir === "string" && envMeta.workDir.length > 0, "missing workDir");
     assert(envMeta.workDir !== process.cwd(), "workDir reused caller cwd");
     assert(envMeta.workEntryCount === 0, `expected empty temp work dir, found ${envMeta.workEntryCount} entries`);
+    assert(envMeta.cacheDir !== envMeta.workDir, "cacheDir and workDir must be distinct");
+    const ndjsonSandboxDir = dirname(envMeta.cacheDir);
+    assert(ndjsonSandboxDir === dirname(envMeta.workDir), "cacheDir and workDir must share one sandbox");
+    assert(basename(ndjsonSandboxDir).startsWith("mcp-handshake-"), `unexpected sandboxDir ${ndjsonSandboxDir}`);
     assert(!existsSync(envMeta.cacheDir), `temp cacheDir ${envMeta.cacheDir} was not cleaned up`);
     assert(!existsSync(envMeta.workDir), `temp workDir ${envMeta.workDir} was not cleaned up`);
+    assert(!existsSync(ndjsonSandboxDir), `temp sandboxDir ${ndjsonSandboxDir} was not cleaned up`);
 
     const framedProto = `proto-${nonce()}`;
     const framedName = `srv-λ-${nonce()}`;
@@ -680,28 +695,53 @@ if (mode === "descendant") {
         env: { MOCK_PROTOCOL_VERSION: `proto-${nonce()}` },
       }),
       "bad-result",
+      (err) => {
+        assert(
+          err.message.includes("invalid MCP initialize result"),
+          `bad-result error lacked expected detail: ${err.message}`,
+        );
+      },
     );
 
     validateServerConfig("pin/ok", { command: "npx", args: ["-y", "repomix@1.19.0", "--mcp", "--compress"] });
     validateServerConfig("pin/scoped-ok", { command: "/usr/bin/npx", args: ["-p", "@scope/pkg@1.2.3", "bin"] });
+    let badShapeError = null;
+    try {
+      validateServerConfig("shape/no-command", { args: [] });
+    } catch (err) {
+      badShapeError = err;
+    }
+    assert(badShapeError !== null, "expected shape/no-command to throw");
+    assert(badShapeError.message.includes("command must be a non-empty string"), `expected shape error, got: ${badShapeError.message}`);
     for (const badArgs of [
       ["-y", "repomix", "--mcp"],
       ["-y", "repomix@latest", "--mcp"],
       ["-y", "repomix@^1.19.0", "--mcp"],
       ["-y", "-p", "repomix@next", "repomix"],
     ]) {
-      let threw = false;
+      let pinError = null;
       try {
         validateServerConfig("pin/bad", { command: "npx", args: badArgs });
-      } catch {
-        threw = true;
+      } catch (err) {
+        pinError = err;
       }
-      assert(threw, `expected unpinned args ${JSON.stringify(badArgs)} to throw`);
+      assert(pinError !== null, `expected unpinned args ${JSON.stringify(badArgs)} to throw`);
+      assert(pinError.message.includes("must be pinned to an exact semver version"), `expected pin error for ${JSON.stringify(badArgs)}, got: ${pinError.message}`);
     }
 
     await expectRejection(
       probeServer("self/rpc-error", { command: process.execPath, args: [mockPath, "rpc-error"] }),
       "rpc-error",
+      (err) => {
+        assert(
+          err.message.includes("MCP initialize returned error"),
+          `rpc-error error lacked expected detail: ${err.message}`,
+        );
+        assert(
+          err.message.includes("-32601"),
+          `rpc-error error lacked expected code: ${err.message}`,
+        );
+      },
     );
 
     const crashNonce = `err-${nonce()}`;
@@ -717,6 +757,14 @@ if (mode === "descendant") {
           err.message.includes(crashNonce),
           `crash error dropped child stderr: ${err.message}`,
         );
+        assert(
+          err.message.includes("exited with code 17"),
+          `crash error lacked expected exit detail: ${err.message}`,
+        );
+        assert(
+          !err.message.includes("timed out"),
+          `crash error should not mention timed out: ${err.message}`,
+        );
       },
     );
 
@@ -728,12 +776,19 @@ if (mode === "descendant") {
         600,
       ),
       "wrapper-hang",
+      (err) => {
+        assert(
+          err.message.includes("timed out after 600ms"),
+          `wrapper-hang error lacked expected timeout detail: ${err.message}`,
+        );
+      },
     );
     assert(Date.now() - startedAt >= 500, "wrapper-hang rejected before timeout elapsed");
     const hungWrapperPid = Number.parseInt(readFileSync(wrapperHangPidFile, "utf8").trim(), 10);
     const hungDescendantPid = Number.parseInt(readFileSync(descendantHangPidFile, "utf8").trim(), 10);
     assert(Number.isInteger(hungWrapperPid) && hungWrapperPid > 0, "wrapper-hang did not record wrapper pid");
     assert(Number.isInteger(hungDescendantPid) && hungDescendantPid > 0, "wrapper-hang did not record descendant pid");
+    assert(hungWrapperPid !== hungDescendantPid, "wrapper-hang recorded same pid for wrapper and descendant");
     assert(!isPidAlive(hungWrapperPid), `wrapper pid ${hungWrapperPid} remained alive after timeout`);
     assert(!isPidAlive(hungDescendantPid), `descendant pid ${hungDescendantPid} remained alive after timeout`);
 
@@ -750,6 +805,7 @@ if (mode === "descendant") {
     const okDescendantPid = Number.parseInt(readFileSync(descendantOkPidFile, "utf8").trim(), 10);
     assert(Number.isInteger(okWrapperPid) && okWrapperPid > 0, "wrapper-ok did not record wrapper pid");
     assert(Number.isInteger(okDescendantPid) && okDescendantPid > 0, "wrapper-ok did not record descendant pid");
+    assert(okWrapperPid !== okDescendantPid, "wrapper-ok recorded same pid for wrapper and descendant");
     assert(!isPidAlive(okWrapperPid), `wrapper pid ${okWrapperPid} remained alive after success`);
     assert(!isPidAlive(okDescendantPid), `descendant pid ${okDescendantPid} remained alive after success`);
 
@@ -830,6 +886,25 @@ process.stdin.on("data", (chunk) => {
           15000,
         ),
         "local-stub-isolated",
+        (err) => {
+          assert(
+            err.message.includes("exited with code 1"),
+            `local-stub-isolated error lacked expected exit detail: ${err.message}`,
+          );
+          assert(
+            err.message.includes("dstack-local-stub-mcp") &&
+              (err.message.includes("E404") || err.message.includes("ENOTCACHED")),
+            `local-stub-isolated error lacked expected package/offline registry detail: ${err.message}`,
+          );
+          assert(
+            !err.message.includes("timed out"),
+            `local-stub-isolated error should not mention timed out: ${err.message}`,
+          );
+          assert(
+            !err.message.includes("invalid MCP initialize result"),
+            `local-stub-isolated error should not mention invalid MCP initialize result: ${err.message}`,
+          );
+        },
       );
     } finally {
       process.chdir(origCwd);
@@ -841,6 +916,7 @@ process.stdin.on("data", (chunk) => {
       { encoding: "utf8" },
     );
     assert(badCli.status === 2, `expected exit 2 on bad CLI combination, got ${badCli.status}`);
+    assert(badCli.stderr.includes("usage:"), `expected usage on bad CLI combination, got stderr: ${badCli.stderr}`);
 
     const testCliInterrupt = async (signal, expectedCode) => {
       const caseDir = join(dir, `interrupt-${signal.toLowerCase()}`);

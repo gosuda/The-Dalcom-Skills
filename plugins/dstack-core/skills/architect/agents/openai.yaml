@@ -1,3 +1,5 @@
 interface:
   display_name: "Architect"
   short_description: "Use when non-trivial code needs a design, codebase architecture needs improving through survey and deepening, or one module needs targeted interface narrowing, seams, or testability."
+policy:
+  allow_implicit_invocation: true

@@ -35,25 +35,34 @@ if (process.argv.includes("--self-test")) {
     ["p/skills/a", "Use when x. Not for picking: use design."],
     ["p/skills/b", "Use when y. Not for a seat take: use from-*-perspective seats."],
     ["p/skills/c", "Use when z (use design). Not for running it: use the mewt CLI."],
-    ["p/skills/d", "Use when w. Not for review: use no-such-skill."],
     ["p/skills/e", "Use when v. Not for seats: use nothing-*-here."],
+    ["p/skills/d", "Use when w. Not for review: use no-such-skill."],
+    ["p/skills/f", "Use when u. Not for review: use no-such-skill."],
   ]);
-  const sameRecords = (got, want) => JSON.stringify(got) === JSON.stringify(want);
+  const canonicalPairs = (records) => records.map((pair) => JSON.stringify(pair)).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  const sameCanonical = (got, want) => JSON.stringify(canonicalPairs(got)) === JSON.stringify(want);
   const pointers = danglingPointers(planted, slugs);
-  const wantPointers = [["p/skills/d", "no-such-skill"], ["p/skills/e", "nothing-*-here"]];
+  const wantPointers = [
+    '["p/skills/d","no-such-skill"]',
+    '["p/skills/e","nothing-*-here"]',
+    '["p/skills/f","no-such-skill"]',
+  ];
   const mentions = danglingMentions(
-    new Map([["p/router.md", "Run `/skill:design`, then `/skill:no-such-skill`."]]),
+    new Map([["p/router.md", "Run `/skill:design`, then `/skill:no-such-skill` and `/skill:no-such-skill`."]]),
     slugs,
   );
-  const wantMentions = [["p/router.md", "no-such-skill"]];
-  if (!sameRecords(pointers, wantPointers) || !sameRecords(mentions, wantMentions)) {
+  const wantMentions = [
+    '["p/router.md","no-such-skill"]',
+    '["p/router.md","no-such-skill"]',
+  ];
+  if (!sameCanonical(pointers, wantPointers) || !sameCanonical(mentions, wantMentions)) {
     process.stderr.write(
       `check-skill-routes self-test: dangling pointers ${JSON.stringify(pointers)}, dangling mentions ${JSON.stringify(mentions)}\n`,
     );
     process.exit(1);
   }
   process.stdout.write(
-    "check-skill-routes self-test: 5 planted descriptions, 2 dangling caught; 2 planted mentions, 1 dangling caught\n",
+    "check-skill-routes self-test: 6 planted descriptions, 3 dangling caught; 1 planted router line, 2 dangling mentions caught\n",
   );
   process.exit(0);
 }

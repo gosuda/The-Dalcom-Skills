@@ -1,3 +1,5 @@
 interface:
   display_name: "Control CLI"
   short_description: "Use when asked to reproduce, profile, or verify CLI/TUI behavior."
+policy:
+  allow_implicit_invocation: true

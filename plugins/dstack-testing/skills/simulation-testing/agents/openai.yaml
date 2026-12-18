@@ -1,3 +1,5 @@
 interface:
   display_name: "Simulation Testing"
   short_description: "Use when a concurrent, distributed, or stateful system needs deterministic simulation testing: the whole system run on one seed with time, network, storage, and scheduling simulated, faults injected from that seed, and invariants checked on every step."
+policy:
+  allow_implicit_invocation: true

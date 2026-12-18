@@ -1,3 +1,5 @@
 interface:
   display_name: "Observability"
   short_description: "Use when adding telemetry, setting up observability, reviewing alerts, shipping a production feature, or diagnosing a production issue."
+policy:
+  allow_implicit_invocation: true

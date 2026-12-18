@@ -181,6 +181,14 @@ CASES = [
      '---\nname: x\ndescription: "Use when \\q appears."\n---\n', False),
     ("a double-quoted scalar ending on a backslash is caught",
      '---\nname: x\ndescription: "Use when needed.\\\n---\n', False),
+    ("a short \\x hex escape is caught",
+     '---\nname: x\ndescription: "Use when \\x4 appears."\n---\n', False),
+    ("a short \\u hex escape is caught",
+     '---\nname: x\ndescription: "Use when \\u041 appears."\n---\n', False),
+    ("a four-digit \\u hex escape is clean",
+     '---\nname: x\ndescription: "Use when \\u0041 appears."\n---\n', True),
+    ("an eight-digit \\U hex escape is clean",
+     '---\nname: x\ndescription: "Use when \\U00000041 appears."\n---\n', True),
 ]
 
 
@@ -273,10 +281,31 @@ RUNTIME_UNION_CASES = [
     ("value bitwise operation", "mask = 1 | 2", False),
 ]
 
+DIAGNOSTIC_CASES = [
+    ("short \\x escape is diagnosed at line 3 key description while adjacent \\x41 is accepted",
+     '---\nname: x\ndescription: "Use when \\x4 appears."\nargument-hint: "Use when \\x41 appears."\n---\n',
+     "line 3", "key 'description'"),
+    ("invalid \\xZZ escape is diagnosed at line 3 key description while adjacent \\x41 is accepted",
+     '---\nname: x\ndescription: "Use when \\xZZ appears."\nargument-hint: "Use when \\x41 appears."\n---\n',
+     "line 3", "key 'description'"),
+    ("valid \\x41 escape has no diagnostic",
+     '---\nname: x\ndescription: "Use when \\x41 appears."\n---\n',
+     None, None),
+    ("short \\u041 escape is diagnosed at line 3 key description while adjacent \\u0041 is accepted",
+     '---\nname: x\ndescription: "Use when \\u041 appears."\nargument-hint: "Use when \\u0041 appears."\n---\n',
+     "line 3", "key 'description'"),
+    ("valid \\u0041 escape has no diagnostic",
+     '---\nname: x\ndescription: "Use when \\u0041 appears."\n---\n',
+     None, None),
+    ("valid \\U escape with eight digits has no diagnostic",
+     '---\nname: x\ndescription: "Use when \\U00000041 appears."\n---\n',
+     None, None),
+]
+
 
 def self_test() -> None:
     passed = 0
-    total = len(CASES) + len(COMPAT_CASES) + len(RUNTIME_UNION_CASES) + 5
+    total = len(CASES) + len(COMPAT_CASES) + len(RUNTIME_UNION_CASES) + len(DIAGNOSTIC_CASES) + 5
     bad = source_backslash_in_fstring()
     label = f"this gate parses on python {MIN_PYTHON[0]}.{MIN_PYTHON[1]}"
     if bad:
@@ -351,6 +380,22 @@ def self_test() -> None:
             print(f"PASS: every runtime union violation has one ordered diagnostic, {label}")
         else:
             print(f"FAIL: runtime union diagnostics, {label}: {diagnostics}", file=sys.stderr)
+    for label, text, want_line, want_key in DIAGNOSTIC_CASES:
+        reasons = check_frontmatter(text)
+        if want_line is None:
+            ok = not reasons
+        else:
+            ok = (
+                len(reasons) == 1
+                and reasons[0].startswith(want_line + ":")
+                and want_key in reasons[0]
+                and "line 4" not in reasons[0]
+            )
+        passed += ok
+        if not ok:
+            print(f"FAIL: diagnostic case, {label}: got {reasons or 'clean'}", file=sys.stderr)
+        else:
+            print(f"PASS: diagnostic case, {label}")
     for label, text, want_clean in CASES:
         reasons = check_frontmatter(text)
         got_clean = not reasons

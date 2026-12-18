@@ -1,3 +1,5 @@
 interface:
   display_name: "Parallel Launch"
   short_description: "Use when work splits into independent sub-tasks or cross-domain research, or decomposes across phased waves (audits, migrations, research sweeps, or scale one context cannot hold), or the user says orchestrate, orchestrate more, fan out, workflowz, workflow DAG, or orchestrate max."
+policy:
+  allow_implicit_invocation: true

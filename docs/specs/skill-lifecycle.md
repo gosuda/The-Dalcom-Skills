@@ -1,25 +1,20 @@
 # Skill lifecycle
 
-A skill slug owns these states. The boundary runs from the first authored `SKILL.md` under a plugin
-to one of three terminals: shipped, merged into a survivor, or purged. Nothing outside that slug is
-modeled here, and the machine says nothing about what a skill does once a consumer installs it.
+The lifecycle starts with an authored `SKILL.md` under a plugin. Shipped ends a release cycle. A maintainer can start another cycle by recording a revision or a rename. Merged and Purged retire the old slug. This specification does not cover what a skill does after installation.
 
-Every guard below is either a gate command this repository already runs or an adjudication record it
-already keeps. That is the point of writing the ladder down: a state becomes provable instead of
-asserted, and a skipped rung becomes a named illegal transition instead of an oversight nobody
-noticed. The gates themselves live in `.pre-commit-config.yaml`.
+Run the automated gates in `.pre-commit-config.yaml`. Record manual decisions and notice checks with the maintainer's name. A passing automated gate does not replace a manual check.
 
 ## States
 
 | State | Entry condition | Outgoing |
 |---|---|---|
-| Drafted | A `SKILL.md` exists at `plugins/<plugin>/skills/<slug>/` and no gate has cleared it | contract, merge, purge |
-| Contracted | Frontmatter name equals the directory name, parses under a strict YAML parser, and its description states a trigger a model can route on | manifest, quarantine |
-| Manifested | `agents/openai.yaml` is generated and matches the frontmatter it derives from | route, quarantine |
-| Routable | The voice contract and the route gate both pass, and any licensed upstream carries its notice | ship, quarantine |
-| Quarantined | A gate reports red, and the skill is held out of the release rather than shipped broken | reenter |
+| Drafted | A `SKILL.md` exists at `plugins/<plugin>/skills/<slug>/` and no gate has cleared it | contract, merge, purge, restore |
+| Contracted | The frontmatter has valid syntax, its name matches the directory, and a model-invoked skill states a trigger | manifest, quarantine, restore |
+| Manifested | `agents/openai.yaml` is generated and matches the frontmatter it derives from | route, quarantine, restore |
+| Routable | The voice contract and the route gate both pass, and any licensed upstream carries its notice | ship, merge, quarantine, restore |
+| Quarantined | A gate reports red, and the skill is held out of the release rather than shipped broken | reenter, restore |
 | Restored | A write verification failed and the checkpoint bytes are back in place | resume |
-| Shipped | The skill is reachable through its plugin's eight dotdir manifests, Hermes files, and all seven registries | terminal |
+| Shipped | Release checks pass for the skill's plugin. The slug remains active. | revise, rename, merge, purge |
 | Merged | Its content is folded into a named survivor, its slug is retired, and provenance is kept | terminal |
 | Purged | Its slug is retired with no survivor | terminal |
 
@@ -27,24 +22,27 @@ noticed. The gates themselves live in `.pre-commit-config.yaml`.
 
 | Transition | From | To | Event | Guard | Outcome |
 |---|---|---|---|---|---|
-| contract | Drafted | Contracted | The frontmatter gate runs | `check-skill-frontmatter` exits 0 and the name equals the directory | The installer will not drop the skill |
-| manifest | Contracted | Manifested | The generator runs | `render-skill-manifests --check` exits 0 | The Codex surface carries the skill |
-| route | Manifested | Routable | The prose and route gates run | `check-voice` and `check-skill-routes` both exit 0, and `licenses/NOTICE` covers any upstream | A model can route to the skill |
-| ship | Routable | Shipped | The surface render runs | `check-plugin-surfaces` and `render-plugin-surfaces --check` both exit 0, so all seven registries carry the plugin | The skill installs from every surface |
-| merge | Drafted | Merged | Dedup adjudication closes | A survivor is named, its body carries the folded content, and the notice keeps the provenance | One skill stands where two did |
-| purge | Drafted | Purged | Purge adjudication closes | The skill is classified as template filler, environment-bound, or narrow novelty, and no consumer references it | The slug is gone |
-| quarantine | Contracted, Manifested, or Routable | Quarantined | A gate reports red | The failing gate and its exact output are recorded | The skill is held out of the release |
-| reenter | Quarantined | Contracted | The defect is fixed | The gate that failed now exits 0 | The skill re-enters the ladder at the rung it fell from |
-| restore | Any state except Restored | Restored | A write verification fails | The checkpoint bytes compare equal to the tree | The tree is unchanged |
-| resume | Restored | Drafted | Work resumes | The tree matches its checkpoint | The ladder starts again with the defect known |
+| contract | Drafted | Contracted | The metadata gates run | `check-skill-frontmatter` accepts the syntax and `check-skill-routes` accepts the directory name and invocation metadata | The skill has valid metadata |
+| manifest | Contracted | Manifested | The generator runs | `render-skill-manifests --check` exits 0 | The skill has a generated Codex manifest |
+| route | Manifested | Routable | The automated prose and route gates run and the maintainer reviews notices | `check-voice` and `check-skill-routes` both exit 0 as automated gates; the maintainer's recorded notice review confirms `licenses/NOTICE` covers any upstream | The skill has a valid route for its invocation policy |
+| ship | Routable | Shipped | The surface render runs | `check-plugin-surfaces` and `render-plugin-surfaces --check` both exit 0, verifying the distribution structure across the plugin surfaces | The catalog and distribution files agree |
+| revise | Shipped | Drafted | The maintainer records a revision | The record names the slug and changed revision | The same slug repeats the release gates |
+| rename | Shipped | Drafted | The maintainer records a rename | The record names both slugs. Migrate all callers and attribution in the same change. Do not advance if any live invocation still names the old slug. | The old slug retires. The new slug repeats the release gates. |
+| merge | Drafted, Routable, or Shipped | Merged | The maintainer records a merge decision | The record names the survivor. Move the content, preserve notices, and check that no live caller uses the old slug. | The old slug retires |
+| purge | Drafted | Purged | The maintainer records a purge decision | The maintainer records the classification as template filler, environment-bound, or narrow novelty. A check finds no live consumers. | The slug is gone |
+| purge | Shipped | Purged | The maintainer records a purge decision | A recorded maintainer decision authorizes the purge, and a check confirms no live consumers remain | The slug is gone |
+| quarantine | Contracted, Manifested, or Routable | Quarantined | A gate reports red | The maintainer records the failed gate and its exact output | The skill is held out of the release |
+| reenter | Quarantined | Contracted | The defect is fixed | The gate that failed now exits 0 | Repeat the manifest, route, and ship gates |
+| restore | Drafted, Contracted, Manifested, Routable, or Quarantined | Restored | A write verification fails | The restored bytes match the recorded checkpoint for this work in progress | The tree is unchanged |
+| resume | Restored | Drafted | Work resumes | The tree matches the same recorded checkpoint of work in progress | Repeat all release gates |
 
 ## Terminal outcomes
 
 | State | Observable result |
 |---|---|
-| Shipped | The slug is an immediate child of `plugins/<plugin>/skills/` and is listed in the generated `plugins/<plugin>/README.md`; the plugin appears in all seven marketplace registries under its seven harness dotdir manifests (plus Hermes `plugin.yaml` and `__init__.py`); `check-plugin-surfaces` confirms the structure and `render-plugin-surfaces --check` confirms byte parity with the catalog |
-| Merged | The slug's directory is gone, the survivor's body carries its content, and `licenses/NOTICE` still names the upstream it came from |
-| Purged | The slug's directory is gone, no survivor claims its content, and no file in the tree references it |
+| Shipped | The immediate skill directory and generated plugin README list the skill. The plugin has eight dot directories, Hermes plugin files, and entries in seven marketplace registries. The two ship checks verify structure and catalog parity, not client installation. |
+| Merged | The slug's directory is gone, the survivor's body carries its content, and `licenses/NOTICE` still names the upstream it came from; no live invocations of the old slug remain, while retained attribution and history may still name it |
+| Purged | The slug's directory is gone, no survivor claims its content; no live invocations of the slug remain, while retained attribution and history may still name it |
 
 ## Illegal transitions
 
@@ -56,16 +54,12 @@ noticed. The gates themselves live in `.pre-commit-config.yaml`.
 | Drafted to Manifested | Hand-writing a generated manifest, which the next render silently reverts |
 | Merged to Shipped | A retired slug resurfacing as its own skill, which duplicates the survivor |
 | Purged to Merged | Purged means no survivor exists to fold content into |
-| Purged to Shipped | Same reason, one rung later |
+| Purged to Shipped | A permanently retired slug cannot return |
 | Quarantined to Shipped | Ships a skill whose gate is red |
-| Routable to Merged | Discards gate-clean work with no adjudication behind the decision |
+| Routable to Merged without a recorded decision | A passing route gate does not authorize retirement; retirement requires a recorded decision |
 | Restored to Shipped | A restored tree has no verified ladder behind it |
+| Merged or Purged to Restored | Only work in progress is restored; a merged or purged slug has no work in progress to restore |
 
 ## Completeness
 
-Four properties hold, and each is checkable by reading the tables above.
-
-Every state has at least one outgoing transition except the three terminals. Every path from Drafted
-reaches a terminal, including the paths through Quarantined and Restored, because reenter and resume both
-return to a rung rather than dead-ending. No two transitions leaving the same state share an event
-and a guard. Every guard names either a command with an exit code or a record with an author.
+Only retirement states are terminal. Each live state can reach shipment or retirement, but recovery paths may repeat. No two outgoing transitions from one state share both event and guard. Each guard has an automated check or an accountable record. A release cannot skip a mandatory gate.

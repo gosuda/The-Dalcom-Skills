@@ -1,3 +1,5 @@
 interface:
   display_name: "Show Me"
   short_description: "Use when asked to show/diagram: comparison table, data record, metric card, stepper, mockup, numeric chart, interactive explainer."
+policy:
+  allow_implicit_invocation: true

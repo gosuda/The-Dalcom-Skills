@@ -1,3 +1,5 @@
 interface:
   display_name: "E2E Light"
   short_description: "Use when a change needs a fast near-end-to-end check and full e2e discipline costs more than the answer is worth."
+policy:
+  allow_implicit_invocation: true

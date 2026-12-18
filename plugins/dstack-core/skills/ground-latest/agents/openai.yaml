@@ -1,3 +1,5 @@
 interface:
   display_name: "Ground Latest"
   short_description: "Use when starting or scaffolding a codebase or service, migrating, refactoring, or picking language, framework, or dependency, or latest, LTS, or modern way."
+policy:
+  allow_implicit_invocation: true

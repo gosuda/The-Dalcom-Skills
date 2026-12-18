@@ -1,5 +1,5 @@
 interface:
   display_name: "Resolve PR Comments"
-  short_description: "Use when resolving GitHub PR or GitLab MR review threads, top-level comments, and review bodies (single named PR/MR, current branch, comment/thread URL, or parallel:open and parallel:merged with auto-followup PRs)."
+  short_description: "Use when resolving GitHub PR or GitLab MR review threads, top-level comments, and review bodies (single named PR/MR, current branch, comment/thread URL, explicit GitHub PR Stack or stacked PRs by stack URL or stack:N, or parallel:open and parallel:merged with auto-followup PRs)."
 policy:
   allow_implicit_invocation: true

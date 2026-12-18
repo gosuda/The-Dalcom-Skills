@@ -62,7 +62,7 @@ file carries two fields under `interface` and one top-level policy field:
 |---|---|
 | `display_name` | The frontmatter `name`, split on hyphens and title-cased, with an in-script acronym table (`api` to `API`, `mcp` to `MCP`, and so on) and a whole-name literal table (`agents-md` to `AGENTS.md`) |
 | `short_description` | The first sentence of `description`, emitted whole. A sentence longer than 1024 characters is cut at its last clause boundary |
-| `policy.allow_implicit_invocation` | `false` when `disable-model-invocation: true`; `true` when it is false or absent |
+| `policy.allow_implicit_invocation` | `false` when `disable-model-invocation` is unquoted `true`, `True`, or `TRUE`; `true` when it is unquoted `false`, `False`, or `FALSE`, or absent (missing means implicit eligibility), read through the shared reader in `plugin-surfaces.mjs`; a quoted boolean or a duplicate `disable-model-invocation` entry is invalid |
 
 A `short_description` under 25 characters is an error, not a warning: the first sentence is where a
 skill states its trigger, and a fragment that short states none.
@@ -74,7 +74,7 @@ the tree is mid-edit. Any other invocation processes every skill the catalog rea
 
 Run `node scripts/render-skill-manifests.mjs --self-test` before write mode. It renders synthetic
 skills with explicit enable, explicit disable, and no invocation setting, checks the YAML booleans,
-and rejects non-boolean values. The test uses a temporary catalog and does not rewrite repository
+and rejects quoted booleans, duplicate entries, and other non-boolean values. The test uses a temporary catalog and does not rewrite repository
 manifests.
 
 ### sync-knowledge-copies.mjs
@@ -214,10 +214,10 @@ Validates the metadata behind both install routes, `gh skill install <repo> plug
 | Frontmatter | Present, terminated, and carrying `name` |
 | Name | Equals the directory slug |
 | Quoting | Any value containing `: ` is single-quoted; double quotes fail with their own message; strict YAML parsers reject an unquoted colon-space |
-| Description | Present, at most 1024 characters (the Agent Skills limit), and stating a trigger unless `disable-model-invocation: true` |
+| Description | Present, at most 1024 characters (the Agent Skills limit), and stating a trigger unless `disable-model-invocation` is unquoted `true`, `True`, or `TRUE`; unquoted `false`, `False`, or `FALSE`, or absent, does not exempt it |
 | Display name | Unique across every generated `agents/openai.yaml`, so no two skills share a label in a harness picker |
 | Pointer | Every `Not for <x>: use <slug>` pointer names an existing skill, directly or through a slug glob such as `from-*-perspective`; an article after `use`, as in `use the mewt CLI`, is prose, not a pointer |
-| Router mentions | Every `` `/skill:<slug>` `` in the dstack-guide router and its references names an existing skill, so retiring or renaming a skill forces the router to follow in the same change; a new skill is not caught, so add it to the router in the same change |
+| Router mentions | Every `` `/skill:<slug>` `` in the dstack-guide router and its references names an existing skill, so retiring or renaming a skill forces the router to follow in the same change; a skill absent from the router passes, so no route gate proves full guide coverage; add a new skill to the router in the same change |
 
 A trigger is one of these phrases, case-insensitive, with the trailing space load-bearing: `use when `,
 `use this `, `use for `, `use to `, `use after `, `use on `, `use during `, `runs /`, `invoked `,
@@ -233,7 +233,7 @@ Each failure class reports its first five instances and a total.
 
 `--self-test` runs the pointer and router-mention checks against planted descriptions and mentions and
 exits non-zero unless it catches every dangling one and passes the valid ones. A built-in structural
-parser reads the frontmatter: flat keys and one level of nesting, hyphenated keys such as
+parser reads the frontmatter: flat keys only, hyphenated keys such as
 `disable-model-invocation` included. Flow styles, multi-line scalars, and sequences are outside its
 scope; strict YAML parsing belongs to `check-skill-frontmatter.py`.
 
@@ -244,7 +244,7 @@ It reads the skill body after frontmatter, ignores fenced examples, and keeps in
 It skips the exact vendored paths named by the voice checker and audits authored files beside them.
 Findings include a path, line, and rule.
 `--self-test` uses a synthetic catalog; it does not prove runtime isolation.
-The full scan and fixture checks run in `just check`. The full scan fails if a registered owner or required evaluator reference is missing.
+The self-test and the default catalog scan are independent surfaces: a synthetic pass does not prove the catalog clean, and neither surface proves runtime isolation. The full scan and fixture checks run in `just check`, and the catalog scan requires every registered owner and required evaluator reference to exist; a missing or unreadable required input fails closed (exit 1) rather than passing.
 
 The checker uses Python 3's standard-library runpy to read the vendored-path inventory from check-voice.py.
 
@@ -377,16 +377,19 @@ on every tracked shell script under `plugins/`. A file counts as shell when it c
 shebang or a `.sh` suffix. It runs each shipped `--self-check`, covering
 `plugins/dstack-core/skills/grill-core/scripts/list-pr-targets.py`,
 `plugins/dstack-core/skills/ci-fix/scripts/inspect_branch_ci.py`,
-`plugins/dstack-core/skills/autowatch/scripts/provider_pacing.py`, and
-`plugins/dstack-core/skills/grill-core/scripts/gitlab-mr.py` (all required to pass)
+`plugins/dstack-core/skills/autowatch/scripts/provider_pacing.py`,
+`plugins/dstack-core/skills/grill-core/scripts/gitlab-mr.py`, and
+`plugins/dstack-git/skills/gate-and-merge/scripts/merge-queue.py` (all required to pass)
 plus `plugins/dstack-performance/skills/cpu-kernel-authoring/scripts/benchmark_cpu.py` (skip
 exit 2 when heavyweight imports are absent). A missing heavyweight
 import prints a skip only for entries declaring a skip exit code, never a failure.
 The gate's independent FP8 model check does not need torch. It compares the pinned pairs, then checks every other encoding against an independent float oracle. The pinned pairs come from the hardware verified run: zero, one flushed subnormal, one, two, and both NaN signs.
-E4M3 subnormals are representable in BF16. The taught kernels flush them by design. It also verifies that both reference snippets contain each required FP8 constant as a token.
+E4M3 subnormals are representable in BF16. The taught kernels flush them by design. For the hex masks, it verifies that both reference snippets contain each required value as an integer token: letter casing and leading zeros do not matter, a valid integer suffix is allowed, and a longer value or a mask inside a comment does not count, so this is not an exact-spelling or substring search for `0x7F` or `0x7FC0`. This token check does not compile the snippets.
 The separate `benchmark_cpu.py --self-check` exercises the structured comparator with torch; when torch is missing, it exits 2 and the gate reports a skip, not a pass. `--self-test` checks a valid FP8 snippet, omits each required constant in turn, compares the numeric model with its independent float oracle, and plants Python and shell syntax faults.
 
 The pacing CLI reads a single response record and outputs `allow`, `wait`, `reconcile`, or `block`. `allow` and `wait` exit 0; `reconcile` and `block` exit 1; malformed input exits 2. The GitLab comment commands require an expected head and read back a receipt. `comment-diff` checks an added line; unsupported positions belong in a summary. Run both scripts with `--self-check` for offline tests. Those tests do not contact a forge.
+
+The `list-pr-targets.py` selector accepts `--provider github --state open --stack https://github.com/OWNER/REPO/stack/N` or `--repo OWNER/REPO --stack N`, where N is the stack number and stack N is not PR N. Run from the bundle that ships the script, it fetches and bounds discovery and performs no remote writes. `--include-drafts --include-all-open` retains all eligible targets, but execution requires an exact `--trust-head ID:FULL_HEX_SHA` pin or a true credential-free, network-denied `--sandboxed` process. In addition to `actionable_targets`, `skipped_clean`, `skipped_drafts`, `skipped_untrusted_heads`, `execution_waves`, and `coverage`, a stack run returns `stack.number,stack.base_ref,stack.url,stack.members`. Open waves derive only from a same-repository edge where a child `base_ref` equals a candidate `head_ref`, so a fork head ref alone never forms a parent. Trust runs before the draft bucket, so an untrusted draft lands in `skipped_untrusted_heads`, while a trusted or sandboxed draft without `--include-drafts` lands in `skipped_drafts`. The offline self-check `python3 plugins/dstack-core/skills/grill-core/scripts/list-pr-targets.py --self-check` is required by `check-skill-scripts.py` and proves no live forge state. Canonical registration is the required offline self-check `python3 plugins/dstack-git/skills/gate-and-merge/scripts/merge-queue.py --self-check`.
 
 ## Shared modules
 

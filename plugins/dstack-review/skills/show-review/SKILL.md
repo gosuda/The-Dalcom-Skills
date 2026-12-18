@@ -1,6 +1,6 @@
 ---
 name: show-review
-description: 'Use when the user wants a per-finding visual walk through a diff, PR, or MR. Not for written review reports: use reviews. Not for codebase tours: use show-me.'
+description: 'Use when the user wants a per-finding visual walk through a diff, PR, MR, or one layer of an explicit GitHub stack (stacked PRs / PR Stack). Not for written review reports: use reviews. Not for codebase tours: use show-me.'
 ---
 
 # Walking a diff one finding at a time
@@ -14,6 +14,16 @@ If the user actually wants a written sectioned report rather than a turn-by-turn
 The change set comes from the human at invocation: named files, a PR number read via `gh pr diff`, an MR IID read via read-only `glab mr diff <iid>` (scoped with `-R GROUP/PROJECT` outside the default repo), the working tree, or a branch against its base. Decide GitHub or GitLab from the verified request URL or repository remote, binding host, project, and PR number or MR IID separately; an MR is addressed by its project-scoped IID, never the global ID. When the evidence is ambiguous, stop and ask rather than defaulting to GitHub.
 
 An empty change set ends the walk at once: report `0 findings.` and invent nothing. Binary, lockfile, and generated paths are never findings.
+
+## When the request names a stack
+
+An explicit stack URL, `stack:<number>`, "PR Stack <number>", or the stack containing PR <P> expands only that stack. Stack <N> is not PR <N>. A bare PR number remains a single-PR walk.
+
+Verify OWNER/REPO from the request URL or remote. For the stack containing PR <P>, read all pages of `gh api --hostname github.com --paginate 'repos/OWNER/REPO/stacks?pull_request=<P>'`, require exactly one match, then read `repos/OWNER/REPO/stacks/<N>`. Otherwise read `repos/OWNER/REPO/stacks/<N>` directly. Bind the stack `.number`, trunk `.base.ref`, and each ordered `.pull_requests[]` member: number, state, draft, merged_at, direct base ref and full SHA, head ref and full SHA, and base/head repo IDs. All members must share the verified repo ID, and each member above the first must sit directly on the member below it. This shape was checked 2026-12-18 against https://docs.github.com/en/rest/pulls/stacks .
+
+Walk members bottom to top, keeping the existing impact ranking within each member. Each finding is against that member's direct base, never the cumulative diff against trunk. Label each turn with stack number, member PR number, direct base ref/SHA, and head ref/SHA. Name trunk separately only where merge policy matters. Keep the single Keep/Skip/Discuss tally for the whole walk; the member labels carry the attribution.
+
+Before each finding turn and before closing, re-read the stack and the member, so no turn is labeled with a stale SHA or tallied against superseded code. If refs, SHAs, state, or draft status changed, rebind to the new identities and re-derive the remaining findings. If any page or member is partial or mismatched, stop that member, name the uncovered members at close, admit no unrelated PR, and widen nothing. Recognition of a stack, and any Keep/Skip choice, authorizes no comment, patch, push, draft change, or merge on any member; a separately requested write still needs its own preview and approval.
 
 ## How each finding goes
 
@@ -45,4 +55,4 @@ One view is the common case; cut every line the defect does not turn on:
 
 Report a one-line tally: how many kept, how many skipped, how many were discussed. If nothing was kept, stop there. Otherwise present one single-select (Stop (Recommended), apply the kept findings, or grill the kept findings until clean) and record the user's choice. The walk itself never patches.
 
-If the user stops early, close with whatever was covered: count unseen findings as skipped and report the partial tally honestly, never pretending every finding was decided.
+If the user stops early, close with whatever was covered: count unseen findings as skipped, naming any stack members not covered, and report the partial tally honestly, never pretending every finding was decided.

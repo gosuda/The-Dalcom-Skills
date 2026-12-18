@@ -50,9 +50,9 @@ Each row states when to reach for the skill. Invoke one as `/dstack-review:<name
 | interrogate | Use when asked to "interrogate" or run an adversarial multi-model review of a supplied code artifact, where only findings proven by a run survive. |
 | no-hide | Use when the user asks to detect clever-concealment patterns that obscure real code structure. |
 | perspective-complete-review | Use when one named review viewpoint must run fix cycles until a fresh reviewer finds nothing. |
-| pr-impact-quiz | Use when the user invokes this skill to generate targeted questions proving the author understands the change's codebase effect. |
-| show-review | Use when the user wants a per-finding visual walk through a diff, PR, or MR. |
-| visual-diff-review | Use when asked to review a diff as a 7-section visual page, a risk-first PR canvas or localhost HTML review, or a zoomable PR walkthrough map. |
+| pr-impact-quiz | Use when the user invokes this skill to generate targeted questions proving the author understands the change's codebase effect, including one layer of an explicit GitHub stack. |
+| show-review | Use when the user wants a per-finding visual walk through a diff, PR, MR, or one layer of an explicit GitHub stack (stacked PRs / PR Stack). |
+| visual-diff-review | Use when asked to review a diff, one layer of an explicit GitHub stack (stacked PRs / PR Stack), as a 7-section visual page, a risk-first PR canvas or localhost HTML review, or a zoomable PR walkthrough map. |
 
 ## Workflows
 

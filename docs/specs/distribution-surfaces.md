@@ -215,7 +215,7 @@ From a local clone (Tier 1, sources: `source.ts` and `marketplace.ts`, verified 
 
 ## Per-skill install with gh skill
 
-`gh skill` is built into the GitHub CLI and is in preview: the command help states "Working with agent skills in the GitHub CLI is in preview and subject to change without notice" (Tier 1, source: `gh skill --help` on this machine, verified). Installed version: `gh version 2.98.0 (2026-08-20)` (Tier 1, source: `gh --version`, verified).
+`gh skill` is built into the GitHub CLI and is in preview: the command help states "Working with agent skills in the GitHub CLI is in preview and subject to change without notice" (Tier 1, source: `gh skill --help` on this machine, verified). Installed version: `gh version 2.108.0 (2026-12-16)` (Tier 1, source: `gh --version`, verified).
 
 ### Discovery conventions
 
@@ -238,20 +238,19 @@ Validation checks, from the help text (Tier 1, source: `gh skill publish --help`
 - `allowed-tools` is a string, not an array.
 - Install metadata `metadata.github-*` is stripped.
 
-### Dry-run result, 2026-09-05
+### Dry-run result, 2026-12-18
 
-Run 2026-09-05 against this tree at `releaseVersion` 2.1.0, when the tree held 543 skills in 28
-plugins. The verbatim output is in `docs/specs/install-proof.md`; the shape:
+Run 2026-12-18 against this tree at `releaseVersion` 3.0.0, when the tree held 320 skills in 20
+plugins. Installed version: `gh version 2.108.0 (2026-12-16)` (Tier 1, source: `gh --version`, verified).
+The verbatim output is in `docs/specs/install-proof.md`; the shape:
 
 Command: `gh skill publish --dry-run` from the repository root (Tier 1, source: local execution, verified).
 
 - Exit code: 0.
-- Skills discovered: 543, all under the `[plugins]` label, matching the 543 `plugins/<module>/skills/<slug>/` directories on disk.
-- Warnings: 546 total.
-  - 543 of type `recommended field missing: license`, one per skill.
-  - 3 repository-level advisories: secret scanning not enabled, secret scanning push protection not enabled, no active tag protection rulesets.
+- Skills discovered: 320, all under the `[plugins]` label, matching the 320 `plugins/<module>/skills/<slug>/` directories on disk.
+- Warnings: 320 of type `recommended field missing: license`, one per skill.
 - Final line: "Dry run complete. Use without --dry-run to publish."
-Historical run; the current plugin and skill set is in `catalog/plugins.json` and the generated
+The current plugin and skill set is in `catalog/plugins.json` and the generated
 `docs/specs/skill-index.md`.
 
 ### License decision
@@ -262,7 +261,7 @@ The tree carries no blanket per-skill `license` frontmatter field, and this is d
 - A uniform value would misstate the provenance of adapted skills.
 - `license` is optional in the Agent Skills specification (Tier 1, source: https://agentskills.io/specification, verified).
 
-The 543 license warnings from that run are advisory and do not fail the run.
+The 320 license warnings from that run are advisory and do not fail the run.
 
 ## Hermes Agent plugins
 

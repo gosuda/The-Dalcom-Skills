@@ -521,7 +521,7 @@ def self_check() -> int:
             "non-branch ref is forbidden",
             {
                 "push": {
-                    "destination_ref": "refs/tags/v2.2.16",
+                    "destination_ref": "refs/tags/v3.0.0",
                     "default_ref": "main",
                     "protected": False,
                 }

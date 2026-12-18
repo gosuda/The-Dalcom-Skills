@@ -1373,34 +1373,47 @@ _HTTP_DIAGNOSTIC_STATUS_RE = re.compile(r"HTTP(?:/\d+(?:\.\d+)?)?\s+(\d{3})\b|\b
 def _parse_include_output(stdout):
     if not stdout or not stdout.startswith("HTTP/"):
         return (None, {}, stdout or "")
-    if "\r\n\r\n" in stdout:
-        head, sep, body = stdout.partition("\r\n\r\n")
-    else:
-        head, sep, body = stdout.partition("\n\n")
-    clipped_head = not sep
-    if clipped_head:
-        head = stdout
-        body = ""
-    lines = head.splitlines()
-    status = None
-    if lines:
-        match = _HTTP_STATUS_LINE_RE.match(lines[0])
-        if match:
-            status = int(match.group(1))
-    headers = {}
-    for line in lines[1:]:
-        if ":" not in line:
-            if clipped_head:
+    remaining = stdout
+    while True:
+        crlf_pos = remaining.find("\r\n\r\n")
+        lf_pos = remaining.find("\n\n")
+        if crlf_pos == -1 and lf_pos == -1:
+            head, body = remaining, ""
+            clipped_head = True
+        elif crlf_pos != -1 and (lf_pos == -1 or crlf_pos < lf_pos):
+            head, _, body = remaining.partition("\r\n\r\n")
+            clipped_head = False
+        else:
+            head, _, body = remaining.partition("\n\n")
+            clipped_head = False
+        lines = head.splitlines()
+        status = None
+        if lines:
+            match = _HTTP_STATUS_LINE_RE.match(lines[0])
+            if match:
+                status = int(match.group(1))
+        if (
+            status is not None
+            and 100 <= status < 200
+            and not clipped_head
+            and body.startswith("HTTP/")
+        ):
+            remaining = body
+            continue
+        headers = {}
+        for line in lines[1:]:
+            if ":" not in line:
+                if clipped_head:
+                    break
+                continue
+            name, value = line.split(":", 1)
+            key = name.strip().lower()
+            if clipped_head and not _HTTP_HEADER_NAME_RE.match(name.strip()):
                 break
-            continue
-        name, value = line.split(":", 1)
-        key = name.strip().lower()
-        if clipped_head and not _HTTP_HEADER_NAME_RE.match(name.strip()):
-            break
-        if key not in _ALLOWED_RESPONSE_HEADERS or key in headers:
-            continue
-        headers[key] = value.strip()[:200]
-    return (status, headers, body)
+            if key not in _ALLOWED_RESPONSE_HEADERS or key in headers:
+                continue
+            headers[key] = value.strip()[:200]
+        return (status, headers, body)
 
 
 def _diagnostic_http_statuses(text):
@@ -3246,6 +3259,40 @@ def _self_check_cli(checks):
         assert payload["headers"]["retry-after"] == "15"
         assert payload["headers"]["x-poll-interval"] == "60"
         assert payload["headers"]["ratelimit-resettime"] == "1893456000"
+        assert payload["outcome_unknown"] is False and payload["confirmed_rejection"] is True
+        assert payload["mutation_attempted"] is True and payload["retryable"] is False
+        assert len(s.posts(route)) == 1
+        assert s.requests[-1][0] == "POST", s.requests
+        assert not s.notes and not s.discussions and not out.strip()
+    checks += 1
+
+    for route, use_diff in (("/notes", False), ("/discussions", True)):
+        s = _FakeTransport()
+
+        def informational_denial_post(body, include=False):
+            return type(
+                "P",
+                (),
+                {
+                    "returncode": 1,
+                    "stdout": "HTTP/1.1 100 Continue\r\nRetry-After: 999\r\n\r\nHTTP/1.1 429 Too Many Requests\r\nRetry-After: 33\r\nRateLimit-Reset: 1893456000\r\nX-Poll-Interval: 60\r\n\r\n{\"message\": \"denied\"}",
+                    "stderr": "",
+                },
+            )()
+
+        if use_diff:
+            s._post_discussion = informational_denial_post
+            argv = diff_argv(s)
+        else:
+            s._post_note = informational_denial_post
+            argv = base_argv + ["comment-summary", "--body-file", "<BODY>", "--expected-head", s.HEAD]
+        code, out, err = _run_cli(s, argv)
+        payload = json.loads(err)
+        assert code == 1 and payload["error"] == "http_denied", err
+        assert payload["http_status"] == 429 and payload["retry_after"] == "33"
+        assert payload["headers"]["retry-after"] == "33"
+        assert payload["headers"]["ratelimit-reset"] == "1893456000"
+        assert payload["headers"]["x-poll-interval"] == "60"
         assert payload["outcome_unknown"] is False and payload["confirmed_rejection"] is True
         assert payload["mutation_attempted"] is True and payload["retryable"] is False
         assert len(s.posts(route)) == 1

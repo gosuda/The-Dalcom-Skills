@@ -321,5 +321,3 @@ change skills. Agent-behavior rules live in [AGENTS.md](AGENTS.md).
 
 Apache License 2.0; see [LICENSE](LICENSE). Third-party attribution is in
 [licenses/NOTICE](licenses/NOTICE).
-
-Issues: https://github.com/gosuda/The-Dalcom-Skills/issues

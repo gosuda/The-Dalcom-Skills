@@ -370,14 +370,26 @@ export function parseScalar(raw) {
   return s;
 }
 
-export function parseFrontmatter(text) {
+export function parseFrontmatterRaw(text) {
   if (!text.startsWith("---\n")) return null;
   const end = text.indexOf("\n---", 4);
   if (end === -1) return null;
+  const afterFence = text.slice(end + 4);
+  if (!/^[ \t]*(\n|$)/.test(afterFence)) return null;
   const out = {};
   for (const line of text.slice(4, end).split("\n")) {
     const m = /^([a-zA-Z0-9_-]+):(.*)$/.exec(line);
-    if (m) out[m[1]] = parseScalar(m[2]);
+    if (m) out[m[1]] = m[2].trim();
+  }
+  return out;
+}
+
+export function parseFrontmatter(text) {
+  const raw = parseFrontmatterRaw(text);
+  if (raw === null) return null;
+  const out = {};
+  for (const [key, value] of Object.entries(raw)) {
+    out[key] = parseScalar(value);
   }
   return out;
 }
@@ -397,8 +409,8 @@ export function skillTrigger(entry, slug) {
   return firstSentence(front.description ?? "").trim();
 }
 
-export function skillRows(entry) {
-  const dir = join(ROOT, entry.directory, "skills");
+export function skillRows(entry, root = ROOT) {
+  const dir = join(root, entry.directory, "skills");
   if (!existsSync(dir)) return [];
   return readdirSync(dir, { withFileTypes: true })
     .filter((d) => d.isDirectory())

@@ -1,5 +1,5 @@
 {
   "name": "dstack-review",
-  "version": "3.0.3",
+  "version": "3.0.4",
   "description": "DStack workflows for reviewing diffs, branches, and implementations against their specs."
 }

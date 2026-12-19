@@ -5,9 +5,13 @@ All notable changes to The Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.0.3] - 2026-12-19
+## [3.0.4] - 2026-12-19
 ### Changed
 - Describe the result and what must stay true to request bounded delivery without naming a skill. Restoring a named failing check stays a narrow repair.
+
+## [3.0.3] - 2026-12-19
+### Changed
+- Requested PRs and hosted repairs now proceed through verified feature-branch pushes, replies and resolution of addressed threads without repeated approval prompts. Critical decisions and explicit checkpoints stay with the user.
 
 ## [3.0.2] - 2026-12-19
 ### Changed

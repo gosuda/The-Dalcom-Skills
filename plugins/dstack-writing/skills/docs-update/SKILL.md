@@ -1,6 +1,6 @@
 ---
 name: docs-update
-description: 'Use when documentation has drifted from code changes and the user asks to synchronize it. Delivers the fixes as local commits or as a reviewable PR after preview approval. Not for ADRs, architectural rationale, or writing an isolated document (use docs-writing).'
+description: 'Use when documentation has drifted from code changes and the user asks to synchronize it. Delivers the fixes as local commits or, when reviewable PR delivery is requested, as a reviewable PR. Not for ADRs, architectural rationale, or writing an isolated document (use docs-writing).'
 disable-model-invocation: true
 ---
 
@@ -15,9 +15,9 @@ The user picks the delivery mode, and it decides every remote effect:
 | Mode | Remote effect |
 |------|---------------|
 | Local commit | None. Commits stay local; never push, publish, or open or update a PR or MR. |
-| Reviewable PR | Push and open a PR only after the user approves a preview. Never merge. |
+| Reviewable PR | Push to the verified feature branch and open a PR when the initial request selects this mode. |
 
-If the request names neither mode, ask before changing anything. Every write besides the approved push stays local, with version control as the rollback.
+If the request names neither mode, ask before changing anything. Every write besides the requested reviewable PR push stays local, with version control as the rollback.
 
 Documentation commits always go on a feature branch. In local commit mode on the base branch, stop before any change and name the feature branch to create, even if repo policy would allow a base-branch commit.
 
@@ -91,7 +91,7 @@ If no documentation changed, report that the docs are current and stop. Otherwis
 ## Deliver
 
 - Local commit: leave the commits in place. Done.
-- Reviewable PR: show a preview with the documentation repo, remote, base branch, head branch, files, commit summary, source-commit links, and a plain statement that the branch will be pushed and a PR opened. After explicit approval, create or reuse the head branch, push it, and open one PR per documentation repo. Request human review and do not merge. Without approval, keep everything local.
+- Reviewable PR (only when the initial request selects this mode): load `references/routine-writes.md` before publication, then verify locally the documentation repo, remote, base branch, head branch, files, commit summary, and source-commit links, with the head branch a verified feature branch (not main, the default branch, or protected; on drift discard the stale plan, rebind and reverify in scope, and read back an ambiguous result before retry); without a second prompt, create or reuse the head branch, push it, and open one PR per documentation repo, then read back the PR (base, head, files, title, body) to confirm it matches. Request human review and do not merge. When reviewable PR delivery was not requested or the destination cannot be verified, keep everything local.
 
 ## Stop conditions
 
@@ -104,7 +104,6 @@ If no documentation changed, report that the docs are current and stop. Otherwis
 | Ask-class edit without approval | Leave the text unchanged; skipping is valid |
 | CHANGELOG clobber risk | Drop that edit; keep existing entries and order |
 | Secret or PII remains | Exclude the file from delivery and name the redaction decision needed |
-| PR preview not approved | Keep work local; no remote effect |
 | Partial result | Deliver only files that passed audit, approval, consistency, changelog protection, and redaction; list every unchanged or blocked file |
 
 ## What you hand back

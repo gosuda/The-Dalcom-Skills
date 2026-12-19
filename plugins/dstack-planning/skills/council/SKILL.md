@@ -5,6 +5,8 @@ description: 'Use when the user asks for a council, second opinions, or parallel
 
 # Council
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Call a council when one perspective is not enough: the user wants second opinions, or a question needs investigating from several angles at once. You give each member a distinct stance, let them investigate independently in parallel, then reconcile what they found into a single decision memo.
 
 A council investigates; it never acts. The skill is read-only (no file, VCS, credential, paid, published, deployed, or remote changes), and subagents inherit that posture unless the user explicitly scopes a narrower mutation for them. The deliverable is the memo. Never select or execute a decision unless the user explicitly authorizes further action.

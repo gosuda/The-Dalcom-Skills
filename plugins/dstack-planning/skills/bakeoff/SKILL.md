@@ -5,6 +5,8 @@ description: 'Use when choosing well needs developing competing solutions or art
 
 # Bakeoff
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Competing implementations hide behind one brief, and the comparison contract is the seam. Only alternatives that earn their place survive.
 
 Use a bakeoff when a defined goal has undeveloped alternatives, including supplied rough options, and the right choice needs concrete mechanisms compared before commitment. Never use it to judge already developed options, to discover open opportunities, or to settle product goals. The work is read-only research plus independent candidate development and comparison. It writes no production implementation and performs no publishing, remote, credential, paid, or destructive mutation. It inherits the caller budget and limits without expanding them. The result is an independent comparison and a coherent synthesis with decisive reasons, incorporated contributions, material rejections, and remaining evidence needs. The run is done when at least two usable independent candidates received an independent assessment, the coordinator reconciled it with its own comparison, the synthesis was verified against evidence and the brief, and the complete decision reached its consumer. Anything short of that is an explicit incomplete or unresolved result.

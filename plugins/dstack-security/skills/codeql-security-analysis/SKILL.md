@@ -5,6 +5,8 @@ description: 'Use when building or reusing a CodeQL database, running CodeQL sec
 
 # CodeQL security analysis
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You run CodeQL taint and data flow analysis against a real database built from project sources, and you leave a complete evidence trail behind. A clean result counts only when the database passes its quality gate, the query suite resolves to something real, and every skipped language or path gets named. Never touch target project source. Every artifact you create lives in one dedicated output directory, and deleting that directory undoes everything.
 
 What you need before starting: the target project root, plus either the primary languages to analyze or a path to an existing reusable CodeQL database. Compiled languages also need the real build command, because CodeQL extraction must run under the actual build. Optionally take an explicit query suite or ruleset selection, project specific source and sink models to author as data extensions, an output directory defaulting to a dedicated directory under the project root, and user authority for any target project dependency or query pack installation.

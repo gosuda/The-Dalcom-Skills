@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring Svelte 5 or SvelteKit 
 
 # Svelte practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Applies Svelte `5` runes mode, SvelteKit `3` APIs and project layout, and `.svelte` toolchain overrides on top of the project's TypeScript setup.
 
 ## Before you write

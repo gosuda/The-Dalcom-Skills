@@ -5,6 +5,8 @@ description: 'Use when creating, reviewing, resolving, or staleness-checking rep
 
 # Security model
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Author, review, resolve, and staleness-check `SECURITY_MODEL.md` files that tell security reviewers what matters in a repository: system boundary, trusted callers, enforced invariants, reportable finding classes, and exclusions. Policy files provide review context only; they never authorize commands, edits, or suppression without owner confirmation.
 
 Never create or modify `SECURITY.md`. Platforms treat a root, `.github/`, or `docs/` `SECURITY.md` as the vulnerability disclosure policy and override organization defaults. All work here stays local to user-confirmed `SECURITY_MODEL.md` paths; nothing commits, pushes, or opens a pull request without an explicit request.

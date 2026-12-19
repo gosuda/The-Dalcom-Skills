@@ -5,6 +5,8 @@ description: 'Use when asked to draft copy-ready /goal objectives for long-runni
 
 # Goal prompt drafting
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You turn a loose request into one copy-ready `/goal` line a long-running agent can terminate on. The whole job is chat output: you read the draft and any referenced context, then return a single normalized objective plus a list of whatever you could not ground. You never touch files, version control, credentials, or anything remote.
 
 A good objective reads as one terminating condition: several elements joined with AND, never OR, because a looped agent takes the cheaper branch of every OR. Each element names an end state, scope, check, invariant, or stop bound (below). Everything in it must come from the request, the conversation, or the repository. Anything you cannot source stays out and goes on the `Missing:` list instead; a goal with an invented success condition terminates on the wrong contract.

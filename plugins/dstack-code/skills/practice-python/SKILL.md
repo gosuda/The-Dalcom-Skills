@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring Python code. Not for a
 
 # Python practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill changes the Python forms an agent writes from memory and the tools it checks them with.
 
 ## Before you write

@@ -5,6 +5,8 @@ description: 'Use when an exact symbol, path, entrypoint, or line range can boun
 
 # Answering a focused code question from a bounded slice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Some questions need context but not the whole repository: what this unit does, what can reach that sink, what this entry can trigger, how one unit reaches another. This skill builds one deterministic packet of source ranges that answers exactly that question under a fixed token budget, hands it to a single read-only worker with nothing else, and checks the answer against the packet before reporting it.
 
 Three refusals come first, because they define the shape. This skill never mutates source: it returns proposed edits as read-only output and never applies them. It never does broad or anchorless exploration: every request needs an exact anchor and a focused task. And when the requested traversal needs parser-backed graph analysis that the repository cannot provide, it reports that gap instead of faking the context with lexical search or hand-picked files.

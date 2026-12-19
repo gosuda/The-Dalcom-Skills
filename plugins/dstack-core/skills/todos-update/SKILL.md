@@ -5,6 +5,8 @@ description: 'Use when a message contains `TODO ADD: <requirement>` to record on
 
 # Updating the task list three ways
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill has three distinct branches. Add records one requirement in two places and never executes it. Refine rewrites pending coarse items into executable work. Resync reconciles the list with what actually landed and names one next action. All writes stay reversible and local through the todo tool and the one durable source, with rollback through undo or version control and no remote mutation. No implementation happens here.
 
 If one request asks for two or three of these operations at once and they conflict, stop before any write. Name the conflict and ask which branch to run. A single request runs a single branch.

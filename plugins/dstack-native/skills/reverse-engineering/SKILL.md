@@ -5,6 +5,8 @@ description: 'Use when triaging an unknown binary, decompiling with Ghidra, scri
 
 # Reverse engineering
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Use this when someone must understand a binary without source: triage an unknown file, recover logic with a decompiler, script an analysis, identify C++ patterns or the entry point in a stripped binary, patch a copy, or find which functions changed between two builds. Work on a copy in a scratch directory named in the report, never on the original in place. Untrusted binaries belong in an isolated lab machine or VM, never on a workstation with credentials. There is no remote mutation. Each question is answered with tool output as evidence: the file type, the protections, the decompiled region or disassembly, and for diffs the list of changed functions.
 
 Bring the binary path and the question (file identity, a function's logic, a patch location, or a between-builds comparison). The toolchain is gathered as needed: `file`, `strings`, `readelf`, `objdump`, `checksec`, Ghidra, radare2 6.2.0 (the flags below are confirmed against that installed build).

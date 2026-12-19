@@ -5,6 +5,8 @@ description: 'Use when a user invokes a strict-mode validation or verifiable-goa
 
 # Strict validation setup
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 A user goal becomes a strict tooling config, a per-task GOALS.md scaffold with observable criteria, and one deliberately failing test per criterion. Everything lands as a single atomic, reversible local write set. Config-only or GOALS-only partial results never satisfy this skill, and project-wide commands never run here. The run ends after one verification pass. It does not stay resident.
 
 Nothing in this skill touches remotes, credentials, deployed state, or irreversible changes. Rollback is version control.

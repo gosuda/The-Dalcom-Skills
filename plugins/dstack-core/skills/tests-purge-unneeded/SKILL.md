@@ -5,6 +5,8 @@ description: 'Use when a legacy, slow, or duplicate test suite needs purging, a 
 
 # Purge unneeded tests
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Test suites accumulate weight: stale claims about flags that no longer exist, tautologies that assert what they just constructed, duplicates that cover the same case twice. This job deletes the tests that prove nothing, keeps everything load-bearing, and proves each deletion with the cheapest evidence that settles the case. Aggression here means investigating the uncertain candidate, never deleting by assumption.
 
 This job is reversible and local. You delete only VCS-tracked test files, and you mutate production code only temporarily, only inside the enumerated VCS-tracked production files, reverting each mutation before the next step or before reporting. Rollback is version control recovery. There is no remote, VCS-history, credential, paid, published, or deployed mutation. You show the exact deletion set before cutting.

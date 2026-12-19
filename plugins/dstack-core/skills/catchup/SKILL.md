@@ -5,6 +5,8 @@ description: 'Use when the human returns after a gap, cannot follow the project,
 
 # Catchup
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Returning to a project or resuming an earlier session means the mental model is stale and the details have moved on. This skill rebuilds it in three modes:
 
 - `Briefing` (default): read-only chat briefing of what changed since the human last touched the project.

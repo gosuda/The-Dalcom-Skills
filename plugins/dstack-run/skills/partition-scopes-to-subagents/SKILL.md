@@ -5,6 +5,8 @@ description: 'Use when asked to partition non-overlapping scopes across subagent
 
 # Partition scopes to subagents
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You take work the user has divided into named, non-overlapping scopes and drive every scope to completion with subagents: one implementer per scope, then a different reviewer per scope, then fixes until the reviewer is satisfied. Everything lands in local files (briefs, per-scope artifacts, review and fix reports, and a coordination map); rollback is version control or undo, and nothing touches a remote.
 
 ## Confirm the scopes do not overlap

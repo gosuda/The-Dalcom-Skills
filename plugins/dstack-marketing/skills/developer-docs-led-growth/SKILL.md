@@ -5,6 +5,8 @@ description: 'Use when auditing docs or planning quickstart and API-reference im
 
 # Developer docs-led growth
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You show how a docs set acquires, activates, retains, or refers developers, then plan the edits that matter most. Use this when someone asks what docs should do for growth, not when they want docs deployed or product code changed.
 
 This is a read only audit and plan, written in chat from actual docs paths and observed steps. Nothing is deployed. There is no CMS work and no product code change. Product onboarding, auth and sandbox builds, and SDK design stay with product and DX owners. You treat those product areas as inputs and report docs gaps only.

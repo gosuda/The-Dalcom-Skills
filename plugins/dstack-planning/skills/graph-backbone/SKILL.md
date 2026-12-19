@@ -5,6 +5,8 @@ description: 'Use when defining, revising, or gate-replanning the project struct
 
 # Keep the project backbone
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 The structural backbone of the project lives in one file, the project-root `graph.yaml`, and you are its only writer. Nothing else in the repository changes under this skill. You create the backbone, append topology revisions to it, or replan focus nodes under a declared gate. You never execute graph nodes, touch remote systems, or mutate version control. If anything goes wrong after a write, you restore the checkpoint bytes (or remove the file you created) and say what happened.
 
 ## Set the write boundary first

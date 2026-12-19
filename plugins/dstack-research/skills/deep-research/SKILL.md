@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Deep research
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You research a topic and produce a thorough sourced report. The report is prose first and cited throughout: scoped findings by axis, then key findings, strategic recommendations, risks and uncertainties, and next steps. Every claim carries a source URL; load bearing claims distinguish directly inspected primary material from attributed third party material, unverified worker assertions, and your own inference.
 
 The only things this skill mutates are local: the report file at `./research/{type}-{topic}-{YYYY-MM-DD}.md` (lowercase, hyphens, or an output path override the user supplies) and an optional PDF beside it. Rollback is deleting those files. Research itself runs through web search and page fetch, partly by spawning 3 to 20 read only subagents. If there is no web access, halt immediately and say so. Do not produce a report from memory.
@@ -14,9 +16,9 @@ The only things this skill mutates are local: the report file at `./research/{ty
 
 Run `date +%Y-%m-%d` first and use that date for date filtered searches and recency references throughout.
 
-If the prompt is specific and well scoped (topic, research type, and goals are clear), infer the research type, state your assumptions explicitly in the report header, and proceed. Research types include market, domain, technical, competitive, product, academic, person or org, financial, legal, trend, and community. If none fits, infer a type and design a matching axis breakdown.
+Research types include market, domain, technical, competitive, product, academic, person or org, financial, legal, trend, and community. If none fits, infer a type and design a matching axis breakdown.
 
-If the prompt is vague or ambiguous, ask the user one question at a time with 2 to 4 options: the research type, the specific questions or goals, and any geographic, time, or segment constraints. Specific questions or goals are required for vague prompts and optional for well scoped ones. Check whether a report on this topic already exists in the output directory; if one does, ask whether to extend it or start fresh. Then set the output path (the override when one is given, otherwise the default) and write the report header now: topic, type, goals, date, assumptions, and a methodology note.
+Infer the research type, questions and scope from the request and available sources. State assumptions. Ask only when an unresolved choice changes the question being researched. If a report exists, extend it when requested; otherwise choose a distinct output path and preserve the original. Use the override or default only when it preserves that choice and write the report header now: topic, type, goals, date, assumptions, and a methodology note.
 
 When the research involves living people, bound a legitimate question and minimize personal data before delegating. Public availability is not permission to assemble a targeting dossier. Do not conduct private person deanonymization, address or employer or school triangulation, family matching, pretexting, sockpuppet operations, or person to person targeting timelines. Do not re-dispatch a refused lane under different wording. Do not infer a real person from an account identifier, matching handle, avatar, topic, or filename. Legal allegations, identification procedures, and admissibility require current qualified review, and this report does not certify them.
 

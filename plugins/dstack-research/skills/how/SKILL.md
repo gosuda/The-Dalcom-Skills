@@ -5,6 +5,8 @@ description: 'Use when the user asks "how does X work" and wants an architecture
 
 # How a code path really works
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Choose one branch from the phrasing before reading. A question about present behavior takes the current path trace. A question about why something was chosen takes the historical decision trail. A question that mixes both gets both reports separately, and present code never supplies past intent. This skill changes nothing: no file, VCS, credential, paid, published, deployed, or remote state. The only side effect is the chat report.
 
 ## Start from what they named

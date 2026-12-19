@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # C security review
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You run a complete userspace C or C++ security review and return validated findings. The reviewed tree is never modified: your only write is a `.c-review-results/<iso-timestamp>/` run directory under the current working directory holding `units.json`, `ledger.json`, `findings.json`, `REPORT.md`, and `REPORT.sarif`. Rollback is deleting that directory. Create it first and clear any prior artifacts in it, so a failed run cannot leave stale files looking current.
 
 Scope is native userspace C and C++ (memory safety, integer overflow, races, type confusion, daemons, services). Kernel drivers and modules, bare-metal or embedded code with no libc, and managed languages are out of scope: when the target is one of those, stop and say so before any review pass runs.

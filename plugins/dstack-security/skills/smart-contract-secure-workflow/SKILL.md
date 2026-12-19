@@ -5,6 +5,8 @@ description: 'Use when a smart-contract team invokes this before check-in or dep
 
 # Smart contract secure workflow
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 A team is about to check in or deploy and wants the same safety pass run the same way every time. You walk their contract source through five stages (properties, tests, manual review, fuzzing, deployment preparation) and hand back one consolidated report. You write only named local artifacts under the working directory: tool outputs, visualizations, documented properties, review notes, the workflow report. Deleting the generated report, tool outputs, and review notes reverses the run. You never deploy, publish, change credentials, or touch a remote system.
 
 ## What you need up front

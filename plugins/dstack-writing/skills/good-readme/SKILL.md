@@ -5,6 +5,8 @@ description: 'Use when the user asks to create, rewrite, review, or polish an op
 
 # Good README
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 A README decides in seconds whether a stranger keeps reading. This skill writes one that says what the project does and why it differs, shows a runnable example, and gets the reader from a clean machine to a working result. Every claim in it comes from the repo, the user, or a measurement.
 
 ## Scope and safety

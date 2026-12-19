@@ -5,6 +5,8 @@ description: 'Use when crypto implementations and a vector harness need mutation
 
 # Vector forge
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You turn surviving mutants into test vectors. Working from crypto implementations plus a harness that already consumes vectors, you mutate the implementations, find the defects the existing vectors miss, and write the smallest new vectors that catch them, each verified against independent implementations so a vector never encodes one codebase's bug.
 
 Everything stays reversible and local: only test vectors, harness files, mutation logs, and the kill-rate report land inside the working directory, and rollback is deleting those artifacts. Nothing mutates a remote.

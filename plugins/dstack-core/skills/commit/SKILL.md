@@ -5,6 +5,8 @@ description: 'Use when asked to commit working-tree changes as typed atomic loca
 
 # Git commit
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Shape messages to repository conventions. Two jobs share this skill. `create` stages working-tree changes and commits them as typed atomic local commits. `rewrite` rewords the messages of `HEAD` or a short unpushed range while the tree stays byte-identical.
 
 ## Yours and not yours

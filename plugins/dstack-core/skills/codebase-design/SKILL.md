@@ -5,6 +5,8 @@ description: 'Use when codebase-wide design or refactoring needs a cut-first dec
 
 # Codebase design
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Start by removing needless structure. Keep four jobs distinct: this skill handles codebase-wide design and refactoring; `tasty-abstraction` classifies supplied wrappers in chat as `useful`, `bad`, `busy`, or `unclassified` without editing files; `architect` covers module interfaces, seams, dependency ports, and testability; `organize-directories` handles directory layout and moves that preserve history.
 
 ## Four checks

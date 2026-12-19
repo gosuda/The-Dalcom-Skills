@@ -5,6 +5,8 @@ description: 'Use when debugging shared library load failures, setting RPATH or 
 
 # Dynamic linking
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Linux starts a dynamically linked program through `ld.so`, which finds each needed shared library at startup, or on demand when the program calls `dlopen`. Reach for this skill when a launch dies with `cannot open shared object file` or `symbol lookup error`, when you are versioning a library with a soname, when a binary needs an embedded search path, or when you want to load a plugin or interpose a function with `LD_PRELOAD`. Static archives are out of scope.
 
 Tell me which binary fails or which library you are building, where the library is supposed to live, and whether the install has to be relocatable; that choice decides between `$ORIGIN`, RUNPATH, and system registration. Everything here stays local: the skill writes built `.so` files, symlinks, and source, plus `/etc/ld.so.cache` when `ldconfig` runs, and `ldconfig` needs root. Environment variables and loader flags never leave the session. If you need to undo, revert in version control, delete the symlinks you created, and re-run `ldconfig`.

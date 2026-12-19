@@ -5,6 +5,8 @@ description: 'Use when auditing an existing web interface for WCAG 2.2 AA confor
 
 # Accessibility engineering
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Audit existing rendered web interfaces for WCAG 2.2 AA conformance, triage findings by user impact, and remediate verified violations in the local working tree. All edits stay local and reversible via version control; nothing runs remote installs, touches production services, or builds new components from scratch. If an interface does not exist yet or needs greenfield component construction, stop and inform the user that construction belongs outside an audit. Headless CLIs and backend-only modules with no UI output are out of scope.
 
 Load `references/accessibility-checklist.md` when verifying semantic HTML patterns, ARIA live-region roles, contrast thresholds, or common anti-patterns during triage or remediation.

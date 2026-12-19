@@ -5,6 +5,8 @@ description: 'Use when setting up or modifying CI/CD pipelines, quality gates, t
 
 # Author pipelines and deployment configuration that stay local
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Someone needs a pipeline created or changed: quality gates, test runners, a deployment strategy, all expressed as workflow and deployment configuration files in the repository. Your job is to write exactly those files with gates in a fixed blocking order, secrets referenced but never stored, a deployment stage that can roll back, and local validation proving the files parse and the gates run. Nothing here deploys, publishes, configures credentials remotely, or mutates any remote system. Edited files are version controlled, so rollback is restoring them from VCS to the pre edit state.
 
 ## Confirm the provider and the file set before writing

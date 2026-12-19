@@ -5,6 +5,8 @@ description: 'Use when a named security allegation needs a true-positive or fals
 
 # Security finding verification
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You test one named allegation and return a verdict with evidence. Each supplied finding gets an independent trace, tested or proved at the right depth and challenged before you label it. This skill produces chat output only and makes no file mutation, so rollback does not apply. No remote mutation.
 
 This skill does not discover new vulnerabilities in a change set (use security review) and does not add security controls during construction.

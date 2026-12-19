@@ -5,13 +5,15 @@ description: 'Use when shipping a merged or ready change to running users: relea
 
 # Release and deploy
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Move a merged or ready change to where users consume it, verify that destination on its live surface, and roll back to a known good state when verification fails. Use only the repository's own release mechanism.
 
 ## Authority
 
-Read-only inspection and local preflight checks run freely. Each remote or visible act needs an exact preview and explicit approval from the human in the current turn: merging onto a release base, pushing or retargeting a branch or pull request, pushing a tag, creating a release, publishing to a registry, starting or promoting a deployment stage, shifting traffic, yanking or deprecating a release, opening a revert pull request, or rolling back.
+Read-only inspection and local preflight checks run freely. Ordinary requested acts run without a preview wait or approval gate when the user requested them and the scope checks pass: pushing a verified commit to a named non-protected feature branch, creating or updating a pull or merge request (including a revert pull or merge request), and the additive pushes, retargets, metadata, and stack links that update that request. For a push, verify the destination is a new or fast-forward feature ref. Block pushes to main, default, release-base, protected and unverified refs. A PR may target the release base without writing to it. Verify the account and SHA match the request, and the code passed the checks this skill requires for the act, then execute through the forge CLI or API and read back the receipt. A later requested push or update, and a retry needed to repair the same requested act, needs no new approval. Every other remote or visible act is gated and needs an exact preview and explicit approval from the human in the current turn: landing or merging onto a release base (including queue, train, and auto-merge), pushing or moving a tag, creating a release, publishing to a registry, starting or promoting a deployment stage, shifting traffic, yanking or deprecating a release, and executing a rollback (redeploying, shifting traffic, landing a revert onto the release base, yanking, or deprecating). Opening the revert pull or merge request itself is ordinary; landing it or otherwise executing the rollback is gated.
 
-Approval covers only the exact target, commit SHA, artifact, and command previewed. It does not carry over to the next stage, to a retry after the SHA moved, or to a rollback. Silence, timeouts, and defaults never approve. Never print secret values, weaken a gate, bypass branch protection or required approvals, or force-push any remote branch. Release notes and announcements are a separate record with their own approval, they never substitute for the step 5 read-back, and this skill does not approve them.
+Approval for a gated act covers only the exact target, commit SHA, artifact, and command previewed. It does not carry over to the next stage, to a retry after the SHA moved, or to a rollback. Silence, timeouts, and defaults never approve a gated act. Never print secret values, weaken a gate, bypass branch protection or required approvals, or force-push any remote branch. Release notes and announcements are a separate record with their own approval, they never substitute for the step 5 read-back, and this skill does not approve them.
 
 ## 1. Bind the candidate, destination, and rollback baseline
 
@@ -32,37 +34,37 @@ Run the repository's release preflight on the exact candidate SHA: build, tests,
 
 Require a passing user-surface verdict (`PASS`, or `PASS with notes` with no release-blocking notes) recorded by someone other than the author after running the change the way users consume it (the real CLI, API, UI, or installed package) against the current base. A `FAIL` verdict or a missing verdict stops the release. Green CI and an approving bot review do not count.
 
-For a stack, walk up from the lowest unmerged change. The contiguous run of changes with a passing verdict, starting at the bottom, is the most that can ship. Its highest change is the top verified unit. Anything above an unverified change waits. A change that neither contains nor depends on the unverified code may move onto the base only after an explicitly approved step 3 preview (using a new branch and pull request or an additive update, never a force-push), and needs a fresh passing verdict there before release.
+For a stack, walk up from the lowest unmerged change. The contiguous run of changes with a passing verdict, starting at the bottom, is the most that can ship. Its highest change is the top verified unit. Anything above an unverified change waits. A change that neither contains nor depends on the unverified code may be prepared for the base with a new non-protected branch and pull or merge request or an additive update (never a force-push) on request, without a step 3 gate for the branch, request, or update itself. Landing it onto the base stays gated under step 3, and it needs a fresh passing verdict there before release.
 
 Check that every verdict still covers the code it ran. If a rebase or version bump moved the SHA, compare `git patch-id` at the verified SHA with the current one. When the patches differ only in tests, docs, or lint config, the verdict stands only if the artifact builds the same at both SHAs apart from proven noise: differences that also appear between two builds of the verified SHA, or an embedded commit SHA. List each noise class with its files. Any behavioral or config change, and any target without reproducible build output, needs a fresh verdict.
 
-Before any remote write, confirm that state and schema migrations stay compatible with the live version (rollback depends on it), that required environment variables and secrets exist in the target (presence only, checked with the target CLI such as `gh secret list` and `gh variable list` on GitHub or the deploy platform's read-only config command; if the agent lacks read access, stop and require human confirmation), and that the live health criteria plus their exact read-back commands or endpoints for each stage are written down.
+Before any gated remote write, confirm that state and schema migrations stay compatible with the live version (rollback depends on it), that required environment variables and secrets exist in the target (presence only, checked with the target CLI such as `gh secret list` and `gh variable list` on GitHub or the deploy platform's read-only config command; if the agent lacks read access, stop and require human confirmation), and that the live health criteria plus their exact read-back commands or endpoints for each stage are written down.
 
 Finish when preflight passes on the candidate SHA, the verdicts cover the code being shipped, and no blocker remains.
 
-## 3. Preview and approve each remote act
+## 3. Preview and approve each gated remote act
 
-Show the next act only, with:
+This step gates only the acts listed as gated in Authority. It does not gate ordinary requested feature-branch pushes or pull/merge request creation and updates, including revert requests: do not show a preview and wait for those. Verify target, account, and SHA, execute, and read back the receipt; a SHA that moved means re-verify and push the requested verified candidate, not wait for approval. For the next gated act only, show:
 
 - Target and verified account.
 - Artifact: exact SHA (and the top verified unit for a stack), version or tag, checksum or digest.
 - Exact command, workflow, merge, tag, publish, or stage.
 - Consequence: who is affected, whether the act is reversible or immutable, and the rollback from step 1.
 
-Wait for explicit approval of that preview. Refusal, silence, or timeout means stop with nothing mutated. Before executing, re-read the candidate SHA and release inputs. Any drift voids the approval and returns the work to step 2.
+Wait for explicit approval of that gated preview. Refusal, silence, or timeout means stop with nothing mutated. Before executing, re-read the candidate SHA and release inputs. Any drift voids the approval and returns the work to step 2.
 
-Finish when the human has approved this exact preview and the candidate still matches it.
+Finish when the human has approved this exact gated preview and the candidate still matches it. Ordinary requested pushes and request updates finish on their read-back receipt instead.
 
 ## 4. Execute one stage at a time
 
-Run only the approved act through the repository's mechanism.
+Run only the approved gated act, or the ordinary requested act within its verified scope, through the repository's mechanism.
 
-- Stack: land the lowest unmerged change first, guarded by its verified head SHA. For a native GitHub stack or GitLab train, eligibility comes only through an explicitly user-invoked `gate-and-merge` with separate per-operation approval and read-back, for the lowest eligible open PR with all open predecessors included and membership checked even before a single PR lands; plain auto-merge is not membership, and approval never expands scope or approves a prefix implicitly. Entry is GitHub `PUT repos/OWNER/REPO/pulls/N/merge-async` with `sha`, with `gate-and-merge` selecting `merge_action=merge_queue` from verified trunk policy only when a queue is required or selected and using `merge_action=direct_merge` only for an approved direct merge permitted by trunk policy (GraphQL `isMergeQueueEnabled`/`isInMergeQueue`/`mergeQueueEntry { id position state headCommit { oid } baseCommit { oid } }`) or GitLab `GET`/`POST projects/:id/merge_trains/merge_requests/:iid` with `sha` guard to the target branch, verified by train entry and train pipeline ID and SHA, never the MR pipeline alone (checked 2026-12-18, receipts in step 5). This skill itself never enqueues, merges by queue, dequeues, or enables auto-merge. After it lands, read back that it merged into the release base, not a parent branch. Before any remote write for the next change, test the exact integration on the current base in a disposable checkout under trust rules (local serial synthetic rehearsal or `git merge-tree`, never a remote trial; synthetic is local rehearsal, not a hosted status, and never bypasses a mandatory queue or unknown policy) and check `git patch-id` and build output per step 2; on conflict, behavioral drift, or unprovable noise, stop and return to step 2 for a fresh verdict. When the verdict still holds, obtain explicit step 3 approval before retargeting the pull request or pushing an additive update (such as merging the base into the branch, never force-pushing), re-run step 2 preflight on the updated head, then obtain step 3 approval for its merge; for a native GitHub stack none of that retarget or merge-base update applies: re-read the provider-retargeted stack, keep full linear ancestry, and proceed only through the gate-and-merge eligibility above.
+- Stack: land the lowest unmerged change first, guarded by its verified head SHA. For a native GitHub stack or GitLab train, eligibility comes only through an explicitly user-invoked `gate-and-merge` with separate per-operation approval and read-back, for the lowest eligible open PR with all open predecessors included and membership checked even before a single PR lands; plain auto-merge is not membership, and approval never expands scope or approves a prefix implicitly. Entry is GitHub `PUT repos/OWNER/REPO/pulls/N/merge-async` with `sha`, with `gate-and-merge` selecting `merge_action=merge_queue` from verified trunk policy only when a queue is required or selected and using `merge_action=direct_merge` only for an approved direct merge permitted by trunk policy (GraphQL `isMergeQueueEnabled`/`isInMergeQueue`/`mergeQueueEntry { id position state headCommit { oid } baseCommit { oid } }`) or GitLab `GET`/`POST projects/:id/merge_trains/merge_requests/:iid` with `sha` guard to the target branch, verified by train entry and train pipeline ID and SHA, never the MR pipeline alone (checked 2026-12-18, receipts in step 5). This skill itself never enqueues, merges by queue, dequeues, or enables auto-merge. After it lands, read back that it merged into the release base, not a parent branch. Before any remote write for the next change, test the exact integration on the current base in a disposable checkout under trust rules (local serial synthetic rehearsal or `git merge-tree`, never a remote trial; synthetic is local rehearsal, not a hosted status, and never bypasses a mandatory queue or unknown policy) and check `git patch-id` and build output per step 2; on conflict, behavioral drift, or unprovable noise, stop and return to step 2 for a fresh verdict. When the verdict still holds, retarget the pull request or push an additive update (such as merging the base into the branch, never force-pushing) on request without a step 3 gate, re-run step 2 preflight on the updated head, then obtain step 3 approval for its merge; for a native GitHub stack none of that retarget or merge-base update applies: re-read the provider-retargeted stack, keep full linear ancestry, and proceed only through the gate-and-merge eligibility above.
 - Staged or canary rollout: advance one stage at a time. Each promotion needs the step 5 checks at the current stage and a new approval from step 3.
 
-Do not edit branches, tags, bases, or deployment config while a queue, release workflow, or rollout runs. Never retry a command whose remote outcome is uncertain; read the remote state first. If something stalls, read its status and logs and report the cause before acting.
+Do not edit a queued PR's head or base, the release base, tags, or deployment config while a queue, release workflow, or rollout runs; an unrelated ordinary requested push to another non-protected feature branch is not frozen by this rule. Never retry a command whose remote outcome is uncertain; read the remote state first. If something stalls, read its status and logs and report the cause before acting.
 
-Finish when the approved act reaches a terminal state, or stops with the evidence of why not.
+Finish when the gated act reaches a terminal state, or an ordinary requested push or request update reads back as received, or the act stops with the evidence of why not.
 
 ## 5. Verify the destination users consume
 
@@ -78,7 +80,7 @@ Read back the authoritative state using the target's read-only CLI or HTTP clien
 
 For binary releases, verify that the published assets include a build and matching checksum for every target listed in step 2.
 
-For a package, installer or CLI, install the published artifact by its public name and version into an empty prefix outside the checkout with an isolated home, config and cache, and run one real operation; a build or matching checksum alone does not prove the consumer can run it. A checksum does not authenticate the publisher: verify any signature or attestation against the expected issuer and publisher identity. Never move or delete a public tag, even after a failed build; choose a fresh approved version. A passing read-back never widens the original approval or authorizes the next stage, retry or rollback; those keep their own exact previews and consent.
+For a package, installer or CLI, install the published artifact by its public name and version into an empty prefix outside the checkout with an isolated home, config and cache, and run one real operation; a build or matching checksum alone does not prove the consumer can run it. A checksum does not authenticate the publisher: verify any signature or attestation against the expected issuer and publisher identity. Never move or delete a public tag, even after a failed build; choose a fresh approved version. A passing read-back never widens approval for a gated act or authorizes the next stage, a gated retry, or a rollback; those keep their own exact previews and consent. It also does not authorize ordinary pushes or request updates, which rest on the user's request and their own read-back.
 
 Finish when read-back matches the intended artifact and health criteria, a failed check is recorded with live evidence for step 6, or an unreachable source stops the run as `blocked`.
 
@@ -86,9 +88,9 @@ Finish when read-back matches the intended artifact and health criteria, a faile
 
 On a wrong version, a missing or corrupt artifact, a failed smoke check, or a rise in errors, latency, or restarts, stop all promotion at once. Record the live evidence: active revision, endpoint responses, logs, and metrics.
 
-Roll back only with explicit approval of an exact preview. Preview the rollback: the observed failure, the bad live revision, the recorded baseline, the exact command or recovery action, and any migration constraint. Wait for approval.
+Execute a rollback only with explicit approval of an exact preview. Preview the rollback execution: the observed failure, the bad live revision, the recorded baseline, the exact command or recovery action, and any migration constraint. Wait for approval. Opening a revert pull or merge request on request is ordinary and needs no preview wait; landing that revert onto the release base, or any other rollback execution, stays gated.
 
-Use the established mechanism: redeploy or shift traffic to the prior artifact or digest, revert the change on the release base with a new revert commit or pull request, or yank or deprecate an immutable release and name the superseding fix version. Confirm by read-back that the baseline is live again or the release is quarantined.
+Use the established mechanism for the approved rollback: redeploy or shift traffic to the prior artifact or digest, land the revert on the release base (open the revert pull or merge request on request without a gate, then land it only after approval), or yank or deprecate an immutable release and name the superseding fix version. Confirm by read-back that the baseline is live again or the release is quarantined.
 
 Finish when live checks passed and no rollback was needed, when the approved rollback reads back as live or the immutable release reads back as quarantined, or when rollback is declined or blocked and live state plus manual-recovery inputs are handed back.
 
@@ -96,20 +98,21 @@ Finish when live checks passed and no rollback was needed, when the approved rol
 
 | Failure | Action |
 |---|---|
-| Destination, environment, or account is ambiguous | Stop before any preview and report the conflict |
+| Destination, environment, or account is ambiguous | Stop before any mutation and report the conflict |
 | Preflight fails, or the user-surface verdict is missing or FAIL | Hold the release and report the exact failing check, FAIL verdict, or missing verdict |
 | SHA moved after verification | Compare patch-id and noise; require a fresh verdict for any behavioral drift or unprovable noise |
 | Stack change sits above an unverified change | Stop below the gap |
-| Preview declined, unanswered, or SHA changed after approval | Stop with nothing mutated |
+| Gated preview declined, unanswered, or SHA changed after approval | Stop the gated act with nothing mutated; re-verify before any new preview |
+| Ordinary requested push or request update fails, or SHA drifted | Re-verify the candidate, read remote state, and repair within the requested scope; never force-push or use a protected ref to work around it |
 | Remote command fails or its result is unclear | Read remote state; report merged, published, queued, or the exact error before any retry |
 | Queue or rollout stalls | Leave branches and config untouched; report the authoritative status and the cause |
-| Live check fails | Halt promotion, capture evidence, and preview a rollback |
+| Live check fails | Halt promotion, capture evidence, and preview the rollback execution (a requested revert pull or merge request itself is ordinary) |
 | Rollback fails or meets an irreversible migration | Stop; hand back live state, the failing output, and the inputs needed for manual recovery |
 
 ## What to hand back
 
 - Candidate identity (SHA, version or tag, checksum or digest) and destination.
 - Preflight results, user-surface verdicts with who produced each, the stack run with its top verified unit, and any patch-id or noise files.
-- Each approved act with its account and command, and the read-back showing what users receive, with the live health observations.
+- Each gated act with its approval, account, and command, each ordinary requested push or pull/merge request act with its receipt, and the read-back showing what users receive, with the live health observations.
 - The rollback baseline and, when triggered, the failing evidence, the approval, the act, and the read-back.
 - Status: `shipped`, `rolled-back`, `stopped-at-verified-unit`, or `blocked`, with the exact next requirement when not shipped.

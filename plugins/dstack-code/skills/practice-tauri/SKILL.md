@@ -4,6 +4,8 @@ description: 'Use when writing, reviewing, or refactoring Tauri 2 desktop and mo
 ---
 # Tauri practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill supplies the Tauri 2 changes: capabilities deny first, commands stay typed and registered, events stay small, and updates stay signed.
 
 ## Before you write

@@ -5,6 +5,8 @@ description: 'Use when guardrail-adjacent material (stealth, scraping, privacy, 
 
 # Guardrail carve run
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Some tasks mix safe work with material you must not act on: guardrail-adjacent asks (stealth, scraping, privacy, IP, policy, security) or irreversible steps (credential, data-at-rest, migration, or deletion work that cannot be rolled back). This skill splits the two apart before anything runs. You read the risky original, carve out everything unsafe, and hand only the safe remainder to a new isolated subagent with no memory of the original. Then you verify the result, report exactly what was cut, and archive the cut material after the run is closed. You write only the descope ledger and archive entries locally and spawn the runner; you never mutate anything remote.
 
 Start when the task includes guardrail-adjacent material, mixes reversible work with irreversible or sensitive work, the user says "autobahn this", or you notice yourself about to hedge, soften, or silently skip. Hedging is the signal to carve, not to quietly narrow the deliverable.

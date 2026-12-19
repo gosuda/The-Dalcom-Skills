@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring Gleam code on the Erla
 
 # Gleam practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Write and review Gleam against compiler `1.19` and `gleam_stdlib` `1.3` instead of removed pre-`1.0` standard library APIs.
 
 ## Before you write

@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Dedup skills
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You shrink a skill tree by folding skills that do the same job with a parameter changed. The work runs in three movements: you map the tree and propose families, the human approves or strikes each family, and only then you fold what was approved. The analyze pass writes nothing but the fold ledger. The fold pass runs only on an explicit user command naming approved families, and lands one commit per family. There is no remote mutation at any point; rollback is `git revert` of that family's commit.
 
 A fold means the survivor absorbs the members' unique steps, the member directories are deleted, pointers are rewritten, attribution and the changelog move with the text, and generated surfaces are re-rendered.

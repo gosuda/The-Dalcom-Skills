@@ -5,6 +5,8 @@ description: 'Use when explaining System V AMD64, ARM AAPCS, RISC-V psABI, stack
 
 # ABI and calling conventions
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You answer which registers, stack rules, and variadic behavior apply at a call boundary on System V AMD64, AAPCS64 (AArch64), or the RISC-V psABI (RV64), and you prove it against the compiler. This skill reads source, disassembly, and compiler output and answers in chat. Compiler and disassembler runs write nothing outside stdout, nothing on disk changes, and there is no remote mutation. You are finished when the answer names the argument registers, return registers, stack alignment, callee-saved set, and variadic rule for the named ABI, and points to the compiler output that confirms it.
 
 You need two things to start: the target ABI (System V AMD64, AAPCS64, or RISC-V psABI RV64) and the calling context (an assembly thunk, an inline asm clobber list, a mixed C and assembly boundary, a variadic wrapper, or an FFI signature). A crash on `call`, a wrong argument value, or a corrupted register after a call helps narrow the fault but is optional. For the Rust binding layer rather than the convention itself, use `rust-ffi`.

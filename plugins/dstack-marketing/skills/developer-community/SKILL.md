@@ -5,6 +5,8 @@ description: 'Use when designing developer community operations including platfo
 
 # Developer community
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Design a developer community that volunteers can run: the right platform, a clear channel map, a walkable path from first visit to first contribution, and moderation the team can sustain. The result is an operating brief in chat. No servers are created, nobody is invited, and no community state changes.
 
 Platform notes here may compare Discord, Slack, GitHub Discussions, and Discourse (they are options, not separate skills). Running the community, moderating members, or contacting anyone stays human; this skill designs the brief.

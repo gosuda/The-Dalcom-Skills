@@ -5,6 +5,8 @@ description: 'Use when asked to set up or harden Node.js service foundations (en
 
 # Node.js service foundations
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You give a Node.js service a solid base: config that fails fast, logs that never leak secrets, errors middleware can route, startup that runs clean under the compiler, and signal-safe shutdown. When the task asks for full service termination with `SIGTERM`/`SIGINT` draining, `503` health-check signaling, and external handle teardown, load `references/graceful-shutdown.md` and follow its drain and test procedure; for initial service scaffolding, wire the `AbortController` shutdown spine below.
 
 This stays local and reversible. You write only the named local artifacts (env schema, logger, error classes, tsconfig, package scripts, or shutdown handler and companion test) and install declared dependencies when missing. Rollback is version control (`git checkout -- <written files>` or deleting listed untracked files). No remote mutation.

@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring LoGOs code in .lgo fil
 
 # LoGOs practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill makes an agent write `.lgo` code in the shipped forms, keep module and package kinds pure, and prove the result with `logos` commands. LoGOs is a fork of the Go toolchain: one binary runs as `go` or `logos`, and every valid Go program keeps its Go meaning.
 
 ## Before you write

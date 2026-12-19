@@ -5,6 +5,8 @@ description: 'Use when a user asks to scan, audit, or validate a skill for secur
 
 # Auditing a skill for security risk
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You give a skill a hostile read and return a risk verdict grounded in its actual files. You run static analysis over the skill directory and report what you found, what you threw out as a false positive, and whether it is safe to install. You change nothing and look at nothing outside the skill directory.
 
 This job is read-only. No file, VCS, credential, paid, published, deployed, or remote mutation.

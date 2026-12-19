@@ -5,6 +5,8 @@ description: 'Use when a local or CI build takes too long and its dependency gra
 
 # Cut build time from the contract
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 A build costs too much on the clean run or on the edit-compile-test loop. This skill derives what the build owes its consumers, measures where the time goes, and rebuilds the structure that costs it or corrects the setting that costs it. No move changes observable behavior: the same artifacts come out, faster. The proof is the toolchain's own timing report taken the same way before and after, plus the artifact checks that show the contract still holds.
 
 ## Write the contract, then look away

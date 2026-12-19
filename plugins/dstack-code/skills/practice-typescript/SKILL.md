@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring TypeScript, JavaScript
 
 # TypeScript practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill changes what an agent writes for TypeScript and plain JavaScript on Node.js 26: the TypeScript 6 and 7 defaults and removals, the native compiler, and the Node.js 26 and ES2026 APIs.
 
 ## Before you write

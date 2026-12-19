@@ -6,18 +6,22 @@ disable-model-invocation: true
 
 # Docs update
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Bring documentation back in line with a bounded set of code changes, then deliver the result as local commits or as a reviewable PR. To write a single new document, use `docs-writing`. For a read-only report on how far plans and docs have drifted from code, use `drift-detect`. ADRs and architectural rationale are out of scope.
 
 ## Delivery modes and safety
 
-The user picks the delivery mode, and it decides every remote effect:
+Default to local commit. Only a request for reviewable PR delivery selects publication:
 
 | Mode | Remote effect |
 |------|---------------|
 | Local commit | None. Commits stay local; never push, publish, or open or update a PR or MR. |
 | Reviewable PR | Push to the verified feature branch and open a PR when the initial request selects this mode. |
 
-If the request names neither mode, ask before changing anything. Every write besides the requested reviewable PR push stays local, with version control as the rollback.
+Keep work local unless PR delivery is requested. Use version control for rollback.
+
+In reviewable PR mode, if the original merged, apply `After a merge` in `references/routine-writes.md`. Check the latest target documentation and automatically publish or reuse a follow-up only for remaining verified drift.
 
 Documentation commits always go on a feature branch. In local commit mode on the base branch, stop before any change and name the feature branch to create, even if repo policy would allow a base-branch commit.
 
@@ -77,7 +81,7 @@ Keep every existing entry and its order. Use narrow exact-match edits; never reg
 
 - Feature lists, commands, components, project structure, versions, and cross-references agree across documents. Auto-fix proven factual mismatches; route narrative contradictions through the ask class.
 - Every document is reachable from README, AGENTS.md, or CLAUDE.md. Report any that are not.
-- TODOS: move only clearly completed items to the completed section with version and date. Ask about items whose referenced files changed substantially. Surface meaningful TODO, FIXME, HACK, and XXX comments added by the source changes and ask whether to record them.
+- TODOS: move only clearly completed items to the completed section with version and date. Keep unresolved items open. Report meaningful new TODO, FIXME, HACK and XXX comments without adding unrequested backlog entries.
 - VERSION: check it against its branch diff and against CHANGELOG. Never bump without explicit approval; offer patch, minor, or skip, and recommend skip for documentation-only changes.
 
 ## Scan for secrets
@@ -97,7 +101,7 @@ If no documentation changed, report that the docs are current and stop. Otherwis
 
 | Condition | Action |
 |-----------|--------|
-| Delivery mode missing | Ask local commit or reviewable PR; change nothing |
+| Delivery mode missing | Use local commit. Do not publish. |
 | Local mode on the base branch | Stop before any change and name the feature branch needed |
 | Documentation repo missing or mismatched | Report the expected repo or path; do not guess or edit another repo |
 | No user-facing change | Report the excluded commits; no commit or PR |

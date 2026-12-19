@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Cascade dedup
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You remove duplicated prompt doctrine across the cascade family without ever weakening the canonical baseline. `system-prompt-baseline.md` is the whole file source of truth and wins every conflict. Nothing about the canonical gets edited here; suspect canonical content stops the run with the discrepancy surfaced.
 
 Preview each consequence before rewriting doctrine at rest, bumping the catalog `releaseVersion`, or touching authorized external harness embeds. All other writes stay reversible local with version control as the rollback. Smoke test doctrine effects in a fresh session, since output styles load at session start.

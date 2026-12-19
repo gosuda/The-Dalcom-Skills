@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Propose a tracked issue
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 A human asks you to turn a reported symptom into one public issue. You investigate what the code actually does, prove the defect is real and not yet tracked, draft a tight report, and create at most one GitHub issue with `gh`. Filing is the last step and always waits on an explicit approval of the exact redacted text.
 
 Fixing the defect, triaging existing issues, and reviewing pull requests are out of scope.

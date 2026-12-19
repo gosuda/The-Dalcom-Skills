@@ -27,7 +27,11 @@ A matching description makes a model-invoked skill eligible. Eligibility is not 
 
 The exception is a user-only skill whose frontmatter sets `disable-model-invocation: true`, for example `commit-push-current` and `gate-and-merge`: it requires explicit invocation by name. Neither a match nor an invocation alone grants publication authority.
 
-State the result you want. "Open a PR" includes a verified push to a feature branch on the canonical repository or an existing writable fork. "Resolve the feedback on this PR" includes the necessary repair push, replies and resolution of addressed threads. The agent checks the live revision and reads each result back without asking again. "Summarize the feedback" changes nothing. Ask for a preview first if you want to decide each step.
+State the result you want. "Open a PR" includes a verified push to a feature branch on the canonical repository or an existing writable fork. "Resolve the feedback on this PR" includes the necessary repair push, replies and resolution of addressed threads. The agent checks the live revision and reads each result back without asking again. "Summarize the feedback" changes nothing. These steps run automatically, even in a batch. Say "preview only" to stop before publication. A merge or force-push requires a separate human decision on the exact revision. A project ban still applies.
+
+If a PR or MR merges during delivery or repair, the agent checks what is still broken on the current target. It updates a matching open follow-up or opens one from the latest target with only the remaining fixes. It never reuses the merged branch. If the target already has the fix, it reports the evidence without opening anything.
+
+With no target, hosted resolution, conflict repair and watch commands process all open PRs or MRs in the selected repository in parallel. Drafts stay drafts. Say "current branch" or give a PR, MR or comment URL to narrow the work. `width:2` limits simultaneous work, not the number inspected. Watching still requires a finite deadline. A stopped local merge takes priority over default hosted discovery.
 
 ## Pass arguments
 

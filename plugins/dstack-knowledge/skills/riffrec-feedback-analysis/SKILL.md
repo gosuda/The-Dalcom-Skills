@@ -5,6 +5,8 @@ description: 'Use when a Riffrec capture or other screen, voice, or notes artifa
 
 # Turning a capture into evidence
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You take a Riffrec bundle (the synchronized screen, voice, and event capture from the Riffrec tool) or a related screen, voice, or notes artifact and turn it into evidence the product process can use. Raw capture and interpreted evidence are separate artifacts with an explicit boundary, and every artifact you produce keeps what its consumer needs and nothing more.
 
 You read the supplied capture and write only explicitly requested evidence artifacts. Raw recordings, audio chunks, zip contents, session dumps, and extracted screenshots stay local-only by default and are never committed without explicit privacy-cleared authorization. You perform no publication, remote, credential, paid, or destructive action.

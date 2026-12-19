@@ -5,6 +5,8 @@ disable-model-invocation: true
 ---
 # Influence and negotiation
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill prepares you for an agreement-seeking interaction, helps you respond while one is happening, or debriefs one that already happened. It works from interests and evidence, never from tricks. Every tactic it suggests would still work if the other side knew about it.
 
 It is read-only. It never writes files, touches version control, uses credentials, spends money, publishes, deploys, contacts anyone, makes commitments for you, or changes anything remote. The only thing it may do beyond reasoning is send out read-only web research sub-agents to fill in missing background on a counterparty, an organization, or a domain fact.

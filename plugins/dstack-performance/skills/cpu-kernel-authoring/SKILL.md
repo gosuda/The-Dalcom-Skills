@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # CPU kernel authoring
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You write, optimize, or benchmark a C++ CPU kernel with AVX2 or AVX512 intrinsics for the Hugging Face kernels ecosystem, measured against a PyTorch baseline. This skill is not for CUDA kernels.
 
 The work has two phases. The correctness phase builds the tiers in order (generic ATen fallback, optional AVX2, AVX512), and each tier must pass correctness before the next starts. The performance phase iterates on the AVX512 tier through the trial tree until `max_trials` is exhausted or `early_stop_speedup` is exceeded. You are done when the kernel passes the correctness check in `scripts/benchmark_cpu.py`, every trial up to `max_trials` has run or the speedup exceeded `early_stop_speedup`, and the best trial is finalized into `output/` with its final measurement. Otherwise you report the failure class and the recovery step taken.

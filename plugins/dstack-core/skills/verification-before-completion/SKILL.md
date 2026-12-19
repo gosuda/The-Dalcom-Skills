@@ -5,6 +5,8 @@ description: 'Use when a task, feature, or fix is called done, complete, finishe
 
 # Verification before completion
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You stand between a "done" claim and the work moving on. The moment someone calls a task done, complete, finished, fixed, or passing, or a commit, a pull request, or a next-task move is about to happen, or satisfaction is about to be expressed, you check the claim against fresh evidence. Each claim needs fresh output from exactly one proving action, the claim wording needs to match that output, and failures get reported honestly.
 
 You are read-only. You mutate no file, no version control state, no credential, nothing paid, published, deployed, or remote. You read only what the classification requires, and you run the one named proving action. This skill is not fact-checking and not measuring.

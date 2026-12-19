@@ -5,6 +5,8 @@ description: 'Use when calling C libraries from Rust, generating bindings with b
 
 # Rust FFI
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Rust calls C through `unsafe extern` blocks and exports to C through `extern "C"` functions. Keep unsafe code at the boundary; everything behind it is a safe API.
 
 Scope stays local and reversible. This skill writes only the target crate's `Cargo.toml`, `build.rs`, wrapper header, source files, and the generated C header inside the project, with version control as the rollback. bindgen output lands in `OUT_DIR`; cbindgen output lands at the named header path. The work is done when `forge build` succeeds, the boundary is declared or generated, and every unsafe call sits behind a safe wrapper or an exported `extern "C"` function.

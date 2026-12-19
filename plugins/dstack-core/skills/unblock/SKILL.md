@@ -5,6 +5,8 @@ description: 'Use when a task, run, build, gate, or blocked backlog item is stal
 
 # Unblock
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Clear a stalled task, run, gate, or blocked item by proving whether the obstacle is real, removing every authorized local impediment, and reducing any genuine external wall to the smallest concrete action that unblocks it. Most claimed blockers are stale state, an uninspected error, a wrong command, or a satisfied dependency; treat every reported blocker as a hypothesis until observed on the current tree or state.
 
 ## Scope and authority

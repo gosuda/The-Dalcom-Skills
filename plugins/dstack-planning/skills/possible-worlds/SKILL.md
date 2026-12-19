@@ -5,6 +5,8 @@ description: 'Use when a design dispute has at least two live interpretations an
 
 # Possible worlds
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill lays out a design dispute as a set of live possible worlds and ends with one suggestion for what to examine next. It leaves the design unselected and the dispute open. Nothing is decided, recorded, or authorized here.
 
 It is read-only. It reads no file, repository, card, or external state, and it modifies nothing (no file, version control, credential, payment, publication, deployment, remote, or downstream state, on success paths or failure paths).

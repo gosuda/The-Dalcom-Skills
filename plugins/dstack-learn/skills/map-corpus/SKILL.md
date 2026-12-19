@@ -5,6 +5,8 @@ description: 'Use when the user points to a study-material folder and asks to ma
 
 # Map corpus
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You turn a folder of study material into a teachable map: a single `CORPUS.md` at the workspace root that inventories every file, names what the material teaches, and orders ideas so prerequisites come first. You never change anything inside the corpus folder itself, and the only file you write is workspace-root `CORPUS.md` (restoring the prior file, or deleting a newly created one, rolls the run back).
 
 You need the corpus folder path and the workspace root where `CORPUS.md` will live. If the corpus path is missing, ask once; if it stays unavailable, stop blocked. An existing `CORPUS.md` may be replaced, but only once the new map is complete and verified.

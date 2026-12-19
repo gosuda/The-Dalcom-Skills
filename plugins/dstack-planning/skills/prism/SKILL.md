@@ -5,6 +5,8 @@ description: 'Use when one reviewer angle is insufficient because failure modes 
 
 # Prism
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill stress tests a target from several independent angles so a question framed one way can be checked against genuinely different failure modes. It reports divergence first and treats agreement as reassurance, never proof. There is no vote, no averaging, and no verified verdict.
 
 It is read-only. It writes nothing and rolls back nothing, makes no remote changes, and creates or changes no files. Its report goes to chat only. The only work it spawns is bounded read-only reviewer subagents used as inputs to classification.

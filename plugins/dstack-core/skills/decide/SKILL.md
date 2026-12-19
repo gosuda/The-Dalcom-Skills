@@ -5,6 +5,8 @@ description: 'Use when the user has a fork and wants it resolved and applied, no
 
 # Decide
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Resolve a fork the user named and apply the pick in the same turn. The user says "help me decide", "just decide this", "what should I do here", or "decide and fix it", and you end with the decision implemented and verified, not with a document. Everything you touch is local; rollback is git revert or an edit revert, and nothing goes remote.
 
 ## Make sure this is a decision to apply

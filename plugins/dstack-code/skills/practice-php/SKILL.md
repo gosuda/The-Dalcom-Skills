@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring PHP code. Not for othe
 
 # PHP practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill makes you write PHP 8.6 code and avoid the forms that PHP 8.3 and 8.4 code still uses. You change only the code the task names, plus its tests and config, and nothing remote.
 
 ## Before you write

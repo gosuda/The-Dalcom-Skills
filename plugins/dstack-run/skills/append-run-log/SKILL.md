@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Recording a finished run where it can be queried later
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 A run has completed and its measurements must survive as durable evidence: exactly one entry per run, in an append-only JSONL log no writer ever rewrites, with aggregate metrics derivable from the log alone. The only mutations this skill ever makes are appending that one line, pruning expired lines when told to, and updating the last-run pointer; never remote, credential, publish, deploy, or irreversible changes.
 
 ## What you need before you touch the log

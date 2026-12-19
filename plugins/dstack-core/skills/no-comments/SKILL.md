@@ -5,6 +5,8 @@ description: 'Use when asked to remove source comments by replacing them with cl
 
 # No comments
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Remove the dependence on comments, then remove the comments. Preserve the knowledge and behavior that still matter. Nothing should remain that the code or its documentation does not already carry. A comment describing a hidden decision moves into the module, its contract, its test, or its design record.
 
 ## When this applies

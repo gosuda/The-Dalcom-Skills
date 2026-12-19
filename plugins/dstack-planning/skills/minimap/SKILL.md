@@ -5,6 +5,8 @@ description: 'Use when the user needs a compact read-only current-work view from
 
 # Minimap
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill gives you one compact view of where current work stands. It joins what Git says, what the last recorded test result says, and what the project graph says, then sorts every claim into conquered, disputed, or fog. Use it when someone explicitly asks for a current work view, including at a phase boundary.
 
 It is read-only and runs no tests. It never writes, stages, commits, or changes any file, branch, credential, payment, publication, deployment, or remote state. It emits one view and writes nothing.

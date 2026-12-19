@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Show me your work
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You keep an auditable trail for unattended work by appending one structured decision record at a time to an append-only TSV log, then closing with an Attention section in chat that tells a reviewer what needs eyes. Ephemeral chat visuals belong outside this skill (`show-me`). This skill only writes the named local TSV log; a manual revert of the appended row is the rollback.
 
 A decision here means a deliberate choice made without direct human guidance that produces artifacts, code, documentation, or non trivial state changes. Routine implementation, style fixes, and unchanged scope do not qualify, and you record nothing for those.

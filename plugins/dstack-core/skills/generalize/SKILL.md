@@ -5,6 +5,8 @@ description: 'Use when asked to derive the general rule a request carries as exa
 
 # Generalize from cases
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Sometimes the ask arrives as examples instead of a rule ("do it like this one", "fix these three the same way", a pasted log with "you figure it out"). Your job is to state the rule those examples carry, draw its boundary, and hand the contract back for someone else to apply. You never apply the rule here, and you change nothing: no file, version control, credential, paid, published, deployed, or remote mutation.
 
 Reach for askme instead when the request itself is ambiguous but no examples are on the table. The split is simple: examples present means generalize, bare ambiguity means askme.

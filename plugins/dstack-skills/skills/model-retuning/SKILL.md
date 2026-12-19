@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Model retuning
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Measurement decides what changes: prose edits with no measured effect are not repairs, and word reduction is not a goal. Given a target model or symptom, this job retunes a skill corpus through small surgical passes until a pre-registered bar clears: a fixed number of consecutive clean runs, written down before anything changes. Each pass fixes one problem class across disjoint file ownership and lands as its own commit, so any pass reverts independently with `git revert`. Only named local corpus files and measurement artifacts are touched; nothing remote mutates, and no test is weakened, credentials touched, or money spent outside the named measurement harness. When the bar will not clear or an explicit limit is reached, the run reports incomplete with the exact unsupported claim and remaining scope; limit exhaustion is not convergence.
 
 Invoke as `/model-retuning [target model or symptom] [corpus path] [bar:<n> consecutive clean runs]`. The target model or symptom is required: it names what the corpus degrades on. The corpus path is optional and defaults to `./skills`. The bar is required and registered in writing before any change exists; a bar chosen after seeing results is not a bar. A benchmark harness able to run two builds of the corpus side by side is required. Refuse the run without it, and never present a static audit as retuning.

@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring PowerShell scripts, mo
 
 # PowerShell practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill lists only the PowerShell 7.2 to 7.7, Windows PowerShell 5.1, PSScriptAnalyzer, Pester, and PSResourceGet changes an agent would miss, and it changes no pin or remote system.
 
 ## Before you write

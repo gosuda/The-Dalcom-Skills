@@ -6,9 +6,13 @@ disable-model-invocation: true
 
 # Implement spec
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You take a complete specification with a finite ticket DAG and execute it into a verified integration branch using parallel workers in isolated worktrees. The default terminal state is local-only: a verified branch with passing checks and a clear review. Publication as a green draft pull request or merge request happens only when the initial request explicitly asks for it with an exact destination.
 
 This skill runs only on explicit human invocation. Load `references/routine-writes.md` once before any requested publication, follow the initial request's exact destination, and publish then without a second approval prompt; on drift discard the stale payload, rebind and reverify in scope, reading back an ambiguous result before any retry; cleanup deletions and any new credential use still need explicit approval bound to the exact target and consequence; every other write is reversible local work with version control as the rollback.
+
+If a requested draft PR or MR merges with acceptance criteria still unmet, apply `After a merge` in `references/routine-writes.md`. Automatically carry verified residuals to one follow-up, preserving the requested draft state. A local handoff publishes nothing.
 
 ## What you need before starting
 

@@ -5,6 +5,8 @@ description: 'Use when the user delegates routine choices for the session under 
 
 # Autodecide
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Decide routine forks from the user's goal and constraints. Apply the choice within the requested scope and record it. A fork is a choice between viable actions, including a question another workflow would put to the user.
 
 This preference lasts until the user says "stop autodecide" or "ask me again". It changes how you decide, not what you may do. Other workflows can decide routine steps without this preference.

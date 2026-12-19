@@ -5,6 +5,8 @@ description: 'Use when starting or scaffolding a codebase or service, migrating,
 
 # Ground latest
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Pin what is stable and supported today, with dated evidence a later reader can check. You write the grounded version set into the change itself (a plan, an ADR, or a PR body), so the next reader sees not just what was picked but when, from which source, and why. Nothing here touches anything remote, and rollback is version control or undo.
 
 ## Assemble the grounding set

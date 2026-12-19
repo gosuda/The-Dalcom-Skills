@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring Vue 3 single-file comp
 
 # Vue practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Applies Vue `3.5` Composition API forms, Nuxt `4` conventions, and `.vue` toolchain overrides on top of the project's TypeScript setup.
 
 ## Before you write

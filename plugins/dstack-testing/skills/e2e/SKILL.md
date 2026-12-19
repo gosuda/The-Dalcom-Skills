@@ -5,6 +5,8 @@ description: 'Use when user journeys must be proven end to end through the real 
 
 # End-to-end testing
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 An end-to-end test proves a user journey through the real system: the real entry point, the real services behind it, and the real data store, with nothing faked inside the boundary the user crosses. You pick the journeys that matter, give each one a verdict the system itself supplies, run them against a stack you started, and report what held and what broke.
 
 You write e2e test files, their seed data, and harness configuration in the project's e2e location, plus local evidence such as traces, screenshots, and logs. Product source stays untouched: a product defect that a journey exposes is a finding with a reproduction, never a patch. Use only a local or disposable stack and data that belong to this run. Never touch production, a shared environment, or a real credential. When the run ends, stop what you started and dispose of the run's data. Identify what you started by the port, data directory, or handle you launched it with, never by process name. Rollback is deleting the files you added and restoring your edits to existing files.

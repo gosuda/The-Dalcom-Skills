@@ -5,6 +5,8 @@ description: 'Use when a test needs metamorphic relations, a differential compar
 
 # Advanced testing
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Name the behavior, the fault the check should catch and the evidence that would settle it. Choose by that evidence, not by the language or the executable. For each requested case, load only the matching procedure. A CLI that starts a service does not make a load test a CLI reproduction.
 
 ## Choose the check

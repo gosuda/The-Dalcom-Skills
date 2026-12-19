@@ -5,9 +5,11 @@ description: 'Use when vetting a benchmark number, speedup, regression claim, me
 
 # Benchmark checklist
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Vet a performance number before you report, trust, or act on it: a pull request before-and-after claim, a regression report, a benchmark harness, or a library or configuration comparison. Answer every question from actual run evidence, never from guessing about the code.
 
-Product source code stays untouched. Run local benchmarks and local profilers only. You may add error or work counters to a local measurement harness only when authorized and reversible through version control. Never benchmark against production, shared environments, third-party services, or paid external endpoints. Wait for explicit approval before any remote, visible, or irreversible act, including posting or editing a pull request or writing files outside an authorized harness change.
+Product source code stays untouched. Run local benchmarks and local profilers only. You may add error or work counters to a local measurement harness only when authorized and reversible through version control. Never benchmark against production, shared environments, third-party services, or paid external endpoints. Return the evidence locally. This check does not publish or edit a PR or authorize changes outside the measurement harness. A separate publication request does not require another confirmation of the benchmark.
 
 When the user explicitly asks for a quick ballpark, one run is enough. Even for a ballpark, still check questions 4 and 7 and label the result `one-run ballpark`. Skip the remaining questions unless that single run looks wrong. A choice between competing libraries, implementations, or configurations is never a ballpark.
 

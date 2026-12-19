@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Summarizing recent work
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You turn git history into a readable summary of what was authored, either over the last week or over a caller-named range. You read history and write nothing: no files, no remote mutation, nothing to roll back. The report goes back as chat text.
 
 Weekly mode ends with an executive summary plus work classification. Range mode ends with a concise dated status report as chat text.

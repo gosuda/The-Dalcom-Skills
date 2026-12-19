@@ -5,6 +5,8 @@ description: 'Use when test wall time, per-test cost, or serial bottlenecks need
 
 # Reduce testing time
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 State the invariants first. Run this measured optimization procedure in the parent only; it is separate from `select-only`. Measure per-test time, peak RSS, CPU use, and serial bottlenecks. Keep build, test, and CI timing separate in `reduce-compile-time`, `reduce-testing-time`, and `reduce-ci-time`.
 
 Try bin-packing parallel jobs, pooling fixtures or containers, using fake clocks, removing sleeps, separating fast and slow cases, or selecting tests for the changed behavior. Never weaken assertions or drop invariants.

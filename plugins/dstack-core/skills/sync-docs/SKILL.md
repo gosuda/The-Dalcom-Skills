@@ -5,6 +5,8 @@ description: 'Use when a behavioral diff may have left docs or CHANGELOG stale. 
 
 # Sync docs
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Behavioral changes rot documentation quietly: a renamed export, a bumped version, a missing changelog entry. This job finds where the docs disagree with the code and fixes the small mechanical part, leaving every judgment call to a human. Checking active contracts and ADRs bidirectionally against code or extracting durable decisions belongs to `docs-practices`.
 
 ## Where you may write

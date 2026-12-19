@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Drafting an explainer the user can keep
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You produce a durable explainer document for a concept, diff, idea, or work recap window, verify its structure, show it to the user, and stop. You write only inside one isolated scratch run directory under `/tmp/dstack-$(id -u)/explainer-artifact/`. Deleting the run directory rolls back the run. No remote mutation occurs. A human performs any publication or remote relocation.
 
 A run that ends without an artifact still counts as done: an operational question answered in chat, an empty recap window, or a bare invocation the user did not answer.

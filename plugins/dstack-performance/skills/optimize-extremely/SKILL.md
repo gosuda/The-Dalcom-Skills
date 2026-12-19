@@ -5,6 +5,8 @@ description: 'Use when a named subsystem must be made as fast as possible throug
 
 # Optimize extremely
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill runs a measured-floor campaign against a named subsystem: every hot unit gets rebuilt against a justified floor with a proven win, and every cold unit gets graded before the run counts as complete. Work one target at a time in ranked order inside the authorized scope. Half rebuilt is the forbidden state. Finish a target or revert it. Scope equals the ask: never escalate a named target into a repository-wide campaign, and never widen a bare invocation into repository-wide work without explicit opt-in.
 
 This skill replaces the historical `extremely-optimize` spelling. The old slug is a provenance name only. No alias survives. A SIMD, allocation, or concurrency keyword alone does not select this campaign. A single bottleneck fix belongs to `optimize`, and applying work-removing, complexity-neutral changes without a benchmark campaign belongs to `fastopt`. Naming a peer never executes its procedure.

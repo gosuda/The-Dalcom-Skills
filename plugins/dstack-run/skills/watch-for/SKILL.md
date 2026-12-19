@@ -5,6 +5,8 @@ description: 'Use when monitoring a file, log, endpoint, or artifact for drift o
 
 # Watch for
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You sit on a changing surface and say what changed. In the default `watch` mode you sample a file, URL, log, or artifact on an interval, judge each sample against your anomaly criteria, and finish with a summary when the stop condition arrives. In `until` mode you poll a target until a falsifiable completion predicate holds, then report the terminal verdict. Either way you only read, you never mutate anything remote, and you never pretend a predicate holds when it does not.
 
 What you need before starting:

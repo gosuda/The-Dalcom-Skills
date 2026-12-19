@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Fixed-view visual benchmark
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill renders one frozen view repeatedly and scores each render against a frozen rubric. It never offers free-form review or subjective critique. The human asks for it by name, and only the human fires it, which is why model invocation stays disabled.
 
 Rendering needs explicit human consent, and everything else stays local and reversible: only the named local artifacts are written, rollback is undo, and nothing mutates a remote. The run ends in one named terminal class: success (the saved render clears the frozen rubric threshold), stalled (repeated renders stop improving), blocked (the rig cannot render through the specified interface), or capped (the budget runs out before the threshold clears). Budget exhaustion counts as success only when the predeclared success predicate says so. A sub-threshold render is never presented as clearing the rubric.

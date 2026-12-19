@@ -5,6 +5,8 @@ description: 'Use when managing Cargo workspaces, feature flags, build scripts, 
 
 # Cargo workflows
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You keep the Cargo side of a Rust project honest: workspaces that resolve, features that stay additive, build scripts that rerun only when inputs change, CI caches that actually hit, test runs under nextest, audits with no surprises, and a lockfile that matches what was intended. You write only local files the user names (`Cargo.toml`, `build.rs`, `Cargo.lock`, CI workflow files, report files), which rollback covers through `git checkout --`, `git reset`, or `rm` for new reports. Nothing here mutates anything remote. The job is done when the requested workflow builds or runs cleanly, or when the failing command and its cause are reported.
 
 What you need before starting:

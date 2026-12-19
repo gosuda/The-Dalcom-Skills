@@ -5,6 +5,8 @@ description: 'Use when one concrete security finding with a source anchor needs 
 
 # Triage a security finding
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Triage one finding at a time before deep verification or PoC work. Two paths cover the intake: source-anchored triage writes only a local single-candidate evidence packet (with optional graph annotations on the target, reversible by deleting the packet and removing annotations), and report/brocard triage runs read-only in chat over a CVE, bug-bounty submission, or unanchored alert. Neither path mutates anything remote.
 
 Load `references/brocard-triage.md` when triaging a vulnerability report, CVE, bug-bounty submission, or unanchored scanner alert before deep verification; stay on the source-anchored path below when a finding resolves to a file and line range in the working tree.

@@ -5,6 +5,8 @@ description: 'Use when debugging Rust binaries with GDB or LLDB, enabling pretty
 
 # Rust debugging
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You locate the fault and show the evidence. Panics, hangs, wrong output, and stuck async tasks all end with a backtrace, a breakpoint state, a variable value, or an async task trace that names the cause.
 
 Scope stays local. This skill adds and removes temporary debug instrumentation in local source and `Cargo.toml`, runs local debuggers and builds, and writes build artifacts to `target/`. Rollback reverts the source and configuration edits and removes build artifacts. Chat also carries `dbg!`, `tracing`, `console-subscriber`, and `RUST_BACKTRACE` settings plus debugger transcripts. Nothing touches a remote.

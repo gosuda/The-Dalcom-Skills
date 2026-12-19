@@ -6,7 +6,11 @@ disable-model-invocation: true
 
 # Land the queue one PR at a time
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Work through the open PRs or MRs in order, gating each one and driving it to a terminal: merged, repaired then merged, held, or closed. Every merge changes the base the next PR is gated against, so the loop stays serial. Never merge on a pending or pre-fix head.
+
+If a target merges while an assigned hosted repair still has open findings, stop work on the old head and apply `After a merge` in `references/routine-writes.md` to those findings. A verified remaining fix gets a separate follow-up outside the landing set. Never transfer a merge decision or queue entry to it. Landing alone does not authorize unrelated repairs.
 
 This skill fires no sibling skill (`disable-model-invocation: true`). The feedback sweep reaches bundled scripts in `scripts/` by path rather than by invocation.
 
@@ -16,7 +20,7 @@ Single-PR feedback with no merge belongs in `grill-core`. Review-only passes do 
 
 - The set to land, as numbers (IIDs on GitLab), a stack, or "the queue".
 - The forge for the queue, taken from the verified request URL or repository remote (GitHub vs GitLab host, including self-managed). Bind the host exactly as verified, including an explicit port when the forge uses one (self-managed GitLab especially); do not strip the port from `--hostname`/`--host`, remotes, or URLs used for read-backs. An unclear URL or remote means stop and ask. On GitLab, bind host, project, MR IID, and head SHA separately. GitHub node IDs never substitute for IIDs, discussion hex IDs, or note integer IDs.
-- Separate current-turn approval for each exact merge, enqueue, dequeue, or auto-merge enablement, on its pinned target (number or IID and full head SHA). Merge permission never carries across turns. No approval covers the queue, a later PR, or a later head; without it, stop at merge-ready.
+- Use an Askme gate for each exact merge, enqueue, dequeue or auto-merge enablement. Show the actor, host, target project, PR number or MR IID, base and head refs and full SHAs, method, effect and recovery limits. Require an explicit human yes in the current turn. Silence, timeout, preselection or changed inputs invalidate consent. Do not gate routine repair pushes or PR updates on that decision. Merge permission never carries across turns. No approval covers the queue, a later PR, or a later head; without it, stop at merge-ready.
 - No workflow besides this explicitly user-invoked skill may enqueue, merge, dequeue, or enable auto-merge. Each operation needs its read-back. Read back native queue or train policy for the exact verified host, target repository or project, and actual target branch before choosing a path: required, enabled, or unavailable. Unknown host or unknown policy holds.
 - Separate current-turn approval for each exact close and separately for its exact rationale comment, on the pinned target and head SHA. No approval covers a close set.
 - Routine writes run under the initial request, with no second prompt: before any routine push, PR/MR open or update, reply, or resolve, load `references/routine-writes.md`. This explicitly user-invoked skill's request sets the targets, operations, and stopping point; a request to repair hosted feedback through resolution includes its routine push, reply, and resolve steps, and never its merge. A read-only, advice, or summary request, a named selector alone, a passive match, or a configured remote grants no routine write.

@@ -5,6 +5,8 @@ description: 'Use when a user wants to design an abstraction boundary that colla
 
 # Tasty abstraction
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Some surfaces are too raw to use directly: too many concepts, too many ways to break, too much expert knowledge per call. This job designs a boundary that collapses that complexity into one simpler interface, and it documents exactly where the raw surface still shows through. It stops at the design. Nothing here gets implemented.
 
 This job is read-only. It creates no files, changes no code, and touches no credentials, remotes, or paid systems. Its only product is a specification or a classification delivered as chat output.

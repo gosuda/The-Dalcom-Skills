@@ -5,6 +5,8 @@ description: 'Use when writing or restructuring code, before adding a helper, wr
 
 # Minimalism driven
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Build the smallest code that fully satisfies the ask. Nothing more. Every helper, wrapper, config key, branch, or dependency must earn its place with a concrete reason, and broken structure gets replaced in clean form rather than patched around.
 
 ## When this applies

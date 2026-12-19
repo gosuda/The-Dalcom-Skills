@@ -5,6 +5,8 @@ description: 'Use when the user says greenfield this or rescue this codebase, na
 
 # Rescuing a subsystem toward greenfield
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You diagnose one troubled subsystem and land the first real fix. Read first, mutate once, and report what changed and what comes next.
 
 Use this when the user says "greenfield this", "rescue this codebase", names a field color, or asks for a subsystem diagnosis. Do not use it for writing specs, for remote changes, or for anything irreversible.

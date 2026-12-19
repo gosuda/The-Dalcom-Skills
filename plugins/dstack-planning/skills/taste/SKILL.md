@@ -5,6 +5,8 @@ description: 'Use when asking "overkill?", "elegant?", "taste audit", "audit thi
 
 # Taste
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This is a judgment register for telling slop from overkill. Slop is centroid AI convergence: generic, hedged, default-shaped work with no point of view. Overkill is decoration covering thin ideas: abstraction towers and ceremony performing depth without delivering it. Use it to audit a finished artifact, or load it as a standing register while producing fresh work. Either way it is read only. It writes no files and changes no systems.
 
 ## Two ways to use this

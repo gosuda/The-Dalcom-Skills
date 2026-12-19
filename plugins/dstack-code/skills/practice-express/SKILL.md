@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring Express code on Node.j
 
 # Express practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This framework skill changes how you write Express 5 routes, middleware, and error handling.
 
 ## Before you write

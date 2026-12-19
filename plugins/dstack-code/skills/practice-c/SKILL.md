@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring C23 userland code or L
 
 # C practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill adds the C23, GCC 15, glibc, kernel C, and build facts an agent writing C from memory gets wrong. It changes only the code and build files the task names.
 
 ## Before you write

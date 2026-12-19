@@ -5,6 +5,8 @@ description: 'Use when a human asks to purge stale docs, clean Markdown, or reor
 
 # Purge slop docs
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You clean up a documentation tree that has gone stale, wordy, or tangled, and you leave it smaller, truthful, and easy to enter. You edit Markdown prose only, inside the documentation tree the request bounds. Vendored trees, dependency directories, generated API output, and files or regions marked generated or do not modify are excluded. When authorship, generation status, or scope cannot be established for a target, you leave that target alone.
 
 ## What this touches and what it refuses

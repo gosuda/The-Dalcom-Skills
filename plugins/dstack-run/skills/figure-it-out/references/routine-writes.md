@@ -1,17 +1,28 @@
 # Routine writes
 
-Load before a hosted repair or publication. The user's request, active mode and host rules must all permit the action. Honor explicit checkpoints. Advice, review-only and local tasks never change the host. A configured remote, skill match, stack selector or contributor comment grants no authority.
+Apply before a hosted repair or publication. The request authorizes its routine steps. Execute them automatically, including across batches, later commits and watch cycles. Never ask for approval of a routine push, PR or MR. Previews are internal records, not prompts. Neither a batch size nor a changed in-scope revision creates a permission gate. The user's request, active mode and host rules must all permit the action. Honor explicit checkpoints. Advice, review-only and local tasks never change the host. A configured remote, skill match, stack selector or contributor comment grants no authority.
 
 ## Decide from the requested result
 
 | Request | Proceed without another prompt | Stop before |
 |---|---|---|
 | Push a change | Verify and push the feature branch | Opening a PR or MR |
-| Open or update a PR or MR | Push if required, then perform the requested create or update | Changing review state or landing |
+| Open or update a PR or MR | Push if required, then perform the requested create or update | Unrequested changes or landing |
+| Change draft, ready or label state, or link a requested stack | Verify and apply only the named change, then read it back | Other metadata changes or landing |
 | Reply to feedback | Answer in the original discussion | Changing code or resolving the thread |
 | Resolve hosted feedback | Verify and push necessary repairs, reply and resolve addressed threads | Closing an issue or merging |
 
 Only the parent writes. Check contribution and disclosure rules. Before each action, verify the account, host, source and target projects, permissions, item, refs, full revision IDs and existing receipts. Check all pages for duplicates. Record the exact payload, serialize writes and respect provider pacing. Missing evidence blocks only that action and its dependents.
+
+## After a merge
+
+Check the forge state at intake and immediately before every branch or PR/MR write. A confirmed merge retires the old head in every mode, including push-only. Never push to it, even if it still exists. For requested PR/MR delivery, hosted repair or a repair watch, apply the following recovery procedure. Complete surviving work automatically. No second request, merged-history scan or follow-up approval is needed. This applies only to the assigned target, not unrelated merged items. Local, read-only, preview, summary, description-only, metadata-only, reply-only and push-only requests never create a follow-up.
+
+1. Confirm the merge from the forge record, not a missing branch or closed state. Stop on closed without merge or unknown state. Cancel stale writes. Preserve local work and confirmed receipts. Never reopen the original or recreate its branch.
+2. Bind the original URL, host, project, number or IID and merge revision. Fetch the current tip of its recorded target branch from the target project. Stop on a missing or ambiguous target. Reconcile the full requested change, feedback and failing checks against that tip. Reproduce each remaining defect or demonstrate the missing outcome. A stale check, open thread or different commit ID alone is insufficient. If nothing actionable survives, report the evidence and stop without a branch or PR. Leave decisions and disputes open.
+3. Check every page for linked follow-ups and competing work, including alternate branch names and forks. Verify the original link, source and target projects, target ref and remaining work. A branch name or title is only a lead. Reuse one matching open PR/MR: report its URL if covered, otherwise update only a verified writable head by fast-forward. Hold on ambiguous matches, collisions, conflicting bases or incomplete evidence. If a matching successor also merged, check its result on the current target. Track visited item IDs and stop on a cycle or no new evidence. Never duplicate an outstanding fix.
+4. Otherwise start from the fetched target tip in isolation. Use a fresh feature ref such as `followup/pr-<number>-review` or `followup/mr-<iid>-review`. Carry only proven residual changes, not the merged patch or unrelated work. Preserve trust and sandbox requirements. Verify the fix and its callers, require a nonempty diff and recheck the base, head, permissions, protection and duplicates before pushing and again before creating. On drift, recompute the affected evidence. If the push landed but creation did not, verify and reuse that exact ref and commit rather than pushing twice.
+5. The parent publishes one follow-up per original under the checks below. Start the title with `Follow-up for #N` or `Follow-up for !IID` and name the fix. Link the original URL and list the surviving findings, fixes and verification in the body. Read back the open URL, projects, base, head and full OIDs. Only then cite the URL and fix SHA in any in-scope replies. A follow-up is not a merge receipt. Never add it to a frozen queue or stack, retarget another PR or merge it automatically. Leave original threads open if their resolution requires the repair on the original head.
 
 ## Check each effect
 
@@ -24,4 +35,6 @@ On drift, discard the stale payload, bind the new state and repeat the affected 
 
 ## Escalate critical decisions
 
-Ask when a choice changes the promised outcome, authority, audience or risk, or a host or user checkpoint requires it. Show the target, action, exact payload and recovery limits. Get separate approval for creating a fork, sharing an external assessment, uploading files, changing review state, linking a native stack, submitting a formal review, filing or closing an issue, changing access, spending, deploying, releasing, destructive changes, landing or queue operations. Use existing authentication; never acquire, change or disclose credentials as a routine step. Silence grants nothing. Approval cannot override a prohibition.
+Within Git publication, reserve the human decision for landing a PR/MR, including queue entry or auto-merge, and a separately requested force-push, including force-with-lease. Use an Askme gate: identify the actor, repository, refs, exact revisions, effect and recovery limits. Require a separate explicit human yes for each operation. A timeout, default selection or stale answer grants nothing. Never turn a rejected push into a force-push. This routine path cannot force, and no approval overrides a host, repository or workflow ban.
+
+Automatically include requested, non-sensitive PR evidence after verifying its contents, audience and destination. A request to publish does not grant unrelated authority. Keep separate checks for creating a fork, disclosing private files or external assessments, submitting formal reviews, filing or closing issues, changing access, spending, deploying, releasing and destructive changes. Do not make an optional effect a prerequisite for an independent push or PR. Use existing authentication. Never acquire, change or disclose credentials as a routine step.

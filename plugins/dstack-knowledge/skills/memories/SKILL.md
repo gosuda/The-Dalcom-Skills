@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Memories
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Save durable memories and audit or repair the memory store without losing confirmed entries or writing ungrounded claims. Every file under `$MEMORY_DIR` lives outside version control by default; if git would track `$MEMORY_DIR`, stop without mutating anything.
 
 Choose the mode from the user's request: `save` writes new `<type>_<slug>.md` entries and `MEMORY.md` index lines from an explicit statement or session history; `audit` scans `$MEMORY_DIR` for orphans, dangling links, schema issues, suspected credentials, near-duplicates, and stale entries.

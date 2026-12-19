@@ -5,6 +5,8 @@ description: 'Use when independent proposals on a contested decision need cross-
 
 # Cross critique
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Use this when a contested decision already has two or more independent proposals on the table and their authors need to pressure-test each other before anyone chooses. Round one produced the proposals in isolation; round two reuses the same authors so each proposal gets attacked by people who did the homework. Round two is the original authors' cross-examination, not an independent review, and does not satisfy an isolation requirement. The final ranking goes to a separate anonymous judge.
 
 The round stays conversational and read-only: no repo, file, or remote mutation. If the proposals already strongly agree, or the question has an objective answer verifiable directly, stop and say so. A second round would then spend latency and tokens to resolve no real disagreement.

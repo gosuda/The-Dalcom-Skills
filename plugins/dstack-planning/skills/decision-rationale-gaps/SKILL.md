@@ -5,6 +5,8 @@ description: 'Use when a current decision needs pressure-testing until the ratio
 
 # Press decision
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Use this right after a decision is made, especially one laid out without argument. It pressure-tests the decision until its rationale is clear to a skeptic. You never supply reasons; you extract the user's own. The skill is read-only and advisory: no file, VCS, credential, paid, published, deployed, or remote mutation, and its only power is flagging the decision for re-review over an unexplained gap.
 
 ## Setting up the critic

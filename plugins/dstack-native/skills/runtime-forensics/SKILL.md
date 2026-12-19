@@ -5,6 +5,8 @@ description: 'Use when a live or reproducible process misbehaves or hits a non-c
 
 # Runtime forensics
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Find why a running or reproducible process misbehaves by observing it with the smallest tool that shows the fault. The deliverable is a cited diagnosis, not a repair. Do not fix unless asked.
 
 ## Authority and scope

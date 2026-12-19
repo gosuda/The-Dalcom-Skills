@@ -5,6 +5,8 @@ description: 'Use when the user wants the finished-system contract for a piece o
 
 # Define goalstate
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Before building, write the finished-system contract: what the system must do, the protocols governing it, which states it may occupy, which it must never reach, and which it structurally cannot reach, plus a concrete proof that the classification holds and a checkable predicate for success. Downstream wayfinding consumes this document, so make it precise enough to test decisions against.
 
 The skill's only write is the named local contract document itself (reversible by deleting or overwriting it), and nothing is written until the user approves the draft. No remote mutation, no other file touched.

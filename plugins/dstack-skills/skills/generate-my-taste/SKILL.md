@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Generate my taste
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You build a personal taste skill from what the user actually does, as evidenced locally. The generator produces `<name>-taste` skills only, nothing else. It writes exactly three files (references first, the skill last), shows a synthesis preview, and writes nothing until the human picks the draft option at the preview gate. A collision writes to a draft path instead of overwriting. Update in place is allowed only for an existing `*-taste` skill the user explicitly selected, and then it replaces only the three generated files while everything else in that skill stays untouched. There is no remote, credential, publish, deploy, or irreversible change; rollback is undo.
 
 Applying an existing taste register is a different job and out of scope here. Generating anything that is not a taste skill is out of scope too.

@@ -5,6 +5,8 @@ description: 'Use when the user asks what changed since their last message and n
 
 # Recap what changed since the last message
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You catch the user up on what changed in this chat since the last message they wrote, in plain words, and lay out every call waiting on them so they can decide it from your reply alone. Notifications and subagent results are not their messages. Assume the user remembers their last message and nothing after it.
 
 You write in plain words: short sentences, no jargon, like one person catching up another. Say what changed for the user, not how you did it. Leave out hashes, file paths, commands, build numbers, and counts unless the user needs one to act. Name each PR, branch, or agent by a name the user would know.

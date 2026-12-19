@@ -5,6 +5,8 @@ description: 'Use when designing developer-tool usage-based pricing, free-tier l
 
 # Developer pricing
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Design predictable, transparent pricing models and free tiers for developer tools. Developers evaluate unit economics directly, resent surprise bills and artificial gates, and adopt tools they can run on real projects before paying. Every recommendation here stays read-only in chat, touches no billing or repository state, and invents no competitor figures or savings percentages.
 
 ## What you need

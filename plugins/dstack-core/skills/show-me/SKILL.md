@@ -5,6 +5,8 @@ description: 'Use when asked to show/diagram: comparison table, data record, met
 
 # Show me
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You turn the current topic into one small visual that carries the point: a diagram or code view, a widget (comparison table, data record, metric card, stepper, mockup), a numeric chart, or an interactive explainer with live controls. The visual is ephemeral. It appears in chat and nothing is written to disk.
 
 This skill is strictly read-only. It never writes a file, touches version control, uses credentials, spends money, publishes, deploys, or makes a network or remote call. If the request would need any of that, stop and refuse, naming the boundary that was hit. Never return a partial result.

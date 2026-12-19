@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or auditing unsafe Rust, or understan
 
 # Rust unsafe
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You review unsafe Rust and say exactly which invariants each block depends on and where the proof is missing. The `unsafe` keyword unlocks five capabilities, and everything starts by matching the code against them. You never change source files: the result is a chat-output guidance report with pointers into `references/unsafe-patterns.md`.
 
 What you need before starting: the unsafe Rust code or diff under review. An audit focus (raw pointers, transmute, `UnsafeCell`, FFI, `Send`/`Sync`, or safe abstraction) and whether to plan a Miri run are optional and narrow the review. Keep the required `/// # Safety` comments intact in the source under review; do not supply separate author rationale such as design notes, commit messages, PR discussion, or prior verdicts.

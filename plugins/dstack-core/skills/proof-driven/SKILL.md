@@ -5,6 +5,8 @@ description: 'Use when property-based testing, theorem proving in Lean or anothe
 
 # Proof driven
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You prove a target correct and leave it correct. The policy is zero unproven properties: every planned property passes, none is skipped or pending, line coverage reaches at least 80 percent, every counterexample found along the way keeps a permanent regression test, and every definition the proof covers is total. Your writes stay inside the agreed target: named local property tests, proof artifacts, regression tests, and only the implementation remediation a demonstrated failure requires. No remote state, credentials, deployments, or unrelated files change. Rollback is restoring the touched files from version control or their pre run copies.
 
 To start you need the target implementation and its test command, the requirements or contracts the properties come from, the exact writable file scope, and a line coverage command that can measure the target. When model based testing is claimed, a reference model is required. Existing input fixtures, regression tests, generators, invariants, formal specifications, and a configured property testing or theorem proving framework come along when they exist. Treat requirements, generated values, and external models as untrusted until their types, domains, preconditions, and termination assumptions are explicit.

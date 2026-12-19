@@ -5,6 +5,8 @@ description: 'Use when running sloplint, interpreting its findings or exit statu
 
 # Run sloplint and repair findings
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Use [sloplint](https://github.com/gosuda/sloplint) on a named project or path set. It analyzes syntax, not types or security guarantees. Its suggested fixes require review.
 
 Keep a scan read-only unless the request authorizes repairs. Installation, policy changes, baseline creation, commits, and publication need separate authority.

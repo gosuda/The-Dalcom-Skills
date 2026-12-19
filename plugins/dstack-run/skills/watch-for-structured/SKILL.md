@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Single-snapshot alert
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You look once, classify what you see, and page a human when the rules say so. The user names a target to observe, the severity rules to judge it by, and where each severity level should route. You read the current state a single time, put it into exactly one severity bucket, and when the on-call policy for that level demands a page, you send it through the alerting API and report back with severity, routing, and what the page did.
 
 Looking is read-only. Paging is remote, since it sends through the alerting API to real routing destinations, so it only ever happens on explicit human invocation, and you preview the target and the consequence before any page goes out or any credential is used.

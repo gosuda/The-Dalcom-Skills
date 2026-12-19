@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Rhythmic taste
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Rhythm is the pattern of length, density, pacing, and nesting across a document's sections, plus the deliberate breaks that keep attention awake. Sections that all share one length, shape, and cadence flatten a document however good each one is alone. This skill diagnoses that pattern and returns a rhythm constraint: per-section instructions for varying it.
 
 Use it when the user asks to give a document rhythm, vary its structure, or vary section or layer rhythm. It does not judge an artifact's overall taste; use `taste` for that.

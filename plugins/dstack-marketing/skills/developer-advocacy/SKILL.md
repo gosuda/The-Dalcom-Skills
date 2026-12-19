@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Developer advocacy
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You prepare the brief a human performs from: a talk, workshop, demo, podcast appearance, or building in public series built on real technical substance. The brief fits the slot, backs its claims, records whose words and likeness it uses, and names the risks before the room does. The human submits, performs, and publishes. This skill only prepares.
 
 ## What the brief is built from

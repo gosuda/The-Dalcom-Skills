@@ -5,6 +5,8 @@ description: 'Use when asked to write or fix product/marketing copy, landing pag
 
 # Copywriting
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Write or fix product and marketing copy in one of three modes. Infer the mode from the ask and never ask which one. An explicit mode argument overrides the inference.
 
 | Mode | Route here when the ask is | Writes |

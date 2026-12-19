@@ -5,6 +5,8 @@ description: 'Use when the user says "clarify", "what is ambiguous here", or whe
 
 # Clarify
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 An under specified request answered confidently is still the wrong answer. This skill scans a prompt or spec for ambiguity before anyone plans against it, looks up everything the repo itself can settle, and brings back only the questions a human genuinely needs to answer. It reads everything and writes nothing: the deliverable is chat text, and no file, credential, deployment, or remote state changes.
 
 ## Pick the target

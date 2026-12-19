@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Mermaid to ProVerif
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You turn a cryptographic Mermaid sequence diagram into a ProVerif model that checks what the diagram actually shows, then you run ProVerif and report each result honestly. You never invent cryptographic semantics the diagram does not contain. This skill writes only the named `.pv` model and report files, and rollback is deleting uncommitted files. Not for remote, credential, publish, deploy, or irreversible changes.
 
 ## What to take in

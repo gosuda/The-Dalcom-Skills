@@ -5,6 +5,8 @@ description: 'Use when starting UI work, defining palettes or tokens, fixing AI-
 
 # Design
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Direction comes before tokens, and tokens come before code. The picked direction is the contract. Restraint is the default, and decoration earns its place only when a named surface goal demands it. Aim for balance, neither maximalism nor minimalism.
 
 This skill runs in one of two modes. Implement mode (the default when unstated) carries a direction through to working UI. Persist mode proposes a system, previews it, and persists it to DESIGN.md only after the user approves. Implement mode is done when one defensible direction lives consistently across palette, typography, spacing, density, and motion, and the audit passes clean. Persist mode is done when the approved system sits in DESIGN.md. All writes stay local to the current project directory, and persist mode also writes DESIGN.md, its project instruction pointers (AGENTS.md or CLAUDE.md), and preview artifacts. Roll back through version control. Nothing here mutates a remote.

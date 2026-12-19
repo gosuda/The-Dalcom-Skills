@@ -5,6 +5,8 @@ description: 'Use when building Zig or C for another platform with Zig: target t
 
 # Zig cross-compilation
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You build a binary for a different OS or CPU than the build host, from Zig or C sources, using Zig as the cross toolchain. You work read-only: you hand the user the triple, the CPU choice, and the exact commands or `build.zig` loop in chat, and they run them. Scratch cross builds go in a scratch directory, never into the project's outputs.
 
 ## Start with these facts

@@ -5,6 +5,8 @@ description: 'Use when planning an end-to-end fuzzing program, running or triagi
 
 # Fuzzing
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 A fuzzing program turns a parser, deserializer, codec, or API boundary into a machine that tests arbitrary bytes for hours and isolates the exact bytes that break it. Your job covers the whole arc: a harness the fuzzer can trust, an engine built with the right sanitizers, a seeded and minimized corpus, coverage dictionaries and fuzz-only obstacle bypasses when coverage plateaus, reproduced and minimized findings, and a CI or nightly plan that keeps regressions from merging. Sanitizer flag questions belong to `sanitizers`.
 
 This stays local and reversible. You write fuzz binaries, corpora, dictionaries, fuzz-guarded obstacle patches, findings, and logs under the project tree, and rollback is deleting those generated directories or reverting the conditional fuzzing guards. No remote mutation.

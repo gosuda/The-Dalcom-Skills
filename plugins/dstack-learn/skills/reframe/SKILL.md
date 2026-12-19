@@ -5,6 +5,8 @@ description: 'Use when a user wants the established expert terms for what they a
 
 # Reframe with domain vocabulary
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Teach the user the established expert terms for what they are building, borrow useful vocabulary from neighboring fields that solved the same shape of problem, surface concerns they omitted, and rewrite their description in those terms.
 
 This skill is read-only. It makes no file, VCS, credential, paid, published, deployed, or remote mutations. The only outward reads are read-only web search and URL fetch calls (using the session's web search or URL read tool, or `curl`) to open public reference pages and verify citations.

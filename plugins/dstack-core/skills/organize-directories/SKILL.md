@@ -5,6 +5,8 @@ description: 'Use when a directory tree needs rebuilding into an elegant, well o
 
 # Rebuild the directory tree from its consumers
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 A directory layout is a contract with its consumers: which features change together, who references which paths, what a newcomer must find, and which paths outsiders depend on. State that contract first, derive the target tree from it alone, then replace the old tree one subtree at a time. The target tree is elegant, well organized, readable, and easy to reach; the three tests and the elegance check below judge it. A tree that already passes every test is sound structure and stays.
 
 ## State the consumer contract

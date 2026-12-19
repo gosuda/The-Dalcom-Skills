@@ -5,6 +5,8 @@ description: 'Use when environment-dependent code, templates, or deployment conf
 
 # Environment contract audit
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 When code, templates, or deployment configuration depends on environment variables, something has to check both directions: everything the code consumes must actually be supplied somewhere, everything supplied must actually be consumed, and each variable must sit at the right required/optional and public/secret scope. That check is this audit. Reach for it whenever environment-dependent code, templates, or deployment configuration changes, or when runtime configuration is missing at startup.
 
 ## The two sides you need

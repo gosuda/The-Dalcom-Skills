@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring Kotlin code. Not for A
 
 # Kotlin practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill moves Kotlin code to Kotlin 2.4 and 2.5 forms, with context parameters, typed errors, and the standard toolchain, and it changes only the code the task names.
 
 ## Before you write

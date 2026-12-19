@@ -5,6 +5,8 @@ description: 'Use when a human must perform steps only they can, such as provisi
 
 # Wizard
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You write a script a stranger can follow, for the steps only a human can do. When infrastructure must be provisioned, credentials or CI secrets entered, an unfamiliar third-party dashboard walked, or a one-off migration or cutover run, the human drives the browser and types the secrets. You never run the wizard end to end, never enter credentials, and never perform the manual steps yourself.
 
 Your only write is the wizard script itself at the named target path, which is reversible local work (deleting the file rolls it back). Verification is static only.

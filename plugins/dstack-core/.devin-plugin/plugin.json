@@ -1,6 +1,6 @@
 {
   "name": "dstack-core",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Cross-project workflows for planning, implementation, review, verification, and delivery.",
   "mcpServers": "mcp.json"
 }

@@ -176,6 +176,7 @@
 | plan-review | dstack-core | Coding | Use when a plan needs an independent read-only assessment before execution. |
 | plans | dstack-core | Coding | Use when multi-step work needs a structured implementation plan, new or revised, that preserves outcomes and constraints. |
 | plans-complete | dstack-core | Coding | Use when an implemented plan must be proven complete against the working tree before closing, shipping, or reporting done. |
+| plans-thorough | dstack-core | Coding | Use when a new or existing implementation plan must leave no open decisions and pass an independent correctness and sanity check before handoff. |
 | possible-worlds | dstack-planning | Productivity | Use when a design dispute has at least two live interpretations and the caller wants worlds made explicit or a plain-language recommendation. |
 | post-merge-cleanup | dstack-git | Coding | Use when a landed merge, release, or completed change leaves loose ends to clean up. |
 | pr-impact-quiz | dstack-review | Coding | Use when the user invokes this skill to generate targeted questions proving the author understands the change's codebase effect, including one layer of an explicit GitHub stack. |

@@ -34,6 +34,7 @@ const REGISTERED = [
     "plan-review",
     "plans",
     "plans-complete",
+    "plans-thorough",
     "resolve",
     "resolve-pr-comments",
     "review-fix-loop",

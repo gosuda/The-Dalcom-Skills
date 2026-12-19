@@ -2,7 +2,7 @@
 
 Cross-project workflows for planning, implementation, review, verification, and delivery.
 
-86 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+87 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -95,6 +95,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | plan-review | Use when a plan needs an independent read-only assessment before execution. |
 | plans | Use when multi-step work needs a structured implementation plan, new or revised, that preserves outcomes and constraints. |
 | plans-complete | Use when an implemented plan must be proven complete against the working tree before closing, shipping, or reporting done. |
+| plans-thorough | Use when a new or existing implementation plan must leave no open decisions and pass an independent correctness and sanity check before handoff. |
 | proof-driven | Use when property-based testing, theorem proving in Lean or another prover, or formal proof tactics require zero unproven properties, built as modules that check inside a complexity and compute budget. |
 | purge-slop-docs | Use when a human asks to purge stale docs, clean Markdown, or reorder the documentation hierarchy. |
 | recap-chat-changes | Use when the user asks what changed since their last message and needs plain words plus action items they can decide from the reply alone. |

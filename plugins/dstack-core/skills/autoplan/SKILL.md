@@ -1,6 +1,6 @@
 ---
 name: autoplan
-description: 'Use when the user runs /autoplan on a plan or idea. Reviews, amends, and derives purpose-named tasks. Standalone runs stop at a final human approval gate; a run paired with autoshot hands the plan over. Not for remote, credential, publish, deploy, or irreversible changes.'
+description: 'Use when the user runs /autoplan on a plan or idea. Reviews, amends, and derives purpose-named tasks. Standalone runs stop at a final human approval gate; paired runs hand off to autoshot. Not for a decision-complete plan without a task ledger (use plans-thorough), remote work, credentials, publication, deployment, or irreversible changes.'
 ---
 
 # Autoplan

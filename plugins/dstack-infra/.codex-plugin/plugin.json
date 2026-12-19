@@ -1,6 +1,6 @@
 {
   "name": "dstack-infra",
-  "version": "3.0.5",
+  "version": "3.1.0",
   "description": "DStack workflows for CI, deployment, observability, cost, and infrastructure tooling.",
   "keywords": [
     "dstack",

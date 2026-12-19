@@ -5,6 +5,11 @@ All notable changes to The Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.0] - 2026-12-19
+### Changed
+- DStack now checks all open PRs or MRs in scope in parallel by default. Name a single request, comment, branch or stack to narrow the work.
+- Requested publication and feedback repairs run without repeated approval prompts. If a target merges, DStack verifies what remains and opens or reuses a follow-up only when needed.
+
 ## [3.0.5] - 2026-12-19
 ### Changed
 - Each skill now decides routine details from the requested outcome and verifies the result without pausing for permission. Read-only limits and explicit checkpoints still apply.

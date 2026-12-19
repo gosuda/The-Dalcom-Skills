@@ -1,5 +1,5 @@
 name: "dstack-research"
-version: "3.0.5"
+version: "3.1.0"
 description: "DStack workflows for source-backed investigation, verification, and design rationale."
 author: "gosuda"
 manifest_version: 2

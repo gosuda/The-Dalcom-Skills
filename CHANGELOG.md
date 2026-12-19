@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Each skill now decides routine details from the requested outcome and verifies the result without pausing for permission. Read-only limits and explicit checkpoints still apply.
 - Requested pushes, PR and MR updates, and hosted feedback repairs run automatically after verification, including in batches. Landing and force-pushing require a human decision where permitted.
+- If a delivery or hosted repair target has merged, DStack checks the latest target and automatically opens or reuses a follow-up PR or MR for verified remaining work.
 
 ## [3.0.3] - 2026-12-19
 ### Changed

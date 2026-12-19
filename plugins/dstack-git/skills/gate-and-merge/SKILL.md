@@ -10,6 +10,8 @@ Autonomy: Within the requested scope and this skill's authority, decide routine 
 
 Work through the open PRs or MRs in order, gating each one and driving it to a terminal: merged, repaired then merged, held, or closed. Every merge changes the base the next PR is gated against, so the loop stays serial. Never merge on a pending or pre-fix head.
 
+If a target merges while an assigned hosted repair still has open findings, stop work on the old head and apply `After a merge` in `references/routine-writes.md` to those findings. A verified remaining fix gets a separate follow-up outside the landing set. Never transfer a merge decision or queue entry to it. Landing alone does not authorize unrelated repairs.
+
 This skill fires no sibling skill (`disable-model-invocation: true`). The feedback sweep reaches bundled scripts in `scripts/` by path rather than by invocation.
 
 Single-PR feedback with no merge belongs in `grill-core`. Review-only passes do not land here.

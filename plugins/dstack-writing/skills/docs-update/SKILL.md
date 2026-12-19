@@ -21,6 +21,8 @@ Default to local commit. Only a request for reviewable PR delivery selects publi
 
 Keep work local unless PR delivery is requested. Use version control for rollback.
 
+In reviewable PR mode, if the original merged, apply `After a merge` in `references/routine-writes.md`. Check the latest target documentation and automatically publish or reuse a follow-up only for remaining verified drift.
+
 Documentation commits always go on a feature branch. In local commit mode on the base branch, stop before any change and name the feature branch to create, even if repo policy would allow a base-branch commit.
 
 ## Inputs

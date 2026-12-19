@@ -12,6 +12,8 @@ You take a complete specification with a finite ticket DAG and execute it into a
 
 This skill runs only on explicit human invocation. Load `references/routine-writes.md` once before any requested publication, follow the initial request's exact destination, and publish then without a second approval prompt; on drift discard the stale payload, rebind and reverify in scope, reading back an ambiguous result before any retry; cleanup deletions and any new credential use still need explicit approval bound to the exact target and consequence; every other write is reversible local work with version control as the rollback.
 
+If a requested draft PR or MR merges with acceptance criteria still unmet, apply `After a merge` in `references/routine-writes.md`. Automatically carry verified residuals to one follow-up, preserving the requested draft state. A local handoff publishes nothing.
+
 ## What you need before starting
 
 The complete specification; a finite ticket DAG with stable identifiers, dependencies, acceptance criteria, and owned file scopes; named TDD seams per ticket; the repository and integration base; the required check commands; and the review-clear criterion.

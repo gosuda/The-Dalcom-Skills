@@ -29,6 +29,8 @@ The exception is a user-only skill whose frontmatter sets `disable-model-invocat
 
 State the result you want. "Open a PR" includes a verified push to a feature branch on the canonical repository or an existing writable fork. "Resolve the feedback on this PR" includes the necessary repair push, replies and resolution of addressed threads. The agent checks the live revision and reads each result back without asking again. "Summarize the feedback" changes nothing. These steps run automatically, even in a batch. Say "preview only" to stop before publication. A merge or force-push requires a separate human decision on the exact revision. A project ban still applies.
 
+If a PR or MR merges during delivery or repair, the agent checks what is still broken on the current target. It updates a matching open follow-up or opens one from the latest target with only the remaining fixes. It never reuses the merged branch. If the target already has the fix, it reports the evidence without opening anything.
+
 ## Pass arguments
 
 Words after the invocation pass through to the skill, including file references. Two shapes:

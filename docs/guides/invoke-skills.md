@@ -31,6 +31,8 @@ State the result you want. "Open a PR" includes a verified push to a feature bra
 
 If a PR or MR merges during delivery or repair, the agent checks what is still broken on the current target. It updates a matching open follow-up or opens one from the latest target with only the remaining fixes. It never reuses the merged branch. If the target already has the fix, it reports the evidence without opening anything.
 
+With no target, hosted resolution, conflict repair and watch commands process all open PRs or MRs in the selected repository in parallel. Drafts stay drafts. Say "current branch" or give a PR, MR or comment URL to narrow the work. `width:2` limits simultaneous work, not the number inspected. Watching still requires a finite deadline. A stopped local merge takes priority over default hosted discovery.
+
 ## Pass arguments
 
 Words after the invocation pass through to the skill, including file references. Two shapes:

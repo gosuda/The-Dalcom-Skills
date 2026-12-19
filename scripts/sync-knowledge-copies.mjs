@@ -24,6 +24,7 @@ const hostedSkills = [
   "core/skills/grill-core",
   "core/skills/parallel-review",
   "core/skills/resolve",
+  "core/skills/resolve-merge-conflicts",
   "core/skills/resolve-pr-comments",
   "core/skills/review-fix-loop",
   "core/skills/subagent-driven",
@@ -69,14 +70,10 @@ const PAIRS = [
     "plugins/dstack-core/skills/grill-core/scripts/gitlab-mr.py",
     "plugins/dstack-git/skills/gate-and-merge/scripts/gitlab-mr.py",
   ],
-  [
+  ...["autowatch", "ci-fix", "resolve", "resolve-merge-conflicts", "resolve-pr-comments", "review-fix-loop"].map((slug) => [
     "plugins/dstack-core/skills/grill-core/scripts/list-pr-targets.py",
-    "plugins/dstack-core/skills/review-fix-loop/scripts/list-pr-targets.py",
-  ],
-  [
-    "plugins/dstack-core/skills/grill-core/scripts/list-pr-targets.py",
-    "plugins/dstack-core/skills/autowatch/scripts/list-pr-targets.py",
-  ],
+    `plugins/dstack-core/skills/${slug}/scripts/list-pr-targets.py`,
+  ]),
   [
     "plugins/dstack-core/skills/ci-fix/scripts/inspect_branch_ci.py",
     "plugins/dstack-core/skills/autowatch/scripts/inspect_branch_ci.py",
@@ -208,18 +205,19 @@ for (const entry of loadCatalog().entries) {
     const path = join(ROOT, rel);
     if (!lstatSync(path).isFile()) throw new Error(`Expected a regular skill file: ${rel}`);
     const text = readFileSync(path, "utf8");
-    const title = /^---\n(?:(?!---\n)[^\n]*\n)+---\n\n?# [^\n]+\n\n/.exec(text);
+    const title = /^---(\r?\n)(?:(?!---\r?\n)[^\r\n]*\r?\n)+---\r?\n(?:\r?\n)?# [^\r\n]+\r?\n\r?\n/.exec(text);
     if (!title) {
       errors.push(`${rel}: missing skill title after frontmatter`);
       continue;
     }
     const start = title[0].length;
-    const body = text.slice(start).replace(/^Autonomy: [^\n]*\n\n/, "");
+    const newline = title[1];
+    const body = text.slice(start).replace(/^Autonomy: [^\r\n]*\r?\n\r?\n/, "");
     if (/^Autonomy:/m.test(body)) {
       errors.push(`${rel}: misplaced or duplicate Autonomy line`);
       continue;
     }
-    const expected = `${text.slice(0, start)}${autonomy}\n\n${body}`;
+    const expected = `${text.slice(0, start)}${autonomy}${newline}${newline}${body}`;
     if (expected === text) continue;
     if (check) {
       drifted.push(`${rel} (autonomy)`);

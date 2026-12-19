@@ -44,6 +44,10 @@ const hostedSkills = [
 const PAIRS = [
   ...hostedSkills.map((skill) => [routineWrites, `plugins/dstack-${skill}/references/routine-writes.md`]),
   [
+    "plugins/dstack-core/skills/resolve/references/stack-intake.md",
+    "plugins/dstack-core/skills/resolve-pr-comments/references/stack-intake.md",
+  ],
+  [
     "plugins/dstack-core/skills/grill-core/scripts/get-pr-comments",
     "plugins/dstack-git/skills/gate-and-merge/scripts/get-pr-comments",
   ],

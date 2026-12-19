@@ -5,9 +5,13 @@ All notable changes to The Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.0.1] - 2026-12-19
+## [3.0.2] - 2026-12-19
 ### Changed
 - `resolve` and `resolve-pr-comments` now share one native GitHub stack procedure. A single comment or PR URL still selects only that target.
+
+## [3.0.1] - 2026-12-19
+### Added
+- `plans-thorough` revises a plan until each implementation decision has evidence and an independent check passes, or reports the exact blocker. It never executes the plan.
 
 ## [3.0.0] - 2026-12-18
 ### Added

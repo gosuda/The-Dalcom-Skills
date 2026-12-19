@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Reviewing one viewpoint until it goes quiet
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 A review that lists findings and stops leaves the author guessing whether the fixes worked. This skill picks one viewpoint (logic, races, panics, vulnerability, or another single perspective the user names), then runs review and fix cycles until a fresh reviewer looking at the current code finds nothing from that seat. This skill writes only the reviewed artifact, its fix patches, a baseline snapshot, and one review report for this viewpoint. Rollback is restoring the recorded baseline. Nothing remote, no VCS history rewrite, no credential, paid, published, or deployed mutation. No file outside the declared review scope is touched, and you never edit an out-of-scope file to make a fix fit.
 
 ## Set the run up

@@ -5,6 +5,8 @@ description: 'Use when writing or debugging Makefiles, understanding pattern rul
 
 # GNU Make
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Idiomatic Makefile patterns for C/C++ projects: phony targets, pattern rules, automatic dependency generation, and incremental build hygiene. Grounded against GNU Make 4.4.1.
 
 Tell me the source layout (where `.c`/`.cpp` files and headers live). Name the compiler and flags (`CC`, `CFLAGS`, `LDFLAGS`, `LDLIBS`) when they cannot be inferred, and any build variants or install prefix. Everything here stays local: the skill writes `Makefile`/`*.mk` files and local build outputs, and rollback is version control plus `make clean`.

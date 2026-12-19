@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Developer community posting
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Prepare a Hacker News or Reddit post so a human can post it well, or decide not to post at all. This skill only prepares; the human posts, replies, and votes. Nothing here ever posts, replies, votes, asks for upvotes, creates accounts, runs alternate accounts or rings, astroturfs, or circumvents moderators.
 
 Hacker News and Reddit are separate internal profiles with different rules. Never flatten them into one set of advice.

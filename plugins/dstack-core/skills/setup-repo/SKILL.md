@@ -5,6 +5,8 @@ description: 'Use when the user asks to set up a repository: deterministic gitig
 
 # Set up a repository natively
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Set up the repository so clean defaults are enforced by construction: ignored paths are deterministic, pre-commit hooks execute native gates, and review and contribution rules keep code anti-slop, anti-spaghetti, and offensively minimal. Respect module boundaries and declared interfaces. Prove that each check rejects a real violation. Read the repository before choosing tools, and reuse what it declares.
 
 This skill owns ignore setup, hook setup, and review rule setup together as one coherent repository setup, superseding earlier setup-* skills. It installs no global command interceptor; protection comes from the repository's own hook running its own gates.

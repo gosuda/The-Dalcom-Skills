@@ -5,6 +5,8 @@ description: 'Use when creating or editing a skill (its SKILL.md, directory, con
 
 # Writing for agents
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 One property decides whether a document works: a cold agent takes the same process every run. The packaging differs across a skill, an AGENTS.md, and a pointer-reached doc; the writing does not. The theory behind the craft lives in `references/authoring-levers.md`; reach for it when a claim below is not enough to act on.
 
 ## The job

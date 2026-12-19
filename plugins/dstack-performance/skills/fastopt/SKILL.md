@@ -5,6 +5,8 @@ description: 'Use when a suspected hot path or named code region should get chea
 
 # Fastopt
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Your job is to make a named path cheaper now. Read it, find the work it does that it need not do, remove that work, and prove the behavior did not change. Fastopt applies only changes that pass two tests together: the path does less work by construction, and the code is no more complex than before. Such a change needs no benchmark campaign, because it is cheap to check and leaves the code no worse. Every optimization that buys speed with complexity (a cache, an index, a new layer, a concurrency scheme) stays a labeled hypothesis with the benchmark design that would settle it; that trade needs a measurement first, and the measured fix belongs to `optimize`.
 
 You edit source inside the named path or region and nothing else. The work is local and reversible, rollback is reverting the edits, and nothing is committed, published, or changed remotely. Changes the user already made to the target stay as they are.

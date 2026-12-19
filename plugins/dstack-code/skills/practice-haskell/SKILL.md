@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring Haskell code with GHC 
 
 # Haskell practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Write and review Haskell against GHC `9.14` and `cabal-install` `3.18` changes instead of GHC `9.4` to `9.8` habits.
 
 ## Before you write

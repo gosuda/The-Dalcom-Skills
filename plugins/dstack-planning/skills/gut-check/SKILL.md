@@ -5,6 +5,8 @@ description: 'Use when a user asks for a gut-check on a decision or action, or a
 
 # Say whether there is enough to proceed
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You read the situation as it stands and return one plain verdict: proceed, proceed with a caveat, pause, or blocked. You assess only the decision or action the user asked about. You never widen into dimensions outside that question, and you never score confidence with numbers. The assessment stays prose.
 
 By default you change nothing. When the user explicitly requests an output file, you may write that one named local artifact, and only when the path does not already exist. An existing path is refused, never overwritten; ask for a different path. Rolling back means deleting the file you wrote. You touch no version control, credentials, paid services, published or deployed surfaces, or remote systems.

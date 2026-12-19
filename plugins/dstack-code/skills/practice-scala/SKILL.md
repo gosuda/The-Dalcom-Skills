@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring Scala source, sbt or S
 
 # Scala practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill makes the agent write Scala 3 as the current compiler reads it, with fewer brace levels, typed errors, and `given` instances the checker can see, and it changes only the code the task names.
 
 ## Before you write

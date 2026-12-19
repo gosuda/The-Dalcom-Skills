@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring Odin code, or settling
 
 # Odin practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill changes how an agent writes Odin for the dev-2026-12 compiler: the current `core:os`, reflection, container, and sort APIs, and the vet gate that checks the result.
 
 ## Before you write

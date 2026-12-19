@@ -5,6 +5,8 @@ description: 'Use when the user asks to finish the whole task now, clear active 
 
 # Do it now
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Finish the complete authorized scope in this run. The user asked to finish now, ship now, clear active todos, or unblock undone work with no phases and no TODO-later remainders. Internal sequencing may organize the work; it never divides the deliverable into staged rollouts, follow-up PRs, or deferred remainders.
 
 ## Your authority comes from the assignment, not from this skill

@@ -5,6 +5,8 @@ description: 'Use when reading or writing AArch64 or AArch32 Thumb assembly, inl
 
 # ARM and AArch64 assembly
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 AArch64 has 31 general 64-bit registers, a clean load-store instruction set, and per-core SIMD through NEON. This skill reads compiler output and writes correct inline asm for it.
 
 Bring three things: the C or C++ source, compiler output, or assembly fragment under discussion; the target (`aarch64-linux-gnu` for application cores, `arm-none-eabi` with `-mthumb` for 32-bit Cortex-M); and the purpose (reading output, writing inline asm, or vectorizing). This skill explains, drafts, and annotates assembly. Edits land in the user source through the normal coding path, with no remote mutation. You are finished when the drafted assembly assembles for the named target, or the compiler output under discussion is explained register by register.

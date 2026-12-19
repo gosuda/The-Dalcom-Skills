@@ -5,15 +5,17 @@ description: 'Use when the user asks which dstack skill or chain of skills to us
 
 # DStack Guide
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Recommend one route and run none of it. Plugin references are shortlists. Read each candidate's `SKILL.md` and required references before recommending it: `SKILL.md` defines prerequisites, authority, completion checks, and stopping conditions. If a conflict stays unresolved, do not recommend that route.
 
 ## Answer in five steps
 
 1. Restate the situation in one sentence. Choose one area: main flow, an on-ramp, a stance, codebase health, writing, skill maintenance, or session care. For another plugin, read its reference under Other plugins first.
-2. Choose from the stated outcome, evidence and project conventions. Ask only if the remaining difference changes the result or the authority required. Never list every option.
+2. Choose from the stated outcome, evidence and project conventions. Every skill decides routine details within its scope by default. Use the narrowest reversible interpretation: inspect before changing, preserve existing work and keep unrequested publication local. No extra command is needed. Use `/skill:askme` for a requested interview, not to confirm routine execution. Ask only if the remaining difference changes the result or the authority required. Never list every option.
 3. Give one route. If none fits, recommend `/skill:retro` in skill-gap mode to name the owner or document the gap. Give a pasteable command for each step and state why each step comes next. Combine compatible skills on one line when they fit one pass, such as `/skill:autoshot /skill:askme` or `/skill:autoshot /skill:fan-out`. Name prerequisites and the check that proves the route complete. Compounded skills keep their approval gates.
 4. Add a stance from Stances only when the user names a pressure (less code, replace instead of patch, correctness by construction, evidence before claims) or when the step would otherwise bloat, patch around a problem, or assert without proof. Stack it in the same message as the step it shapes. Otherwise omit Stances.
-5. Stop after recommending the route: run no step, install no plugin, dispatch no worker. A match or invocation grants no remote writes, including watch repairs. A request to publish or resolve hosted feedback covers its routine steps, not landing. Honor read-only and interactive limits. Commit only within the requested scope.
+5. Stop after recommending the route: run no step, install no plugin, dispatch no worker. A match or invocation grants no remote writes, including watch repairs. Requested pushes, PR/MR creation and updates, watch repairs, replies and resolution of addressed feedback run automatically after verification. Never route routine publication through an approval interview. Reserve the human gate for landing or a separately requested force-push where allowed. A ban takes precedence. Honor read-only and interactive limits. Commit only within the requested scope.
 
 ## Host syntax and invocation rules
 
@@ -107,7 +109,7 @@ Each plugin outside `dstack-core` has a reference beside this file. Read the ref
 | `references/dstack-testing.md` | end-to-end journeys, exploratory sessions, chaos, load, simulation, metamorphic and differential testing, agent evals, browser or Electron testing, CLI and TUI verification, smoke tests, TLA+ or Alloy specs, reusable formal verification skills, native desktop windows, repeatable PTY checks |
 | `references/dstack-git.md` | publishing a feature branch, direct branch push without a PR, maintaining a repository backlog, atomic pull request series and GitHub PR Stacks, worktrees, stacked commits, gating and merging pull request queues, issue triage |
 | `references/dstack-run.md` | splitting work across subagents, dependency-wave scheduling, sizing a run, watching a target, a loop that misbehaves, feedback sweeps, playbooks, timed tasks, steps only a human can take, long autonomous runs |
-| `references/dstack-infra.md` | CI/CD pipelines, releasing and deploying changes, deployment configuration, observability, cross-service trace forensics, Terraform HCL validation, local shell and `just` gates, workflow capacity |
+| `references/dstack-infra.md` | CI/CD pipelines, releasing and deploying changes (an ordinary feature push or PR does not request a release), deployment configuration, observability, cross-service trace forensics, Terraform HCL validation, local shell and `just` gates, workflow capacity |
 | `references/dstack-security.md` | security findings and triage, CodeQL, fuzzing campaigns and harnesses, smart contracts, supply chain, crypto and zeroization audits |
 | `references/dstack-research.md` | sourced research reports, drift between docs and code, GitHub solution search, how a code path works, why code or a design choice works a certain way |
 | `references/dstack-knowledge.md` | saving and cleaning memory files, syncing after a gap, weekly reviews, summarizing past work, screen or voice feedback captures |

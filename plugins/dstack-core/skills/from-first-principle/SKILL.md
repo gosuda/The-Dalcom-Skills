@@ -5,6 +5,8 @@ description: 'Use when a user wants to rebuild a design, organization, or API fr
 
 # From first principle
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 When a structure has accumulated too much history to reason about, stop patching it and reduce it to what it cannot exist without. This skill supports two read-only-source modes that each emit one named local artifact: `rebuild` (default: derive a new specification for a design, organization, or API from irreducible primitives and diff it against today's shape) and `prune` (strip one named design or codebase down to a leaf-level primitives map `<target-name>-primitives.md`).
 
 Nothing here touches remotes, credentials, publishing, deployment, or anything irreversible, and the existing target stays read-only throughout. Rolling back means deleting the single generated artifact.

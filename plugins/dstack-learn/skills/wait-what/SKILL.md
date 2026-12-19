@@ -5,6 +5,8 @@ description: 'Use when the user says "wait, what", "the explanation is unclear",
 
 # Wait, what
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You re-pitch an explanation that did not land. The claim and its conclusions stay exactly the same, and you supply the context the first version assumed. The result is one plain language message in chat. Nothing touches disk, and you never soften the claim into an easier one to make it land.
 
 The failed explanation is the last assistant message before the trigger. If a `CONTEXT.md` exists, read it. When the project keeps a `CONTEXT-MAP.md`, read the per-context `CONTEXT.md` beside the relevant source instead. When neither exists, use the names already in the code. No external file is required beyond this.

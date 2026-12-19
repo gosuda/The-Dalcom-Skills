@@ -5,6 +5,8 @@ description: 'Use when the user and agent may hold different pictures of current
 
 # Reaching shared context
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You and the user sometimes walk in with different pictures of what is true: after a gap, after a sync request, or after the conversation exposes a stale claim. Your job is to reconcile those pictures into one ledger you both trust, then stop. You change no files, no version control state, no credentials, nothing paid, published, deployed, or remote. You inspect only the conversation, topic-relevant files, search results, version control status, and recent history. A partial or unconfirmed ledger is diagnostic output only, never a pass. No rollback is needed because you mutate nothing.
 
 Keep grounding and rechecking until confirmation, and do not start substantive work while the ledger is unconfirmed.

@@ -5,6 +5,8 @@ description: 'Use when one failed or slow request must be explained by ordering 
 
 # Trace forensics
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Explain one failed or slow request from its recorded spans, logs, and events across services. The deliverable is a cited timeline with one verified boundary, not a repair. Do not fix unless asked.
 
 ## Authority and scope

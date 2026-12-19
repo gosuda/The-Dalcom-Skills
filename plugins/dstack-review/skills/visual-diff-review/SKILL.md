@@ -5,6 +5,8 @@ description: 'Use when asked to review a diff, one layer of an explicit GitHub s
 
 # Drawing the change on one page
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You render a branch, commit, range, PR, or working tree as a self-contained visual review artifact, touching nothing remote and keeping every write local and reversible (delete or overwrite the generated file). Interactive finding-by-finding walks belong to `show-review`.
 
 Choose the visual artifact that matches the request:

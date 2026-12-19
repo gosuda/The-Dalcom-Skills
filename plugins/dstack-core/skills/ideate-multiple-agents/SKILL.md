@@ -5,6 +5,8 @@ description: 'Use when the user wants divergent ideas or an independently genera
 
 # Grow ideas from independent workers
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You produce a pool of divergent candidates for an identifiable subject, grounded in the working repository, where no worker sees another worker's output until the critic does. One agent role-playing several seats never counts. Neither does having the coordinator, an explorer, the critic, or the reviewer stand in as a generator. Without a real subagent facility that runs separate workers and returns their outputs, report `blocked: independent-generation-unavailable` and stop. Do not substitute single-agent ideation.
 
 Everyone except the coordinator stays read-only: research, generators, critic, and reviewer change nothing. The coordinator writes only `docs/ideation/<slug>.md` and, when the subject line starts with `format:html`, the matching `docs/ideation/<slug>.html`. No implementation, version control, credential, paid, published, deployed, or remote mutation happens here.

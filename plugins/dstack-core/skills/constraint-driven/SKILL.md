@@ -5,6 +5,8 @@ description: 'Use when no quality bar is written down, when setting up constrain
 
 # Constraint-driven development
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Write the quality bar down as measurable checks, then implement under it so the delivered change verifiably satisfies every constraint without regressing anything else. Use this when no bar is written down, when setting one up, or when working under non-negotiable budgets, limits, or API rules. It is the wrong tool for one-off spikes, and it never touches remotes, credentials, publishing, or deploys: everything it writes is a local constraints record plus local code, and rollback is undo.
 
 ## What you work with

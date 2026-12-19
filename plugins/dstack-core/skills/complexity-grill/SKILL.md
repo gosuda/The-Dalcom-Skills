@@ -5,6 +5,8 @@ description: 'Use when a user wants to identify the true sources of complexity q
 
 # Complexity grill
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Name what makes a region of code hard to live with before anyone reaches for a number. The output is a ranked qualitative report of where the complexity lives and what effort each source forces. Metrics may confirm the ranking afterward; they never set it.
 
 ## Stay read-only

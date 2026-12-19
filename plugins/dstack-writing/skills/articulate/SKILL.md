@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Articulate
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Say what the user means in the smallest complete form that is ready for its audience, adding nothing they did not supply.
 
 This skill is read-only. It makes no file, VCS, credential, paid, published, deployed, or remote change, and it works only from supplied material plus context the user has confirmed in this conversation. The answer goes to chat; an existing draft is replaced only when the user explicitly asks for that edit.

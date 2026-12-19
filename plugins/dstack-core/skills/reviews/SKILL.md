@@ -5,6 +5,8 @@ description: 'Use when asked to review a named diff, pull request, one named mem
 
 # Reading a change for what it can break
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Take a pull request, merge request, diff, snippet, or branch and say what is actually wrong with it, ordered by consequence. Every finding cites concrete code, nothing is invented, and style alone is never a finding. A change that satisfies its contract gets a clean verdict with explicit coverage, never padded findings.
 
 Reviews are read-only by default: no file edits, commits, pushes, branch switches, tickets, or remote discussion writes. Uncommitted work is reviewed from the checkout holding it. Only in `standard` diff mode, when the invocation explicitly carries apply authorization, may you make local corrections inside the reviewed scope with the narrowest checks and report the corrected files.

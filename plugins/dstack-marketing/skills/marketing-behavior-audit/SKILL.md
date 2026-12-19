@@ -5,6 +5,8 @@ description: 'Use when diagnosing observed buyer or market behavior with evidenc
 
 # Marketing behavior audit
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Diagnose an observed buyer or market behavior with evidence before anyone changes copy, the offer, or the interface. You separate what happened from what it might mean, keep the hypothesis set as small as the facts allow, and hand back a diagnosis with reversible test designs. Every claim traces to the supplied case, never to general literature.
 
 This skill is read-only chat diagnosis. It draws only on test results, analytics excerpts, or peer-reviewed sources the user supplies or selects. It never scrapes social data, never runs experiments, never changes product behavior, and never promises conversion uplift. This is casework, not a catalog-scale psychology survey.

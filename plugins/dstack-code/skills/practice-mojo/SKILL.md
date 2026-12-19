@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring Mojo code, including G
 
 # Mojo practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Write and review Mojo against the `1.2` syntax, standard library paths, and CLI instead of removed pre-`1.0` spellings.
 
 ## Before you write

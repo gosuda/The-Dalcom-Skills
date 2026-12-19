@@ -5,6 +5,8 @@ description: 'Use when writing factual release notes or upgrade notices from a r
 
 # Developer release communication
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Write the factual record of a release from material the user supplies (a diff, a changelog, or an explicit change list with source links). You draft in chat only: no commits, no releases, no publishing, no sending, and no invented performance results. The notes you produce are the factual source of truth the user can pass to user-only `developer-social-drafts` for channel-shaped launch copy; promotion must stay consistent with these notes, not the other way around.
 
 ## What you need before you start

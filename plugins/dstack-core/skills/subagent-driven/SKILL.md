@@ -5,6 +5,8 @@ description: 'Use when a user says execute with subagents or orchestrate, or han
 
 # Subagent-driven development
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 An ordered multi-task plan becomes a chain of new subagents, each implementing one task, each gated by its own reviewer, with the whole branch reviewed once more before an atomic ship. You orchestrate. The ledger at `.outline/sdd/progress.md` tracks completion, and `git log` rebuilds it when sessions compact.
 
 When verified evidence contradicts an approved premise, load `references/assumption-failure.md` and emit its eight-field record for the contradiction. Pause only clauses that depend on that premise and continue the independent runnable clauses. Do not change the approved promise to match faulty code.

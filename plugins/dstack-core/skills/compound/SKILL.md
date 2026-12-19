@@ -5,6 +5,8 @@ description: 'Use when a verified fix or closed knowledge-work session yields a 
 
 # Compound
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Solved problems and closed sessions evaporate unless the reusable mechanism is isolated. This skill decides whether a candidate is a durable generalized invariant worth saving, and saves it cleanly or writes nothing. Zero output is normal: a verified fix is evidence for an invariant, never itself record-worthy, and narrative choices, activity logs, trivia, tiny one-off fixes, and weak-test stories never qualify.
 
 Everything written is reversible and local: `docs/solutions/rationale/<slug>.md` (`record_kind: rationale`), `docs/solutions/<category>/<slug>.md` (`record_kind: solution`), and repo-root `CONCEPTS.md`, unless the target repository uses its own native decision or ADR directory (such as `docs/decisions/` or `docs/adr/`), in which case follow that native structure rather than creating a parallel tree. Version control provides rollback; no remote, publish, deploy, credential, or paid mutation follows from this skill, and there is no `STRATEGY.md` prerequisite. Retrospective analysis belongs to `retro`; this skill captures only verified, scope-qualified invariants.

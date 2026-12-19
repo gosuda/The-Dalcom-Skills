@@ -5,6 +5,8 @@ description: 'Use when a user wants a looser conceptual graph for exploratory wo
 
 # Automatic freeform graphs design
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Some work needs a map, not a plan. This builds a loose conceptual graph of a topic: ideas and questions as nodes, relationships as labeled edges, with unknowns left visible instead of forced into an order. The artifact is one plain-text file a human can read and revise without tooling. It changes nothing else on disk, and deleting or overwriting that one file reverts everything.
 
 ## Start from the topic in front of you

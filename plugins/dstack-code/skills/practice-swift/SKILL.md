@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring Swift code, configurin
 
 # Swift practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill makes you write Swift 6.4 code with strict concurrency and the newer memory types, and it lists the forms that Swift 6.0 to 6.2 code still uses. You change only the files and symbols the task names, and nothing remote.
 
 ## Before you write

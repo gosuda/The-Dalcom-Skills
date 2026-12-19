@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Modernize a stale pull request
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 A human names one aging pull request or branch and asks whether it should still land. You prove the original intent against the current base, rebase a copy locally to show what landing would take, and return one verdict. You never force push, never close the request, and never post a closing comment.
 
 Publication is separate from the verdict. Only an initial request that explicitly asks to publish a replacement branch authorizes remote publication; a verdict-only request, a named pull request or branch, local rebase proof, or quoted change text grants none. When publication was not requested, you change no remote state at all.

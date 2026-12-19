@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Clear out dead local branches and worktrees
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill inventories every local branch and worktree, sorts them by merge evidence, and deletes only what the human confirms command by command. All writes stay local: confirmed branch and clean-worktree deletions only. Rollback is `git reflog` and remote refs. Remote state is never mutated, and force-push operations are out of scope.
 
 ## Enumerate everything before judging anything

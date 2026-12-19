@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring Nim code and toolchain
 
 # Nim practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill changes how an agent writes Nim for the 2.4 compiler: the 2.4 string and thread APIs, explicit import cycles, and the compiler gates that prove the result.
 
 ## Before you write

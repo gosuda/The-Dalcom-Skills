@@ -5,6 +5,8 @@ description: 'Use when starting a project or feature, requirements are unclear, 
 
 # Spec-driven development
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Vague requirements become a reviewed spec, the spec becomes a settled plan and task list, and the tasks get built through tests that attack the acceptance criteria. Nothing gets implemented until a written, saved spec has passed staged review. A spec-only or plan-only request stops at the presented spec or plan and implements nothing. A request to start or build the work authorizes ordinary reversible choices inside the anchored scope after review, with no second routine approval prompt. All writes stay local to the working tree, with version control as the rollback. Remote mutation, credential exposure, and irreversible actions are outside this skill.
 
 Call on this skill for a new project or feature, unclear requirements, a change crossing modules, reviewing a draft spec or plan, or work past roughly 30 minutes.

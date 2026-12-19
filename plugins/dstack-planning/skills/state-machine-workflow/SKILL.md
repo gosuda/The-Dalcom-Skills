@@ -5,6 +5,8 @@ description: 'Use when work has distinct modes and the user wants states, events
 
 # State machine workflow
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Some work is not a todo list. The system sits in one mode at a time and moves between modes on events. When that is the shape of the problem, write it down as a state machine: every mode named, every move guarded, every forbidden shortcut called out, so the result can be encoded directly in types, a state-machine library, or a runtime enum.
 
 This skill writes one specification file to the project and nothing else. It never touches remote systems. Rolling back is deleting that file.

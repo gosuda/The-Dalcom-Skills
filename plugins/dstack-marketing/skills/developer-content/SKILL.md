@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Developer content
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Prepare a developer content package (tutorial, guide, comparison, troubleshooting piece, or technical announcement) that a reader can run and an author can trust. Tutorials, guides, comparisons, troubleshooting, and announcements are modes of this one skill, not separate wrappers. Preparation only: nothing is published, and drafting a piece never implies it was executed.
 
 ## What you need before starting

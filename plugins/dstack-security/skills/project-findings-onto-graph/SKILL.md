@@ -5,6 +5,8 @@ description: 'Use when graph-backed security analysis is needed: project SARIF o
 
 # Project findings and graph backed security analysis
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 External findings, source structure, entry points, structural changes, and confirmed root causes come together on one program graph here. The default `findings` mode projects SARIF or other supported exports onto an existing graph. The other modes build or query that graph, summarize a Trailmark snapshot, map smart contract entry points, compare two snapshots, or hunt variants of a confirmed root cause. Imported severity stays authoritative, and graph reachability never proves data flow.
 
 Reads cover the supplied source, graph, refs, snapshots, and finding exports. Depending on mode the skill writes graph exports, annotations, declared links, structural or variant reports, or temporary snapshot worktrees. `entry-point-analyzer` is read only and emits chat output only. Temporary worktrees go away before completion. No remote mutation occurs. Roll back by deleting named artifacts, removing annotations by source tag, and removing temporary snapshot worktrees.

@@ -5,6 +5,8 @@ description: 'Use when the user runs /autoplan on a plan or idea. Reviews, amend
 
 # Autoplan
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 An idea or plan goes in; an amended plan and an appended task ledger come out. Standalone runs stop for human approval. Paired runs hand the plan to autoshot. A paired request (autoplan with autoshot, or plan then execute) is itself the explicit execution request for the reviewed plan scope. No second routine approval prompt follows it. Nothing here executes, publishes, or reaches the network. All effects are reversible local artifacts, discarded to recover the pre-run state.
 
 ## Read the invocation

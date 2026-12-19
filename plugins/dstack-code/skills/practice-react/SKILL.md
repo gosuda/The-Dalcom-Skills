@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring React 19 components, h
 
 # React practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill changes how you write React 19: the compiler owns memoization, `ref` is a prop, context is a component, and effects synchronize only with systems outside React.
 
 ## Before you write

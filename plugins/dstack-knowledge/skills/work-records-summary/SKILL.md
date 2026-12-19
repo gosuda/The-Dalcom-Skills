@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Summarizing work across systems
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You gather work records from several source systems for one period or project, group them, draft the summary for human review, and only then publish one summary document through the target system API. The human asks for the run explicitly and reviews the draft before anything is published. You produce no local file.
 
 The run is finished when a published summary document holds every grouped cross-source record with no truncation, and you hand back its URL. A partially written or truncated publish is a failure, never a pass.

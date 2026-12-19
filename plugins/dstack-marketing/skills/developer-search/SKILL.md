@@ -5,6 +5,8 @@ description: 'Use when mapping technical search opportunities by exact query, in
 
 # Developer search
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Map which technical queries are worth targeting and what page each one needs. This is read only. Work from public search evidence and any console or rank data the user supplies, which stays optional throughout. Rank trackers and consoles are evidence sources only, never the work itself. This skill does not deploy SEO, build pages, run vendor-automated campaigns, or promise ranks.
 
 ## What you need before you start

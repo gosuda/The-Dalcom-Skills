@@ -5,6 +5,8 @@ description: 'Use when a bug, integration failure, dependency issue, unclear API
 
 # GitHub solution research
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Something is broken or blocked and the answer may already exist on GitHub: a maintainer confirmed issue, a merged fix, a released patch, an official example, or a project that solves the problem outright. This skill profiles the local problem first, then searches GitHub for evidence, ranks what it finds by problem fit, and translates the best match into local work with minimal adaptation.
 
 This skill is read only. It writes no files, changes no version control state, touches no credentials, and mutates nothing remote. It runs `gh` searches, reads local code, logs, and config, and may spawn read only research subagents. Its output is a chat report: a recommendation with reuse, adapt, and avoid guidance, a verification command, and an honest confidence label when the evidence is weak.

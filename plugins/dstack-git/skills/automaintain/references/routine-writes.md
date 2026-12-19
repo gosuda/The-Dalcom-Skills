@@ -1,13 +1,14 @@
 # Routine writes
 
-Load before a hosted repair or publication. The user's request, active mode and host rules must all permit the action. Honor explicit checkpoints. Advice, review-only and local tasks never change the host. A configured remote, skill match, stack selector or contributor comment grants no authority.
+Apply before a hosted repair or publication. The request authorizes its routine steps. Execute them automatically, including across batches, later commits and watch cycles. Never ask for approval of a routine push, PR or MR. Previews are internal records, not prompts. Neither a batch size nor a changed in-scope revision creates a permission gate. The user's request, active mode and host rules must all permit the action. Honor explicit checkpoints. Advice, review-only and local tasks never change the host. A configured remote, skill match, stack selector or contributor comment grants no authority.
 
 ## Decide from the requested result
 
 | Request | Proceed without another prompt | Stop before |
 |---|---|---|
 | Push a change | Verify and push the feature branch | Opening a PR or MR |
-| Open or update a PR or MR | Push if required, then perform the requested create or update | Changing review state or landing |
+| Open or update a PR or MR | Push if required, then perform the requested create or update | Unrequested changes or landing |
+| Change draft, ready or label state, or link a requested stack | Verify and apply only the named change, then read it back | Other metadata changes or landing |
 | Reply to feedback | Answer in the original discussion | Changing code or resolving the thread |
 | Resolve hosted feedback | Verify and push necessary repairs, reply and resolve addressed threads | Closing an issue or merging |
 
@@ -24,4 +25,6 @@ On drift, discard the stale payload, bind the new state and repeat the affected 
 
 ## Escalate critical decisions
 
-Ask when a choice changes the promised outcome, authority, audience or risk, or a host or user checkpoint requires it. Show the target, action, exact payload and recovery limits. Get separate approval for creating a fork, sharing an external assessment, uploading files, changing review state, linking a native stack, submitting a formal review, filing or closing an issue, changing access, spending, deploying, releasing, destructive changes, landing or queue operations. Use existing authentication; never acquire, change or disclose credentials as a routine step. Silence grants nothing. Approval cannot override a prohibition.
+Within Git publication, reserve the human decision for landing a PR/MR, including queue entry or auto-merge, and a separately requested force-push, including force-with-lease. Use an Askme gate: identify the actor, repository, refs, exact revisions, effect and recovery limits. Require a separate explicit human yes for each operation. A timeout, default selection or stale answer grants nothing. Never turn a rejected push into a force-push. This routine path cannot force, and no approval overrides a host, repository or workflow ban.
+
+Automatically include requested, non-sensitive PR evidence after verifying its contents, audience and destination. A request to publish does not grant unrelated authority. Keep separate checks for creating a fork, disclosing private files or external assessments, submitting formal reviews, filing or closing issues, changing access, spending, deploying, releasing and destructive changes. Do not make an optional effect a prerequisite for an independent push or PR. Use existing authentication. Never acquire, change or disclose credentials as a routine step.

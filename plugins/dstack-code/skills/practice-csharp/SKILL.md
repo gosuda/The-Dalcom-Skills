@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring C# and .NET code, proj
 
 # C# practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill makes you write C# for .NET 10 and C# 14 by default, and it lists the forms that older code and older training still produce. You change only the C#, project, and test files the task names, and nothing remote.
 
 ## Before you write

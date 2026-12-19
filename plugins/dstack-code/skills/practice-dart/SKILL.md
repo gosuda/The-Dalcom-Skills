@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring Dart code such as CLIs
 
 # Dart practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill lists the Dart 3.10 to 3.14 changes an agent would miss, the analysis options to enable, and the packages to pick, so that the code passes the analyzer on the first run.
 
 ## Before you write

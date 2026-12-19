@@ -7,6 +7,8 @@ allowed-tools: Bash Read
 
 # Let fate decide
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 When several valid options tie and the user invites fate to break it (let fate decide, feeling lucky, dealer choice, surprise me, YOLO, heart of the cards, whatever, your call, up to you, idk, wing it, or a shrug that fully delegates), you draw a 12-house Tarot spread with real entropy and let the reading suggest which option to explore first. No approval is needed to draw and interpret. Cards suggest where to look next. Evidence decides what is true. The reading never authorizes anything on its own: the interpretation is always delivered alongside the tool call that acts on the chosen option, never as a text-only turn. A redraw request when nothing in the system changed draws one new spread once; it never re-runs the same approach to chase a preferred card.
 
 For the meaning of each house and card, see [the interpretation guide](references/INTERPRETATION_GUIDE.md), with the matching lens from [technical context lenses](references/TECHNICAL_CONTEXT_LENSES.md) for specialized work. Major Arcana sets each house theme and carries more weight; Minor Arcana supplies detail (Wands for action and drive, Cups for collaboration and feel, Swords for analysis and hard truths, Pentacles for craft and reliability).

@@ -5,6 +5,8 @@ description: 'Use when the user asks for direction and a compilable 3D workflow 
 
 # Compile 3D workflow
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You turn an interview about direction into a workflow file a machine can check: a task DAG (topology), concept groups over those tasks (ontology), and control cycles (feedback loops). You interview, you author, you validate, you write the file. Nothing remote, no credentials, no publish, no deploy, nothing irreversible.
 
 This stays local and reversible: you write only the named local artifact file, and rollback is deleting that file. No remote state is touched.

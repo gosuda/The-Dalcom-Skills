@@ -5,6 +5,8 @@ description: 'Use when a new or existing implementation plan must leave no open 
 
 # Make a plan ready to implement
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Write or revise one plan. The implementer should be able to follow it without choosing the behavior, the design or the acceptance test. Return either the independently verified plan or a blocked result naming what prevents it. Never implement, run the proposed commands, commit, publish or deploy.
 
 ## Ground the work

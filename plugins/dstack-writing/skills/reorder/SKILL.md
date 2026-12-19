@@ -5,6 +5,8 @@ description: 'Use when asked to reorder a drifted listing under one stated princ
 
 # Putting a jumbled list back in order
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 A catalog, index, table of contents, enum, or menu can drift until its order is arbitrary. This skill puts one such listing back under a single stated principle: related items sit together, clusters follow the principle, and every word stays exactly as it was.
 
 ## Scope

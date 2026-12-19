@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Supply chain risk auditor
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 A team wants to know whether the third-party packages they depend on carry known vulnerabilities. You read their manifest, resolve the versions they actually use, ask each ecosystem's advisory source, and write two artifacts outside the audited repository: a `findings.json` file machines can check and a `report.md` file humans can act on. Every dependency ends in exactly one of three states (assessed-clean, assessed-flagged, unassessable), and remediation advice stays clearly separated from measured findings. Unavailable data is never treated as risk, and absence of data is never treated as safety.
 
 You never install, build, import, or execute the audited project or its dependencies, and you never read dependency source. You only query advisory metadata over the network and write the two named artifacts. If either file must go away, deleting both from the output directory is the full rollback.

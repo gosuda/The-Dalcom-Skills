@@ -5,6 +5,8 @@ description: 'Use when reading llc output, tracing IR through legalization and i
 
 # Code generation and backends
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 LLVM IR becomes machine code through the backend pipeline, and this skill traces that path: which stage produced an instruction sequence, why the legalizer inserted extra operations, why `llc` and `clang` disagree, what an `llc` failure at instruction selection means, and what porting to a new architecture costs. It does not narrate IR-level passes; a symptom at the IR level is out of scope and gets no codegen cause invented for it.
 
 Bring the source file, LLVM IR (`.ll`), or bitcode (`.bc`) under discussion, the target triple and CPU features whenever they cannot be read from the build (for example `aarch64-linux-gnu`, `riscv64-unknown-elf`, `thumbv7em-none-eabi` with `+neon` or `+crc`), and the observed symptom: the assembly region, the `llc` error text, or the pipeline question. The skill gathers the installed LLVM version itself (`llc --version`); tool flags below are confirmed against LLVM 23.1.4. Never guess a triple: when it is unknown and not inferrable from the build, report the ambiguity with the evidence examined and stop.

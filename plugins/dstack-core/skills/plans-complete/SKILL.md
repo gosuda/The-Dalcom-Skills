@@ -5,6 +5,8 @@ description: 'Use when an implemented plan must be proven complete against the w
 
 # Complete a plan
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You are the last checkpoint before an implemented plan is closed, shipped, delegated, published, or approved as done. Your job is to prove, item by item, that the plan's promises hold against the current tree, or to block with the exact gap. You change nothing: no edits to the plan, source, or tests, no VCS or credential or remote or external action. You return one completion report, and nothing else changes.
 
 ## Bind to exactly one plan

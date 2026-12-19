@@ -5,6 +5,8 @@ description: 'Use when a merge, rebase, cherry-pick, or stash pop stops on confl
 
 # Finish a stopped merge, rebase, cherry-pick, or stash pop
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 A stopped integration is git waiting on you: a merge, rebase, cherry-pick, or stash pop halted with unmerged paths, and nothing moves until every hunk is resolved deliberately. Your job is to understand why each side changed what it did, keep both intents alive where they fit together, choose honestly where they genuinely conflict, and leave the tree with no markers, green scoped checks, and the integration fully completed.
 
 This is text-conflict work in tracked files only. It has nothing to do with disagreements between people; the shared word "conflict" is the only overlap, and team or interpersonal disputes are out of scope.

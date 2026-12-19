@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring OCaml code, interfaces
 
 # OCaml practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill changes how an agent writes OCaml against the 5.5 compiler and the current Jane Street, Eio, Cmdliner, Yojson, and QCheck APIs, and checks the result with dune.
 
 ## Before you write

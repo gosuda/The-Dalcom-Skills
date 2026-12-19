@@ -7,6 +7,8 @@ Rules for humans and agents who change this repository. Agent-behavior rules liv
 
 Make persona and doctrine changes in `system-prompt-baseline.md`, not in the generated output-style tails. [Tony Hoare]
 
+Keep one `Autonomy:` line in the baseline. Run `just render` to copy it below each skill title. Edit the skill's own limits in its body, not in the generated line. [Tony Hoare]
+
 Replace the embedded span in each output style by running `python3 scripts/sync-baseline.py`, which replaces each style from its second `<role>` through EOF while preserving the persona preamble above it; stage and commit the canonical file and all six styles together. [Tony Hoare]
 
 Verify alignment with `python3 scripts/sync-baseline.py --check` before committing; exit 0 means all styles match, exit 1 names drifted files, and exit 2 means the canonical file or a required two-`<role>` layout is missing. [Tony Hoare]
@@ -43,7 +45,7 @@ Balance session-wide essentials and frequently used cross-project workflows in c
 
 The requested outcome sets the scope. Decide routine steps from evidence. A skill match grants no authority. Honor read-only instructions and host rules. [Tony Hoare]
 
-For requested publication or hosted repair, verify the account, actual destination, branch protection, full revision and discussion state. The parent can push a new or fast-forward feature branch on the canonical repository or an existing writable fork, open or update the requested PR, reply and resolve addressed threads without another prompt. Check for duplicates and read back each effect. Keep disputes open. [Tony Hoare]
+For requested publication or hosted repair, verify the account, actual destination, branch protection, full revision and discussion state. The parent automatically pushes a new or fast-forward feature branch on the canonical repository or an existing writable fork, opens or updates the requested PR or MR, replies and resolves addressed threads without another prompt. Check for duplicates and read back each effect. Keep disputes open. [Tony Hoare]
 
 Block pushes to main, default, protected or unverified refs. Obtain a decision on critical changes to scope, public contracts, data, access, cost, external disclosure, landing or release before acting. [Tony Hoare]
 
@@ -75,7 +77,7 @@ Change generated output through its generator or catalog input, regenerate with 
 
 Declare only harness components that defaults do not resolve: Kimi needs inline `mcpServers` and `skills`, and Claude Code, Codex, Grok, Antigravity, omp, and Devin need `mcpServers` where a plugin ships dotless `mcp.json`. [Tony Hoare]
 
-Keep every plugin and marketplace version aligned with `releaseVersion`, currently `3.0.3`, whose authored literal lives in this file. [Tony Hoare]
+Keep every plugin and marketplace version aligned with `releaseVersion`, currently `3.0.4`, whose authored literal lives in this file. [Tony Hoare]
 
 Bump `releaseVersion` by one patch when shipping a skill, output style, manifest, or attribution change; bump the minor version only on explicit request. [Tony Hoare]
 

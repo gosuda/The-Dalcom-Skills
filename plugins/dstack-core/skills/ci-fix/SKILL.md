@@ -5,6 +5,8 @@ description: 'Use when "CI is red", "fix the checks", or "make CI green" on a PR
 
 # CI fix
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Red CI on a PR or branch gets repaired, classified, or swept, depending on what was asked. Three modes cover the work: `fix` (the default, interactive or autonomous), `classify` (read only diagnosis with a fix plan), and `sweep` (a bounded background monitor that proposes one verified repair per tick). Whatever the mode, never widen workflow permissions, never add `pull_request_target`, and never offer a rerun in place of a code fix. Merge conflicts belong to `resolve-merge-conflicts`; non CI bugs belong to `grill-core`.
 
 ## Pick the mode and prove who you are

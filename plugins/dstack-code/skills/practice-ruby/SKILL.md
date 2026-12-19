@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring Ruby code, from syntax
 
 # Ruby practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill makes you write Ruby 4.0 idioms, prove them with the project's own toolchain, and avoid the forms that Ruby 3.x, Bundler 2, and Minitest 5 still produce. You change only the Ruby source, gemspec, `Gemfile`, and config the task names, and nothing remote.
 
 ## Before you write

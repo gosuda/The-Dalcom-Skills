@@ -5,6 +5,8 @@ description: 'Use when adding telemetry, setting up observability, reviewing ale
 
 # Observability
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 When a production feature ships, or an opaque production issue needs diagnosis, the system needs the smallest set of telemetry that still lets on-call answer what broke and why. This skill builds that setup: structured logs, RED/USE metrics, traces, symptom-based alerts, and a dashboard where every panel maps to a failure mode. It covers adding telemetry, setting up observability, reviewing alerting rules, shipping a production feature, or diagnosing an opaque production issue. It does not cover live failures, profiling, or launch runbooks.
 
 You work reversibly and locally here. Write only instrumentation code and local telemetry configuration in the working tree. Rolling back means discarding the edits. Never mutate anything remote.

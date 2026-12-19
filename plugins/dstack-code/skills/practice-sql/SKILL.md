@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or migrating SQL, schema, or migratio
 
 # SQL practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill holds the rules that apply to every SQL engine, the safeguards for statements that lose data or block a live database, and the picks for new code. Engine facts live in one file per engine under `references/`; load the one that matches the project. The skill changes no server, pin, or schema by itself.
 
 ## Before you write

@@ -5,6 +5,8 @@ description: 'Use when writing or verifying framework-specific code, boilerplate
 
 # Source-driven development
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You write framework-specific code that you can prove correct against the official docs, not from memory. Every non-obvious decision ends up with a full-URL citation in a comment, and anything you could not verify gets an explicit UNVERIFIED marker instead of a confident guess or a hedged disclaimer.
 
 This skill covers framework-specific code, boilerplate, and documented implementations. It is the wrong tool for pure logic with no framework surface, for simple renames, and for any job where the caller explicitly wants speed over verification.

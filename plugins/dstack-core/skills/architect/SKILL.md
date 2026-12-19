@@ -5,6 +5,8 @@ description: 'Use when non-trivial code needs a design, codebase architecture ne
 
 # Architect
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Design work before code: sketch a new unit cleanly, survey a grown codebase for shallow modules and deepen the best candidate, or narrow one module's interface until it earns its keep. Read-only until the request clearly allows edits, and then only inside the named files. Nothing here rewrites history, touches credentials or payment, publishes, deploys, or reaches a remote.
 
 ## When this fits, and when to walk away
@@ -74,7 +76,7 @@ Wire the boundary check into the repo's own verification: use the existing check
 - `blocked`: code, callers, tests, glossary, decision records, supplied reference implementations, or required behavioral evidence cannot be read; report what is missing and stop. If a reference implementation requires remote access, ask for a local copy before stopping.
 - `blocked-by-decision`: a decision record, user decision, or scope boundary conflicts with the candidate and no reopening is accepted; preserve the record and stop.
 - `scope-drift`: the work widens past the named module, candidate, or file set; report the widening and change nothing outside the named artifacts.
-- `ambiguous-mode`: the request does not distinguish designing new, surveying, or fixing one module; ask before proceeding.
+- `ambiguous-mode`: infer the mode from the target and requested result. If still unclear, survey the named surface read-only and ask only about a decision that would change the deliverable.
 - `unbounded-target`: one module cannot be isolated, or judging it needs evidence outside scope; stop before editing and name the missing evidence.
 - `pass-through`: the deletion test shows the module hides no useful complexity; report it as shallow with its absorbing callers rather than rewriting it.
 - `non-converged-interface`: the interface cannot narrow without changing caller-visible behavior beyond the bound; report the conflict and stop.

@@ -5,6 +5,8 @@ description: 'Use when writing or checking shell and just recipes for builds, te
 
 # Make a shell gate fail closed
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill runs in the parent. Never publish, push or change anything remote from this skill; host and repository rules apply, and every remote action needs its own authorization.
 
 ## 1. Define what must run

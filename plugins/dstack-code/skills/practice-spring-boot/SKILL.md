@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring Spring Boot code, conf
 
 # Spring Boot practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill moves Spring Boot 4 code off the Boot 3 and Boot 4.0 forms that no longer compile or no longer take effect, and it changes only the code the task names inside the project.
 
 ## Before you write

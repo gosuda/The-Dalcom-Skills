@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Adversarial review across models
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 One model reviewing its own kind of output goes easy on it. This skill fans the same code, the same question, and the same rubric out to at least two distinct models, then forces their agreements and disagreements into one verdict. Everything here is read-only: no file, VCS, credential, paid, published, deployed, or remote mutation, and the review output returns in chat only.
 
 ## What you need before starting

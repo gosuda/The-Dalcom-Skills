@@ -5,6 +5,8 @@ description: 'Use when examining ELF binaries with readelf, objdump, nm, or ldd:
 
 # ELF inspection
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 An ELF binary reports its own structure. Every question about dependencies, symbols, sections, or hardening is one `readelf`, `objdump`, `nm`, or `ldd` query away, and every hardening gap has a concrete flag set gated on the toolchain in front of you. This skill never modifies anything. It inspects binaries and hands back flag sets and verification commands for you to run. Runtime sanitizer builds belong to `sanitizers`.
 
 Tell me the binary or library (or the build to harden in `binary-hardening` mode) and the question: dependency, symbol, size, hardening, relocation, or build identity. A symbol name or address narrows the query. The default mode answers a question about the binary. In `binary-hardening` mode I also need the toolchain (`gcc --version` or `clang --version`, `ld --version`, `ldd --version` for the libc; grounded channels are GCC 16.x, Clang 23.1.4, binutils 2.47, glibc 2.44), and optionally the target platforms (x86-64, AArch64, or both) and which mitigations the deployment actually needs.

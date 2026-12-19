@@ -5,6 +5,8 @@ description: 'Use when building a lexer, Pratt or recursive-descent parser, AST,
 
 # Compiler frontend
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill builds the front half of a language or DSL: lexer, expression and statement parsers, symbol table, type checker, and LLVM IR emitter. It starts from a language description (the token set, the grammar or example programs, the operators with precedence and associativity), works in C or Rust (C samples below use the LLVM C API in `llvm-c/`; in Rust use the `inkwell` or `llvm-sys` crates), covers only the requested stages (any subset of lexer, parser, symbol table, type checker, IR emitter), and tests against at least one valid program per stage plus one program with an error the stage must report.
 
 Writes stay inside the frontend source files named for the task; rollback is version control. Nothing touches a remote resource. Each delivered stage compiles, runs on the supplied test inputs, and passes its verification: token streams match, precedence tests pass, undefined and mismatched types are reported, generated IR passes the LLVM verifier. When a stage cannot finish, the report states which stages passed and which are blocked instead of claiming partial work as complete.

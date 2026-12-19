@@ -4,11 +4,13 @@ import { fileURLToPath } from "node:url";
 import {
   chmodSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   readFileSync,
   statSync,
   writeFileSync,
 } from "node:fs";
+import { loadCatalog, skillRows } from "./plugin-surfaces.mjs";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -195,6 +197,38 @@ if (args.some((a) => a !== "--check")) {
 let wrote = 0;
 const drifted = [];
 const errors = [];
+
+const baseline = readFileSync(join(ROOT, "system-prompt-baseline.md"), "utf8");
+const rules = baseline.match(/^Autonomy: .+$/gm);
+if (rules?.length !== 1) throw new Error("Expected one Autonomy line in the baseline");
+const [autonomy] = rules;
+for (const entry of loadCatalog().entries) {
+  for (const slug of skillRows(entry)) {
+    const rel = `${entry.directory}/skills/${slug}/SKILL.md`;
+    const path = join(ROOT, rel);
+    if (!lstatSync(path).isFile()) throw new Error(`Expected a regular skill file: ${rel}`);
+    const text = readFileSync(path, "utf8");
+    const title = /^---\n(?:(?!---\n)[^\n]*\n)+---\n\n?# [^\n]+\n\n/.exec(text);
+    if (!title) {
+      errors.push(`${rel}: missing skill title after frontmatter`);
+      continue;
+    }
+    const start = title[0].length;
+    const body = text.slice(start).replace(/^Autonomy: [^\n]*\n\n/, "");
+    if (/^Autonomy:/m.test(body)) {
+      errors.push(`${rel}: misplaced or duplicate Autonomy line`);
+      continue;
+    }
+    const expected = `${text.slice(0, start)}${autonomy}\n\n${body}`;
+    if (expected === text) continue;
+    if (check) {
+      drifted.push(`${rel} (autonomy)`);
+      continue;
+    }
+    writeFileSync(path, expected);
+    wrote += 1;
+  }
+}
 
 for (const [srcRel, destRel] of PAIRS) {
   if (CANONICAL_SOURCES.has(destRel)) {

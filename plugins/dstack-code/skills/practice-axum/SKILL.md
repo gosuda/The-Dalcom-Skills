@@ -4,6 +4,8 @@ description: 'Use when writing, reviewing, or refactoring Axum services in Rust:
 ---
 # Axum practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill supplies the Axum 0.8 changes: `/{id}` routes, checked `State`, one typed error, `tower` layers, and an `axum::serve` drain on shutdown.
 
 ## Before you write

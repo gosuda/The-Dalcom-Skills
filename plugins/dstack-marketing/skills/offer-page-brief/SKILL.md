@@ -5,9 +5,11 @@ description: 'Use when designing an evidence-led offer, alternative, or comparis
 
 # Offer page brief
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Design an evidence-led offer, alternative, or comparison page brief from confirmed facts before final copy is written. You map the offer or comparison completely, formulate one proposition only from what the proof supports, give competitors honest sourced credit, flag legally sensitive passages for human review, and hand over a blueprint a writer or designer can build from. Nothing here invents, builds, or publishes.
 
-This skill is read-only. It produces a blueprint and production requirements in chat for the user or an approved writing or design owner to build from after explicit human approval. It never implements the page, never publishes it, and never delivers final copy. There are no trademark-domain tactics, no keyword bidding, and no unlicensed logo or endorsement implication.
+This skill is read-only. It produces a blueprint and production requirements in chat for the user or a requested writing or design handoff. It never implements the page, never publishes it, and never delivers final copy. There are no trademark-domain tactics, no keyword bidding, and no unlicensed logo or endorsement implication.
 
 ## What you need
 
@@ -39,4 +41,4 @@ Flag legal review triggers (trademarks, trademark-domain tactics, keyword biddin
 
 ## What you hand back
 
-A page blueprint in chat: the offer map, the internal proposition, the ordered page path with per-block buying questions, sourced comparison table and migration guidance when comparing alternatives, visual evidence requirements, terms and call-to-action specification, update date and recheck triggers, legal review flags, missing-support blockers, and the verification record. Explicit human approval is required before any handoff to a writing or design owner.
+A page blueprint in chat: the offer map, the internal proposition, the ordered page path with per-block buying questions, sourced comparison table and migration guidance when comparing alternatives, visual evidence requirements, terms and call-to-action specification, update date and recheck triggers, legal review flags, missing-support blockers, and the verification record. Include a requested writing or design handoff in the response without another confirmation. Do not send it to an external recipient.

@@ -5,6 +5,8 @@ description: 'Use when work needs an isolated git worktree: new work, an existin
 
 # Give the work its own isolated checkout
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Some work cannot share the current checkout: a fresh task that needs isolation, an existing ref worth inspecting on its own, feature work that deserves a gated workspace with setup and a baseline suite, a loop run tracked in a manifest, or a candidate patch that must be captured without touching what is checked out now. Your job is to place that work where the harness can see and manage it, with nothing phantom and nothing clobbered. Single task work that belongs on a branch stays in the current checkout; no worktree is needed for it.
 
 When concurrent actors might write the same branch, file, key, or state object, eliminate the sharing before adding locks: give each actor its own worktree, branch, file, or state directory and merge only when reading. Two workers writing separate fields into one shared file is still shared mutation. Serialize access structurally (exclusive lockfile, single writer, sequential phases, or compare-and-swap) only when one shared write target is a real invariant, such as the loop manifest below; instructions alone are not concurrency control.

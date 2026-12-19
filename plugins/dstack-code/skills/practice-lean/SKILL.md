@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring Lean 4 definitions, pr
 
 # Lean practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill keeps Lean 4 code on the project's pinned toolchain, replaces deprecated `4.34.0` to `4.36.0` tactics and library forms, and gates completion on warning-free builds and kernel replay.
 
 ## Before you write

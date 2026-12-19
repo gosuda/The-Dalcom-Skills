@@ -5,6 +5,8 @@ description: 'Use when a document or file has been edited piecemeal and reads as
 
 # Rewriting a sedimented document as a clean first version
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Piecemeal edits leave sediment: scaffolding residue, stale deltas, duplicated process noise, and history that belongs in a changelog. This skill rewrites the artifact from what is true now so it reads as a clean v0 to fresh eyes. Re-deriving a code subsystem contract belongs in `breaking-driven` instead.
 
 The skill writes only the named local artifact, removes no files, and relies on version control as the rollback path.

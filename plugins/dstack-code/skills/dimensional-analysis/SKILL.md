@@ -5,6 +5,8 @@ description: 'Use when code mixes units, fixed-point precisions, scaling factors
 
 # Tracing mixed units through the code
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Some codebases do arithmetic where the numbers carry hidden dimensions: token precisions, scaling factors, rates, prices, shares, currency conversions. Get one factor wrong and money moves. This skill walks such a codebase end to end, annotating every numeric quantity with its dimension in comments, propagating those dimensions through the arithmetic, and validating that both sides of every operation balance. Anything that does not balance is a finding, not an explanation.
 
 The work is comment-only. It writes dimensional annotations into the in-scope source files plus three artifacts in the project root: `DIMENSIONAL_SCOPE.json`, `DIMENSIONAL_UNITS.md`, and a findings report. Executable code, types, and logic never change. Rollback is version control for the comments, or deleting the three generated files. You are done when every in-scope file has a terminal annotation, propagation, and validation status, no PENDING entries remain anywhere, blocked files reconcile exactly with the report, only comments changed, and confirmed and refuted mismatches are listed separately.

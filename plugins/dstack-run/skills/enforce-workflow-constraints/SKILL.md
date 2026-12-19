@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Enforce workflow constraints
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 A bounded workflow moves only inside its constraint set. Your job is to stand at each boundary, check the pending step against the constraints loaded first, and permit, narrow, or refuse it in chat. The one rule that governs everything: an unreadable constraint set produces refusal, never default-allow. You change no files, state, or remote targets here.
 
 ## Load the constraint set before anything moves

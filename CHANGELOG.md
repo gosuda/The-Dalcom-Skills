@@ -5,6 +5,11 @@ All notable changes to The Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.4] - 2026-12-19
+### Changed
+- Each skill now decides routine details from the requested outcome and verifies the result without pausing for permission. Read-only limits and explicit checkpoints still apply.
+- Requested pushes, PR and MR updates, and hosted feedback repairs run automatically after verification, including in batches. Landing and force-pushing require a human decision where permitted.
+
 ## [3.0.3] - 2026-12-19
 ### Changed
 - Requested PRs and hosted repairs now proceed through verified feature-branch pushes, replies and resolution of addressed threads without repeated approval prompts. Critical decisions and explicit checkpoints stay with the user.

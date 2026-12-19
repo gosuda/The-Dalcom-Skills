@@ -5,6 +5,8 @@ description: 'Use when asked to run AST-based structural search, lint, or rewrit
 
 # Structural search and rewrite with ast-grep
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Use this when the task is about code shape (a call, function, class, or import that looks a certain way) rather than about text. ast-grep matches syntax trees, not bytes: if you catch yourself reaching for `|`, `.*`, `\w`, or `[...]`, the task is lexical and you want grep instead. If you need types, references, or callers resolved semantically, you want the language server or compiler instead. Only structural work belongs here.
 
 Everything here is local and reversible. Searching reads nothing but the tree; rewriting touches only version-controlled source files, and only through the helper's dry-run-then-apply flow, so `git` is always your rollback. Nothing here mutates remotes, credentials, or published artifacts.

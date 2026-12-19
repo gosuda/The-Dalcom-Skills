@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring Java code, from record
 
 # Java practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill moves Java code to JDK 25 and 27 forms and to checks the compiler runs before tests, and it changes only the code the task names.
 
 ## Before you write

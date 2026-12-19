@@ -5,6 +5,8 @@ description: 'Use when choosing memory orderings for C++ or Rust atomics, reason
 
 # Memory model
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 An atomic without a stated ordering is a guess. C++ and Rust share one model: pick the weakest ordering that still proves the happens-before edge your algorithm needs, and write that edge down next to the operation. This skill is read-only guidance (it explains and drafts, and any code change lands through the normal coding path). You are finished when every atomic in the reviewed code carries an ordering justified by its edge, or a race is named with the edge that is missing.
 
 To work you need the concurrent code or design, and which language it is in. The orderings map one to one between C++ and Rust. Bring the target architectures only when barrier cost matters.

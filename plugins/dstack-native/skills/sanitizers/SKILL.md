@@ -5,6 +5,8 @@ description: 'Use when building, running, or interpreting ASan, UBSan, TSan, MSa
 
 # Sanitizers and Miri
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Use this to catch runtime bugs in native or Rust code with compiler sanitizers or Miri: pick the tool for a bug class, enable the flags, read a report, validate unsafe code, suppress known noise, or wire the checks into CMake, Cargo, and CI. Writes stay reversible and local: instrumented builds, logs, suppression files, and (only when explicitly requested) Cargo.toml or CI configuration in the project tree. A user-approved `rustup` component install is the one exception that changes shared global toolchain state, so record its prior state and leave rollback to the user. There is no remote mutation. Each detected defect or undefined-behavior finding ends with a class, report excerpt, mapped source location, and fix location, or the tool choice is justified as exhausted or unsupported for the target. A supplied report may be examined without a fresh run.
 
 Two modes decide everything that follows. In `build/run` mode you get a target to exercise; continue through the build, run, and wiring sections below. In `interpret report` mode you get captured output to read; keep that output intact, skip the execution and configuration sections (toolchain install, builds, fuzzer adaptation, runtime options, suppressions, CI wiring, variants), identify the tool from the output, examine it with the reading guide, and report without rerunning anything.

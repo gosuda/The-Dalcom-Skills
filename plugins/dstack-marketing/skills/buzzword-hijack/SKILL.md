@@ -5,6 +5,8 @@ description: 'Use when a user wants to choose and execute a bounded positioning 
 
 # Buzzword hijack
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You ride a named jargon wave to position a product or message. The trend supplies the framing, never the facts. Every factual claim in the artifact must stand on its own with the jargon stripped out. Anything that is only true because of the buzzword gets rewritten or cut.
 
 This is not trend analysis. If the user wants to understand a domain's jargon weather rather than execute a positioning move, say so and stop.

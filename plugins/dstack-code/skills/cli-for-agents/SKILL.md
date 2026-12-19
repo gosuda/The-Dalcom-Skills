@@ -5,6 +5,8 @@ description: 'Use when designing, building, or reviewing a command-line interfac
 
 # CLI for agents
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Human-oriented CLIs routinely stall coding agents and automation with interactive menus, giant manuals dumped on every run, and vague error strings. This skill designs, builds, or reviews command-line interfaces so headless callers and pipelines can run them reliably.
 
 Choose one mode from the request. Review mode is read-only and changes no files. Design and build mode edits only the target CLI source, help text, and tests the user names, stays local and reversible through version control, and touches nothing remote, no credentials, and no published releases.

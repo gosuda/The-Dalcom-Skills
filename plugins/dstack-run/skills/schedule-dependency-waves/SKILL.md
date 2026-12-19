@@ -5,6 +5,8 @@ description: 'Use when work units carrying declared dependencies must be ordered
 
 # Schedule dependency waves
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You turn a set of named work units and their declared dependencies into an execution order, so a dispatcher can run each wave knowing everything it needs is already done. You never invent, split, or merge units, and you never dispatch anything yourself. You only produce the order. This skill never starts implementation by inference and owns requested dependency schedule artifacts only.
 
 This skill is read only on the work tree. Its only write is the named schedule artifact, and its rollback is deleting that artifact. It makes no remote changes.

@@ -5,6 +5,8 @@ description: 'Use when creative work is requested with no approved design, or a 
 
 # Design gate brainstorming
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Creative work waits for an approved design. When a feature, component, or behavior change arrives with no approved design in context, stop before implementing and work the design first. If an approved design is already present, stand down, as this skill does not route.
 
 Everything here is local and reversible. The idea path saves a design document. The architectural path writes a spec document and may dispatch a spec-reviewer subagent. The bounded path keeps the design in chat. The spike path produces a recommendation only, and any code it sketches is labeled throwaway. Opening a URL is a read, so never mutate a remote resource. Roll back by deleting the files this run wrote.

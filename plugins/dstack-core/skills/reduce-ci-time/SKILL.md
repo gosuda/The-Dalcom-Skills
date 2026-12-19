@@ -5,6 +5,8 @@ description: 'Use when CI wall time, queue wait, or build minutes are too high a
 
 # Cut CI time from the merge contract
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 A pipeline costs more wall time than the work behind it, its build minutes grow every month, or its capacity and required-check setup need a read-only audit. In `mode: audit-only`, load `references/audit-only.md` and run a strict read-only audit of capacity, duplication, queue latency, runner compatibility, and required-check safety without modifying any files or credentials. Otherwise follow the tuning/rebuild workflow below: shorten one pipeline against the verdicts merge protection, release gates, and readers of a red run need, changing a required gate only on its own explicit yes, with edits confined to workflow files and build scripts and version control as rollback.
 
 ## Derive the contract

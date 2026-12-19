@@ -5,6 +5,8 @@ description: 'Use when testing a terminal UI over a PTY with pinned TERM, color,
 
 # Repeatable terminal UI tests over a PTY
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Drive a real program in a pseudo-terminal, parse its output stream with a stateful VT emulator, assert on the parsed screen, and confirm the effect through application state outside the terminal. This skill runs in the parent; it does not start a subagent. If a feature, query or platform path is unavailable, report the scenario as not run and name what was missing instead of inferring the result.
 
 ## Route the request first

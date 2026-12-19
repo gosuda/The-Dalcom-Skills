@@ -5,6 +5,8 @@ description: 'Use when a marketing initiative is too broad for a brief and needs
 
 # Marketing decision map
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Chart a marketing initiative that is too broad for a brief before anyone acts on it. You fix an observable destination, sort everything known into decided, answerable, blocked, unknowable, and out of scope, and either stop at the map or resolve one frontier decision per continuation with explicit user confirmation. The output is a map, never a task tracker or production plan.
 
 This skill is read-only by default. It writes a map file only when the user explicitly names a writable path (`output_path`); otherwise it stays in chat. It never touches credentials, publication, outreach, or remote state, and it never executes the selected strategy, runs campaigns, or tracks production tasks. On failure there is no mutation: chat output only, unless a path was already approved for a completed map.

@@ -5,6 +5,8 @@ description: 'Use when auditing C, C++, or Rust secret-handling code to verify z
 
 # Zeroize audit
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You check that secret wiping code still wipes after the optimizer runs. C, C++, and Rust code handling keys, passwords, tokens, PII, or other secrets is in scope. The target repository stays read only throughout. All working material (emitted compiler artifacts, generated PoCs, findings, the final report) lands in one dedicated temporary audit directory, so rollback is deleting that directory.
 
 What you need before starting:

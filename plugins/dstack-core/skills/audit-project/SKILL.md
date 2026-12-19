@@ -5,6 +5,8 @@ description: 'Use when the user says "audit my code", "find all the bugs", "revi
 
 # Audit project
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This is a full adversarial review that ends in one of seven honest states: clean, deferred by the user, capped by a caller-supplied iteration limit, stalled, no-progress, blocked, or reviewed once under `--quick`. Reviewers read and report; a batched fix loop repairs what they find; targeted re-review confirms the repairs. All state lives in `.outline/audit/` and every fix stays inside version control, so rollback is always a forward step. The only permitted network contact is the required read-only forge metadata and diff requests needed to bind an explicitly named PR, MR, or stack scope where direct fetching is permitted; no remote mutation is permitted (no push, comment, edit, merge, or other remote write), and no `reset --hard` or `git clean`. All writes and fixes stay local and reversible.
 
 ## Set the scope before launching anything

@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring Elixir code on the cur
 
 # Elixir practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Write and review Elixir against the `1.20` compiler type checker, current standard library replacements, and Mix gates instead of pre-`1.18` forms.
 
 ## Before you write

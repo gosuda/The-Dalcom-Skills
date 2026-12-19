@@ -5,6 +5,8 @@ description: 'Use when onboarding to a repository, capturing costly conventions,
 
 # Inits
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You turn costly repository knowledge into a short `AGENTS.md` that tells future agents what they must do, must not do, or must preserve. Only an explicit human request starts this work, and only the resolved `AGENTS.md` ever changes. Nothing here touches remotes, credentials, publishing, deployment, or anything irreversible, and a rollback is always the pre-write contents (or deletion, when you created the file).
 
 ## Settle the root and the single target

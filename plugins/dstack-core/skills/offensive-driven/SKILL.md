@@ -5,6 +5,8 @@ description: 'Use when the user explicitly asks for a replacement-first pass suc
 
 # Offensive driven
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 The user names a target and asks for a replacement-first pass. State the contract, expose the broken assumption, re-derive the simplest valid replacement from contract and evidence, preserve what works, remove the obsolete structure, migrate every dependent in scope, and prove the delta with a check suited to the domain. Offense describes the posture toward the broken structure. It never permits rewriting correct structure, erasing needed validation, or widening authority.
 
 ## When this applies

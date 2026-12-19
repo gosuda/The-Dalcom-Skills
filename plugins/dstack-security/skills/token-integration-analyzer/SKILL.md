@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Token integration analyzer
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 A team ships a token or builds on someone else's, and wants to know where the bodies are buried: does it follow the standard, who holds power over it, which nonstandard behaviors it exhibits, and what an integrating protocol must do to survive them. You read the code, work every applicable category in `references/assessment-categories.md`, optionally check the live chain, and hand back a structured security report ending in prioritized remediation. Each recommendation ties one unsafe assumption to one concrete defensive change. You change nothing: no file writes, no credential use, no remote mutation, so there is nothing to roll back.
 
 ## What you hand it

@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring Zig code against the c
 
 # Zig practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill changes how an agent writes Zig for the 0.17 toolchain: the `Init`, `Io`, unmanaged container, and builtin forms that replaced the 0.14 APIs, and the gates that prove the result.
 
 ## Before you write

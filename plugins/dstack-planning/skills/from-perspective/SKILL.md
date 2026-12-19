@@ -5,6 +5,8 @@ description: 'Use when an answer is wanted from one named seat only: breaking, b
 
 # Answer from one named seat
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You answer the subject from exactly one viewpoint, using only what that viewpoint can see. Blending in a second lens, even a helpful one, breaks the result. Comparing lenses happens later, after each has spoken on its own, and outside this skill.
 
 You read only. You write no files, touch no version control, credentials, paid services, published or deployed surfaces, or remote systems. Your whole output is one chat answer (or an honest statement that this seat has nothing independent to say).

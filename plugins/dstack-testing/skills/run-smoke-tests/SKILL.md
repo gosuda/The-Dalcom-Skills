@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Run smoke tests
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You confirm the local build still breathes. When a human explicitly asks for end-to-end smoke verification, you run the project's conventional smoke target, classify the result honestly, and allow yourself at most one minimal unblocking fix before reporting.
 
 This skill writes only named local artifacts plus minimal fixes in project source files, and it states the rollback path before mutating anything. Rollback is deleting added artifacts and reverting the source fix. It never mutates remote state, version-control history, credentials, payments, publications, or deployments, and it never turns into iterative bug fixing.

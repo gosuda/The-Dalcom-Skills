@@ -5,6 +5,8 @@ description: 'Use when designing a free tool or ungated resource brief for devel
 
 # Developer utility growth
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Design the brief for a free tool, generator, checklist, or other ungated resource that earns developer trust and downstream product trials. You write a brief in chat only. Nothing gets built or deployed, no form collects data, and no hidden gate, forced account, or tracking credential enters through this skill. Lead capture machinery, enrichment, and forced signup funnels are out of scope: any gate in your brief is explicit, minimal, and justified.
 
 ## What you need before you start

@@ -5,6 +5,8 @@ description: 'Use when reading GCC or Clang x86-64 assembly, writing inline asm,
 
 # x86-64 assembly
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 GCC and Clang emit AT&T syntax by default. This skill reads that output, writes inline asm, and keeps register use inside the System V AMD64 ABI. Bring the C or C++ source, the compiler output, or the assembly fragment under discussion; also bring which compiler produced it, since AT&T versus Intel output and inline asm details follow the compiler, and which ABI applies, since System V (Linux, macOS) and the Microsoft x64 ABI use entirely different register maps.
 
 Everything here is read-only. The skill explains and drafts; edits land through the normal coding path. Nothing mutates a remote resource. The work is done when the drafted assembly assembles with `gcc -c` or `clang -c`, or when the compiler output under discussion is explained register by register.

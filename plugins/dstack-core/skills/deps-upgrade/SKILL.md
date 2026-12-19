@@ -5,6 +5,8 @@ description: 'Use when dependency versions in manifests and lockfiles must be se
 
 # Batching dependency upgrades
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This covers one job: taking a set of dependency upgrades, from CVE fixes to scheduled hygiene, and landing them so every step stays attributable and reversible. It writes only manifests, lockfiles, and compatibility code in the current repository, in concern-atomic local commits, plus a temporary lockfile snapshot outside the tree for the pre/post audit. Rollback is version control (revert the campaign commits or reset to the recorded pre-campaign head). It never mutates remotes, never does feature work, and never refactors beyond compatibility code. A major bump needs explicit human approval given at runtime.
 
 You are done when the selected upgrades are locked, tested at the required depth, majors carry their migration guidance, license and SBOM churn are checked, and the final vulnerability scan is recorded. For a sweep, every update sits somewhere on the risk ladder as verified or deferred with a recorded reason.

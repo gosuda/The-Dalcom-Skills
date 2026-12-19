@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Edit stacks without branches
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Branchless git treats the commit stack as the unit of work. Commits move, fixups absorb, and restacks propagate, all without juggling branch names. Plain-git commands stay fine wherever they fall outside the classes below.
 
 This skill goes silently inert in repositories where branchless is absent, yielding to plain git. Interactive rebase, hard resets, and force flags are never used here.

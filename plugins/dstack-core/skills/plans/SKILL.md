@@ -5,6 +5,8 @@ description: 'Use when multi-step work needs a structured implementation plan, n
 
 # Plan
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You write the implementation plan that lets later work proceed without reopening decisions. Research, decide, and write: that is the whole authority. No code changes, no test runs, no environment setup, no version control, credential, paid, published, deployed, remote, or destructive action. A sketch that communicates design is fine, but changing code to see what happens belongs to execution. What you leave behind is a decision explicit plan at the right weight, with sources and a handoff. Writing alone is never finished; the handoff landing is.
 
 ## Pick the weight of plan you owe

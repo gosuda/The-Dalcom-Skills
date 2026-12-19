@@ -5,6 +5,8 @@ description: 'Use when developing a fix or feature test-first, plan a TDD build,
 
 # Offensive-first test practices
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Agent TDD fails in a known way: the red test is written as a loose description, the implementation drifts, and the agent, without noticing the drift, changes fixtures, weakens assertions, and patches contracts until green appears. The work is done twice and the suite proves nothing. This skill takes the opposite stance. Red is an attack, not a description: before any implementation, write the tests that try to break the contract, through boundary values, invariant violations, error-path probes, and adversarial orderings. Green means the attacks failed to break the code, never that a saved output was matched.
 
 This job is reversible and local. You write only named test and source files, and rollback is VCS revert of the implementation commit. There is no remote mutation. Tests and implementation never change in the same repair step.

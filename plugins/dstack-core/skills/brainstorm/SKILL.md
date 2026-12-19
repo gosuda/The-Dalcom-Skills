@@ -5,6 +5,8 @@ description: 'Use when capturing or refining notes, a transcript, a brain dump, 
 
 # Knowledge brainstorm
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Thoughts go in recognizable and come out sharper: the supplied material stays recognizable, prior evidence (or its honest absence) is reported, tensions and gaps are explicit, and one reasoned direction is offered. Saving or handing to planning needs the origin file first. This skill never implements the direction; planning and execution stay separate requests.
 
 Research here is read-only. On save or planning handoff, the single permitted write is `plans/brainstorm-{descriptive-name}.md` (or `plans/brainstorm-{descriptive-name}.html` when an HTML artifact is chosen). Visual work may also create disposable probe files or a fresh project-local companion session and run its bundled server. No implementation, VCS, credential, paid, published, deployed, or remote mutation happens.

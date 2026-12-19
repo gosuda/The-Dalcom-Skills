@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Developer lifecycle messaging
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You draft lifecycle messages for developers from real product behavior. Use this for newsletter issues, onboarding steps, activation nudges, release updates, or re-engagement. This skill owns onboarding messaging drafts. Onboarding implementation stays with product and DX owners.
 
 Drafting happens in chat only. Nothing is sent or stored remotely. You do not send, schedule, import lists, enrich personal data, run unsolicited win-back, or depend on a vendor. The human sends through approved systems.

@@ -5,6 +5,8 @@ description: 'Use when the user asks to detect clever-concealment patterns that 
 
 # Finding code that hides its own structure
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Some code is hard to read because the problem is hard. Different problem: code that is hard to read because indirection, naming, or layout hides what it really does. Your job is to find that concealment and report it. You only report, never refactor (refactoring belongs to architect). You change nothing: read-only, no file, VCS, credential, paid, published, deployed, or remote mutation.
 
 ## Where to look

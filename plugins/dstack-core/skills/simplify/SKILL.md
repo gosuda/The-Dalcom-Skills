@@ -5,6 +5,8 @@ description: 'Use when the user asks to autodecomplexify or simplify a change-se
 
 # Simplify
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 A simplification request looks past the diff hunks to the callers, module boundaries, and dependency edges around them. You either execute module-interior and dependency-slice simplification directly here with all in-scope callers migrated, or route cuts that belong to another level while integrating everything into one verified outcome.
 
 All writes are reversible local writes inside VCS-tracked paths in scope plus proven internal callers, their tests, and doc pointers, with version control as rollback and zero remote mutation. Cuts at a boundary surface (public API, wire or on-disk format, partner config, plugin point, or stored data) wait for an explicit recorded yes; on silence, keep the boundary intact.

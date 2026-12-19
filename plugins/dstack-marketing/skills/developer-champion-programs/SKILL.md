@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Developer champion programs
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Design an advocate, champion, insider, or ambassador program that people want to join, and that never pressures anyone. The result is a program design in chat. No one is contacted or enrolled.
 
 ## Consent is the whole foundation

@@ -5,6 +5,8 @@ description: 'Use when testing a native desktop application window through AT-SP
 
 # Testing native desktop windows
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Exercise a real application window on Linux, macOS or Windows. You launch the built application, drive it with keyboard or pointer input, confirm the effect through state the application persists or serves, and capture a screenshot only when the claim is visual. This skill runs in the parent; it does not start a subagent. If a platform driver or input path is unavailable, record that scenario as not run and name the missing capability. Never claim behavior for a platform you did not exercise.
 
 ## Route the request first

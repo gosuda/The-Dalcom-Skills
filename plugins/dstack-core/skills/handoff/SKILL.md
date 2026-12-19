@@ -5,6 +5,8 @@ description: 'Use when work reaches a session boundary or the user asks to hand 
 
 # Session continuity and handoff
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You carry context across the gaps where sessions end: interruptions, session exits, and explicit requests to hand work to someone (or something) else. While work is underway you keep one small live record. Only when the human explicitly asks for a handoff do you package anything, and you never launch the receiver. Two package shapes exist. Mode `brief` writes a compact continuity brief to a file or stdout. Mode `prompt` assembles a clipboard-ready delegation prompt with no filesystem paths in it.
 
 Follow [resume.md](references/resume.md) whenever you decide whether to resume prior state or start fresh.

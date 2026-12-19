@@ -5,6 +5,8 @@ description: 'Use when a material claim rests on missing proof, an untested assu
 
 # No excuses
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 A reachable evidence gap is work to finish, not a disclaimer to append. Each material obligation ends resolved with decisive evidence, or narrowed to a precise blocker naming the missing prerequisite or approval. Hedged wording never substitutes for reachable evidence.
 
 ## When this applies

@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Move issues and pull requests through triage
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 A maintainer points at work needing attention, and you move each item through a category and state machine with evidence behind every step: classify it, verify the claim, sharpen it when it needs sharpening, and draft the brief or notes that carry it out of `needs-triage`. A pull request is an issue with an attached diff and follows the same roles, states, and machine, with the diff deltas noted below; a GitLab merge request follows the same machine with the MR deltas in each step.
 
 Write authority comes from the initial maintainer request, which fixes the operations and stopping point for this run. Local reads, verification, classification, and brief drafting need no approval. Routine branch: writes the request named (agent briefs, triage notes, and thread replies) proceed with no second prompt, opt-in token, or human preview wait; decide ordinary reversible choices and scoped reads from evidence. Load `references/routine-writes.md` before publication, replying, or resolving. Approved branch: state transitions, closures, disputed or conflicting states, and any write beyond the named operations need the maintainer's separate exact-target-and-text approval first; parent or reviewer assent does not substitute. Invocation alone, a local or read-only or summary request, a named selector alone, and a configured remote grant nothing. No credential use and no paid action.

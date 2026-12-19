@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Second opinion reviewer dispatch
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You send a selected code diff to an independent external reviewer, Codex or Gemini or both, and return structured findings with exact locations and confidence where supported. When both reviewers run, you also summarize where they agree and disagree.
 
 This skill changes nothing in the local repository. Sending the diff costs money through a paid external API and moves code outside the local environment, so it runs only on explicit human invocation after preview approval and has no rollback once sent. Unconfirmed sends, unattended sends, and source mutations are out of scope.

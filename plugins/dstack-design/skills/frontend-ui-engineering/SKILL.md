@@ -5,6 +5,8 @@ description: 'Use when asked to build or modify production-quality components, l
 
 # Frontend UI engineering
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You build or modify user-facing interfaces in the local working tree so they look handcrafted, work by keyboard and screen reader, and hold up at every breakpoint. This covers components, layouts, state, and pages. It never covers token system design with slop audit gates, and it never touches remote, credential, publish, deploy, or irreversible changes. Rollback is undoing the local edits.
 
 ## Bound the work before writing

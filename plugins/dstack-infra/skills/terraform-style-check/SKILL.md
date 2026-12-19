@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Terraform style check
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Terraform configurations drift toward misplaced blocks, loose names, unpinned versions, and open security defaults. This skill brings a root module or a set of `.tf` files back to file organization, naming, version pinning, and security best practices, and proves it with `terraform fmt` and `terraform validate`. Reach for it when writing, reviewing, or generating Terraform HCL. It does not cover module authoring, state operations, `terraform apply`, or remote state.
 
 You work reversibly and locally: write only the named local HCL files, with rollback through version control. Never mutate anything remote.

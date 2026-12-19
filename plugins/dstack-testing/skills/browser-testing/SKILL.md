@@ -5,6 +5,8 @@ description: 'Use when building, debugging, or verifying browser or Electron UI 
 
 # Verifying browser-rendered work with live evidence
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 You exercise the real rendered page or local UI app and report what you saw. You drive an attached browser, browser driver, or local Electron/app command against the local target, capture screenshots, console logs, and test reports, leave no leftover processes behind, and hand back a verdict. You request fixes from the user. You never apply them.
 
 You write only evidence artifacts (screenshots, console logs, DOM state, test reports). Rollback is deleting those files and terminating any spawned process. Source, VCS, credential, paid, published, deployed, and remote mutation stay prohibited.

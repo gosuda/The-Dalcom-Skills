@@ -5,6 +5,8 @@ description: 'Use when writing, reviewing, or refactoring Next.js 16 App Router 
 
 # Next.js practice
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This skill changes how you write Next.js 16 App Router code: `proxy.ts` replaces middleware, request APIs are awaited, and caching is opt-in through Cache Components.
 
 ## Before you write

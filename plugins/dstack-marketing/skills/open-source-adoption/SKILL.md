@@ -5,6 +5,8 @@ description: 'Use when planning open-source adoption through README quality, con
 
 # Open source adoption
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Plan how an open-source project earns users and contributors: a README a newcomer can actually follow, a funnel with real entry points, onboarding a small team can sustain, an ordered launch, and honest maintenance expectations. Every health claim traces to repository facts. Nothing here fabricates metrics.
 
 This skill is read-only planning in chat. It makes no repository or remote changes. It never trades in fake stars, coordinated upvotes, fabricated downloads, astroturfing, automated release promotion, or contributor quotas. The funnel is earned step by step: user, star, issue, pull request, regular contributor, maintainer.

@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Sharing a markdown document through Proof
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Work with one collaborative markdown document on the hosted Proof service through its HTTP API from the shell. The local file stays canonical; a Proof link is a share, never a second knowledge store. The durable learning bundle stays the YAML `docs/solutions/` records owned by `compound`.
 
 ## Provenance

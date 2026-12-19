@@ -5,6 +5,8 @@ description: 'Use when review and repair must repeat iteratively or continuously
 
 # Repeat review and repair until the evidence closes
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 This loop coordinates repeated review and fix work until the latest findings are judged against the final candidate, the required repairs and proof cover that candidate, authorized outward actions have receipts, and whatever is still open is named. A blocked or deferred result is never reported as clean. It fits local work and work across one or more GitHub PRs or GitLab MRs, plus the batches, topology, and convergence between them.
 
 The loop owns only the outer repetition: dependency scheduling, fresh head reconciliation, evidence based continuation, and finalization. It never adjudicates whether a single batch is valid, never implements a single repair, runs no repair gate, performs no simplification, resolves no merge conflicts, and decides no merge policy. It never borrows authority to run batch steps, and batch execution never grants this loop new authority.

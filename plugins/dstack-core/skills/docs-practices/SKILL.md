@@ -5,6 +5,8 @@ description: 'Use when deciding whether a durable document, ADR, plan, or spec i
 
 # Docs practices
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 Decide whether a durable record is warranted, hold kept records to invariant quality and semantic naming, extract lasting cross-boundary contracts or ADRs from work, and verify active contracts and ADRs bidirectionally against code. The default is read-only inspection and no new document. General prose drafting, ghostwriting, or restructuring agent-consumed documents is out of scope.
 
 ## What you need

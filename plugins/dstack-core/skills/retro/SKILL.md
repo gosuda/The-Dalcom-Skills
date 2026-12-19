@@ -5,6 +5,8 @@ description: 'Use when finished work needs an evidence-backed look-back (a sessi
 
 # Look back with evidence, then improve
 
+Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+
 A retro explains finished work: what helped, what hurt, and what to keep. Where the evidence confirms that a skill, an instruction file, or a setup caused the hurt, the retro also repairs it. It edits the skill, writes the missing one, corrects the instruction, or fixes the setting on its own, and lists every change it made.
 
 Of session history, the retro reads only the current session and the history the request names, and it never widens to other sessions on its own. Each mode also reads the sources its row below names. The retro writes two things: improvements, which are local edits to authored skills, instruction files, and local setup files; and a report file, only when the user asks for one. It makes no version-control, credential, paid, published, deployed, or remote change: edits stay uncommitted and unstaged, and nothing is installed. When the user asks in their own words to commit or publish the improvements, finish the report first. Then hand the uncommitted edits to the skill that owns that act. Follow the gates of that skill. It never writes `docs/solutions/` or `CONCEPTS.md`, which belong to compound.

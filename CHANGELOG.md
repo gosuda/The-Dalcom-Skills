@@ -5,6 +5,10 @@ All notable changes to The Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.1] - 2026-12-19
+### Changed
+- `resolve` and `resolve-pr-comments` now share one native GitHub stack procedure. A single comment or PR URL still selects only that target.
+
 ## [3.0.0] - 2026-12-18
 ### Added
 - Added `unblock` in `dstack-core` to verify claimed blockers against live state, clear stale or authorized local obstacles, surface dependency cycles, and narrow genuine external or decision walls to one concrete unblocking action.

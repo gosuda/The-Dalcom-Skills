@@ -75,7 +75,7 @@ Change generated output through its generator or catalog input, regenerate with 
 
 Declare only harness components that defaults do not resolve: Kimi needs inline `mcpServers` and `skills`, and Claude Code, Codex, Grok, Antigravity, omp, and Devin need `mcpServers` where a plugin ships dotless `mcp.json`. [Tony Hoare]
 
-Keep every plugin and marketplace version aligned with `releaseVersion`, currently `3.0.3`, whose authored literal lives in this file. [Tony Hoare]
+Keep every plugin and marketplace version aligned with `releaseVersion`, currently `3.0.4`, whose authored literal lives in this file. [Tony Hoare]
 
 Bump `releaseVersion` by one patch when shipping a skill, output style, manifest, or attribution change; bump the minor version only on explicit request. [Tony Hoare]
 

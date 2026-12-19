@@ -1,6 +1,6 @@
 # First change
 
-Getting started with DStack begins with `autoshot`: one bounded local fix, on your own input, with no tracker and no publication. You state what result you would reject, `autoshot` changes one file, verifies the result on your inputs, and runs an isolated review before you compare the output before and after.
+Getting started with DStack begins with one bounded local fix requested in plain words and delivered by `autoshot`, on your own input, with no tracker and no publication. You state what result you would reject, `autoshot` changes one file, verifies the result on your inputs, and runs an isolated review before you compare the output before and after.
 
 Install the base plugins first if you have not already. The base installation lives in the [README](../../README.md#install), so this page does not repeat those commands. Confirm your own install with your agent's plugin list command; a recorded install run in [install-proof](../specs/install-proof.md) shows the shape of one result and does not prove your current install.
 
@@ -28,17 +28,13 @@ The output is `alpha`, then `beta`. Every name appears once, so a check that onl
 
 ## Ask for the fix
 
-Asking for the narrow fix alone, with no delivery command named, selects `grill-core`: the local repair route. It can change the file and show the new output, and it stops there.
+Try this without a command prefix:
 
-Invoking `autoshot` with that same fix requests the complete delivery check: the change, the observed difference on your inputs, and an independent review before anyone calls it verified. In Claude Code and Devin the request is:
+> Fix `filter.sh`. Remove repeats in first-seen order, including one empty line. Change only `filter.sh`. Do not commit or publish.
 
-```text
-/dstack-core:autoshot Fix filter.sh. Remove repeats in first-seen order, including one empty line. Change only filter.sh. Do not commit or publish.
-```
+This request describes a result and sets a boundary. The agent can select `autoshot`, use the input above to distinguish first-seen order from sorted order, and check that empty input still prints nothing. An independent reviewer checks the result. To select the same route explicitly, prefix the request with `/dstack-core:autoshot` in Claude Code or Devin. [Invoke skills](invoke-skills.md) lists other spellings.
 
-Other agents spell the invocation differently. [Invoke skills](invoke-skills.md) lists each form: `$autoshot` in Codex, `/skill:autoshot` in omp, and a `/` picker in Cursor. Type the request in your agent's form, keeping the words after the invocation unchanged.
-
-An explanation request is different again. "Explain how to preserve the order" is advice, and advice edits nothing. [Choose work](choose-work.md) contrasts advice, planning, delivery, and narrow repair.
+If a test already defines the result, try "Fix the failing first-seen-order test in `filter.sh`." Restoring it alone selects `grill-core`; explicitly asking for full delivery, or naming `autoshot`, selects `autoshot`. "Explain how to preserve the order" asks for advice and edits nothing. [Choose work](choose-work.md) covers these differences.
 
 ## See the difference
 
@@ -54,6 +50,10 @@ sh filter.sh </dev/null
 The first run prints `beta`, then `alpha`. The second prints one empty line, then `alpha`, then `beta`, each line ending in a newline. The third prints `gamma`, `alpha`, `beta` in that order. The last command prints nothing and exits with no bytes. Only `filter.sh` changed; compare the directory before and after to confirm that.
 
 A check that only counts unique lines cannot tell `alpha, beta` from `beta, alpha`. The order of the output lines is the evidence.
+
+## Same shape, different result
+
+Try a boundary instead of an ordering rule: "In `grades.py`, make `letter(90)` return `A`. Keep `letter(89)` at `B` and `letter(59)` at `F`. Change only `grades.py`." Checking 89 alone cannot distinguish `> 90` from `>= 90`. Check 90 as well, then check 59 to catch a change at the upper edge of the failing grade.
 
 ## An observed edit is not verified completion
 

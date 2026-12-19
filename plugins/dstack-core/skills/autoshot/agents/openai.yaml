@@ -1,5 +1,5 @@
 interface:
   display_name: "Autoshot"
-  short_description: "Use when a human asks for end-to-end delivery of one bounded change, execution of a specified approved plan, direct implementation that no narrower route owns, or ordered contract layers with mode:stack, and wants the full check chain run under gates, including an immediate approval reply right after one presented execution preview."
+  short_description: "Use when a plain request asks for a new or changed outcome at a bounded target, full delivery of a fix, including a named failing test, execution of a specified approved plan, or ordered contract layers with mode:stack."
 policy:
   allow_implicit_invocation: true

@@ -1,6 +1,6 @@
 ---
 name: autoshot
-description: 'Use when a plain request asks for a new or changed outcome at a bounded target, full delivery of a fix, including a named failing test, execution of a specified approved plan, or ordered contract layers with mode:stack. Includes an immediate approval reply to one execution preview. Not for restoring an existing contract alone, even when the request restates its expected result, advice, planning, watch loops, or maintenance triage.'
+description: 'Use when a request asks for a new or changed outcome at a bounded target, full delivery of a fix, execution of an approved plan, ordered contract layers with mode:stack, or an immediate approval reply to one execution preview. Not for restoring an existing contract alone, advice, planning, watch loops, or maintenance triage.'
 ---
 
 # Autoshot
@@ -13,7 +13,7 @@ This entry is standalone. It makes no runtime call to any peer skill. Every meth
 
 Control tokens come off first. `mode:local` selects local-only finishing. `mode:stack` selects ordered contract layers or stacked changes built bottom-up to a verified handoff without merging. `workflowz` is a harness keyword and names no subject.
 
-Record any requested decision method, drop the phrase invoking it and routing hints such as `/skill:<name>`, then read the subject. `orchestrate`, `continue`, `go`, and `do it now` resume only an active, identified run. They never restart one and never approve a new subject.
+Record an explicit invocation of this entry with a repair request as a choice of full delivery before removing routing hints. A quoted name, incidental mention or bare invocation supplies no implementation intent. Record any requested decision method, drop the phrase invoking it and routing hints such as `/skill:<name>`, then read the subject. `orchestrate`, `continue`, `go`, and `do it now` resume only an active, identified run. They never restart one and never approve a new subject.
 
 The subject is what remains after tokens and routing hints come off: a named location with an expected result, inline change text, a plan file path, a `local://` reference, or an explicit request to execute a ready plan. Print `subject: <what> (<how found>)` as the first output line.
 
@@ -25,7 +25,7 @@ Distinguish advice, planning, and explicit implementation. Plain intent is suffi
 
 | Input | Decision before the first write |
 |---|---|
-| Restore a named failing verifier, crash, traceback, compiler error, `FIX:` block or adjudicated defect | Narrow repair takes precedence, even when the request repeats the expected result and limits the files. Select full delivery only if the user asks for it or changes the existing contract. |
+| Restore a named failing verifier, crash, traceback, compiler error, `FIX:` block or adjudicated defect | Narrow repair takes precedence, even when the request repeats the expected result and limits the files. Full delivery takes precedence when the user explicitly invokes this entry for the fix, requests full delivery or changes the contract. |
 | A bounded change to the required result, explicit full delivery of a fix, or execution of a ready plan after required approvals | Bind the target, permitted files, stopping point, observable result, preserved behavior and a check that rejects a plausible wrong result. Derive missing details from the request, confirmed examples and project evidence. Ask only when a material choice remains. |
 | Conflicting examples or unclear goal | Test which interpretation fits the evidence. If a consequential conflict remains, have a neutral reader identify the invariant each example preserves. Ask the human only when the promised result or authority remains ambiguous. Invent no requirement. |
 | Unformed idea, cross-module feature requiring a spec, or `artifact_readiness: requirements-only` | Produce a decision-complete plan through the four-perspective review and obtain required approvals before implementation. Do not widen examples into a wider assignment. |

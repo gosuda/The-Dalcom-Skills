@@ -2,7 +2,7 @@
 
 Cross-project workflows for planning, implementation, review, verification, and delivery.
 
-86 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
+87 skills, category Coding. Install the whole plugin below, or take a single skill with `gh skill install`.
 
 ## Install
 
@@ -53,7 +53,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | audit-project | Use when the user says "audit my code", "find all the bugs", "review until clean", or "grill my changes", or names one GitHub stack layer or stack (stack:<NUMBER>, PR Stack <NUMBER>, stacked PRs) to audit. |
 | autodecide | Use when the user wants every fork decided and applied without being asked, under directives they name: skills such as breaking-driven, minimalism-driven, or offensive-driven, or a goal, an agenda, or rules in their own words. |
 | autoplan | Use when the user runs /autoplan on a plan or idea. |
-| autoshot | Use when a plain request asks for a new or changed outcome at a bounded target, full delivery of a fix, including a named failing test, execution of a specified approved plan, or ordered contract layers with mode:stack. |
+| autoshot | Use when a request asks for a new or changed outcome at a bounded target, full delivery of a fix, execution of an approved plan, ordered contract layers with mode:stack, or an immediate approval reply to one execution preview. |
 | autowatch | Use when the user asks for autonomous end-to-end work from request to an open PR or MR, or asks to watch and iteratively or continuously resolve PR comments, PR CIs, PR conflicts, and Main CI across one PR, a GitHub stack named by a stack URL or stack:N, all open PRs, or a repository, or names autoresolve, full loop, all gates, slow ci, slow build, slow tests, or drift to inspect all eight gates in parallel on the pinned candidate. |
 | brainstorm | Use when capturing or refining notes, a transcript, a brain dump, or an existing idea, or when a concrete visual question is clearer shown in a local browser. |
 | breaking-driven | Use when bloated code needs clean re-derivation, or the user says "this module is bloated" or "break it and rebuild". |
@@ -79,7 +79,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | from-first-principle | Use when a user wants to rebuild a design, organization, or API from primitives, integrate a new requirement by redesigning an existing design from scratch, or prune a design or codebase until only primitives remain as a first-principles map. |
 | fromzero | Use when replacing a greenfield attempt with a clean pad of verified requirements. |
 | generalize | Use when asked to derive the general rule a request carries as examples instead of a stated rule, then bound it. |
-| grill-core | Use when a plain-language request names an existing contract that is observably broken (a named failing test or verifier, a crash, a traceback, a compiler error) and asks for it to be fixed, whether or not a skill is named, diagnosing an unknown failure, traceback, or recurring fault class, fixing a known local bug or failing verifier, implementing an already-adjudicated local repair including a pasted FIX: block, executing root-cause repairs routed from resolve or resolve-pr-comments, adjudicating a single PR/MR, one member of an explicitly named native GitHub PR Stack, or local feedback batch, or auto-fetching open or merged PRs and MRs to resolve in parallel (merged via follow-up PRs). |
+| grill-core | Use when a plain-language request names an existing contract that is observably broken (a named failing test or verifier, a crash, a traceback, a compiler error) and asks for it to be fixed, diagnosing an unknown failure, traceback, or recurring fault class, fixing a known local bug or failing verifier, implementing an already-adjudicated local repair including a pasted FIX: block, executing root-cause repairs routed from resolve or resolve-pr-comments, adjudicating a single PR/MR, one member of an explicitly named native GitHub PR Stack, or local feedback batch, or auto-fetching open or merged PRs and MRs to resolve in parallel (merged via follow-up PRs). |
 | ground-latest | Use when starting or scaffolding a codebase or service, migrating, refactoring, or picking language, framework, or dependency, or latest, LTS, or modern way. |
 | guillotine | Use when dead, duplicate, superseded, or generated residue must leave more than one artifact class of a repo or subsystem, preserving behavior. |
 | handoff | Use when work reaches a session boundary or the user asks to hand off, delegate, or get a clipboard-ready prompt. |
@@ -95,6 +95,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-core:<name>`
 | plan-review | Use when a plan needs an independent read-only assessment before execution. |
 | plans | Use when multi-step work needs a structured implementation plan, new or revised, that preserves outcomes and constraints. |
 | plans-complete | Use when an implemented plan must be proven complete against the working tree before closing, shipping, or reporting done. |
+| plans-thorough | Use when a new or existing implementation plan must leave no open decisions and pass an independent correctness and sanity check before handoff. |
 | proof-driven | Use when property-based testing, theorem proving in Lean or another prover, or formal proof tactics require zero unproven properties, built as modules that check inside a complexity and compute budget. |
 | purge-slop-docs | Use when a human asks to purge stale docs, clean Markdown, or reorder the documentation hierarchy. |
 | recap-chat-changes | Use when the user asks what changed since their last message and needs plain words plus action items they can decide from the reply alone. |

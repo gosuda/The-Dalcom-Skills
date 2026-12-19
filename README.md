@@ -22,7 +22,7 @@ This prints alpha then beta. It has no repeats so a duplicate-only check passes 
 
 The same input then prints beta then alpha, so that one name stays on one line and one empty line stays exactly one empty line. See [First change](docs/guides/first-change.md) and [Invoke skills](docs/guides/invoke-skills.md). The spelling shown is the Claude Code and Devin form while other agents spell the same invocation differently.
 
-320 skills in 20 plugins.
+321 skills in 20 plugins.
 
 Contents: [Install](#install) · [Quick start](#quick-start) · [Features](#features) · [Usage](#usage) · [Installation](#installation) · [Plugins](#plugins) · [Output styles](#output-styles) · [Documentation](#documentation) · [Development](#development) · [Contributing](#contributing) · [License](#license)
 
@@ -276,7 +276,7 @@ marketplace entry the harnesses read ships at one `releaseVersion`, currently 3.
 is the registry schema version, not the release. The inert `.codex-plugin/marketplace.json`
 forward-compat copy carries no per-entry version; Codex reads `.claude-plugin/marketplace.json`.
 
-The largest plugins are `dstack-core` at 86, `dstack-code` at 44, and `dstack-marketing` at 26.
+The largest plugins are `dstack-core` at 87, `dstack-code` at 44, and `dstack-marketing` at 26.
 
 ## Output styles
 

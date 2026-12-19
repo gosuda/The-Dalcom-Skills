@@ -1,6 +1,6 @@
 {
   "name": "dstack-git",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "description": "Git workflows for commits, branches, GitHub pull requests, GitLab merge requests, review feedback, and issues.",
   "author": {
     "name": "gosuda",

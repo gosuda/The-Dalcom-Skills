@@ -198,7 +198,7 @@ the branchless equivalent instead.
 |---------------------|--------------------------|-----------------------|
 | `git reset --hard <SHA>` against committed history | Discards commits without recording the state transition. | `git undo -i`: pick the prior state. |
 | `git rebase --abort` mid-conflict, then redo | Loses the partial progress; often re-hits the same conflict. | Resolve in-place with `git move -m` (the `-m` flag is `--merge`), or restart with `git move -b HEAD -d <dest> -m`. The `-b HEAD` is the implicit default; making it explicit avoids surprises when other operations have shifted HEAD. |
-| `git push --force` to fix history mistakes | Mixes "fix the mistake" with "publish"; easy to clobber other peoples' work. | `git undo` first to confirm clean local state, then plain `git push` (or `git submit` for forge-aware stacks). |
+| `git push --force` to fix history mistakes | Mixes "fix the mistake" with "publish"; easy to clobber other peoples' work. | Recover locally with `git undo`. For a separately requested feature push, use the fast-forward checks in Recipe 9 of `recipes.md`. |
 | `git branch -D feature` to discard work | Loses the ref and the reachability cue; the work is still in the event log but you have to walk `git undo -i` to find it. | `git hide -r <tip>` keeps the work explicitly recoverable via `git unhide`. |
 | `git checkout .` / `git restore .` to wipe edits | Cannot be undone if no snapshot exists. | `git snapshot create` first; recover via `git snapshot restore` or `git undo`. |
 | `git stash drop` after stashing too eagerly | Stash is unrecoverable past expiry. | Commit on a detached HEAD (the work is in the smartlog) and `git hide` if you want it out of the way. |

@@ -1,6 +1,6 @@
 {
   "name": "dstack-typescript",
-  "version": "3.0.2",
+  "version": "3.0.3",
   "description": "DStack workflows for modern TypeScript development.",
   "keywords": [
     "dstack",

@@ -41,7 +41,11 @@ Give iterative review-and-fix orchestration one owner, `review-fix-loop`, rather
 
 Balance session-wide essentials and frequently used cross-project workflows in core; keep technology-specific skills in modules. [J.R.R. Tolkien]
 
-Run only the steps needed for the requested outcome. A skill trigger or its placement in core gives no additional authority. Follow host policy. Obtain separate approval of the exact action, target, and content before each remote write. [Tony Hoare]
+The requested outcome sets the scope. Decide routine steps from evidence. A skill match grants no authority. Honor read-only instructions and host rules. [Tony Hoare]
+
+For requested publication or hosted repair, verify the account, actual destination, branch protection, full revision and discussion state. The parent can push a new or fast-forward feature branch on the canonical repository or an existing writable fork, open or update the requested PR, reply and resolve addressed threads without another prompt. Check for duplicates and read back each effect. Keep disputes open. [Tony Hoare]
+
+Block pushes to main, default, protected or unverified refs. Obtain a decision on critical changes to scope, public contracts, data, access, cost, external disclosure, landing or release before acting. [Tony Hoare]
 
 Keep native development and toolchains in `dstack-native`, Rust in `dstack-rust`, and hardware performance in `dstack-performance`; fold singleton systems and Zig skills into `dstack-native`. The Apple plugin has no retained skills and is retired. [Tony Hoare]
 
@@ -71,7 +75,7 @@ Change generated output through its generator or catalog input, regenerate with 
 
 Declare only harness components that defaults do not resolve: Kimi needs inline `mcpServers` and `skills`, and Claude Code, Codex, Grok, Antigravity, omp, and Devin need `mcpServers` where a plugin ships dotless `mcp.json`. [Tony Hoare]
 
-Keep every plugin and marketplace version aligned with `releaseVersion`, currently `3.0.2`, whose authored literal lives in this file. [Tony Hoare]
+Keep every plugin and marketplace version aligned with `releaseVersion`, currently `3.0.3`, whose authored literal lives in this file. [Tony Hoare]
 
 Bump `releaseVersion` by one patch when shipping a skill, output style, manifest, or attribution change; bump the minor version only on explicit request. [Tony Hoare]
 

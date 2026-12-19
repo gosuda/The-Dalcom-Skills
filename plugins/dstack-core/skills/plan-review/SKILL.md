@@ -23,7 +23,7 @@ If the pass is invalid, biased, missing, incomplete, fails, times out, or return
 4. Independent oracle per criterion: each acceptance criterion names an independent check and a plausible fault it catches.
 5. Dependencies and writes: ordered dependencies, exclusive writes per scope, and stop conditions.
 6. Failure and limits: failure, rollback, migration, security, concurrency, and resource limits are stated.
-7. Authority: the plan complies with the hard limits: no implicit permissions; external or destructive actions require separate consent and recovery; never force-push, push to default or protected refs, or rewrite published history; stop at a hard limit without widening scope or approval.
+7. Authority: each action follows from the request. Routine publication and verified feedback resolution stay within the named targets. Critical or destructive actions require consent and recovery. Block force-pushes, published-history rewrites and pushes to main, default, protected or unverified refs. Review alone grants no authority.
 8. No guesswork: no decision is left for the implementer to guess.
 
 ## Return a machine-readable record

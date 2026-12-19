@@ -29,8 +29,8 @@ Both checks passing means the skill is active. Acknowledge with one line: `git-b
 | Undoing committed history | `git undo -i`. | `git reset --hard <SHA>` against any commit already made. |
 | Discarding local work in progress | `git hide -r <tip>` (recoverable). | `git branch -D` or `git reset --hard` purely to wipe. |
 | Branch creation for ephemeral work | Detached HEAD until publish; commit immediately, branch later. | `git checkout -b feature/X` before the first commit exists. |
-| Publishing (feature stacks) | Name the tip, then `git submit -c @` (first publish) or `git submit @` (update). Stock `git push -u origin <feature>` only if submit is denied. | `git submit` targeting `main`, `master`, or `release/*`. Writing `--force` or `--force-with-lease` in recipes. |
-| Publishing (gated main) | Only when the user requested main or HEAD is already on local `main` or `master`: `git sync --pull`, prove `@` descends from `origin/main`, then stock `git push -u origin main`. Detached: fast-forward-only attach to local main first. | `git submit` for main. Blind `git switch -C main` or `git branch -f main`. Any force flag. |
+| Publishing (feature stacks) | Verify each named feature ref, then push its pinned commit with a plain, non-forcing refspec. | `git submit` or `git push` targeting `main`, `master`, `release/*`, or the configured default branch, even when requested. Writing `--force` or `--force-with-lease` in recipes. Any history rewrite to publish. |
+| Publishing (default branches) | Local `git sync --pull` and stacking a stack onto `origin/main` only. | `git push` or `git submit` to `main`, `master`, or the configured default branch, even when requested or when HEAD is on local `main`/`master` or detached at the default branch. Any force flag or history rewrite to publish. |
 
 Three plain-git edge cases stay legitimate and unblocked: `git reset --soft HEAD~` against staging when nothing is committed yet; `git rebase --onto` for a one-off non-interactive upstream sync in a repo where branchless is not initialized (the skill is inert there anyway); `git checkout -b` when the work is genuinely about to be pushed.
 
@@ -46,19 +46,21 @@ Three plain-git edge cases stay legitimate and unblocked: `git reset --soft HEAD
 | Find first failing commit | `git test run --search binary --exec '<cmd>' 'stack()'` |
 | Recover lost work | `git undo -i` |
 | Discard a local experiment | `git hide -r <tip>` |
-| Publish feature stack | `git branch <name> @` then `git submit -c @` (update: `git submit @`) |
-| Land on main (gated) | `git sync --pull` plus ancestor of `origin/main` plus stock `git push -u origin main` |
+| Publish feature stack | Use the feature path below for each requested ref, bottom to top. |
+| Sync local default branch (no publish) | `git sync --pull` only; never push the default branch |
 | Post-merge hygiene | `git sync --pull` then `git hide -r <merged-tips>`; optional `git gc` |
 
-For worked multi-step stack command sequences, bisecting with `git test`, publish flows, and edit-old-commit trade-offs, load `references/recipes.md`.
+For worked multi-step stack command sequences, bisecting with `git test`, feature publish flows (subject to the publish gate below), and edit-old-commit trade-offs, load `references/recipes.md`.
 
 ## Pass the publish gate before anything leaves the machine
 
-Main path: only when the user requested main or HEAD is already on local `main` or `master`. Run `git sync --pull`, prove `@` descends from `origin/main`, then stock `git push -u origin main`. `git submit` never targets main. Force flags never appear. Detached heads attach to local main fast-forward-only first.
+An initial request that asks to publish determines the scope. When it explicitly names the feature stack or feature ref, and every proof below passes, publish without a second permission prompt, opt-in token, or wait for a human preview. A local stack edit, restack, cleanup, recovery, or check-only request grants no publication, and neither do HEAD being on local `main` or `master` nor HEAD being detached at the default branch. Load `references/routine-writes.md` before any feature-ref push, or MR creation. Re-verify the named tip, destination, and (for MR creation or update) source branch, target branch, title, and description record immediately before publishing; on drift discard the stale record, rebind to the current verified tip and destination, and rebuild the record in scope, publishing the rebound set without asking again only when the branch set, destination, and scope are unchanged and every proof passes again. Ask first on a scope change or consequential ambiguity, and stop on any unknown, default-branch, protected, non-fast-forward, or force- or rewrite-requiring state.
 
-Feature path: `git branch <name> @` then `git submit -c @` (first publish) or `git submit @` (update). Stock `git push -u origin <feature>` only when submit is denied. Never target `main`, `master`, or `release/*`. Never write `--force` or `--force-with-lease`.
+Default branches: never publish. No `git push` or `git submit` targets `main`, `master`, or the configured default branch (`branchless.core.mainBranch`, also check `origin/HEAD`), even when the request names main, HEAD is on local `main` or `master`, or HEAD is detached at the default branch; none of those states grants permission. Local synchronization stays allowed: `git sync --pull`, stacking or moving a stack onto `origin/main`, and post-merge `git hide`. On a default-branch publish request, stop and report that the default branch is not published from here; do not redefine the destination to bypass this rule.
 
-GitLab feature path (provider constraint): `git submit` has no verified submit-to-MR path on GitLab, so publish the stack as one MR per branch. Local restack mechanics are unchanged. For each stack branch from bottom to top: push the branch with stock `git push -u origin <branch>`, then after the exact-write preview is approved create its MR with `glab mr create --source-branch <branch> --target-branch <parent-or-main> --title <title> --description-file <file> -y` (forks add `-H <head-repo> -R <target-repo>`; each stacked MR targets its parent branch). Select the provider from the verified remote, never by guessing the host. `glab mr create` has no `--dry-run`, so the previewed command, title, description, and branch pair stand as the preview. Never target `main`, `master`, or `release/*` as a source, and never write `--force` or `--force-with-lease`.
+Feature path: publish only under explicit scope naming the feature stack or feature ref. Verify immediately before publishing that the destination is a feature ref and not `main`, `master`, `release/*`, or the configured default branch, that the ref is unprotected, that the submit or push is new or fast-forward only, and that no force flag or history rewrite is required. Stop, publish nothing, and report the failed proof on any default-branch, protected, non-fast-forward, force- or rewrite-requiring, or unknown destination. Bind `<verified-remote>` to the named destination and its single verified push URL. Stop on ambiguity or drift. For each requested branch, bottom to top, run `git push --no-follow-tags <verified-remote> <verified-full-oid>:refs/heads/<feature>` without force. Never use `git submit` for publication. Stop on rejection or a mismatched remote tip. Verify each pushed OID before advancing.
+
+GitLab feature path: apply the same feature push to each named branch. A push-only request stops after push read-back without creating or updating any MR. Local restack mechanics are unchanged. Apply every feature-path proof to each branch before pushing: explicit scope, verified non-default and unprotected ref, new or fast-forward only, no force, no history rewrite. Only when MR creation is requested, after verifying each branch push bottom to top, check for an existing MR and create a missing MR against the recorded preview (source branch, target branch, title, and description), re-verifying the branch, target branch, and head SHA immediately before each create and applying the drift rule above, with `glab mr create --source-branch <branch> --target-branch <parent-or-main> --title <title> --description-file <file> -y` (forks add `-H <head-repo> -R <target-repo>`; each stacked MR targets its parent branch). Select the provider from the verified remote, never by guessing the host. `glab mr create` has no `--dry-run`, so the recorded command, title, description, and branch pair stand as the preview record. Never push to `main`, `master`, `release/*`, or the configured default branch, and never use one as an MR source branch, even when requested; an MR target branch may be the parent branch, including the default branch. Never write `--force` or `--force-with-lease`.
 
 ## Restack, clean up, and read the skip line
 
@@ -68,7 +70,6 @@ After `git amend`, `git reword`, `git move`, or `git split`, descendants restack
 
 - Not initialized: emit the inert line, make no mutation, yield to plain git. Suggest `git branchless init` only when asked.
 - Version-gated flag rejected: fall back to the closest documented alternative and tell the user which feature was unavailable. Unverified flags are never invented.
-- `git submit --forge github` is unsuitable for general use (upstream arxanas/git-branchless#1184): stack reordering can lose PR ancestry. Prefer the default forge `branch` with `git submit -c @` or `git submit @` for feature stacks; never submit main. Stock `git push -u` is the gated-main path and the submit-denied fallback.
 - The event log is per-repository and per-clone: `git undo` cannot reach state from a different clone or machine. Say so when cross-clone recovery is requested.
 - Speculative-merge skips during `git sync` and `git move` stay silent unless the summary line is read. A missed skip means re-run and read the summary before assuming success.
 - Errors are never swallowed and done predicates are never pretended. A failed command gets its exact failure reported, then the skill stops rather than widening scope.
@@ -79,9 +80,10 @@ For abandoned (`✕`) or hidden commit recovery, silent speculative-merge skip d
 
 | File | Load when |
 |---|---|
-| `references/recipes.md` | Walking step-by-step stack command sequences, test bisecting, publish flows, or edit-old-commit trade-offs |
+| `references/recipes.md` | Walking step-by-step stack command sequences, test bisecting, feature publish flows (subject to the publish gate), or edit-old-commit trade-offs |
+| `references/routine-writes.md` | Publishing a feature stack or GitLab MR creation |
 | `references/recovery.md` | Recovering abandoned (`✕`) or hidden commits, diagnosing speculative-merge skips in `git sync`/`git move`, or using `git undo`, `git snapshot`, and `git bug-report` |
 
 ## What you hand back
 
-The applied branchless command sequence and resulting smartlog state; or a publish result (feature stack submitted, or main pushed after the ancestry check); or the explicit inert line `git-branchless not initialized; skill inactive`.
+The applied branchless command sequence and resulting smartlog state; or a publish result (feature stack submitted under the feature-path proofs, or a stopped default-branch publish naming the failed proof); or the explicit inert line `git-branchless not initialized; skill inactive`.

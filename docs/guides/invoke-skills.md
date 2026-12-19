@@ -27,6 +27,8 @@ A matching description makes a model-invoked skill eligible. Eligibility is not 
 
 The exception is a user-only skill whose frontmatter sets `disable-model-invocation: true`, for example `commit-push-current` and `gate-and-merge`: it requires explicit invocation by name. Neither a match nor an invocation alone grants publication authority.
 
+State the result you want. "Open a PR" includes a verified push to a feature branch on the canonical repository or an existing writable fork. "Resolve the feedback on this PR" includes the necessary repair push, replies and resolution of addressed threads. The agent checks the live revision and reads each result back without asking again. "Summarize the feedback" changes nothing. Ask for a preview first if you want to decide each step.
+
 ## Pass arguments
 
 Words after the invocation pass through to the skill, including file references. Two shapes:

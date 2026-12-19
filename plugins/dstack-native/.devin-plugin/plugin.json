@@ -1,5 +1,5 @@
 {
   "name": "dstack-native",
-  "version": "3.0.2",
+  "version": "3.0.3",
   "description": "DStack workflows for native systems, toolchains, and performance."
 }

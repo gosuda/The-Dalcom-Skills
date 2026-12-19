@@ -1,5 +1,5 @@
 name: "dstack-native"
-version: "3.0.4"
+version: "3.0.5"
 description: "DStack workflows for native systems, toolchains, and performance."
 author: "gosuda"
 manifest_version: 2

@@ -4,7 +4,7 @@ You decide what a good fix looks like.
 
 An opinionated software factory for coding agents. Give it a change and tell it what must stay true. See the difference on your own input.
 
-Start with **`/autoshot`**: [Try a local fix.](#quick-start)
+Describe the change in your own words, or name `autoshot` for the full delivery check. [Try a local fix.](#quick-start)
 
 Start with a file that must remove repeats without changing who came first: `filter.sh` reads lines and should print each distinct line once, in first-seen order.
 
@@ -54,13 +54,13 @@ To install the base plugins for other CLI agents, see the manual steps and scrip
 
 ## Quick start
 
-Start with `autoshot` as your default getting-started command: give it one bounded change and what must stay true, then inspect the observed output and cold review before committing or publishing. With the base plugins installed, use the filter example above as the first run; see [First change](docs/guides/first-change.md) for the full walkthrough:
+Say what should change and what must still work. For example, "Fix `filter.sh`. Keep the first occurrence of each line, including an empty line. Change only that file." The agent can select `autoshot` from that request alone. See [First change](docs/guides/first-change.md) for the checks.
 
 ```text
 /dstack-core:autoshot Fix filter.sh. Remove repeats in first-seen order, including one empty line. Change only filter.sh. Do not commit or publish.
 ```
 
-Asking for the narrow fix alone selects grill-core, while invoking autoshot with that fix requests the complete delivery check. An observed edit is not verified completion: without an isolated read-only reviewer the review is not run and the final verdict is blocked even when the edit is visible. dstack-guide still recommends a route and runs none of it when you do not know where to start.
+Restoring a named failing check alone selects grill-core. A plain imperative stating a new result, or explicitly requesting full delivery of a named failing check, selects autoshot. An observed edit is not verified completion: without an isolated read-only reviewer the review is not run and the final verdict is blocked even when the edit is visible. dstack-guide still recommends a route and runs none of it when you do not know where to start.
 
 ## Features
 

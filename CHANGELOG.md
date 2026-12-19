@@ -5,12 +5,16 @@ All notable changes to The Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.0.4] - 2026-12-19
+## [3.0.5] - 2026-12-19
 ### Changed
 - Each skill now decides routine details from the requested outcome and verifies the result without pausing for permission. Read-only limits and explicit checkpoints still apply.
 - Requested pushes, PR and MR updates, and hosted feedback repairs run automatically after verification, including in batches. Landing and force-pushing require a human decision where permitted.
 - If a delivery or hosted repair target has merged, DStack checks the latest target and automatically opens or reuses a follow-up PR or MR for verified remaining work.
 - Hosted feedback, CI, watch and conflict workflows default to a parallel pass over all open PRs or MRs in scope. Explicit targets stay narrow. Skill rendering preserves LF and CRLF checkouts.
+
+## [3.0.4] - 2026-12-19
+### Changed
+- Describe the result and what must stay true to request bounded delivery without naming a skill. Restoring a named failing check stays a narrow repair.
 
 ## [3.0.3] - 2026-12-19
 ### Changed

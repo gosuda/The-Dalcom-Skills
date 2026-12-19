@@ -164,7 +164,7 @@ Environment available to the command: `BRANCHLESS_TEST_COMMIT`,
 
 Publish only explicitly requested feature refs. A local edit or a checkout on main grants no publication. Refuse `main`, `master`, `release/*`, the configured default branch, protected refs and unknown destinations, even when requested.
 
-Follow the feature path in `../SKILL.md` and `routine-writes.md`. For each branch bottom to top, verify the remote tip is absent or an ancestor of the pinned local commit. Use `git push --no-follow-tags origin <verified-full-oid>:refs/heads/<feature>` for both creation and update. Never use `git submit` or force a push. On divergence or rejection stop and report the competing tips. Read back each destination before advancing. Push-only stops there. Create a PR or MR only when requested.
+Follow the feature path in `../SKILL.md` and `routine-writes.md`. For each branch bottom to top, verify the remote tip is absent or an ancestor of the pinned local commit. Use the remote whose push URL matches the verified destination, never an assumed remote name. Use `git push --no-follow-tags <verified-remote> <verified-full-oid>:refs/heads/<feature>` for both creation and update. Never use `git submit` or force a push. On divergence or rejection stop and report the competing tips. Read back each destination before advancing. Push-only stops there. Create a PR or MR only when requested.
 
 ### Post-land / post-merge hygiene ("gc alike")
 

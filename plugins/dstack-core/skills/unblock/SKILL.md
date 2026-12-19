@@ -9,9 +9,11 @@ Clear a stalled task, run, gate, or blocked item by proving whether the obstacle
 
 ## Scope and authority
 
-Writes stay local and reversible inside the current assignment's authorized paths (build/config repairs, local dependency or task-state reconciliation, and reproducible local unblock steps), with version control or undo as rollback.
+Unless the request specifies a hosted operation, writes stay local and reversible inside the current assignment's authorized paths (build/config repairs, local dependency or task-state reconciliation, and reproducible local unblock steps), with version control or undo as rollback. Ordinary reversible local repairs inside that scope proceed on live evidence with no second routine prompt.
 
-Never bypass a security boundary, host approval, credential wall, payment gate, destructive confirmation, or remote-write consent to clear a blocker. A blocked gate never licenses disabling a lint, skipping a required check, raising a budget without independent proof and explicit human approval, or faking a passing receipt. Remote state updates (such as reopening or relabeling hosted issues after dependencies clear) require exact preview and separate explicit human approval before sending.
+Never bypass host approval, security controls, payment or credential requirements. Never disable a lint, skip a required check, fake a receipt or raise a budget without independent proof and explicit approval.
+
+For a requested reply on the named stalled item, load `references/routine-writes.md`. Verify the live dependency and discussion, then post the evidence and read back the author, item and text without another prompt. This does not reopen, relabel or close an issue. Ask separately before any tracker state change or new filing. Verify each authorized change against the exact item and resulting state. External assessments require approval. Keep destructive, paid and sensitive changes outside routine work.
 
 ## What you need
 
@@ -34,7 +36,7 @@ Never accept a stale status label, old log, or prior summary as proof that work 
 | `local-fixable` | Broken local path, env, stale cache, wrong invocation, or reversible in-scope defect | Repair the cause locally and re-run the blocked operation to prove it passes |
 | `dependency-chain` | Blocked on an in-scope upstream unit or ordered prerequisite that has not run yet | Identify the exact root upstream unit, surface any cycle immediately, and clear or order the upstream first |
 | `decision-gap` | Ambiguous product intent, conflicting constraints, or unchosen boundary cut | Narrow to one concrete question with the options and trade-offs; never guess past a boundary |
-| `authority-or-external` | Missing credentials, network access, paid quota, human approval, or out-of-scope external dependency | Finish all independent unblocked work, then emit the minimal unblocking handoff |
+| `authority-or-external` | Missing credentials, network access, paid quota, host-mandated or consequential human approval, or out-of-scope external dependency. Same-scope remote reconciliation of the named unit is not this class. | Finish all independent unblocked work, then emit the minimal unblocking handoff |
 
 Stop and report a dependency cycle immediately with the exact cycle path; never spin on circular prerequisites.
 
@@ -43,7 +45,7 @@ Stop and report a dependency cycle immediately with the exact cycle path; never 
 Work from the root obstacle outward, one concrete change at a time.
 
 1. For `local-fixable` obstacles, trace the exact failing mechanism (missing pin, conflicting env var, broken relative path, lock contention, dirty prerequisite) and apply the smallest reversible repair inside authorized scope. Re-run the exact previously blocked step and observe its real exit code and output; a clean related command does not prove the blocked step now runs.
-2. For `dependency-chain` obstacles, trace prerequisites to the first unblocked upstream unit. If the upstream unit is inside current authority, unblock or run it; if it belongs to a separate tracker or hosted issue set, verify live dependency states across all pages before proposing any status or label change, and preview any remote write for explicit human approval first.
+2. For `dependency-chain` obstacles, trace prerequisites to the first unblocked upstream unit. If the upstream unit is inside current authority, unblock or run it; if it belongs to a separate tracker or hosted issue set, verify live dependency states across all pages before any status or label change. Report the evidence in scope. Do not treat a reply as authority to change tracker state.
 3. When clearing one obstacle exposes a second, classify the new obstacle fresh rather than looping on the same failing command. Never repeat an unchanged command expecting a different result; each attempt must change a verified input or test a new hypothesis. Cap unproductive retries at two distinct hypotheses before escalating to `authority-or-external` or `decision-gap`.
 4. Continue all independent unblocked work in parallel or after isolating the wall so one genuine blocker never stalls unrelated deliverables.
 
@@ -53,7 +55,7 @@ When an obstacle genuinely sits in `decision-gap` or `authority-or-external`, le
 
 - Exact blocked unit and which downstream items depend on it.
 - Live evidence checked and the distinct local attempts already exhausted.
-- The single missing prerequisite, decision, credential, or explicit approval required to proceed (for a human step, state the exact command, target, or choice).
+- The single missing prerequisite, decision, credential, or host-mandated or consequential approval required to proceed (for a human step, state the exact command, target, or choice). A routine reply is not a blocker unless a required check fails.
 - What independent work already completed or remains runnable now.
 
 ## What you hand back

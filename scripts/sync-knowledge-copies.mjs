@@ -12,7 +12,37 @@ import {
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
+const routineWrites = "plugins/dstack-core/skills/commit-push-pr/references/routine-writes.md";
+
+const hostedSkills = [
+  "core/skills/autodecide",
+  "core/skills/autoshot",
+  "core/skills/autowatch",
+  "core/skills/ci-fix",
+  "core/skills/grill-core",
+  "core/skills/parallel-review",
+  "core/skills/resolve",
+  "core/skills/resolve-pr-comments",
+  "core/skills/review-fix-loop",
+  "core/skills/subagent-driven",
+  "core/skills/unblock",
+  "core/skills/wayfinder",
+  "git/skills/atomic-issues-prs",
+  "git/skills/automaintain",
+  "git/skills/commit-push-current",
+  "git/skills/gate-and-merge",
+  "git/skills/git-branchless",
+  "git/skills/modernize",
+  "git/skills/triage",
+  "git/skills/watch-and-repair-pr",
+  "run/skills/feedback-sweep",
+  "run/skills/figure-it-out",
+  "run/skills/implement-spec",
+  "writing/skills/docs-update",
+];
+
 const PAIRS = [
+  ...hostedSkills.map((skill) => [routineWrites, `plugins/dstack-${skill}/references/routine-writes.md`]),
   [
     "plugins/dstack-core/skills/grill-core/scripts/get-pr-comments",
     "plugins/dstack-git/skills/gate-and-merge/scripts/get-pr-comments",

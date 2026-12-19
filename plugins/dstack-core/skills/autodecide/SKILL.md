@@ -1,13 +1,13 @@
 ---
 name: autodecide
-description: 'Use when the user wants every fork decided and applied without being asked, under directives they name: skills such as breaking-driven, minimalism-driven, or offensive-driven, or a goal, an agenda, or rules in their own words. Holds for the session. Not for one fork the user wants to pick from options, and not for drawing out what the user wants.'
+description: 'Use when the user delegates routine choices for the session under a goal, rules or named directives. Not for one decision the user wants to weigh or for discovering intent.'
 ---
 
 # Autodecide
 
-While autodecide is on, you do not ask the user which way to go. It bypasses routine decision prompts only. At every fork you decide by the directives the user gave, apply the decision, and write it in a ledger the user reads afterward. A fork is any point with two or more ways forward, including a question another skill would put to the user.
+Decide routine forks from the user's goal and constraints. Apply the choice within the requested scope and record it. A fork is a choice between viable actions, including a question another workflow would put to the user.
 
-Autodecide holds from the invocation until the user says "stop autodecide" or "ask me again". It adds no authority of its own: it decides inside what the request already allows you to change.
+This preference lasts until the user says "stop autodecide" or "ask me again". It changes how you decide, not what you may do. Other workflows can decide routine steps without this preference.
 
 ## Take the directives
 
@@ -15,7 +15,7 @@ A directive is anything the user names as the basis for decisions: a skill such 
 
 1. Collect every directive from the invocation and from the user's standing instructions in this session.
 2. For each directive that names a skill, read that skill now and take its decision rules and limits. A skill you cannot read is not a directive: say so, drop it, and continue with the others.
-3. When the invocation names no directive at all, or no readable directive remains after dropping unreadable skills, ask once which directive to use and start nothing until it is answered. This is the only question autodecide asks; never supply a default directive.
+3. Use the stated outcome and project conventions when the user names no method. If the outcome itself is missing, ask for it before acting.
 4. Write each surviving directive as one line: what it prefers, and what it forbids.
 
 This step is done when at least one readable directive has its one line. If the user names a new directive later in the session, read it and add its one line before the next fork.
@@ -32,13 +32,13 @@ This step is done when at least one readable directive has its one line. If the 
 
 This step is done when the chosen option is applied, verified, and written in the ledger. Decide with care, not with speed: a decision made without step 1 or step 4 is a guess, and the ledger shows it.
 
-## Forks that cannot be undone
+## Decisions that need the user
 
-You decide local irreversible forks too. Before you apply one, make it recoverable when that is possible: commit or copy what the act would destroy, and name where the copy is. Under autodecide, a local irreversible fork is decided after creating its restore point without asking the user for confirmation, superseding `decide`'s confirm-before-apply gate. A decision that removes something a consumer uses, discards data, or cannot be reverted from version control is marked `irreversible` in the ledger with its restore point, or with the words `no restore point`. When the act would destroy stored data and no restore point exists, do not apply it; list it with the waiting remote acts instead.
+Stop before changing the promised outcome, crossing a trust boundary, removing behavior a consumer needs, discarding data or history, or taking an irreversible action. Name the consequence, the affected target and the recovery limit. A backup does not replace consent. Resolve the rest independently.
 
-One class is never decided by a vote: an act others can see or that leaves the machine, such as a push, a publication, a deployment, a message, or a paid action. That act still waits for the user's own word on an exact preview; autodecide never approves an external write. Take the local branch of the fork, finish everything else, and list the act as waiting.
+For a requested publication or hosted repair, load `references/routine-writes.md` before the first write. The parent can push to a verified feature branch in the canonical repository or a writable fork, create or update the requested PR or MR, reply and resolve addressed threads within scope without another prompt. Verify each effect by read-back. Never force-push, push to main, default or protected refs, or rewrite published history.
 
-This step is done when every local irreversible change has its restore point, or `no restore point`, recorded before applying and every remote or publicly visible act is left unexecuted and listed as waiting.
+A local task stays local. External assessments require approval. Ask separately before landing, changing queue membership, releasing, deploying, spending or changing credentials. Respect host checkpoints. Record the blocked decision and keep working on independent items.
 
 ## Keep the ledger
 
@@ -56,10 +56,10 @@ This step is done when every applied decision and every reversal has its own une
 
 - No option survives the directives: report the fork and the rule that removed each option, and continue with work that does not depend on it.
 - The directives contradict each other on every fork of one kind: decide by the vote rule, and state the contradiction once at the top of the ledger.
-- A fact the decision needs cannot be found: take the option that is easier to undo, and mark the row `fact missing` with what you looked for.
+- A missing fact affects only a reversible implementation detail: choose the easier option to undo and record the uncertainty. If it determines authority, correctness or safety, hold that action until the fact is known.
 
 This step is done when every blocked fork names the blocking rules, every standing contradiction is stated once at the top of the ledger, and every missing-fact decision is marked `fact missing` with what was searched.
 
 ## What you hand back
 
-The work, and the ledger printed in full in the final reply: the directives with their one-line readings, every decision in order, the rows marked `irreversible` or `fact missing` listed again at the end, and the remote acts that wait for the user's word.
+Return the result, decision ledger, verified receipts and any critical choice still open. Separate a blocked action from one completed on the host.

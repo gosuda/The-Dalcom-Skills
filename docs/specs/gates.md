@@ -81,6 +81,8 @@ manifests.
 
 Mirrors authored canonical sources into destination skills as byte-identical copies with source permissions preserved. `grill-core` is canonical for `gitlab-mr.py`, mirrored to `gate-and-merge`, `reviews` and `parallel-review`, and for `get-pr-comments`, `get-thread-for-comment`, `reply-to-pr-thread` and `resolve-pr-thread`, mirrored to `gate-and-merge`. `grill-core` `list-pr-targets.py`, the PR selector, is mirrored to `autowatch` and `review-fix-loop`. `autowatch` `provider_pacing.py` is mirrored to `parallel-review` and `automaintain`. `ci-fix` `inspect_branch_ci.py`, `inspect_pr_checks.py` and `inspect_mr_checks.py` are mirrored into their consuming bundles across `dstack-core`, `dstack-git`, `dstack-run` and `dstack-infra`. The three shared performance references `zero-copy-and-allocation.md`, `simd-vectorization.md` and `concurrency-design.md` flow one way from `optimize-extremely/references/` to `optimize/references/` and `fastopt/references/`. `autoshot/references/drift.md` flows to `autowatch/references/drift.md`, and `autoshot/references/assumption-failure.md` flows to `subagent-driven/references/assumption-failure.md`.
 
+`commit-push-pr/references/routine-writes.md` supplies the decision rules for hosted operations. Each consuming skill loads its own generated copy before acting. Edit only the source in `commit-push-pr`.
+
 Direction is strictly one-way: canonical sources are authored and never overwritten; destinations are generated mirrors. Default mode writes missing or drifted destinations with exact source bytes and preserves source permissions (`chmod` matching source mode). `--check` reports missing or drifted files and exits 1 without writing, which is how the pre-commit hook runs it.
 
 | Exit | Meaning |

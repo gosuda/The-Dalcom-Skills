@@ -59,4 +59,4 @@ A check that only counts unique lines cannot tell `alpha, beta` from `beta, alph
 
 Seeing `beta`, then `alpha` proves the script now does what that input asked. It does not prove the delivery check ran. With no isolated reviewer available, the review is `not run` and the verdict is blocked, even if the edit on screen looks right. With a reviewer, the verdict binds the exact bytes that were reviewed; changing the file afterward cancels it.
 
-Nothing in this example commits, pushes, opens a pull request, or contacts a provider. Publishing stays a separate, explicit decision with its own approval. If the result looks wrong, say which output you reject and why; that rejection is the human judgment the next run works from.
+Nothing in this example commits, pushes, opens a pull request, or contacts a provider. If you later ask for a PR, that request covers the verified feature-branch push and PR, not a merge. If the result looks wrong, say which output you reject and why; that rejection is the human judgment the next run works from.

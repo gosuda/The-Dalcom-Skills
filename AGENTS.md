@@ -2,20 +2,21 @@
 
 ## Project overview
 
-The Dalcom Skills (`gosuda/The-Dalcom-Skills`) publishes DStack 3.0.0: 320 skills across 20 plugins (`catalog/plugins.json`, `releaseVersion: 3.0.0`) rendered for nine agent marketplaces and plugin layouts. `AGENTS.md` governs agent behavior; `CONTRIBUTING.md` governs maintainer workflow; `SOUL.md` records reasons behind project trade-offs.
+The Dalcom Skills (`gosuda/The-Dalcom-Skills`) publishes DStack from `catalog/plugins.json` and the authored skill tree for nine agent marketplaces and plugin layouts. `AGENTS.md` governs agent behavior; `CONTRIBUTING.md` governs maintainer workflow; `SOUL.md` records reasons behind project trade-offs.
 
 Work from the maintainer's intent: read `CONTRIBUTING.md` before maintainer work and read `SOUL.md` for why project choices hold. Follow explicit requirements over defaults, name a conflict once, and never use a conflict to invent evidence, bypass a control, widen authority, or weaken a check. Choose the smallest complete change within agreed limits; ask before changing the outcome, constraints, acceptance criteria, stated preferences, or authority. When asked to record a confirmed preference, update "Choices we keep" in `SOUL.md` with context, choice, rejected alternative, and reason; never copy session logs or record inferences as rules.
 
 Respect hard limits on every run:
 
 - A skill match, convention, or prior request grants no new permission; never bypass security or host policy.
-- Obtain separate consent for the exact external or destructive action and its recovery plan. Ask before removing behavior in use, discarding data or history, or taking an irreversible action.
-- Before each remote write (including a push or pull request edit), show the exact action, destination, and content, then wait for explicit maintainer approval.
-- Never force-push, push to a default or protected ref, or rewrite published history, even with approval.
+- Decide routine steps from the requested result, repository evidence and project conventions. Ask only about material uncertainty, a change of scope, or a required host or user checkpoint. Respect read-only and interactive requests.
+- For requested publication or hosted feedback resolution, the parent performs verified new or fast-forward feature-branch pushes on the canonical repository or an existing writable fork, requested PR or MR creation or updates, in-scope replies and resolution of addressed threads without a second prompt. Verify the account, destination, protection, full revision and current discussion before each write. Check for duplicates, read each result back and leave disputes open.
+- Obtain separate approval for the exact action, target, content and recovery limits before removing behavior in use, discarding data or history, creating a fork, changing credentials, spending, sharing an external assessment, deploying, releasing, landing, changing queue membership or taking another critical action.
+- Never force-push, push to `main`, a default, protected or unverified ref, or rewrite published history, even with approval.
 
 ## Architecture and data flow
 
-`catalog/plugins.json` (`schema: odin-plugin-catalog/v1`, `releaseVersion: 3.0.0`, `marketplace_name: dstack`) is the sole authored plugin catalog. Authored skill bodies live in `plugins/<plugin>/skills/<slug>/SKILL.md` (with optional `references/` and `scripts/`). Canonical shared doctrine lives in `system-prompt-baseline.md`. `just render` runs five deterministic generators in order:
+`catalog/plugins.json` (`schema: odin-plugin-catalog/v1`, `marketplace_name: dstack`) is the sole authored plugin catalog. Authored skill bodies live in `plugins/<plugin>/skills/<slug>/SKILL.md` (with optional `references/` and `scripts/`). Canonical shared doctrine lives in `system-prompt-baseline.md`. `just render` runs five deterministic generators in order:
 
 1. `node scripts/render-skill-manifests.mjs` generates `plugins/<plugin>/skills/<slug>/agents/openai.yaml` from each `SKILL.md` frontmatter (`display_name`, first-sentence `short_description` <= 1024 chars, `allow_implicit_invocation` inverse of `disable-model-invocation`).
 2. `node scripts/sync-knowledge-copies.mjs` mirrors shared scripts and references one-way (for example `grill-core/scripts/*`, `autowatch/scripts/provider_pacing.py`, `autoshot/references/drift.md` -> `autowatch`, `autoshot/references/assumption-failure.md` -> `subagent-driven`). Never edit a mirrored destination directly; edit its canonical source and run `just render`.
@@ -29,7 +30,7 @@ Whenever you add, update, enhance, rename, move, fold, or remove any skill (incl
 
 ## Key directories
 
-- `catalog/plugins.json`: canonical registry of all 20 plugins and `releaseVersion` (`3.0.0`).
+- `catalog/plugins.json`: canonical registry of all 20 plugins and `releaseVersion`.
 - `plugins/dstack-<domain>/`: 20 plugin modules holding `skills/<slug>/SKILL.md`, optional `references/` and `scripts/`, generated `agents/openai.yaml`, and generated plugin manifests; `plugins/dstack-core/` also owns `output-styles/` (six styles) and the sole `mcp.json` (`repomix@1.19.0`).
 - `scripts/`: 16 Node ESM and Python 3.9+ generators and gate scripts (`plugin-surfaces.mjs` and `carriers.py` are shared helpers; never duplicate them).
 - `docs/guides/`: reader task guides (`first-change.md`, `invoke-skills.md`, `choose-work.md`).
@@ -42,7 +43,7 @@ Run commands from the repository root (`Justfile`):
 
 - `just render`: regenerate all skill manifests, mirrored copies, plugin surfaces, `docs/specs/skill-index.md`, and output-style doctrine embeds.
 - `just check`: run `prek run --all-files` over all 20 pre-commit hooks (`.pre-commit-config.yaml`).
-- `just validate-skills`: run `gh skill publish --dry-run` across all 320 skills.
+- `just validate-skills`: run `gh skill publish --dry-run` across all discovered skills.
 - `just verify`: run `just check` followed by `just validate-skills`.
 - `just check-mcp`: run `node scripts/check-mcp-handshake.mjs` live MCP stdio handshake probe.
 - `just sync-carriers` and `just sync-carriers-check`: sync and check external carriers (`~/.codex/AGENTS.md`, `~/.omp/agent/AGENTS.md`).

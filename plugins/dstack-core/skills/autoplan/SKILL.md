@@ -7,7 +7,7 @@ description: 'Use when the user runs /autoplan on a plan or idea. Reviews, amend
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-An idea or plan goes in; an amended plan and an appended task ledger come out. Standalone runs stop for human approval. Paired runs hand the plan to autopilot. A paired request (autoplan with autopilot, or plan then execute) is itself the explicit execution request for the reviewed plan scope. No second routine approval prompt follows it. Nothing here executes, publishes, or reaches the network. All effects are reversible local artifacts, discarded to recover the pre-run state.
+An idea or plan goes in; an amended plan and an appended task ledger come out. Standalone runs stop for human approval. Paired runs hand the plan to autopilot. A paired run requires execution intent independent of skill names, such as an explicit plan-then-execute request or an autopilot launch after explicit implementation intent. That intent is the explicit execution request for the reviewed plan scope, so no second routine approval prompt follows it. Skill names alone supply no execution authority. Nothing here executes, publishes, or reaches the network. All effects are reversible local artifacts, discarded to recover the pre-run state.
 
 ## Read the invocation
 
@@ -18,7 +18,7 @@ With no free-text subject, take the first source that yields exactly one candida
 Print `subject: <what> (<how found>)` as the first output line.
 When no source yields one, stop before any write with one line: `autoplan needs a plan or idea: pass a path or inline text.`
 
-A paired run is one request that invokes autoplan together with `autopilot`, asks autoplan to plan and then execute, or arrives when autopilot launches autoplan as its planning stage after explicit implementation intent. That launch inherits the original subject, constraints, and execution intent, and no wider authority. For a paired run outside plan mode, use the plan path the user named or, if none, a new `local://<slug>-plan.md`.
+A paired run is one request that asks autoplan to plan and then execute, or arrives when autopilot launches autoplan as its planning stage after explicit implementation intent. Merely invoking autoplan together with `autopilot` supplies no execution intent by itself. An autopilot launch inherits the original subject, constraints, and execution intent, and no wider authority. For a paired run outside plan mode, use the plan path the user named or, if none, a new `local://<slug>-plan.md`.
 
 ## Read-only until approval
 

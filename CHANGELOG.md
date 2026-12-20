@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Breaking: Renamed `autoshot` to `autopilot`. `autopilot` can launch `autoplan` when explicit implementation work needs decision-complete planning first, then executes only the approved digest-bound plan.
 - Documented the orchestration-handoff boundary: a caller may invoke a peer skill only when the trigger, exact subject and constraint handoff, authority boundary, and failure behavior are stated.
+- Required paired autoplan and autopilot runs to derive execution authority from explicit implementation intent independent of skill names.
 
 ## [3.1.0] - 2026-12-19
 ### Changed

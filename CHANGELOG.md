@@ -5,6 +5,12 @@ All notable changes to The Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.1] - 2026-12-21
+### Changed
+- Breaking: Renamed `autoshot` to `autopilot`. `autopilot` can launch `autoplan` when explicit implementation work needs decision-complete planning first, then executes only the approved digest-bound plan.
+- Documented the orchestration-handoff boundary: a caller may invoke a peer skill only when the trigger, exact subject and constraint handoff, authority boundary, and failure behavior are stated.
+- Required paired autoplan and autopilot runs to derive execution authority from explicit implementation intent independent of skill names.
+
 ## [3.1.0] - 2026-12-19
 ### Changed
 - DStack now checks all open PRs or MRs in scope in parallel by default. Name a single request, comment, branch or stack to narrow the work.

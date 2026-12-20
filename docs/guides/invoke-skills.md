@@ -6,12 +6,12 @@ Type the skill's name before a request, in the form your harness uses. No single
 
 | Harness | Explicit invocation | Example |
 |---|---|---|
-| Claude Code | `/<plugin>:<slug>`; plugin skills are namespaced by plugin id | `/dstack-core:autoshot`, `/dstack-core:todos-update`, `/dstack-code:ast-grep` |
-| Devin | `/<plugin>:<slug>`; plugin skills are namespaced by plugin id | `/dstack-core:autoshot`, `/dstack-core:todos-update`, `/dstack-code:ast-grep` |
-| Codex | `$<slug>`, or `/skills` to pick from a list | `$autoshot`, `$todos-update`, `$ast-grep` |
-| omp | `/skill:<slug>`; plugin skills load under their bare slug | `/skill:autoshot`, `/skill:todos-update`, `/skill:ast-grep` |
-| Hermes Agent | `<plugin>:<slug>` entries, for example `skill_view("dstack-core:autoshot")` | `dstack-core:autoshot`, `dstack-writing:humanizer-plain` |
-| Cursor | Type `/` and pick the skill by name | `/autoshot`, `/todos-update`, `/ast-grep` |
+| Claude Code | `/<plugin>:<slug>`; plugin skills are namespaced by plugin id | `/dstack-core:autopilot`, `/dstack-core:todos-update`, `/dstack-code:ast-grep` |
+| Devin | `/<plugin>:<slug>`; plugin skills are namespaced by plugin id | `/dstack-core:autopilot`, `/dstack-core:todos-update`, `/dstack-code:ast-grep` |
+| Codex | `$<slug>`, or `/skills` to pick from a list | `$autopilot`, `$todos-update`, `$ast-grep` |
+| omp | `/skill:<slug>`; plugin skills load under their bare slug | `/skill:autopilot`, `/skill:todos-update`, `/skill:ast-grep` |
+| Hermes Agent | `<plugin>:<slug>` entries, for example `skill_view("dstack-core:autopilot")` | `dstack-core:autopilot`, `dstack-writing:humanizer-plain` |
+| Cursor | Type `/` and pick the skill by name | `/autopilot`, `/todos-update`, `/ast-grep` |
 
 Grok and Kimi load the same authored skill tree; each harness's own documentation gives its explicit-invocation form, so use that form rather than borrowing another agent's spelling. Antigravity (`agy`) and Gemini are distinct hosts. A test of one does not prove the other, and the `agy` binary name does not make Antigravity a Gemini surface.
 
@@ -19,7 +19,7 @@ Names are exact: `todos-update` loads one skill, and a near miss loads nothing. 
 
 ## Stack invocations
 
-Several invocations in one message compound left to right in the order you wrote them. You can stack a workflow with a stance skill or combine compatible workflows on one line, for example `/dstack-core:autoshot /dstack-core:askme` in Claude Code (`/skill:autoshot /skill:askme` in omp), while keeping each skill's approval and authority boundaries intact. Stacking never widens either skill's authority.
+Several invocations in one message compound left to right in the order you wrote them. You can stack a workflow with a stance skill or combine compatible workflows on one line, for example `/dstack-core:autopilot /dstack-core:askme` in Claude Code (`/skill:autopilot /skill:askme` in omp), while keeping each skill's approval and authority boundaries intact. Stacking never widens either skill's authority.
 
 ## Match by trigger
 
@@ -56,7 +56,7 @@ When you cannot tell which skill fits at all, ask `dstack-guide` with your situa
 Most descriptions end with a `Not for ...` clause that names the narrower skill. Read it and reach for the narrower one. Two cases come up often:
 
 - A stale task list calls for `todos-update` in its resync mode. A list that needs one checkable finish per item, or a literal `TODO ADD:` line that adds one item natively and durably, also belongs to `todos-update` now; there is no separate add or enhance command. Refining a pending item never marks it complete.
-- A named local defect, a `FIX:` block, or a failing verifier calls for `grill-core` as a narrow repair. The same fix invoked through `autoshot` requests the full delivery check instead. Planning the work first, with no implementation yet, belongs to `plans` or `autoplan`. See [First change](first-change.md) for that distinction on a concrete input.
+- A named local defect, a `FIX:` block, or a failing verifier calls for `grill-core` as a narrow repair. The same fix invoked through `autopilot` requests the full delivery check instead. Planning the work first, with no implementation yet, belongs to `plans` or `autoplan`. See [First change](first-change.md) for that distinction on a concrete input.
 
 ## Prove a gap
 

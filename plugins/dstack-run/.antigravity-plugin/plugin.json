@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "dstack-run",
   "displayName": "DStack Run",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "description": "DStack workflows for executing plans, orchestrating subagents, and bounded autonomous loops.",
   "author": {
     "name": "gosuda",

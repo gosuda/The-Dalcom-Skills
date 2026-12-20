@@ -10,7 +10,7 @@
       "name": "dstack-core",
       "source": "./plugins/dstack-core",
       "description": "Cross-project workflows for planning, implementation, review, verification, and delivery.",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "author": {
         "name": "gosuda",
         "url": "https://github.com/gosuda"
@@ -33,7 +33,7 @@
       "name": "dstack-planning",
       "source": "./plugins/dstack-planning",
       "description": "DStack workflows for shaping intent into approved plans, specs, and task lists.",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "author": {
         "name": "gosuda",
         "url": "https://github.com/gosuda"
@@ -56,7 +56,7 @@
       "name": "dstack-code",
       "source": "./plugins/dstack-code",
       "description": "DStack workflows for writing, changing, and simplifying code.",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "author": {
         "name": "gosuda",
         "url": "https://github.com/gosuda"
@@ -79,7 +79,7 @@
       "name": "dstack-review",
       "source": "./plugins/dstack-review",
       "description": "DStack workflows for reviewing diffs, branches, and implementations against their specs.",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "author": {
         "name": "gosuda",
         "url": "https://github.com/gosuda"
@@ -102,7 +102,7 @@
       "name": "dstack-testing",
       "source": "./plugins/dstack-testing",
       "description": "DStack workflows for tests, properties, mutation, and behavioral verification.",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "author": {
         "name": "gosuda",
         "url": "https://github.com/gosuda"
@@ -125,7 +125,7 @@
       "name": "dstack-git",
       "source": "./plugins/dstack-git",
       "description": "Git workflows for commits, branches, GitHub pull requests, GitLab merge requests, review feedback, and issues.",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "author": {
         "name": "gosuda",
         "url": "https://github.com/gosuda"
@@ -148,7 +148,7 @@
       "name": "dstack-run",
       "source": "./plugins/dstack-run",
       "description": "DStack workflows for executing plans, orchestrating subagents, and bounded autonomous loops.",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "author": {
         "name": "gosuda",
         "url": "https://github.com/gosuda"
@@ -171,7 +171,7 @@
       "name": "dstack-infra",
       "source": "./plugins/dstack-infra",
       "description": "DStack workflows for CI, deployment, observability, cost, and infrastructure tooling.",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "author": {
         "name": "gosuda",
         "url": "https://github.com/gosuda"
@@ -194,7 +194,7 @@
       "name": "dstack-security",
       "source": "./plugins/dstack-security",
       "description": "DStack workflows for security review, vulnerability triage, and defensive implementation.",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "author": {
         "name": "gosuda",
         "url": "https://github.com/gosuda"
@@ -217,7 +217,7 @@
       "name": "dstack-research",
       "source": "./plugins/dstack-research",
       "description": "DStack workflows for source-backed investigation, verification, and design rationale.",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "author": {
         "name": "gosuda",
         "url": "https://github.com/gosuda"
@@ -240,7 +240,7 @@
       "name": "dstack-knowledge",
       "source": "./plugins/dstack-knowledge",
       "description": "DStack workflows for memory, session continuity, decision records, and retrospectives.",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "author": {
         "name": "gosuda",
         "url": "https://github.com/gosuda"
@@ -263,7 +263,7 @@
       "name": "dstack-learn",
       "source": "./plugins/dstack-learn",
       "description": "DStack workflows for teaching, explaining, and onboarding.",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "author": {
         "name": "gosuda",
         "url": "https://github.com/gosuda"
@@ -286,7 +286,7 @@
       "name": "dstack-skills",
       "source": "./plugins/dstack-skills",
       "description": "DStack workflows for authoring, auditing, benchmarking, and publishing agent skills.",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "author": {
         "name": "gosuda",
         "url": "https://github.com/gosuda"
@@ -309,7 +309,7 @@
       "name": "dstack-writing",
       "source": "./plugins/dstack-writing",
       "description": "DStack workflows for documentation, editorial prose, and copy.",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "author": {
         "name": "gosuda",
         "url": "https://github.com/gosuda"
@@ -332,7 +332,7 @@
       "name": "dstack-design",
       "source": "./plugins/dstack-design",
       "description": "DStack workflows for interface design, prototypes, and visual fidelity.",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "author": {
         "name": "gosuda",
         "url": "https://github.com/gosuda"
@@ -355,7 +355,7 @@
       "name": "dstack-typescript",
       "source": "./plugins/dstack-typescript",
       "description": "DStack workflows for modern TypeScript development.",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "author": {
         "name": "gosuda",
         "url": "https://github.com/gosuda"
@@ -378,7 +378,7 @@
       "name": "dstack-native",
       "source": "./plugins/dstack-native",
       "description": "DStack workflows for native systems, toolchains, and performance.",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "author": {
         "name": "gosuda",
         "url": "https://github.com/gosuda"
@@ -401,7 +401,7 @@
       "name": "dstack-rust",
       "source": "./plugins/dstack-rust",
       "description": "DStack workflows for Rust development: cargo, async, FFI, cross-compilation, debugging, and unsafe review.",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "author": {
         "name": "gosuda",
         "url": "https://github.com/gosuda"
@@ -424,7 +424,7 @@
       "name": "dstack-performance",
       "source": "./plugins/dstack-performance",
       "description": "DStack workflows for measured performance: hardware kernels, profilers, byte budgets, and optimization proof.",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "author": {
         "name": "gosuda",
         "url": "https://github.com/gosuda"
@@ -447,7 +447,7 @@
       "name": "dstack-marketing",
       "source": "./plugins/dstack-marketing",
       "description": "DStack workflows for marketing and viral growth, from audience research to opportunity scouting.",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "author": {
         "name": "gosuda",
         "url": "https://github.com/gosuda"

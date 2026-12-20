@@ -1,6 +1,6 @@
 ---
 name: plans-complete
-description: 'Use when an implemented plan must be proven complete against the working tree before closing, shipping, or reporting done. Extract every deliverable and proof obligation, compare it with the current tree, expose acceptance drift, and block on unresolved or unverifiable work. Not for writing, revising, or executing a plan: use plans to write or revise it or autoshot to execute it.'
+description: 'Use when an implemented plan must be proven complete against the working tree before closing, shipping, or reporting done. Extract every deliverable and proof obligation, compare it with the current tree, expose acceptance drift, and block on unresolved or unverifiable work. Not for writing, revising, or executing a plan: use plans to write or revise it or autopilot to execute it.'
 ---
 
 # Complete a plan

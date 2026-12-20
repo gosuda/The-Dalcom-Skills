@@ -1,6 +1,6 @@
 {
   "name": "dstack-review",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "description": "DStack workflows for reviewing diffs, branches, and implementations against their specs.",
   "keywords": [
     "dstack",

@@ -18,7 +18,7 @@ const routineWrites = "plugins/dstack-core/skills/commit-push-pr/references/rout
 
 const hostedSkills = [
   "core/skills/autodecide",
-  "core/skills/autoshot",
+  "core/skills/autopilot",
   "core/skills/autowatch",
   "core/skills/ci-fix",
   "core/skills/grill-core",
@@ -167,11 +167,11 @@ const PAIRS = [
     "plugins/dstack-performance/skills/fastopt/references/concurrency-design.md",
   ],
   [
-    "plugins/dstack-core/skills/autoshot/references/drift.md",
+    "plugins/dstack-core/skills/autopilot/references/drift.md",
     "plugins/dstack-core/skills/autowatch/references/drift.md",
   ],
   [
-    "plugins/dstack-core/skills/autoshot/references/assumption-failure.md",
+    "plugins/dstack-core/skills/autopilot/references/assumption-failure.md",
     "plugins/dstack-core/skills/subagent-driven/references/assumption-failure.md",
   ],
 ];

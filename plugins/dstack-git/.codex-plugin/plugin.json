@@ -1,6 +1,6 @@
 {
   "name": "dstack-git",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "description": "Git workflows for commits, branches, GitHub pull requests, GitLab merge requests, review feedback, and issues.",
   "keywords": [
     "dstack",

@@ -75,7 +75,7 @@ Hand back the decision in this order: diagnosis of triggering versus disclosure 
 
 ## Every document stands alone
 
-The finished document restates each safety, authority, execution, and proof rule its workflow needs. It never sends the agent elsewhere for runtime behaviour: no pointer to AGENTS.md, a system prompt, a rule file, another skill, or an optional peer step.
+The finished document restates each safety, authority, execution, and proof rule its workflow needs. It never sends the agent elsewhere for missing runtime behaviour: no pointer to AGENTS.md, a system prompt, a rule file, another skill, or an optional peer step. An orchestration handoff may invoke a peer skill only when the document itself states the trigger, the exact subject and constraints handed over, the authority boundary, and the failure behaviour.
 
 ## When it goes wrong
 
@@ -83,7 +83,7 @@ Sprawl means the document is too long even with every line live: disclose refere
 
 ## What to hand back
 
-For a document or skill reshape, return the authored document with every line earning its place by changing routing, authority, reads and writes, procedure, success proof, failure handling, or attribution, with no stale duplication, no unreachable pointers, and no runtime routing into peer skills. For a written skill directory, add the changed paths, the user job each skill now owns, merge or deletion decisions, attribution changes, and the exact validation evidence. For a disclosure question, return the decision record in the order named above. Use the request's own semantic names for documents, phases, and tasks throughout, and open no new record beyond these returns except a generalized invariant the work genuinely uncovered.
+For a document or skill reshape, return the authored document with every line earning its place by changing routing, authority, reads and writes, procedure, success proof, failure handling, or attribution, with no stale duplication, no unreachable pointers, and no undocumented runtime routing into peer skills. For a written skill directory, add the changed paths, the user job each skill now owns, merge or deletion decisions, attribution changes, and the exact validation evidence. For a disclosure question, return the decision record in the order named above. Use the request's own semantic names for documents, phases, and tasks throughout, and open no new record beyond these returns except a generalized invariant the work genuinely uncovered.
 
 ## Reach for more only when
 

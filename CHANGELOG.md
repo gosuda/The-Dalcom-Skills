@@ -5,6 +5,11 @@ All notable changes to The Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.2] - 2026-12-21
+### Changed
+- Aligned `writing-for-agents` with the explicit peer-orchestration handoff boundary and clarified that paired autoplan and autopilot execution authority comes from implementation intent rather than a skill name.
+- Updated the skill lifecycle contract for recorded reinstatement renames that retire the replaced active slug in the same coupled transaction.
+
 ## [3.1.1] - 2026-12-21
 ### Changed
 - Breaking: Renamed `autoshot` to `autopilot`. `autopilot` can launch `autoplan` when explicit implementation work needs decision-complete planning first, then executes only the approved digest-bound plan.

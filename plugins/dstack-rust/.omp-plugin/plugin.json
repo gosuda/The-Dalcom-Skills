@@ -1,6 +1,6 @@
 {
   "name": "dstack-rust",
-  "version": "3.1.1",
+  "version": "3.1.2",
   "description": "DStack workflows for Rust development: cargo, async, FFI, cross-compilation, debugging, and unsafe review.",
   "author": {
     "name": "gosuda",

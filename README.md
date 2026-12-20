@@ -54,7 +54,7 @@ To install the base plugins for other CLI agents, see the manual steps and scrip
 
 ## Quick start
 
-Say what should change and what must still work. For example, "Fix `filter.sh`. Keep the first occurrence of each line, including an empty line. Change only that file." The agent can select `autopilot` from that request alone. When implementation is explicit but the plan is not ready, `autopilot` launches `autoplan` first and executes only the approved digest-bound result. See [First change](docs/guides/first-change.md) for the checks.
+Say what should change and what must still work. For example, "Fix `filter.sh`. Keep the first occurrence of each line, including an empty line. Change only that file." The agent can select `autopilot` from that request alone. When implementation is explicit but the contract is not decision-complete, `autopilot` launches `autoplan` first and executes only the approved digest-bound result. See [First change](docs/guides/first-change.md) for the checks.
 
 ```text
 /dstack-core:autopilot Fix filter.sh. Remove repeats in first-seen order, including one empty line. Change only filter.sh. Do not commit or publish.

@@ -19,7 +19,7 @@ import { ROOT, loadCatalog, skillRows } from "./plugin-surfaces.mjs";
 const REGISTERED = [
   ...[
     "audit-project",
-    "autoshot",
+    "autopilot",
     "autoplan",
     "autowatch",
     "brainstorm",
@@ -1219,7 +1219,7 @@ function publicFamilyControls() {
 }
 
 function registeredOwnerControls() {
-  for (const slug of ["autoshot", "resolve"]) {
+  for (const slug of ["autopilot", "resolve"]) {
     const root = mkdtempSync(join(tmpdir(), "dstack-egm-owner-" + slug + "-"));
     try {
       mkdirSync(join(root, "scripts"));

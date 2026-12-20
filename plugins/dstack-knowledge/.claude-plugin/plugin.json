@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "dstack-knowledge",
   "displayName": "DStack Knowledge",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "description": "DStack workflows for memory, session continuity, decision records, and retrospectives.",
   "author": {
     "name": "gosuda",

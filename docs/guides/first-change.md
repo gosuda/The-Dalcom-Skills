@@ -1,6 +1,6 @@
 # First change
 
-Getting started with DStack begins with one bounded local fix requested in plain words and delivered by `autoshot`, on your own input, with no tracker and no publication. You state what result you would reject, `autoshot` changes one file, verifies the result on your inputs, and runs an isolated review before you compare the output before and after.
+Getting started with DStack begins with one bounded local fix requested in plain words and delivered by `autopilot`, on your own input, with no tracker and no publication. You state what result you would reject, `autopilot` changes one file, verifies the result on your inputs, and runs an isolated review before you compare the output before and after.
 
 Install the base plugins first if you have not already. The base installation lives in the [README](../../README.md#install), so this page does not repeat those commands. Confirm your own install with your agent's plugin list command; a recorded install run in [install-proof](../specs/install-proof.md) shows the shape of one result and does not prove your current install.
 
@@ -9,7 +9,7 @@ Install the base plugins first if you have not already. The base installation li
 You need three things:
 
 - A POSIX `sh` and the standard `sort` command, available in an empty directory.
-- The base plugins installed, so `autoshot` and `grill-core` are available.
+- The base plugins installed, so `autopilot` and `grill-core` are available.
 - An isolated read-only reviewer: a separate turn, with neutral instructions, that did not write the change. Without one, the review step reports `not run` and the final verdict stays blocked.
 
 No ticket, hosted runner, mailbox, or setup service is part of this example.
@@ -32,9 +32,9 @@ Try this without a command prefix:
 
 > Fix `filter.sh`. Remove repeats in first-seen order, including one empty line. Change only `filter.sh`. Do not commit or publish.
 
-This request describes a result and sets a boundary. The agent can select `autoshot`, use the input above to distinguish first-seen order from sorted order, and check that empty input still prints nothing. An independent reviewer checks the result. To select the same route explicitly, prefix the request with `/dstack-core:autoshot` in Claude Code or Devin. [Invoke skills](invoke-skills.md) lists other spellings.
+This request describes a result and sets a boundary. The agent can select `autopilot`, use the input above to distinguish first-seen order from sorted order, and check that empty input still prints nothing. An independent reviewer checks the result. To select the same route explicitly, prefix the request with `/dstack-core:autopilot` in Claude Code or Devin. [Invoke skills](invoke-skills.md) lists other spellings.
 
-If a test already defines the result, try "Fix the failing first-seen-order test in `filter.sh`." Restoring it alone selects `grill-core`; explicitly asking for full delivery, or naming `autoshot`, selects `autoshot`. "Explain how to preserve the order" asks for advice and edits nothing. [Choose work](choose-work.md) covers these differences.
+If a test already defines the result, try "Fix the failing first-seen-order test in `filter.sh`." Restoring it alone selects `grill-core`; explicitly asking for full delivery, or naming `autopilot`, selects `autopilot`. "Explain how to preserve the order" asks for advice and edits nothing. [Choose work](choose-work.md) covers these differences.
 
 ## See the difference
 

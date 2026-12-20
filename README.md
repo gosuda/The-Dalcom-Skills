@@ -4,7 +4,7 @@ You decide what a good fix looks like.
 
 An opinionated software factory for coding agents. Give it a change and tell it what must stay true. See the difference on your own input.
 
-Describe the change in your own words, or name `autoshot` for the full delivery check. [Try a local fix.](#quick-start)
+Describe the change in your own words, or name `autopilot` for the full delivery check. [Try a local fix.](#quick-start)
 
 Start with a file that must remove repeats without changing who came first: `filter.sh` reads lines and should print each distinct line once, in first-seen order.
 
@@ -17,7 +17,7 @@ scratch_dir=$(mktemp -d) && cd "$scratch_dir" &&
 This prints alpha then beta. It has no repeats so a duplicate-only check passes it, and sort -u is the rejected answer because beta came first in the input.
 
 ```text
-/dstack-core:autoshot Fix filter.sh. Remove repeats in first-seen order, including one empty line. Change only filter.sh. Do not commit or publish.
+/dstack-core:autopilot Fix filter.sh. Remove repeats in first-seen order, including one empty line. Change only filter.sh. Do not commit or publish.
 ```
 
 The same input then prints beta then alpha, so that one name stays on one line and one empty line stays exactly one empty line. See [First change](docs/guides/first-change.md) and [Invoke skills](docs/guides/invoke-skills.md). The spelling shown is the Claude Code and Devin form while other agents spell the same invocation differently.
@@ -54,13 +54,13 @@ To install the base plugins for other CLI agents, see the manual steps and scrip
 
 ## Quick start
 
-Say what should change and what must still work. For example, "Fix `filter.sh`. Keep the first occurrence of each line, including an empty line. Change only that file." The agent can select `autoshot` from that request alone. See [First change](docs/guides/first-change.md) for the checks.
+Say what should change and what must still work. For example, "Fix `filter.sh`. Keep the first occurrence of each line, including an empty line. Change only that file." The agent can select `autopilot` from that request alone. When implementation is explicit but the plan is not ready, `autopilot` launches `autoplan` first and executes only the approved digest-bound result. See [First change](docs/guides/first-change.md) for the checks.
 
 ```text
-/dstack-core:autoshot Fix filter.sh. Remove repeats in first-seen order, including one empty line. Change only filter.sh. Do not commit or publish.
+/dstack-core:autopilot Fix filter.sh. Remove repeats in first-seen order, including one empty line. Change only filter.sh. Do not commit or publish.
 ```
 
-Restoring a named failing check alone selects grill-core. A plain imperative stating a new result, or explicitly requesting full delivery of a named failing check, selects autoshot. An observed edit is not verified completion: without an isolated read-only reviewer the review is not run and the final verdict is blocked even when the edit is visible. dstack-guide still recommends a route and runs none of it when you do not know where to start.
+Restoring a named failing check alone selects grill-core. A plain imperative stating a new result, or explicitly requesting full delivery of a named failing check, selects autopilot. An observed edit is not verified completion: without an isolated read-only reviewer the review is not run and the final verdict is blocked even when the edit is visible. dstack-guide still recommends a route and runs none of it when you do not know where to start.
 
 ## Features
 
@@ -77,18 +77,18 @@ Restoring a named failing check alone selects grill-core. A plain imperative sta
 Invoke a skill by name in the form your agent uses:
 
 ```text
-/dstack-core:autoshot Fix filter.sh. Remove repeats in first-seen order, including one empty line. Change only filter.sh. Do not commit or publish.
+/dstack-core:autopilot Fix filter.sh. Remove repeats in first-seen order, including one empty line. Change only filter.sh. Do not commit or publish.
 ```
 
 | Agent | Invocation shape | Example |
 |---|---|---|
-| Claude Code | `/<plugin>:<slug>` | `/dstack-core:autoshot` |
-| Codex | `$<slug>` | `$autoshot` |
-| Cursor | `/` then pick the skill by name | `/autoshot` |
-| Hermes Agent | `<plugin>:<slug>` | `dstack-core:autoshot` |
-| omp | `/skill:<slug>` | `/skill:autoshot` |
-| Devin | `/<plugin>:<slug>` | `/dstack-core:autoshot` |
-| Antigravity | `/` then pick the skill by name | `/autoshot` |
+| Claude Code | `/<plugin>:<slug>` | `/dstack-core:autopilot` |
+| Codex | `$<slug>` | `$autopilot` |
+| Cursor | `/` then pick the skill by name | `/autopilot` |
+| Hermes Agent | `<plugin>:<slug>` | `dstack-core:autopilot` |
+| omp | `/skill:<slug>` | `/skill:autopilot` |
+| Devin | `/<plugin>:<slug>` | `/dstack-core:autopilot` |
+| Antigravity | `/` then pick the skill by name | `/autopilot` |
 
 Grok and Kimi use the same authored `SKILL.md` tree; use each agent's own invocation form. Skill
 names are exact: a near miss loads nothing. A model-invoked skill may load automatically when your
@@ -271,7 +271,7 @@ Supported `--agent` values include `claude-code`, `codex`, `cursor`, `grok`, `ki
 
 `catalog/plugins.json` is the single record of plugin identity: it holds each plugin's name, description, category,
 and tags, and every manifest and registry is generated from it. Every plugin manifest and every
-marketplace entry the harnesses read ships at one `releaseVersion`, currently 3.1.0, held in
+marketplace entry the harnesses read ships at one `releaseVersion`, currently 3.1.1, held in
 `catalog/plugins.json`; the `"2"` at the top of `.kimi-plugin/marketplace.json`
 is the registry schema version, not the release. The inert `.codex-plugin/marketplace.json`
 forward-compat copy carries no per-entry version; Codex reads `.claude-plugin/marketplace.json`.
@@ -290,7 +290,7 @@ through `/config` or set `outputStyle` in `settings.json`. Every style embeds a 
 ## Documentation
 
 - [SOUL.md](SOUL.md): what good work means and the choices we keep.
-- [First change](docs/guides/first-change.md): getting started with `autoshot` on one local fix and inspecting the evidence.
+- [First change](docs/guides/first-change.md): getting started with `autopilot` on one local fix and inspecting the evidence.
 - [Invoke skills](docs/guides/invoke-skills.md): covers host invocation spellings, stacking, and choosing between overlapping skills.
 - [Choose work](docs/guides/choose-work.md): contrasts advice, planning, delivery, narrow repair, and opt-in maintenance.
 - [Skill index](docs/specs/skill-index.md): every skill with its trigger sentence.

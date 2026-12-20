@@ -1,5 +1,0 @@
-interface:
-  display_name: "Autoshot"
-  short_description: "Use when a request asks for a new or changed outcome at a bounded target, full delivery of a fix, execution of an approved plan, ordered contract layers with mode:stack, or an immediate approval reply to one execution preview."
-policy:
-  allow_implicit_invocation: true

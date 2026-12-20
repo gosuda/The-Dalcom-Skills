@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "dstack-design",
   "displayName": "DStack Design",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "description": "DStack workflows for interface design, prototypes, and visual fidelity.",
   "author": {
     "name": "gosuda",

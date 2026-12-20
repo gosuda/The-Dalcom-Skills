@@ -1,6 +1,6 @@
 ---
 name: plan-review
-description: 'Use when a plan needs an independent read-only assessment before execution. Not for code review (use reviews), drafting plans (use plans), or executing them (use autoshot).'
+description: 'Use when a plan needs an independent read-only assessment before execution. Not for code review (use reviews), drafting plans (use plans), or executing them (use autopilot).'
 ---
 
 # Plan review

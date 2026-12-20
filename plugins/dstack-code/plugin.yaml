@@ -1,5 +1,5 @@
 name: "dstack-code"
-version: "3.1.1"
+version: "3.1.2"
 description: "DStack workflows for writing, changing, and simplifying code."
 author: "gosuda"
 manifest_version: 2

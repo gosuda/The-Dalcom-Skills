@@ -93,7 +93,7 @@ A stance changes how a step is done, not what it does. Stack it in the same mess
 
 ## Skills themselves
 
-For one task, `/skill:retro` in skill-gap mode names the owner or writes a missing-skill brief and stops without invoking the match. Across sessions, retro improves skills and setup from evidence unless `report-only` is set. Use `/skill:writing-for-agents` to author or edit a skill, and `/skill:skill-scanner` for a security audit before installing or shipping one. Deduplication, model retuning, and marketplace review live in `dstack-skills`.
+For one task, `/skill:retro` in skill-gap mode names the owner or writes a missing-skill brief and stops without invoking the match. Across sessions, retro improves skills and setup from evidence unless `report-only` is set. Use `/skill:writing-for-agents` to author or edit a skill, including the boundary between local method and an explicitly documented peer-orchestration handoff, and `/skill:skill-scanner` for a security audit before installing or shipping one. Deduplication, model retuning, and marketplace review live in `dstack-skills`.
 
 ## Session care
 

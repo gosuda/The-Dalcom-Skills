@@ -51,6 +51,11 @@ Decide what happens to context when a phase ends, never mid-phase.
 
 ## On-ramps
 
+- For a CI verdict, give `ci-fix` the repository and branch, PR or MR. Compare the requested revision with the live head. Missing pages, pending checks and logs without a matching job cannot establish success.
+- For hosted follow-up, keep partial reviews open. The shared helpers preserve GitLab file names and carry the provider reset time into the next read.
+- When a brainstorm needs a visual probe, reuse the owner for that session root. Wait for readiness before sharing the address.
+- For a durable fix record, validate the compound fields before saving. Quote ambiguous scalar values and keep the schema's field types.
+
 Situations that start work and rejoin the main flow.
 
 - Something broke. Restoring an existing test contract stays a narrow repair even if the user repeats the expected values. An explicit full-delivery request or a change to that contract takes the delivery route. `/skill:grill-core` owns known local repairs (failing verifier, compiler error, traceback, pasted `FIX:` block, already-adjudicated local repair; scoped local repair only with `verified`, `incomplete`, `unverified`, or `stopgap`) and unknown or recurring failures (diagnosis first). Restating the test's contract, a preserved invariant and a file limit still selects `/skill:grill-core`. Choose `/skill:autopilot` for a changed contract, an explicit invocation of that skill for the fix, or a full-delivery request. Ask only when the evidence cannot distinguish restoration from a changed contract. `/skill:ci-fix` fixes red CI only (`fix`, read-only `classify`, or bounded `sweep`); let sweep or `/skill:autowatch` keep watching instead of re-invoking by hand.

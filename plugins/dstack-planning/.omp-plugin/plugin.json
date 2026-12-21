@@ -1,6 +1,6 @@
 {
   "name": "dstack-planning",
-  "version": "3.1.3",
+  "version": "3.1.4",
   "description": "DStack workflows for shaping intent into approved plans, specs, and task lists.",
   "author": {
     "name": "gosuda",

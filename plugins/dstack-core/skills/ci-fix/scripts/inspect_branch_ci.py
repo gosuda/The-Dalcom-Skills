@@ -237,33 +237,28 @@ def _run_json(
         raise HelperError("malformed_payload", f"invalid JSON from {label}: {err}", {"endpoint": label}) from err
 
 
-def resolve_default_branch(timeout_s: float) -> str:
-    proc = _run(["git", "ls-remote", "--symref", "origin", "HEAD"], timeout_s, "git ls-remote --symref origin HEAD")
-    if proc.returncode != 0:
-        raise HelperError(
-            "default_branch_unresolved",
-            "could not resolve origin HEAD default branch; pass --branch",
-            {"stderr": (proc.stderr or "")[:1000]},
-        )
-    for line in (proc.stdout or "").splitlines():
-        if line.startswith("ref: refs/heads/") and "\tHEAD" in line:
-            branch = line[len("ref: refs/heads/") :].split("\t", 1)[0].strip()
-            if branch:
-                return check_branch(branch)
-    raise HelperError("default_branch_unresolved", "origin HEAD symref did not advertise refs/heads/<branch>; pass --branch")
-
-
 def resolve_github_repo(explicit_repo: str | None, timeout_s: float) -> str:
     if explicit_repo is not None:
         return check_repo(explicit_repo)
-    proc = _run(["gh", "repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner"], timeout_s, "gh repo view", is_gh=True)
-    if proc.returncode != 0 or not (proc.stdout or "").strip():
-        raise HelperError(
-            "repo_unresolved",
-            "could not resolve GitHub OWNER/REPO from current directory; pass --repo OWNER/REPO",
-            {"stderr": (proc.stderr or "")[:1000]},
+    proc = _run(["git", "remote", "get-url", "--all", "origin"], timeout_s, "git remote get-url origin")
+    urls = proc.stdout.splitlines()
+    host = re.escape(check_host(os.environ.get("GH_HOST") or "github.com"))
+    if proc.returncode == 0 and len(urls) == 1:
+        match = re.fullmatch(
+            rf"(?:https://{host}/|git@{host}:|ssh://git@{host}/)([\w.-]+/[\w.-]+?)(?:\.git)?/?",
+            urls[0], re.IGNORECASE | re.ASCII,
         )
-    return check_repo(proc.stdout.strip())
+        if match:
+            return check_repo(match.group(1))
+    raise HelperError("repo_unresolved", "expected one GitHub origin on the active host; pass --repo OWNER/REPO")
+
+
+def default_branch(payload: object, field: str, repository: str) -> str:
+    if not isinstance(payload, dict) or not isinstance(payload.get(field), str) or (
+        payload[field].casefold() != repository.casefold() or not isinstance(payload.get("default_branch"), str)
+    ):
+        raise HelperError("default_branch_unresolved", f"missing or mismatched repository for {repository}")
+    return check_branch(payload["default_branch"])
 
 
 def resolve_github_head_sha(repo_slug: str, branch: str, timeout_s: float) -> str:
@@ -1184,7 +1179,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Inspect default/target branch CI status bound strictly to the current head SHA")
     parser.add_argument("--provider", choices=("github", "gitlab"), help="Forge provider")
-    parser.add_argument("--branch", help="Target branch name (defaults to origin HEAD symref)")
+    parser.add_argument("--branch", help="Target branch name (defaults to the selected repository's default branch)")
     parser.add_argument("--repo", help="GitHub OWNER/REPO (defaults to current repository checkout)")
     parser.add_argument("--host", help="GitLab bare hostname (required for --provider gitlab)")
     parser.add_argument("--project", help="GitLab GROUP/PROJECT path (required for --provider gitlab)")
@@ -1217,11 +1212,15 @@ def main(argv: list[str] | None = None) -> int:
         max_lines = check_max_lines(args.max_lines)
         timeout_s = check_timeout(args.timeout)
         trusted_heads = parse_trusted_heads(args.trust_head)
-        branch = check_branch(args.branch) if args.branch is not None else resolve_default_branch(timeout_s)
+        branch = check_branch(args.branch) if args.branch is not None else None
 
         expected = check_head_sha(args.head_sha) if args.head_sha is not None else None
         if args.provider == "github":
             repo_slug = resolve_github_repo(args.repo, timeout_s)
+            if branch is None:
+                endpoint = f"repos/{repo_slug}"
+                payload = _run_json(["gh", "api", endpoint], timeout_s, endpoint, is_gh=True)
+                branch = default_branch(payload, "full_name", repo_slug)
             read_head = partial(resolve_github_head_sha, repo_slug, branch, timeout_s)
             inspect = partial(inspect_github_branch, repo_slug, branch)
             target = {"target_repo": repo_slug}
@@ -1229,6 +1228,13 @@ def main(argv: list[str] | None = None) -> int:
         else:
             host = check_host(args.host)
             project = check_project(args.project)
+            if branch is None:
+                endpoint = f"projects/{quote(project, safe='')}"
+                payload = _run_json(
+                    ["glab", "api", "--hostname", host, endpoint, "-X", "GET", "--output", "json"],
+                    timeout_s, endpoint,
+                )
+                branch = default_branch(payload, "path_with_namespace", project)
             read_head = partial(resolve_gitlab_head_sha, host, project, branch, timeout_s)
             inspect = partial(inspect_gitlab_branch, host, project, branch)
             target = {"host": host, "project": project}

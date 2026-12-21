@@ -25,6 +25,12 @@ printf '%s %s\n' "${0##*/}" "$*" >> calls
 case "$*" in
   'rev-parse --show-toplevel') pwd ;;
   'auth status'*) ;;
+  'remote get-url --all origin') printf '%s\n' "$ORIGIN" ;;
+  'repo view '*) echo upstream/app ;;
+  'api repos/fork/app') echo '{"full_name":"fork/app","default_branch":"main"}' ;;
+  'api repos/org/app') echo '{"full_name":"org/app","default_branch":"main"}' ;;
+  'api --hostname gitlab.example projects/org%2Fapp -X GET --output json')
+    echo '{"path_with_namespace":"org/app","default_branch":"main"}' ;;
   'pr view '*|*'/git/ref/heads/main'|*'/repository/branches/main '*)
     sha=$BEFORE
     if [ -f observed ]; then sha=$AFTER; fi
@@ -107,6 +113,18 @@ class InspectionTest(unittest.TestCase):
             self.assertEqual(str(record["pr"]), "9")
             self.assertEqual(record["head_sha"], HEAD)
         return record
+
+    def test_default_branch_uses_the_selected_repository(self) -> None:
+        target = ("branch_ci", "--provider", "github")
+        for origin in ("git@github.com:fork/app.git", "https://github.com/fork/app",
+                       "ssh://git@github.com/fork/app.git"):
+            with self.subTest(origin=origin):
+                data = self.inspect(target, 0, ORIGIN=origin)
+                self.assertEqual(data["target_repo"], "fork/app")
+                self.assertIn("repos/fork/app/git/ref/heads/main", self.calls)
+                self.assertNotIn("upstream", self.calls)
+        self.assertEqual(self.inspect((*target, "--repo", "org/app"), 0)["target_repo"], "org/app")
+        self.assertEqual(self.inspect(("branch_ci", "--provider", "gitlab", *PROJECT), 0)["project"], "org/app")
 
     def test_branch_pins_are_expectations(self) -> None:
         for provider in (GITHUB, GITLAB):

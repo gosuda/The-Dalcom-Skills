@@ -4,5 +4,7 @@ DStack workflows for memory, session continuity, decision records, and retrospec
 
 ## Routes
 
+For a session audit, give `/skill:memories` (user only) the session range. Check coverage before using the dated turn evidence. A partial scan can retain findings but cannot establish that no matching turn exists.
+
 - After a gap or a stale claim, sync what you and the agent each believe: `/skill:mutual-sync` (verifies its required state fields at hand-back).
 - Memory files: `/skill:memories` (user only) saves new entries, scans sessions, and audits or cleans stale and duplicate memories. Look back over work: `/skill:weekly-review` (user only), `/skill:work-records-summary` (user only). Turn history into workflows, preferences, or improved skills: core `/skill:retro`. Screen, voice, or notes captures: `/skill:riffrec-feedback-analysis` (verifies its required evidence fields at hand-back).

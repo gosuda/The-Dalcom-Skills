@@ -23,12 +23,9 @@ From the feedback memory body, extract the core rule as a short phrase. Examples
 
 ### Step 2: Search sessions for contradictions
 
-For each session file matching the glob:
-1. Load all user and assistant turns
-2. Look for turns where:
-   - The assistant produced output that violates the rule (produced `<!--` in a config file after being told not to)
-   - AND the user accepted it (no correction, or explicitly affirmed)
-3. Count distinct sessions (not turns) where this pattern occurs
+Read every matching JSONL file in turn order. For each rule, compare the assistant's written output with the next user text reply. Exclude an action when the reply rejects the relevant literal. Keep unclear corrections for manual review. A later accepted use counts even if the user corrected an earlier use. Count each session file at most once per rule and cite the accepted action's turn ID and reply ID when available. An uncorrected use at the end of a complete transcript counts.
+
+The audit reports how many files matched and how many it could read. The readable count includes incomplete files, such as a truncated transcript or one without conversation turns. A read error, an incomplete file or zero matches blocks a freshness verdict. Keep confirmed findings from readable turns even when the scan is partial. Counts then give lower bounds.
 
 ### Step 3: Threshold
 
@@ -60,7 +57,7 @@ STALE: feedback_foo.md
 
 Default rule: any `YYYY-MM-DD` date found in a project memory body that is earlier than today is a staleness candidate. This catches commitment phrasing in any wording without relying on a narrow phrase whitelist.
 
-Suppression (historical-anchor phrases): if a past date is immediately preceded (within 5 tokens) by one of these historical-anchor words, it is a historical evidence date; suppress the flag:
+For each date, check the five preceding words for a historical anchor. Stop at a sentence boundary, semicolon, line break or earlier date. Suppress that date only when the window contains one of these phrases.
 
 > `as of`, `since`, `starting`, `started`, `decided on`, `decided`, `created`, `effective`, `from`, `began`
 

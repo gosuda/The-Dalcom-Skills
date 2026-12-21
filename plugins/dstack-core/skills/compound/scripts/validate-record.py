@@ -82,12 +82,12 @@ def _strip_comment(line):
                 in_double = False
             i += 1
             continue
-        if ch == "'":
+        if ch == "'" and (not out or out[-1] in " [,"):
             in_single = True
             out.append(ch)
             i += 1
             continue
-        if ch == '"':
+        if ch == '"' and (not out or out[-1] in " [,"):
             in_double = True
             out.append(ch)
             i += 1
@@ -257,7 +257,7 @@ def _parse_scalar(token, field):
         return None, "value for '%s' starts with reserved indicator; quote it" % field
     if t[0] == "[" or t[0] == "{":
         return None, "value for '%s' starts with reserved indicator; quote it" % field
-    if ": " in t:
+    if ": " in t or t.endswith(":"):
         return None, "value for '%s' contains ': '; quote it" % field
     if "\t" in t:
         return None, "tab character in value for '%s'" % field
@@ -285,11 +285,11 @@ def _parse_mapping(lines):
             errors.append("line %d: unexpected indentation" % lineno)
             i += 1
             continue
-        if ":" not in code:
+        key, separator, rest = code.partition(":")
+        if not separator or (rest and not rest.startswith(" ")):
             errors.append("line %d: expected 'key: value'" % lineno)
             i += 1
             continue
-        key, _, rest = code.partition(":")
         key = key.strip()
         if not KEY_RE.match(key):
             errors.append("line %d: bad key name" % lineno)
@@ -339,10 +339,10 @@ def _parse_mapping(lines):
             if ind2 == 0:
                 break
             stripped = c2.strip()
-            if not stripped.startswith("-"):
+            if not stripped.startswith("- "):
                 if (key == "origin_records" and item_lines
-                        and ind2 > item_lines[0][1]):
-                    if ":" not in stripped:
+                        and ind2 == item_lines[0][1] + 2):
+                    if not stripped.partition(":")[2].startswith(" "):
                         errors.append("line %d: origin field must be 'key: value'" % l2)
                         j += 1
                         continue
@@ -352,11 +352,15 @@ def _parse_mapping(lines):
                 errors.append("line %d: expected '- item'" % l2)
                 j += 1
                 continue
-            if stripped == "-":
-                errors.append("line %d: empty list item" % l2)
+            if item_lines and ind2 != item_lines[0][1]:
+                errors.append("line %d: inconsistent list indentation" % l2)
                 j += 1
                 continue
-            content = stripped[1:].strip()
+            content = stripped[2:]
+            if key == "origin_records" and content.startswith(" "):
+                errors.append("line %d: expected one space before origin key" % l2)
+                j += 1
+                continue
             item_lines.append((l2, ind2, content))
             j += 1
         if not item_lines:
@@ -375,7 +379,7 @@ def _parse_mapping(lines):
                     bad = True
                     k += 1
                     continue
-                if ":" not in content:
+                if not content.partition(":")[2].startswith(" "):
                     errors.append("line %d: origin item must be 'key: value'" % l2)
                     bad = True
                     k += 1
@@ -465,18 +469,18 @@ def _parse_mapping(lines):
 def _extract_frontmatter(text):
     """Split Markdown YAML frontmatter; return (numbered_lines, error)."""
     lines = text.split("\n")
-    if not lines or lines[0].strip() != "---":
-        return None, "file does not start with '---' frontmatter delimiter line"
+    if not lines or lines[0] != "---":
+        return None, "line 1: expected exact '---' frontmatter delimiter"
     end_idx = None
     for i in range(1, len(lines)):
-        if lines[i].strip() == "---":
+        if lines[i] == "---":
             end_idx = i
             break
         if lines[i].strip().startswith("```"):
             break
     if end_idx is None:
         return None, "frontmatter not closed (no '---' line after the opening delimiter)"
-    numbered = [(k + 1, v) for k, v in enumerate(lines[1:end_idx])]
+    numbered = list(enumerate(lines[1:end_idx], start=2))
     return numbered, None
 
 

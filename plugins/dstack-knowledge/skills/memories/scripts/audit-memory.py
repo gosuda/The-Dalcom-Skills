@@ -2,10 +2,11 @@
 """
 audit-memory.py <memory_dir> [session_history_glob]
 Walks the memory directory and session history, emits a JSON audit report to stdout.
-Diagnostics go to stderr. Exit 1 on fatal error.
+Diagnostics go to stderr. Exit 1 on fatal error, 2 for blocked session coverage.
 
 Report shape:
 {
+  "coverage":        {"status": "complete|blocked", "matched": 0, "readable": 0, "incomplete": 0, "unreadable": 0, "errors": []},
   "orphans":         [{"file": "...", "severity": "warn"}],
   "dangling":        [{"entry": "...", "file": "...", "severity": "critical"}],
   "near_duplicates": [{"a": "...", "b": "...", "similarity": 0.82, "severity": "warn"}],
@@ -21,6 +22,7 @@ import json
 import os
 import re
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 # --- Module-level compiled regexes (fail at import if broken) ---
@@ -51,7 +53,10 @@ RE_ANCHOR_PHRASE  = re.compile(
     r'\b(as of|since|starting|started|decided on|decided|created|effective|from|began)\b',
     re.IGNORECASE,
 )
-RE_CORRECTION     = re.compile(r"\bstop\b|\bdon'?t\b|\bwrong\b|\bnot that\b", re.IGNORECASE)
+RE_CORRECTION = re.compile(
+    r"\b(?:never|stop|avoid|don'?t|do not|wrong|not that|instead|must not|should not)\b",
+    re.IGNORECASE,
+)
 
 VALID_TYPES  = {"user", "feedback", "project", "reference"}
 TODAY        = datetime.date.today()
@@ -69,27 +74,69 @@ _PROHIBITION_BACKTICK = re.compile(
 _FENCED_BLOCK = re.compile(r"```[^\n]*\n(.*?)```", re.DOTALL)
 _WRITE_INPUT_KEYS = frozenset({"content", "Content", "new_string", "Replacement", "command", "CommandLine"})
 
-def parse_frontmatter(text: str) -> tuple[dict | None, str]:
+def scalar(raw: str) -> str:
+    if "\t" in raw:
+        raise ValueError("tab in scalar")
+    value = raw.strip()
+    if value.startswith("'"):
+        match = re.fullmatch(r"'((?:[^']|'')*)'(?: +#.*)?", value)
+        if not match:
+            raise ValueError("invalid single-quoted value")
+        return match[1].replace("''", "'")
+    if value.startswith('"'):
+        decoded, end = json.JSONDecoder().raw_decode(value)
+        if not re.fullmatch(r"(?: +#.*)?", value[end:]):
+            raise ValueError("unexpected text after quoted value")
+        return decoded
+    value = re.split(r"(?:^| +)#", value, maxsplit=1)[0]
+    if not value or value.lower() in {"null", "~"}:
+        return ""
+    if value.lower() in {"true", "false"} or re.fullmatch(r"[-+]?\d+(?:\.\d+)?", value):
+        raise ValueError("quote a boolean or number to use it as text")
+    if value[0] in "[]{}&*!|>%@#," or re.search(r"^[-?:](?: |$)|:(?: |$)", value):
+        raise ValueError("quote this value")
+    return value
+
+
+@dataclass(frozen=True)
+class Memory:
+    name: str
+    text: str
+    fields: dict[str, str]
+    body: str
+    error: str = ""
+
+
+def read_memory(path: Path) -> Memory:
+    text = path.read_text(encoding="utf-8", errors="replace")
     lines = text.splitlines()
-    if not lines or lines[0].strip() != "---":
-        return None, text
-    fm, body_start = {}, 1
-    for i, line in enumerate(lines[1:], 1):
-        if line.strip() == "---":
-            body_start = i + 1
-            break
-        if ":" in line:
-            k, _, v = line.partition(":")
-            fm[k.strip()] = v.strip()
-    return fm, "\n".join(lines[body_start:])
+    if not lines or lines[0] != "---":
+        return Memory(path.name, text, {}, text, "line 1: missing exact opening delimiter")
+    try:
+        end = lines.index("---", 1)
+    except ValueError:
+        return Memory(path.name, text, {}, text, "missing exact closing delimiter")
+    fields: dict[str, str] = {}
+    body = "\n".join(lines[end + 1:])
+    for number, line in enumerate(lines[1:end], 2):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        key, separator, raw = line.partition(":")
+        try:
+            if not separator or (raw and not raw.startswith(" ")) or not re.fullmatch(r"[A-Za-z_][\w-]*", key):
+                raise ValueError("expected an unindented key and a space after ':'")
+            if key in fields:
+                raise ValueError(f"duplicate key {key}")
+            fields[key] = scalar(raw)
+        except ValueError as error:
+            return Memory(path.name, text, {}, body, f"line {number}: {error}")
+    missing = [key for key in ("name", "description", "type") if not fields.get(key, "").strip()]
+    if missing:
+        return Memory(path.name, text, {}, body, f"missing or empty fields: {', '.join(missing)}")
+    return Memory(path.name, text, fields, body)
 
 
-def body_line_set(mf: Path) -> set[str]:
-    _, body = parse_frontmatter(mf.read_text(encoding="utf-8", errors="replace"))
-    return {l.strip() for l in body.splitlines() if l.strip()}
-
-
-def check_index_integrity(index_path: Path, mem_files: list[Path]) -> dict[str, list]:
+def check_index_integrity(index_path: Path, mem_files: list[Memory]) -> dict[str, list]:
     """Orphans + dangling refs + MEMORY.md structural checks."""
     issues = {"orphans": [], "dangling": [], "structural": []}
     if not index_path.exists():
@@ -136,22 +183,15 @@ def check_index_integrity(index_path: Path, mem_files: list[Path]) -> dict[str, 
     return issues
 
 
-def check_file_schema(mem_files: list[Path]) -> list[dict]:
+def check_file_schema(mem_files: list[Memory]) -> list[dict]:
     """Frontmatter completeness, type validity, required sections, fix-recipe/path-pinned/relative-date checks."""
     entries = []
     for mf in mem_files:
-        text = mf.read_text(encoding="utf-8", errors="replace")
-        fm, body = parse_frontmatter(text)
-
-        if fm is None:
-            entries.append({"file": mf.name, "issue": "missing frontmatter", "severity": "critical"})
+        if mf.error:
+            entries.append({"file": mf.name, "issue": mf.error, "severity": "critical"})
             continue
-
-        missing_keys = [k for k in ("name", "description", "type") if k not in fm]
-        if missing_keys:
-            entries.append({"file": mf.name, "issue": f"missing frontmatter keys: {missing_keys}", "severity": "critical"})
-
-        ftype = fm.get("type", "")
+        fm, body = mf.fields, mf.body
+        ftype = fm["type"]
         if ftype and ftype not in VALID_TYPES:
             entries.append({"file": mf.name, "issue": f"unknown type: {ftype!r}", "severity": "warn"})
 
@@ -176,21 +216,20 @@ def check_file_schema(mem_files: list[Path]) -> list[dict]:
     return entries
 
 
-def scan_credentials(mem_files: list[Path]) -> list[dict]:
+def scan_credentials(mem_files: list[Memory]) -> list[dict]:
     """Credential pattern scan across all memory files."""
     entries = []
     for mf in mem_files:
-        text = mf.read_text(encoding="utf-8", errors="replace")
-        if RE_SECRETS.search(text):
+        if RE_SECRETS.search(mf.text):
             entries.append({"file": mf.name, "issue": "suspected credential — run memory-sanitize", "severity": "critical"})
     return entries
 
 
-def check_near_duplicates(mem_files: list[Path]) -> list[dict]:
+def check_near_duplicates(mem_files: list[Memory]) -> list[dict]:
     """Jaccard similarity on body lines; flag pairs > 0.70."""
     entries = []
-    files_list = list(mem_files)
-    sets = {mf: body_line_set(mf) for mf in files_list}
+    files_list = [mf.name for mf in mem_files]
+    sets = {mf.name: {line.strip() for line in mf.body.splitlines() if line.strip()} for mf in mem_files}
     for i in range(len(files_list)):
         for j in range(i + 1, len(files_list)):
             a, b = files_list[i], files_list[j]
@@ -200,30 +239,28 @@ def check_near_duplicates(mem_files: list[Path]) -> list[dict]:
                 continue
             sim = len(sa & sb) / len(union)
             if sim > 0.70:
-                entries.append({"a": a.name, "b": b.name, "similarity": round(sim, 2), "severity": "warn"})
+                entries.append({"a": a, "b": b, "similarity": round(sim, 2), "severity": "warn"})
     return entries
 
 
-def check_staleness(mem_files: list[Path], session_glob: str) -> list[dict]:
-    """Past-date flags for project; dead-path flags for reference; session contradiction for feedback."""
+def check_staleness(mem_files: list[Memory], session_glob: str) -> tuple[list[dict], dict]:
     entries = []
-
+    rules = []
     for mf in mem_files:
-        text = mf.read_text(encoding="utf-8", errors="replace")
-        fm, body = parse_frontmatter(text)
-        if not fm:
-            continue
-        ftype = fm.get("type", "")
-
+        body = mf.body
+        ftype = mf.fields.get("type")
         if ftype == "project":
+            previous_date = 0
             for m in RE_DATE.finditer(body):
+                clause = re.split(r"[.!?;\n]", body[previous_date:m.start()])[-1]
+                previous_date = m.end()
                 try:
                     d = datetime.date.fromisoformat(m.group(1))
                 except ValueError:
                     continue
                 if d >= TODAY:
                     continue
-                prefix = body[max(0, m.start() - 60):m.start()]
+                prefix = " ".join(re.findall(r"\w+", clause)[-5:])
                 if RE_ANCHOR_PHRASE.search(prefix):
                     continue
                 entries.append({
@@ -243,10 +280,15 @@ def check_staleness(mem_files: list[Path], session_glob: str) -> list[dict]:
                 elif stripped.startswith("url:"):
                     entries.append({"file": mf.name, "issue": "url target not verified (HTTP checks out of scope)", "severity": "info"})
 
-        if ftype == "feedback" and session_glob:
-            entries.extend(_feedback_session_check(mf, body, session_glob))
+        if ftype == "feedback":
+            claim = body.split("**Why:**", 1)[0]
+            lead = next((line for line in claim.splitlines() if line.strip() and not line.startswith(("#", "**"))), "")
+            terms = _extract_topic_keywords(lead)
+            patterns = tuple(re.compile(rf"\b{re.escape(term)}\b", re.I) for term in terms)
+            rules.append(Rule(mf.name, tuple(_extract_forbidden_literals(claim)), patterns))
 
-    return entries
+    findings, coverage = scan_sessions(rules, session_glob)
+    return entries + findings, coverage
 
 
 def _extract_forbidden_literals(text: str) -> list[str]:
@@ -305,101 +347,161 @@ def _extract_written_artifacts(content: object) -> list[str]:
     return artifacts
 
 
-def _feedback_session_check(mf: Path, body: str, session_glob: str):
-    session_files = sorted(glob_module.glob(session_glob))
-    rule_section = body.split("**Why:**", 1)[0]
-    first_line = next(
-        (l.strip() for l in rule_section.splitlines() if l.strip() and not l.startswith("#") and not l.startswith("**")),
-        "",
-    )
-    if not first_line:
-        return []
-    forbidden_literals = _extract_forbidden_literals(rule_section)
-    topic_keywords = _extract_topic_keywords(first_line)
-    if not forbidden_literals and not topic_keywords:
-        return []
+@dataclass(frozen=True)
+class Rule:
+    file: str
+    forbidden: tuple[str, ...]
+    topics: tuple[re.Pattern[str], ...]
 
-    kw_patterns = [re.compile(rf"\b{re.escape(k)}\b", re.IGNORECASE) for k in topic_keywords]
-    contradictions = []
-    unverified_candidates = []
-    unavailable_sessions = []
 
-    for sf in session_files[:50]:
-        try:
-            assistant_texts = []
-            assistant_artifacts = []
-            user_texts = []
-            with open(sf, encoding="utf-8", errors="replace") as fh:
-                for raw in fh:
-                    raw = raw.strip()
-                    if not raw:
+@dataclass(frozen=True)
+class Action:
+    turn: str
+    literals: tuple[str, ...]
+
+
+def turn_content(message: object) -> tuple[str, str]:
+    if not isinstance(message, dict):
+        raise ValueError("missing message")
+    content = message.get("content")
+    if isinstance(content, str):
+        return content, "\n".join(_extract_written_artifacts(content))
+    if not isinstance(content, list) or not content:
+        raise ValueError("invalid message content")
+    parts = []
+    for block in content:
+        if not isinstance(block, dict) or not isinstance(block.get("type"), str):
+            raise ValueError("invalid message block")
+        if block["type"] == "text":
+            if not isinstance(block.get("text"), str):
+                raise ValueError("invalid text block")
+            parts.append(block["text"])
+        elif block["type"] == "tool_use" and not isinstance(block.get("input"), dict):
+            raise ValueError("invalid tool input")
+    return " ".join(parts), "\n".join(_extract_written_artifacts(content))
+
+
+def scan_session(path: Path, rules: list[Rule]) -> tuple[dict[str, dict], dict[str, dict], bool, str]:
+    pending: dict[str, Action] = {}
+    accepted: dict[str, dict] = {}
+    uncertain: dict[str, dict] = {}
+    seen_turn = False
+    problem = ""
+
+    def resolve(reply: str, reply_id: str, missing: bool = False) -> None:
+        correction = RE_CORRECTION.search(reply)
+        for file, action in pending.items():
+            evidence = {"session": path.name, "turn": action.turn, "reply": reply_id}
+            if missing:
+                uncertain[file] = {**evidence, "reason": "incomplete transcript"}
+            elif correction:
+                if not any(lit.casefold() in reply.casefold() for lit in action.literals):
+                    uncertain[file] = {**evidence, "reason": "ambiguous correction"}
+            elif action.literals:
+                accepted[file] = evidence
+            else:
+                uncertain[file] = {**evidence, "reason": "topic only"}
+        pending.clear()
+
+    try:
+        with path.open("rb") as stream:
+            for number, raw in enumerate(stream, 1):
+                if not raw.strip():
+                    continue
+                try:
+                    event = json.loads(raw.decode("utf-8"))
+                    if not isinstance(event, dict) or not isinstance(event.get("type"), str):
+                        raise ValueError("expected a typed session event")
+                    if event["type"] not in ("assistant", "user"):
                         continue
-                    try:
-                        obj = json.loads(raw)
-                    except json.JSONDecodeError:
-                        continue
-                    if obj.get("type") in ("user", "assistant"):
-                        content = obj.get("message", {}).get("content", "")
-                        text = (
-                            content if isinstance(content, str)
-                            else " ".join(
-                                c.get("text", "") for c in content
-                                if isinstance(c, dict) and c.get("type") == "text"
-                            )
-                        )
-                        if obj.get("type") == "assistant":
-                            assistant_texts.append(text)
-                            assistant_artifacts.extend(_extract_written_artifacts(content))
-                        else:
-                            user_texts.append(text)
-            assistant_text = " ".join(assistant_texts)
-            artifact_text = "\n".join(assistant_artifacts)
-            user_text = " ".join(user_texts)
-            if RE_CORRECTION.search(user_text):
-                continue
-            if forbidden_literals and any(lit in artifact_text for lit in forbidden_literals):
-                contradictions.append({"session": os.path.basename(sf)})
-            elif kw_patterns:
-                matched = sum(1 for pat in kw_patterns if pat.search(assistant_text))
-                if matched >= min(2, len(kw_patterns)):
-                    unverified_candidates.append({"session": os.path.basename(sf)})
-        except Exception as e:
-            unavailable_sessions.append({
-                "session": os.path.basename(sf),
-                "error": str(e),
+                    turn = event.get("uuid", f"line {number}")
+                    if not isinstance(turn, str) or not turn.strip():
+                        raise ValueError("invalid turn ID")
+                    text, artifacts = turn_content(event.get("message"))
+                except ValueError as error:
+                    problem = problem or f"line {number}: {error}"
+                    resolve("", "", missing=True)
+                    continue
+                seen_turn = True
+                if event["type"] == "user":
+                    if text.strip():
+                        resolve(text, turn)
+                    continue
+                for rule in rules:
+                    literals = tuple(lit for lit in rule.forbidden if lit in artifacts)
+                    if literals:
+                        pending[rule.file] = Action(turn, literals)
+                    elif rule.file not in pending and rule.topics:
+                        matches = sum(1 for term in rule.topics if term.search(text))
+                        if matches >= min(2, len(rule.topics)):
+                            pending[rule.file] = Action(turn, ())
+        if not seen_turn:
+            problem = problem or "no conversation turns"
+        resolve("", "", missing=bool(problem))
+    except OSError as error:
+        resolve("", "", missing=True)
+        return accepted, uncertain, False, str(error)
+    return accepted, uncertain, True, problem
+
+
+def scan_sessions(rules: list[Rule], pattern: str) -> tuple[list[dict], dict]:
+    paths = sorted(glob_module.glob(pattern))
+    errors = []
+    incomplete = unreadable = 0
+    confirmed: dict[str, list[dict]] = {rule.file: [] for rule in rules}
+    candidates: dict[str, list[dict]] = {rule.file: [] for rule in rules}
+    for filename in paths:
+        path = Path(filename)
+        accepted, uncertain, readable, problem = scan_session(path, rules)
+        if problem:
+            if readable:
+                incomplete += 1
+            else:
+                unreadable += 1
+            errors.append({"session": path.name, "error": problem})
+        for file, evidence in accepted.items():
+            confirmed[file].append(evidence)
+        for file, evidence in uncertain.items():
+            if file not in accepted:
+                candidates[file].append(evidence)
+
+    coverage = {
+        "status": "complete" if paths and not errors else "blocked",
+        "matched": len(paths),
+        "readable": len(paths) - unreadable,
+        "incomplete": incomplete,
+        "unreadable": unreadable,
+        "errors": errors,
+    }
+    entries = []
+    for file, evidence_rows in confirmed.items():
+        count = len(evidence_rows)
+        if count >= 3 or (count and coverage["status"] == "blocked"):
+            sample = sorted(evidence_rows, key=lambda row: row["turn"])[:5]
+            entries.append({
+                "file": file,
+                "issue": f"forbidden pattern emitted without user correction in {count} sessions",
+                "contradiction_count": count,
+                "sessions": [row["session"] for row in sample],
+                "evidence": sample,
+                "severity": "critical" if count >= 5 else "warn" if count >= 3 else "info",
             })
+        reviews = candidates[file]
+        if len(reviews) >= 3 or any(row["reason"] != "topic only" for row in reviews):
+            sample = sorted(reviews, key=lambda row: row["turn"])[:5]
+            entries.append({
+                "file": file,
+                "issue": f"verify possible violations in {len(reviews)} sessions manually",
+                "status": "unverified_candidate",
+                "contradiction_count": 0,
+                "candidate_sessions": [row["session"] for row in sample],
+                "evidence": sample,
+                "severity": "info",
+            })
+    return entries, coverage
 
-    if unavailable_sessions:
-        return [{
-            "file": mf.name,
-            "issue": f"staleness evidence unavailable — {len(unavailable_sessions)} session(s) could not be read",
-            "sessions": [s["session"] for s in unavailable_sessions[:5]],
-            "severity": "warning",
-            "unavailable_sessions": unavailable_sessions,
-        }]
 
-    if len(contradictions) >= 3:
-        severity = "critical" if len(contradictions) >= 5 else "warn"
-        return [{
-            "file": mf.name,
-            "issue": f"rule may be stale - forbidden pattern emitted without user correction in {len(contradictions)} sessions",
-            "contradiction_count": len(contradictions),
-            "sessions": [c["session"] for c in contradictions[:5]],
-            "severity": severity,
-        }]
-
-    if len(unverified_candidates) >= 3:
-        return [{
-            "file": mf.name,
-            "issue": f"topic matched in {len(unverified_candidates)} sessions without user correction - unverified candidate; verify manually against STALENESS-RULES.md Step 2",
-            "status": "unverified_candidate",
-            "contradiction_count": 0,
-            "candidate_sessions": [c["session"] for c in unverified_candidates[:5]],
-            "severity": "info",
-        }]
-    return []
-
-def main():
+def main() -> None:
     """Walk memory directory and session history, emit JSON audit report to stdout."""
     if len(sys.argv) < 2:
         print("Usage: audit-memory.py <memory_dir> [session_history_glob]", file=sys.stderr)
@@ -412,16 +514,17 @@ def main():
         print(f"ERROR: memory dir not found: {memory_dir}", file=sys.stderr)
         sys.exit(1)
 
-    mem_files  = sorted(f for f in memory_dir.glob("*.md") if f.name != "MEMORY.md")
+    mem_files  = [read_memory(f) for f in sorted(memory_dir.glob("*.md")) if f.name != "MEMORY.md"]
     index_path = memory_dir / "MEMORY.md"
 
     idx       = check_index_integrity(index_path, mem_files)
     schema    = check_file_schema(mem_files)
     creds     = scan_credentials(mem_files)
     near_dups = check_near_duplicates(mem_files)
-    staleness = check_staleness(mem_files, session_glob)
+    staleness, coverage = check_staleness(mem_files, session_glob)
 
     report = {
+        "coverage":        coverage,
         "orphans":         idx["orphans"],
         "dangling":        idx["dangling"],
         "near_duplicates": near_dups,
@@ -429,6 +532,8 @@ def main():
         "staleness":       staleness,
     }
     print(json.dumps(report, indent=2))
+    if coverage["status"] == "blocked":
+        sys.exit(2)
 
 
 if __name__ == "__main__":

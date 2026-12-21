@@ -418,7 +418,8 @@ def main() -> int:
             for line in failures:
                 print(f"sync-carriers: {line}", file=sys.stderr)
             any_error = True
-            continue
+            if not check_mode:
+                continue
 
         if changes and not check_mode:
             tmp_path = None
@@ -451,7 +452,7 @@ def main() -> int:
 
         if changes:
             any_change = True
-        else:
+        elif not failures:
             in_sync += 1
             if not check_mode:
                 print(f"sync-carriers: {path}: in sync")

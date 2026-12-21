@@ -374,6 +374,15 @@ Invalid CLI arguments exit 2. A failed live probe or self-test exits 1.
 `just check-mcp` and CI run the live probe; it is not a pre-commit hook. The self-test cannot show that a configured server initializes, because it runs local peers and a stub instead.
 
 ### check-skill-scripts.py
+
+`just check` runs `just check-offline` before the hooks. The offline target runs the manifest,
+MCP and compound self-tests, then discovers Python and Node regression suites under `scripts/tests`.
+The live MCP probe remains a separate hosted step. A timed-out suite fails and names its command.
+The default limit is 120 seconds per suite.
+
+The summary counts executed suites as passes plus failures. A missing PyTorch import can skip
+only the ordinary comparator self-check. `just check-cpu` requires that comparator to pass.
+
 Compile-, syntax-, and self-checks shipped skill executables before commit. This gates shipped executables; it is not a test suite. `--self-test` flags planted defects, and the hook pair runs the gate plus its fixtures.
 
 It compiles every tracked Python file under `plugins/` and `scripts/`. It runs `bash -n`

@@ -11,7 +11,7 @@ render:
     python3 scripts/sync-baseline.py || [ $? -eq 1 ]
 
 # Run every gate over the whole tree.
-check:
+check: check-offline
     prek run --all-files
 
 # Validate every skill against the Agent Skills specification with the GitHub CLI.
@@ -26,6 +26,12 @@ sync-carriers:
 
 sync-carriers-check:
     python3 scripts/sync-carriers.py --check
+
+check-offline:
+    python3 scripts/check-skill-scripts.py --offline
+
+check-cpu:
+    python3 scripts/check-skill-scripts.py --cpu
 
 check-mcp:
     node scripts/check-mcp-handshake.mjs

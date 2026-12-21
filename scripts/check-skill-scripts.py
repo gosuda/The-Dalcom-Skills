@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 
+from __future__ import annotations
+
+import argparse
 import re
 import struct
 import subprocess
@@ -9,13 +12,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-SELF_CHECKS = [
-    ("plugins/dstack-performance/skills/cpu-kernel-authoring/scripts/benchmark_cpu.py", 2),
-    ("plugins/dstack-core/skills/grill-core/scripts/list-pr-targets.py", None),
-    ("plugins/dstack-core/skills/grill-core/scripts/gitlab-mr.py", None),
-    ("plugins/dstack-core/skills/autowatch/scripts/provider_pacing.py", None),
-    ("plugins/dstack-core/skills/ci-fix/scripts/inspect_branch_ci.py", None),
-    ("plugins/dstack-git/skills/gate-and-merge/scripts/merge-queue.py", None),
+Command = tuple[str, ...]
+CPU_CHECK = (
+    sys.executable,
+    "plugins/dstack-performance/skills/cpu-kernel-authoring/scripts/benchmark_cpu.py",
+    "--self-check",
+)
+SELF_CHECKS = [CPU_CHECK] + [
+    (sys.executable, script, "--self-check")
+    for script in (
+        "plugins/dstack-core/skills/grill-core/scripts/list-pr-targets.py",
+        "plugins/dstack-core/skills/grill-core/scripts/gitlab-mr.py",
+        "plugins/dstack-core/skills/autowatch/scripts/provider_pacing.py",
+        "plugins/dstack-core/skills/ci-fix/scripts/inspect_branch_ci.py",
+        "plugins/dstack-git/skills/gate-and-merge/scripts/merge-queue.py",
+    )
 ]
 
 FP8_SNIPPETS = [
@@ -38,7 +49,7 @@ def _where(path: Path) -> str:
 
 def _tracked(rel_glob: str) -> list[Path]:
     out = subprocess.run(
-        ["git", "ls-files", rel_glob], cwd=ROOT, capture_output=True, text=True, check=True
+        ["git", "ls-files", rel_glob], cwd=ROOT, capture_output=True, text=True, check=True, timeout=30
     )
     return [ROOT / line for line in out.stdout.splitlines() if line]
 
@@ -57,7 +68,7 @@ def shell_errors(files: list[Path]) -> list[str]:
     errors: list[str] = []
     for path in files:
         result = subprocess.run(
-            ["bash", "-n", str(path)], capture_output=True, text=True, check=False
+            ["bash", "-n", str(path)], capture_output=True, text=True, check=False, timeout=30
         )
         if result.returncode != 0:
             first = result.stderr.strip().splitlines()[0] if result.stderr.strip() else "syntax error"
@@ -65,23 +76,60 @@ def shell_errors(files: list[Path]) -> list[str]:
     return errors
 
 
-def self_check_errors() -> list[str]:
-    errors: list[str] = []
-    for rel, skip_rc in SELF_CHECKS:
-        result = subprocess.run(
-            [sys.executable, str(ROOT / rel), "--self-check"],
-            capture_output=True,
-            text=True,
-            check=False,
-            cwd=ROOT,
-        )
-        if result.returncode == skip_rc:
-            print(f"  self-check skipped (heavyweight import missing): {rel}")
-        elif result.returncode != 0:
-            tail = (result.stdout + result.stderr).strip().splitlines()
-            detail = tail[-1] if tail else f"exit {result.returncode}"
-            errors.append(f"{rel}: {detail}")
-    return errors
+def offline_checks() -> list[Command]:
+    checks: list[Command] = [
+        ("node", "scripts/render-skill-manifests.mjs", "--self-test"),
+        ("node", "scripts/check-mcp-handshake.mjs", "--self-test"),
+        (sys.executable, "plugins/dstack-core/skills/compound/scripts/validate-record.py", "--self-test"),
+    ]
+    tests = ROOT / "scripts/tests"
+    if any(tests.glob("test_*.py")):
+        checks.append((sys.executable, "-m", "unittest", "discover", "-s", "scripts/tests", "-p", "test_*.py"))
+    for path in sorted(tests.glob("*.mjs")):
+        runner = ("node",) if path.name == "catalog.mjs" else ("node", "--test")
+        checks.append((*runner, _where(path)))
+    return checks
+
+
+def run_checks(
+    commands: list[Command], label: str, timeout: int, *, optional: Command | None = None
+) -> int:
+    passed = failed = skipped = 0
+    for command in commands:
+        name = " ".join(command)
+        print(f"Running {name}", flush=True)
+        try:
+            with subprocess.Popen(
+                command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+            ) as child:
+                try:
+                    output, _ = child.communicate(timeout=timeout)
+                except subprocess.TimeoutExpired:
+                    child.terminate()
+                    try:
+                        child.wait(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        child.kill()
+                    raise
+        except subprocess.TimeoutExpired:
+            print(f"FAIL: {name} timed out after {timeout}s")
+            failed += 1
+            continue
+        except OSError as error:
+            print(f"FAIL: {name}: {error}")
+            failed += 1
+            continue
+        if output:
+            print(output.rstrip())
+        if child.returncode == 0:
+            passed += 1
+        elif command == optional and child.returncode == 2 and output.startswith("SKIP: torch is not installed"):
+            skipped += 1
+        else:
+            print(f"FAIL: {name} exited {child.returncode}")
+            failed += 1
+    print(f"{label}: executed={passed + failed} passed={passed} failed={failed} skipped={skipped}")
+    return failed
 
 
 def _fp8_to_bf16(b: int) -> int:
@@ -168,20 +216,20 @@ def _shell_files() -> list[Path]:
     )
 
 
-def run_gate() -> int:
+def run_gate(timeout: int) -> int:
     py_files = _python_files()
     sh_files = _shell_files()
 
     failures = (
         python_errors(py_files)
         + shell_errors(sh_files)
-        + self_check_errors()
         + fp8_reference_errors()
     )
+    failed = run_checks(SELF_CHECKS, "self-checks", timeout, optional=CPU_CHECK)
     for f in failures:
         print(f"  {f}")
-    print(f"checked {len(py_files)} python files, {len(sh_files)} shell scripts, {len(SELF_CHECKS)} self-checks")
-    if failures:
+    print(f"checked {len(py_files)} python files, {len(sh_files)} shell scripts")
+    if failures or failed:
         print("FAIL")
         return 1
     print("PASS")
@@ -311,9 +359,26 @@ def run_self_test() -> int:
 
 
 def main() -> int:
-    if "--self-test" in sys.argv:
-        return run_self_test()
-    return run_gate()
+    parser = argparse.ArgumentParser()
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--self-test", action="store_true")
+    mode.add_argument("--offline", action="store_true", help="Run local regression suites without the live MCP probe")
+    mode.add_argument("--cpu", action="store_true", help="Require the PyTorch comparator to run and pass")
+    parser.add_argument("--timeout", type=int, default=120, help="Maximum seconds per self-check or suite")
+    args = parser.parse_args()
+    if not 1 <= args.timeout <= 3600:
+        parser.error("--timeout must be between 1 and 3600 seconds")
+    if args.offline:
+        return int(bool(run_checks(offline_checks(), "offline suites", args.timeout)))
+    if args.cpu:
+        return run_checks([CPU_CHECK], "CPU comparator", args.timeout)
+    try:
+        if args.self_test:
+            return run_self_test()
+        return run_gate(args.timeout)
+    except (subprocess.SubprocessError, OSError) as error:
+        print(f"FAIL: {error}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

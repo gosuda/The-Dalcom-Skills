@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import os
 import runpy
 import shutil
 import subprocess
@@ -80,6 +81,28 @@ class OfflineChecks(unittest.TestCase):
         strict = self.gate("--cpu")
         self.assertEqual(strict.returncode, 1, strict)
         self.assertIn("executed=1 passed=0 failed=1 skipped=0", strict.stdout)
+
+    @unittest.skipUnless(os.name == "posix", "requires POSIX process groups")
+    def test_timeout_reaches_grandchild(self) -> None:
+        gate = runpy.run_path(str(self.root / GATE))
+        worker = self.root / "worker.py"
+        worker.write_text(
+            "import signal, sys, time\n"
+            "from pathlib import Path\n"
+            "def stop(*args):\n"
+            "    Path('stopped').touch()\n"
+            "    sys.exit(0)\n"
+            "signal.signal(signal.SIGTERM, stop)\n"
+            "Path('started').touch()\n"
+            "time.sleep(15)\n",
+            encoding="utf-8",
+        )
+        parent = "import subprocess,sys; subprocess.run([sys.executable, 'worker.py'])"
+        with redirect_stdout(io.StringIO()):
+            result = gate["run_checks"]([(sys.executable, "-c", parent)], "timeout", 3)
+        self.assertEqual(result, 1)
+        self.assertTrue((self.root / "started").exists())
+        self.assertTrue((self.root / "stopped").exists())
 
     def test_timeout_and_other_exit_two_are_failures(self) -> None:
         gate = runpy.run_path(str(self.root / GATE))

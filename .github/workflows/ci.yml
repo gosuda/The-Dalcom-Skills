@@ -55,8 +55,10 @@ jobs:
 
       - name: Exercise the CPU comparator when its inputs change
         timeout-minutes: 5
+        env:
+          EVENT_BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
         run: |
-          if git rev-parse --verify HEAD^ >/dev/null 2>&1 && git diff --quiet HEAD^ HEAD -- \
+          if [[ "$EVENT_BASE" =~ ^[0-9a-f]{40}$ ]] && git cat-file -e "$EVENT_BASE^{commit}" 2>/dev/null && git diff --quiet "$EVENT_BASE" HEAD -- \
             plugins/dstack-performance/skills/cpu-kernel-authoring/scripts/benchmark_cpu.py \
             scripts/check-skill-scripts.py scripts/tests/test_cpu_trials.py; then
             exit 0

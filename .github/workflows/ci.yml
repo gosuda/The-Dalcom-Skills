@@ -27,6 +27,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
 
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -50,3 +52,14 @@ jobs:
 
       - name: Run maintainer verification gates
         run: just check && node scripts/check-mcp-handshake.mjs && git diff --check && git diff --exit-code
+
+      - name: Exercise the CPU comparator when its inputs change
+        timeout-minutes: 5
+        run: |
+          if git rev-parse --verify HEAD^ >/dev/null 2>&1 && git diff --quiet HEAD^ HEAD -- \
+            plugins/dstack-performance/skills/cpu-kernel-authoring/scripts/benchmark_cpu.py \
+            scripts/check-skill-scripts.py scripts/tests/test_cpu_trials.py; then
+            exit 0
+          fi
+          uv run --no-project --python 3.12 --with 'torch==2.9.1+cpu' \
+            --index https://download.pytorch.org/whl/cpu just check-cpu

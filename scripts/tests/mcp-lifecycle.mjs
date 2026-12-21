@@ -30,7 +30,7 @@ async function waitFor(check) {
 
 function processes(dir) {
   return execFileSync("ps", ["-axww", "-o", "pid=,args="], { encoding: "utf8" })
-    .split("\n").filter((line) => line.includes(dir) && /mock-server\.mjs|visual-probe-server\.js/.test(line))
+    .split("\n").filter((line) => line.includes(dir) && /mock-server\.mjs|pipe-holder\.cjs|\/npx /.test(line))
     .map((line) => Number.parseInt(line.trimStart(), 10));
 }
 
@@ -74,6 +74,60 @@ for (const [signal, code, setup] of [["SIGTERM", 143, true], ["SIGTERM", 143], [
       assert.deepEqual(await exited, [code, null]);
       assert.deepEqual(processes(dir), []);
       assert.deepEqual(readdirSync(dir), []);
+    } finally {
+      clearTimeout(timer);
+      child.kill("SIGKILL");
+      await exited;
+      cleanup(dir);
+    }
+  });
+}
+
+for (const mode of ["interrupt", "timeout", "npx"]) {
+  test(`${mode} closes inherited pipes and only terminates owned processes`, async (t) => {
+    const dir = sandbox(t);
+    const ready = join(dir, "ready");
+    const fixture = join(dir, mode === "npx" ? "npx" : "pipe-holder.cjs");
+    writeFileSync(fixture, `#!/usr/bin/env node
+      const { spawn } = require("node:child_process");
+      process.on("SIGTERM", () => {});
+      if (process.argv[2] === "worker") {
+        require("node:fs").writeFileSync(process.env.READY, String(process.pid));
+      } else {
+        spawn(process.execPath, [__filename, "worker"], {
+          detached: process.env.DETACHED === "yes", stdio: "inherit",
+        });
+      }
+      setTimeout(() => process.exit(1), 30000);
+    `, { mode: 0o755 });
+    const manifest = join(dir, "mcp.json");
+    writeFileSync(manifest, JSON.stringify({
+      mcpServers: { local: { command: process.execPath, args: [fixture] } },
+    }));
+    const args = mode === "npx" ? ["--self-test"] :
+      ["--mcp-file", manifest, "--timeout", mode === "timeout" ? "10000" : "30000"];
+    const child = spawn(process.execPath, [handshake, ...args], {
+      env: {
+        ...process.env, TMPDIR: dir, NODE_DISABLE_COMPILE_CACHE: "1",
+        PATH: dir + ":" + process.env.PATH, READY: ready, DETACHED: mode === "npx" ? "no" : "yes",
+      },
+      stdio: "inherit",
+    });
+    const exited = once(child, "exit");
+    let timer;
+    try {
+      await waitFor(function workerReady() {
+        assert.equal(child.exitCode, null, "probe exited before worker startup");
+        return existsSync(ready) && Number(readFileSync(ready, "utf8")) > 1;
+      });
+      const worker = Number(readFileSync(ready, "utf8"));
+      assert(processes(dir).includes(worker));
+      if (mode !== "timeout") child.kill(mode === "npx" ? "SIGTERM" : "SIGINT");
+      timer = setTimeout(() => child.kill("SIGKILL"), mode === "timeout" ? 15000 : 5000);
+      const expected = { interrupt: 130, timeout: 1, npx: 143 };
+      assert.deepEqual(await exited, [expected[mode], null]);
+      assert.deepEqual(processes(dir), mode === "npx" ? [] : [worker]);
+      assert(!readdirSync(dir).some((name) => name.startsWith("mcp-handshake-")));
     } finally {
       clearTimeout(timer);
       child.kill("SIGKILL");

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
+import { once } from "node:events";
 import {
   chmodSync,
   existsSync,
@@ -240,6 +241,9 @@ async function waitUntil(predicate, child, timeoutMs) {
 }
 
 async function terminateProcessTree(child) {
+  child.stdin.destroy();
+  child.stdout.destroy();
+  child.stderr.destroy();
   const pid = child.pid;
   if (!Number.isInteger(pid) || pid <= 0) return;
   if (process.platform === "win32") {
@@ -380,10 +384,7 @@ async function probeValidatedServer(label, config, timeoutMs) {
     });
   } finally {
     try {
-      if (child) {
-        if (child.stdin.writable) child.stdin.end();
-        await terminateProcessTree(child);
-      }
+      if (child) await terminateProcessTree(child);
     } finally {
       rmSync(sandboxDir, { recursive: true, force: true });
     }
@@ -445,6 +446,28 @@ async function expectRejection(promise, label, checkError) {
   }
   assert(rejectedError !== null, `${label}: expected rejection`);
   if (checkError) checkError(rejectedError);
+}
+
+async function runSelfTestCommand(command, args, { cwd, env, input } = {}) {
+  signal.throwIfAborted();
+  const child = spawn(command, args, { cwd, env, detached: process.platform !== "win32" });
+  try {
+    let stdout = "";
+    let stderr = "";
+    child.stdout.setEncoding("utf8").on("data", (text) => { stdout += text; });
+    child.stderr.setEncoding("utf8").on("data", (text) => { stderr = (stderr + text).slice(-4096); });
+    const closed = once(child, "close", {
+      signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
+    });
+    let inputError;
+    child.stdin.on("error", (error) => { inputError = error; });
+    child.stdin.end(input);
+    const [status] = await closed;
+    if (inputError) throw inputError;
+    return { status, stdout, stderr };
+  } finally {
+    await terminateProcessTree(child);
+  }
 }
 
 async function runSelfTest() {
@@ -838,10 +861,9 @@ process.stdin.on("data", (chunk) => {
     symlinkSync("../dstack-local-stub-mcp/bin.mjs", join(binDir, "dstack-local-stub-mcp"));
     const directStubCache = join(dir, "direct-stub-cache");
     mkdirSync(directStubCache);
-    const directStub = spawnSync("npx", ["-y", "dstack-local-stub-mcp@1.0.0"], {
+    const directStub = await runSelfTestCommand("npx", ["-y", "dstack-local-stub-mcp@1.0.0"], {
       cwd: stubProject,
       input: INITIALIZE_REQUEST,
-      encoding: "utf8",
       env: {
         ...process.env,
         npm_config_cache: directStubCache,
@@ -851,7 +873,6 @@ process.stdin.on("data", (chunk) => {
         npm_config_loglevel: "error",
         NPM_CONFIG_LOGLEVEL: "error",
       },
-      timeout: 30000,
     });
     const directStubMsg =
       directStub.status === 0 && directStub.stdout.trim()
@@ -900,10 +921,9 @@ process.stdin.on("data", (chunk) => {
       process.chdir(origCwd);
     }
 
-    const badCli = spawnSync(
+    const badCli = await runSelfTestCommand(
       process.execPath,
       [fileURLToPath(import.meta.url), "--self-test", "--timeout", "1000"],
-      { encoding: "utf8" },
     );
     assert(badCli.status === 2, `expected exit 2 on bad CLI combination, got ${badCli.status}`);
     assert(badCli.stderr.includes("usage:"), `expected usage on bad CLI combination, got stderr: ${badCli.stderr}`);

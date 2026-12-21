@@ -33,6 +33,47 @@ Check the forge state at intake and immediately before every branch or PR/MR wri
 
 On drift, discard the stale payload, bind the new state and repeat the affected checks. After a lost response, inspect the exact destination before retrying. Stop if the effect remains uncertain. A local revert cannot undo a send.
 
+## GitHub branch protection
+
+For every GitHub push, check the actual push repository and the exact branch name. Repeat this check immediately before pushing. Never infer missing protection from a plan, administrator access or an HTTP error.
+
+1. **Bind first.** For every destination, set `PUSH_HOST`, `PUSH_OWNER` and `PUSH_NAME` from the verified push URL. Run `gh repo view "$PUSH_HOST/$PUSH_OWNER/$PUSH_NAME" --json id,nameWithOwner,defaultBranchRef,visibility,isFork,viewerPermission`. Bind `id` to the verified repository `node_id`, `nameWithOwner` to the verified slug, and `defaultBranchRef.name` to the verified default branch; record `visibility`, `isFork`, and `viewerPermission`. Any mismatch, malformation, or denial stops. Never switch method after a denial. Stop if the destination branch is `main` or the bound default branch.
+
+2. **Shortcut only if bound values show** a private, non-fork repository on `github.com` with `viewerPermission` `ADMIN`. Run:
+
+```bash
+gh api --hostname github.com graphql \
+  -f query='query($owner: String!, $name: String!) { viewer { login } repository(owner: $owner, name: $name) { id nameWithOwner visibility isFork viewerPermission defaultBranchRef { name } branchProtectionRules(first: 1) { totalCount nodes { id } pageInfo { hasNextPage } } rulesets(first: 1, includeParents: true) { totalCount nodes { id } pageInfo { hasNextPage } } } }' \
+  -f owner="$PUSH_OWNER" \
+  -f name="$PUSH_NAME"
+```
+
+Accept only when all strict typed checks pass:
+
+- No GraphQL errors, even on HTTP 200; `data` and every required field are present with expected types. Missing or contradictory evidence stops.
+- `viewer.login` matches the identified actor; `repository.id`, `nameWithOwner`, and `defaultBranchRef.name` match the bindings in step 1.
+- `visibility` is `PRIVATE`, `isFork` is `false`, and `viewerPermission` is `ADMIN`.
+- Both connections have numeric `totalCount` 0, empty `nodes`, and `pageInfo.hasNextPage` `false`.
+
+A successful empty inventory replaces only the `/rules/branches/<encoded>` read and the paged `/rulesets` reads, including for new names. Its empty `branchProtectionRules` connection also directly proves no matching classic pattern for a new name, with no inference from rulesets. It never replaces the existing-branch REST check in step 3 and never rescues a failed check. If either connection is validly nonempty, its first page proves non-emptiness only, not completeness: abandon the shortcut and use step 3. Malformed, denied, mismatched, contradictory, or incomplete results stop, with no switch to a second method. Other targets skip the shortcut and use step 3 directly.
+
+3. **Normal complete proof.** For an existing name, `GET /repos/{owner}/{repo}/branches/<encoded>` must succeed with the exact name, `commit.sha` equal to the expected tip SHA, and `protected` exactly `false`, independently for either method. If the shortcut did not qualify, complete the remaining proof for new and existing names: `GET /repos/{owner}/{repo}/rules/branches/<encoded>` must succeed empty for the exact name; fetch every page of `/repos/{owner}/{repo}/rulesets`, including parents, and fetch `/repos/{owner}/{repo}/rulesets/<id>` details for every branch or uncertain target. Interpret include and exclude patterns by stripping any `refs/heads/` prefix and matching exact names, wildcards, `~DEFAULT_BRANCH` against the bound default branch, and `~ALL` against every name. Block every applicable ruleset unless its enforcement is explicitly `disabled`. This includes `evaluate`. For new names, also reject matching classic protection. REST active rules do not prove the absence of classic patterns. Fetch every pattern with the pinned query below. Reject any match or uncertainty about matching. A 404 or an existing-ref list never clears a future name. Any ambiguous or failed check stops, with no switch after denial.
+
+```bash
+gh api --hostname "$PUSH_HOST" graphql \
+  -f query='query($owner: String!, $name: String!, $after: String) { repository(owner: $owner, name: $name) { id branchProtectionRules(first: 100, after: $after) { totalCount nodes { id pattern } pageInfo { hasNextPage endCursor } } } }' \
+  -f owner="$PUSH_OWNER" \
+  -f name="$PUSH_NAME"
+```
+
+Omit `after` on the first call. On each page require no GraphQL errors, the bound `repository.id`, a stable numeric `branchProtectionRules.totalCount`, valid rule IDs and patterns, and a Boolean `hasNextPage`. While `hasNextPage` is true, set `END_CURSOR` to that page's `endCursor` and add `-f after="$END_CURSOR"` to the next call. Stop on a missing, empty or repeated continuation cursor. When `hasNextPage` is false, require the number of distinct rule IDs across all pages to equal `totalCount`. Missing, malformed or inconsistent evidence blocks the push.
+
+Sources, checked 2026-12-21:
+
+- https://docs.github.com/en/graphql/reference/repos#repository
+- https://docs.github.com/en/rest/repos/rules
+- https://docs.github.com/en/rest/branches/branches
+
 ## Escalate critical decisions
 
 Within Git publication, reserve the human decision for landing a PR/MR, including queue entry or auto-merge, and a separately requested force-push, including force-with-lease. Use an Askme gate: identify the actor, repository, refs, exact revisions, effect and recovery limits. Require a separate explicit human yes for each operation. A timeout, default selection or stale answer grants nothing. Never turn a rejected push into a force-push. This routine path cannot force, and no approval overrides a host, repository or workflow ban.

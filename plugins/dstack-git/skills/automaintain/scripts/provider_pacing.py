@@ -84,26 +84,22 @@ def later(now: int, seconds: int | None) -> int | None:
 class Quota(NamedTuple):
     exhausted: bool
     deadline: int | None
-    poll_at: int | None
-    retry_at: int | None
 
 
-def quota(headers: dict[str, str], now: int) -> Quota:
+def quota(headers: dict[str, str], now: int, *, throttled: bool) -> Quota:
     github_remaining = nonnegative(headers.get("x-ratelimit-remaining", ""))
     gitlab_remaining = nonnegative(headers.get("ratelimit-remaining", ""))
     exhausted = github_remaining == 0 or gitlab_remaining == 0
-    nonexhausted = not exhausted and (
-        (github_remaining or 0) > 0 or (gitlab_remaining or 0) > 0
-    )
+    unknown = github_remaining is None and gitlab_remaining is None
     retry = headers.get("retry-after", "")
     seconds = nonnegative(retry)
     poll_at = later(now, nonnegative(headers.get("x-poll-interval", "")))
     retry_at = later(now, seconds) if seconds is not None else http_date(retry)
-    resets = () if nonexhausted else (
+    resets = (
         nonnegative(headers.get("x-ratelimit-reset", "")),
         nonnegative(headers.get("ratelimit-reset", "")),
         http_date(headers.get("ratelimit-resettime", "")),
-    )
+    ) if exhausted or (throttled and unknown) else ()
     deadlines = (poll_at, retry_at, *resets)
     return Quota(
         exhausted,
@@ -115,19 +111,6 @@ def quota(headers: dict[str, str], now: int) -> Quota:
             ),
             default=None,
         ),
-        poll_at,
-        retry_at,
-    )
-
-
-def read_deadline(limits: Quota, now: int) -> int | None:
-    return max(
-        (
-            deadline
-            for deadline in (limits.poll_at, limits.retry_at)
-            if deadline is not None and deadline > now
-        ),
-        default=None,
     )
 
 
@@ -284,10 +267,6 @@ def classify_response(
     denial = record.get("denial")
     if denial not in (None, "abuse", "policy", "authentication"):
         raise InputError("denial must be abuse, policy or authentication")
-    limits = quota(headers, now)
-    read_at = read_deadline(limits, now)
-    if status == 401 or denial is not None:
-        return "block", "authentication" if status == 401 else str(denial), read_at
     graph_throttle = any(
         isinstance(error, dict) and error.get("type") == "RATE_LIMITED"
         for error in errors
@@ -296,17 +275,16 @@ def classify_response(
     retry_signalled = (
         nonnegative(retry_after) is not None or http_date(retry_after) is not None
     )
-    if (
-        status == 429
-        or confirmed
-        or graph_throttle
-        or (errors and limits.exhausted)
-        or (status == 403 and (limits.exhausted or retry_signalled))
-    ):
-        if limits.deadline is not None:
-            return "wait", "provider-throttled", limits.deadline
-        if limits.exhausted:
-            return "block", "awaiting-rate-limit-signal", None
+    throttled = status == 429 or confirmed or graph_throttle or (status == 403 and retry_signalled)
+    limits = quota(headers, now, throttled=throttled)
+    read_at = limits.deadline
+    if status == 401 or denial is not None:
+        return "block", "authentication" if status == 401 else str(denial), read_at
+    if limits.exhausted and read_at is None:
+        return "block", "awaiting-rate-limit-signal", None
+    if throttled or (limits.exhausted and (errors or status == 403)):
+        if read_at is not None:
+            return "wait", "provider-throttled", read_at
         if provider == "github":
             return "wait", "provider-throttled", now + 60
         return "block", "awaiting-rate-limit-signal", None
@@ -314,14 +292,8 @@ def classify_response(
         return "block", "http-403", read_at
     if errors or not (200 <= status < 300 or status == 304):
         return "block", "graphql-errors" if errors else f"http-{status}", read_at
-    if limits.exhausted:
-        return (
-            ("wait", "provider-throttled", limits.deadline)
-            if limits.deadline is not None
-            else ("block", "awaiting-rate-limit-signal", None)
-        )
     if read_at is not None:
-        return "wait", "poll-interval", read_at
+        return "wait", "provider-throttled" if limits.exhausted else "poll-interval", read_at
     return "allow", "within-provider-limits", None
 
 
@@ -490,6 +462,39 @@ def self_check() -> int:
             "uncertain write requires destination read-back",
             {"status": 502, "write_state": "pending-readback"},
             (1, "reconcile", "write-outcome-uncertain", None),
+            None,
+        ),
+        *(
+            (
+                f"pending read-back after HTTP {status} with {remaining} requests left and {timing}",
+                {
+                    "status": status,
+                    "write_state": "pending-readback",
+                    "headers": {
+                        "X-RateLimit-Remaining": remaining,
+                        "X-RateLimit-Reset": "1120",
+                        **timing,
+                    },
+                },
+                (1, "reconcile", "write-outcome-uncertain", deadline),
+                None,
+            )
+            for status in (502, 503)
+            for remaining, timing, deadline in (
+                ("0", {}, 1120),
+                ("0", {"Retry-After": "10", "X-Poll-Interval": "20"}, 1120),
+                ("0", {"Retry-After": "180"}, 1180),
+                ("20", {"Retry-After": "10", "X-Poll-Interval": "20"}, 1020),
+            )
+        ),
+        (
+            "an exhausted quota without a future deadline blocks pending read-back",
+            {
+                "status": 502,
+                "write_state": "pending-readback",
+                "headers": {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "999"},
+            },
+            (1, "block", "awaiting-rate-limit-signal", None),
             None,
         ),
         (

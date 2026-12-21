@@ -17,16 +17,29 @@ export function danglingPointers(descriptions, slugs) {
   return out;
 }
 
-const MENTION_RE = /`\/skill:([a-z0-9][a-z0-9-]*)`/g;
+const MENTION_RE = /\/skill:([a-z0-9][a-z0-9-]*)(?:`|(?=[ \t]+\/skill:))( \(user only\))?/g;
 const ROUTER_DIR = "plugins/dstack-core/skills/dstack-guide";
-export function danglingMentions(files, slugs) {
-  const out = [];
+
+function guideErrors(files, policies) {
+  const errors = [];
+  const mentioned = new Set();
   for (const [path, text] of files) {
-    for (const m of text.matchAll(MENTION_RE)) {
-      if (!slugs.has(m[1])) out.push([path, m[1]]);
+    for (const [index, line] of text.split(/\r\n?|\n/).entries()) {
+      for (const [, slug, marker] of line.matchAll(MENTION_RE)) {
+        const source = `${path}:${index + 1}: /skill:${slug}`;
+        const policy = policies.get(slug);
+        if (!policy) errors.push(`${source} names no skill`);
+        else if (slug !== "dstack-guide" && policy.humanOnly !== Boolean(marker))
+          errors.push(`${source} ${marker ? "has an unexpected" : "requires an adjacent"} (user only) marker`);
+        mentioned.add(slug);
+      }
     }
   }
-  return out;
+  for (const [slug, { dir }] of policies) {
+    if (slug !== "dstack-guide" && !mentioned.has(slug))
+      errors.push(`${dir}/SKILL.md: /skill:${slug} has no route in ${ROUTER_DIR}`);
+  }
+  return errors;
 }
 
 const TRIGGERS = [
@@ -52,31 +65,19 @@ function descriptionIsRoutable(description, humanOnly) {
 function routeFrontmatter(text) {
   const raw = parseFrontmatterRaw(text);
   if (raw === null) return null;
-  const entries = [];
-  for (const [key, value] of Object.entries(raw)) {
-    const single = /^'((?:[^']|'')*)'(?:[ \t]+#.*)?$/.exec(value);
-    const double = single ? null : /^"((?:[^"\\]|\\.)*)"(?:[ \t]+#.*)?$/.exec(value);
-    if (!single && !double && (value.startsWith("'") || value.startsWith('"'))) return null;
-    const decoded = single ? single[1].replace(/''/g, "'") : double ? double[1].replace(/\\n/g, "\n").replace(/\\"/g, '"').replace(/\\\\/g, "\\") : parseScalar(value);
-    entries.push({
+  try {
+    const entries = Object.entries(raw).map(([key, value]) => ({
       path: key,
-      key,
-      value: decoded,
-      quote: single ? "'" : double ? '"' : null,
+      value: parseScalar(value),
+      quote: value.startsWith("'") || value.startsWith('"') ? value[0] : null,
       raw: value,
-    });
+    }));
+    const humanOnly = parseExplicitBoolean(raw["disable-model-invocation"]) ?? false;
+    return { entries, humanOnly };
+  } catch (e) {
+    if (e instanceof SyntaxError || (e instanceof Error && e.message.startsWith("invalid boolean "))) return null;
+    throw e;
   }
-  const setting = entries.find((entry) => entry.path === "disable-model-invocation");
-  let humanOnly = false;
-  if (setting) {
-    try {
-      humanOnly = parseExplicitBoolean(setting.raw);
-    } catch (e) {
-      if (e instanceof Error && e.message.startsWith("invalid boolean ")) return null;
-      throw e;
-    }
-  }
-  return { entries, humanOnly };
 }
 
 if (process.argv.includes("--self-test")) {
@@ -97,14 +98,11 @@ if (process.argv.includes("--self-test")) {
     '["p/skills/e","nothing-*-here"]',
     '["p/skills/f","no-such-skill"]',
   ];
-  const mentions = danglingMentions(
+  const mentions = guideErrors(
     new Map([["p/router.md", "Run `/skill:design`, then `/skill:no-such-skill` and `/skill:no-such-skill`."]]),
-    slugs,
+    new Map([["design", { dir: "p/skills/design", humanOnly: false }]]),
   );
-  const wantMentions = [
-    '["p/router.md","no-such-skill"]',
-    '["p/router.md","no-such-skill"]',
-  ];
+  const mentionsOk = mentions.length === 2 && mentions.every((error) => error.includes("/skill:no-such-skill"));
   const policyText = (setting) => `---\nname: x\ndescription: Details without a routing phrase.\n${setting}---\n`;
   const policyOf = (text) => {
     return routeFrontmatter(text)?.humanOnly ?? "invalid";
@@ -136,7 +134,7 @@ if (process.argv.includes("--self-test")) {
   const emptyHeaderOk = emptyHeader !== null && emptyHeader.entries.length === 0 && emptyHeader.humanOnly === false;
   const quotedName = routeFrontmatter("---\nname: 'x'\ndescription: Use when details matter.\n---\n")?.entries.find((e) => e.path === "name")?.value;
   const brokenQuoteOk = quotedName === "x" && routeFrontmatter("---\nname: 'x' stray\ndescription: Use when details matter.\n---\n") === null && routeFrontmatter('---\nname: "x" stray\ndescription: Use when details matter.\n---\n') === null;
-  if (!sameCanonical(pointers, wantPointers) || !sameCanonical(mentions, wantMentions) || !policiesOk || !contradictionOk || !emptyHeaderOk || !brokenQuoteOk) {
+  if (!sameCanonical(pointers, wantPointers) || !mentionsOk || !policiesOk || !contradictionOk || !emptyHeaderOk || !brokenQuoteOk) {
     process.stderr.write(
       `check-skill-routes self-test: dangling pointers ${JSON.stringify(pointers)}, dangling mentions ${JSON.stringify(mentions)} policy=${policiesOk} contradiction=${contradictionOk} emptyHeader=${emptyHeaderOk} brokenQuote=${brokenQuoteOk}\n`,
     );
@@ -241,11 +239,10 @@ const routerFiles = new Map(
     readFileSync(join(ROOT, ROUTER_DIR, rel), "utf8"),
   ]),
 );
-const danglingRouter = danglingMentions(routerFiles, new Set(skills.map(([slug]) => slug))).map(
-  ([path, slug]) => `${path}: /skill:${slug} names no skill`,
-);
-if (danglingRouter.length)
-  errors.push(`${danglingRouter.slice(0, 5).join("; ")} (${danglingRouter.length} total)`);
+const policies = new Map(skills.map(([slug, dir]) => [slug, { dir, humanOnly: parsed.get(dir)?.humanOnly }]));
+const guide = guideErrors(routerFiles, policies);
+if (guide.length)
+  errors.push(`${guide.slice(0, 5).join("; ")} (${guide.length} total)`);
 
 const byName = new Map();
 const missingManifest = [];

@@ -23,7 +23,7 @@ omp plugin install dstack-native@dstack
 devin plugins install gosuda/The-Dalcom-Skills#plugins/dstack-native --yes
 
 # Hermes Agent
-hermes plugins install gosuda/The-Dalcom-Skills/plugins/dstack-native --enable
+# Hermes blocks this plugin's teaching examples. Use gh skill install below for a supported agent.
 
 # Antigravity
 agy plugin install https://github.com/gosuda/The-Dalcom-Skills
@@ -39,11 +39,11 @@ gh skill install gosuda/The-Dalcom-Skills plugins/dstack-native/skills/<skill> \
 
 `<agent>` is `claude-code`, `codex`, `cursor`, `grok`, `kimi-cli`, or `antigravity`.
 
-Cursor, Grok, Kimi, Devin, Hermes Agent, and Antigravity install from this same tree. The repository README gives each command.
+See the [Hermes install proof](../../docs/specs/distribution-surfaces.md#hermes-agent-plugins) for the scanner limitation.
 
 ## Skills
 
-Each row states when to reach for the skill. Invoke one as `/dstack-native:<name>` in Claude Code or Devin, `$<name>` in Codex, `/skill:<name>` in omp, `dstack-native:<name>` in Hermes Agent, or type `/` and pick it in Cursor.
+Each row states when to reach for the skill. Invoke one as `/dstack-native:<name>` in Claude Code or Devin, `$<name>` in Codex, `/skill:<name>` in omp, or type `/` and pick it in Cursor.
 
 | Skill | Trigger |
 |---|---|

@@ -54,18 +54,41 @@ function Install-DstackSkills {
         }
     }
 
-    $requestedPlugins = if ($env:DSTACK_PLUGINS) { $env:DSTACK_PLUGINS } else { 'dstack-core dstack-code' }
-    $plugins = @($requestedPlugins -split '[,\s]+' | Where-Object { $_ })
+    function Test-PluginName([string]$Plugin) {
+        $Plugin.Length -le 64 -and
+            -not $Plugin.Contains('--') -and
+            $Plugin -cmatch '\A[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\z'
+    }
+
+    function Split-UniqueTokens([string]$Raw) {
+        $seen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+        $result = [System.Collections.Generic.List[string]]::new()
+        foreach ($token in ($Raw -split '[,\s]+')) {
+            if ($token -and $seen.Add($token)) {
+                $result.Add($token)
+            }
+        }
+        return $result.ToArray()
+    }
+
+    $requestedPlugins = if (Test-Path Env:DSTACK_PLUGINS) { $env:DSTACK_PLUGINS } else { 'dstack-core dstack-code' }
+    $plugins = @(Split-UniqueTokens $requestedPlugins)
+    if ($plugins.Count -eq 0) {
+        throw 'no plugins selected'
+    }
     foreach ($plugin in $plugins) {
-        if ($plugin -notmatch '^[a-z0-9-]+$') {
+        if (-not (Test-PluginName $plugin)) {
             throw "invalid plugin name '$plugin'"
         }
     }
 
-    if ($env:DSTACK_AGENTS) {
-        $agents = @($env:DSTACK_AGENTS -split '[,\s]+' | Where-Object { $_ })
+    if (Test-Path Env:DSTACK_AGENTS) {
+        $agents = @(Split-UniqueTokens $env:DSTACK_AGENTS)
+        if ($agents.Count -eq 0) {
+            throw 'no agents selected'
+        }
         foreach ($agent in $agents) {
-            if ($supportedAgents -notcontains $agent) {
+            if ($supportedAgents -cnotcontains $agent) {
                 throw "unsupported agent '$agent'; choose from $($supportedAgents -join ' ')"
             }
             if (-not (Find-Agent $agent)) {

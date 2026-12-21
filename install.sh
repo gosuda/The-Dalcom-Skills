@@ -29,42 +29,72 @@ is_supported_agent() {
   return 1
 }
 
+is_valid_plugin_name() {
+  local LC_ALL=C
+  local plugin="$1"
+  [ "${#plugin}" -le 64 ] || return 1
+  [[ "$plugin" != *--* ]] || return 1
+  [[ "$plugin" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?$ ]]
+}
+
 split_words() {
-  local words word
-  IFS=$', \t\n' read -r -d '' -a words <<<"$1" || true
+  local words word seen_word duplicate
+  local -a unique=()
+  IFS=$', \t\r\n' read -r -d '' -a words <<<"$1" || true
   [ "${#words[@]}" -gt 0 ] || return 0
   for word in "${words[@]}"; do
-    [ -z "$word" ] || printf '%s\n' "$word"
+    [ -n "$word" ] || continue
+    duplicate=0
+    if [ "${#unique[@]}" -gt 0 ]; then
+      for seen_word in "${unique[@]}"; do
+        if [ "$seen_word" = "$word" ]; then
+          duplicate=1
+          break
+        fi
+      done
+    fi
+    if [ "$duplicate" -eq 0 ]; then
+      unique+=("$word")
+    fi
   done
+  [ "${#unique[@]}" -gt 0 ] || return 0
+  printf '%s\n' "${unique[@]}"
 }
 
 select_agents() {
-  local requested="${DSTACK_AGENTS:-}" agent words
-  if [ -z "$requested" ]; then
+  local agent words
+  selected_agents=()
+  if [ -z "${DSTACK_AGENTS+x}" ]; then
     for agent in "${supported_agents[@]}"; do
       if has_command "$agent"; then
-        printf '%s\n' "$agent"
+        selected_agents+=("$agent")
       fi
     done
+    [ "${#selected_agents[@]}" -gt 0 ] \
+      || die "no supported agent found on PATH; install one of: ${supported_agents[*]}"
     return
   fi
-  words="$(split_words "$requested")"
+  words="$(split_words "$DSTACK_AGENTS")"
+  [ -n "$words" ] || die "no agents selected"
   while IFS= read -r agent; do
     [ -n "$agent" ] || continue
     is_supported_agent "$agent" || die "unsupported agent '$agent'; choose from ${supported_agents[*]}"
     has_command "$agent" || die "agent '$agent' is not on PATH"
+    selected_agents+=("$agent")
   done <<<"$words"
-  printf '%s\n' "$words"
 }
 
 select_plugins() {
-  local plugin words
-  words="$(split_words "${DSTACK_PLUGINS:-dstack-core dstack-code}")"
+  local plugin words requested
+  selected_plugins=()
+  requested="${DSTACK_PLUGINS-dstack-core dstack-code}"
+  words="$(split_words "$requested")"
+  [ -n "$words" ] || die "no plugins selected"
   while IFS= read -r plugin; do
     [ -n "$plugin" ] || continue
-    [[ "$plugin" =~ ^[a-z0-9-]+$ ]] || die "invalid plugin name '$plugin'"
+    is_valid_plugin_name "$plugin" || die "invalid plugin name '$plugin'"
+    selected_plugins+=("$plugin")
   done <<<"$words"
-  printf '%s\n' "$words"
 }
 
 add_marketplace() {
@@ -96,30 +126,28 @@ install_plugin() {
 }
 
 main() {
-  local plugin_lines agent_lines agent plugin failures=0
+  local -a selected_plugins=() selected_agents=()
+  local agent plugin failures=0
 
-  plugin_lines="$(select_plugins)"
-  agent_lines="$(select_agents)"
-  [ -n "$plugin_lines" ] || die "no plugins selected"
-  [ -n "$agent_lines" ] \
-    || die "no supported agent found on PATH; install one of: ${supported_agents[*]}"
+  select_plugins
+  select_agents
 
-  while IFS= read -r agent; do
+  for agent in "${selected_agents[@]}"; do
     printf '\n== %s\n' "$agent"
     case "$agent" in
       claude | codex | omp) add_marketplace "$agent" ;;
     esac
-    while IFS= read -r plugin; do
+    for plugin in "${selected_plugins[@]}"; do
       if ! install_plugin "$agent" "$plugin"; then
         failures=$((failures + 1))
         printf 'failed: %s plugin %s\n' "$agent" "$plugin" >&2
       fi
-    done <<<"$plugin_lines"
-  done <<<"$agent_lines"
+    done
+  done
 
   printf '\n'
   [ "$failures" -eq 0 ] || die "$failures plugin install(s) failed"
-  printf 'Installed %s for: %s\n' "${plugin_lines//$'\n'/ }" "${agent_lines//$'\n'/ }"
+  printf 'Installed %s for: %s\n' "${selected_plugins[*]}" "${selected_agents[*]}"
   printf 'Cursor and Kimi Code need manual steps: see https://github.com/%s#installation\n' "$repository"
 }
 

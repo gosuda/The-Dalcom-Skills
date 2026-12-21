@@ -446,9 +446,19 @@ def cmd_baseline_us(args: argparse.Namespace) -> None:
     print(",".join(map(str, baseline_us)))
 
 
-def _measure(args: argparse.Namespace, dest: Path, trial: str, baseline: Path) -> None:
+def _measure(args: argparse.Namespace, dest: Path, trial: str, baseline: Path, strategy: str) -> None:
     """Build a clean export, then measure its wheel in an isolated import directory."""
     from config import load_config
+
+    overrides = []
+    for key in ("atol", "rtol"):
+        value = getattr(args, key)
+        if value is not None:
+            if not math.isfinite(value) or value < 0:
+                raise ValueError(f"--{key} must be finite and nonnegative")
+            overrides.extend((f"--{key}", str(value)))
+    if overrides and not strategy.strip():
+        raise ValueError("A tolerance override needs the reason recorded in the winning trial's --strategy")
 
     config = load_config()
     build = shlex.split(str(config["build_command"]))
@@ -469,16 +479,15 @@ def _measure(args: argparse.Namespace, dest: Path, trial: str, baseline: Path) -
         subprocess.run([*install, "--target", root], cwd=dest, check=True)
         subprocess.run([
             *pin, sys.executable, benchmark, baseline, "--kernel-package", args.kernel_package,
-            "--op", args.op, "--wheel", wheel, "--artifact-root", root, "--report", result,
+            "--op", args.op, "--wheel", wheel, "--artifact-root", root, "--report", result, *overrides,
         ], check=True)
         report = json.loads(result.read_text())
         report.update(
             trial_id=trial, wheel=wheel.name, wheel_sha256=hashlib.sha256(wheel.read_bytes()).hexdigest(),
-            pinning=pin,
+            pinning=pin, tolerance_reason=strategy if overrides else None,
         )
         result.write_text(json.dumps(report, indent=2, allow_nan=False))
         result.replace(dest / "measurement.json")
-    print(f"Measured {trial} from {wheel.name} -> {dest / 'measurement.json'}")
 
 
 def cmd_finalize(args: argparse.Namespace) -> None:
@@ -513,52 +522,33 @@ def cmd_finalize(args: argparse.Namespace) -> None:
     if _escaping_symlinks(src):
         raise ValueError("Trial has symlinks outside its source directory")
 
-    # Stage beside the destination, then swap, so an existing output never
-    # keeps files the chosen trial no longer has. Resolve a symlinked
-    # destination first so the swap replaces the target, not the link.
-    dest = Path(output_path)
-    staging = None
-    backup = None
+    dest = Path(output_path).resolve()
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=".finalize-", dir=dest.parent))
+    staged = staging / dest.name
+    backup = staging / f"{dest.name}.old"
     try:
-        if dest.is_symlink():
-            dest = dest.resolve()
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        staging = Path(tempfile.mkdtemp(prefix=".finalize-", dir=dest.parent))
-        staged = staging / dest.name
-        backup = Path(f"{staged}.old")
-        if Path(src).is_dir():
-            ignore = shutil.ignore_patterns("measurement.json")
-            if args.command == "measure":
-                ignore = shutil.ignore_patterns(
-                    "dist", "build", "target", "__pycache__", "*.whl", "measurement.json",
-                )
-            shutil.copytree(src, staged, symlinks=True, ignore=ignore)
-        else:
-            shutil.copy2(src, staged)
-        if dest.exists() or dest.is_symlink():
-            os.rename(dest, backup)
-        os.rename(staged, dest)
-    except OSError as e:
-        if backup is not None and (backup.exists() or backup.is_symlink()) and not (dest.exists() or dest.is_symlink()):
-            os.rename(backup, dest)
-        if staging is not None:
-            shutil.rmtree(staging, ignore_errors=True)
-        print(f"Error: Failed to finalize into '{output_path}': {e}", file=sys.stderr)
-        sys.exit(1)
-    try:
-        if backup is not None and (backup.exists() or backup.is_symlink()):
-            if backup.is_symlink() or not backup.is_dir():
-                backup.unlink()
-            else:
-                shutil.rmtree(backup, ignore_errors=True)
-    except OSError as e:
-        print(f"Warning: finalized into '{output_path}' but could not remove the displaced output '{backup}': {e}", file=sys.stderr)
-    shutil.rmtree(staging, ignore_errors=True)
+        ignore = shutil.ignore_patterns("measurement.json")
+        if args.command == "measure":
+            ignore = shutil.ignore_patterns(
+                "dist", "build", "target", "__pycache__", "*.whl", "measurement.json",
+            )
+        shutil.copytree(src, staged, symlinks=True, ignore=ignore)
+        if args.command == "measure":
+            baseline = Path(state["baseline_file"]).resolve(strict=True)
+            _measure(args, staged, best_id, baseline, best["strategy"])
+        if dest.exists():
+            dest.rename(backup)
+        staged.rename(dest)
+    finally:
+        if backup.exists() and not dest.exists():
+            backup.rename(dest)
+        shutil.rmtree(staging)
 
     print(f"Exported sources from {best_id} -> {output_path}")
     print(f"  Strategy: {best['strategy']}")
     if args.command == "measure":
-        _measure(args, dest.resolve(), best_id, Path(state["baseline_file"]).resolve(strict=True))
+        print(f"Measured {best_id} -> {dest / 'measurement.json'}")
 
 
 # ============================================================================
@@ -606,6 +596,8 @@ def main():
     p_measure.add_argument("output_path")
     p_measure.add_argument("--kernel-package", required=True)
     p_measure.add_argument("--op", required=True)
+    p_measure.add_argument("--atol", type=float, help="Approved absolute tolerance for the winning trial")
+    p_measure.add_argument("--rtol", type=float, help="Approved relative tolerance for the winning trial")
 
     args = parser.parse_args()
 

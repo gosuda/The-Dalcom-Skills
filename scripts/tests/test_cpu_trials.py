@@ -111,7 +111,7 @@ class CpuTrials(unittest.TestCase):
                     Path("ran").write_text("t{index}")
                     return {{"nested": [x]}}
             """)
-            self.trial("save", "src")
+            self.trial("save", "src", "--strategy", f"reorder reduction in pass {index}")
             self.trial("result", f"t{index}", "--correctness", "pass", "--baseline_us", "10", "--kernel_us", time)
 
     def test_rank_by_timings_and_preserve_state(self) -> None:
@@ -190,8 +190,20 @@ class CpuTrials(unittest.TestCase):
         for winner in ("t0", "t1"):
             if winner == "t1":
                 self.trial("result", "t0", "--correctness", "fail")
-            self.trial("measure", "out/", *OP)
+            overrides = ("--atol", "0", "--rtol", "0.0002") if winner == "t1" else ()
+            self.trial("measure", "out/", *OP, *overrides)
             recorded = json.loads(report.read_bytes())
+            if overrides:
+                self.assertEqual(recorded["tolerance_reason"], "reorder reduction in pass 1")
+                self.assertEqual(recorded["atol"], 0)
+                self.assertEqual(recorded["rtol"], 0.0002)
+                self.assertTrue(recorded["tolerances"])
+                for tolerance in recorded["tolerances"].values():
+                    self.assertEqual(tolerance, {"atol": 0, "rtol": 0.0002})
+            else:
+                self.assertIsNone(recorded["tolerance_reason"])
+                self.assertIsNone(recorded["atol"])
+                self.assertIsNone(recorded["rtol"])
             self.assertEqual((self.root / "ran").read_text(), winner)
             self.assertEqual(recorded["trial_id"], winner)
             self.assertEqual(recorded["correctness"], "pass")
@@ -201,22 +213,32 @@ class CpuTrials(unittest.TestCase):
             self.assertEqual(recorded["wheel_sha256"], hashlib.sha256(wheel.read_bytes()).hexdigest())
             self.assertEqual((self.root / "timers").read_text().splitlines(), ["Baseline", "Kernel"])
             (self.root / "timers").unlink()
+
+        def exported_files() -> dict[Path, bytes]:
+            return {path: path.read_bytes() for path in report.parent.rglob("*") if path.is_file()}
+
+        verified = exported_files()
+        self.trial("result", "t0", "--correctness", "pass")
+        for invalid in ("inf", "-1", "nan"):
+            self.trial("measure", "out/", *OP, "--atol", invalid, ok=False)
+            self.assertEqual(exported_files(), verified)
         self.put("pip", """
             #!/bin/sh
             mkdir "$6"
             echo 'def forward(x): return x' > "$6/my_kernel.py"
         """)
         self.trial("measure", "out/", *OP, ok=False)
-        self.assertFalse(report.exists())
+        self.assertEqual(exported_files(), verified)
+        self.assertFalse(list(self.root.glob(".finalize-*")))
         self.assertFalse((self.root / "timers").exists())
-        report.write_text("stale")
-        self.put("kernel-builder", "#!/bin/sh\\nexit 1")
+        self.put("kernel-builder", "#!/bin/sh\nexit 1")
         self.trial("measure", "out/", *OP, ok=False)
-        self.assertFalse(report.exists())
+        self.assertEqual(exported_files(), verified)
+        self.assertFalse(list(self.root.glob(".finalize-*")))
         self.trial("finalize", "out/")
         self.assertFalse(report.exists())
         self.assertEqual((self.root / "out/my_kernel.py").read_bytes(),
-                         (self.root / "trials/demo/t1/my_kernel.py").read_bytes())
+                         (self.root / "trials/demo/t0/my_kernel.py").read_bytes())
 
     def test_profile_inputs_and_counter_availability(self) -> None:
         self.put("perf", """

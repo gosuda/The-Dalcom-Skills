@@ -378,6 +378,8 @@ def main():
         sys.path.insert(0, str(args.artifact_root))
     tolerances = _default_tolerances()
     if args.atol is not None or args.rtol is not None:
+        if any(v is not None and (not math.isfinite(v) or v < 0) for v in (args.atol, args.rtol)):
+            parser.error("Tolerance overrides must be finite and nonnegative")
         tolerances = {
             dtype: (args.atol if args.atol is not None else atol, args.rtol if args.rtol is not None else rtol)
             for dtype, (atol, rtol) in tolerances.items()
@@ -427,6 +429,11 @@ def main():
             "baseline": str(args.baseline_file.resolve()),
             "baseline_sha256": hashlib.sha256(args.baseline_file.read_bytes()).hexdigest(),
             "operation": args.op, "package": args.kernel_package,
+            "atol": args.atol, "rtol": args.rtol,
+            "tolerances": {
+                str(dtype): {"atol": atol, "rtol": rtol}
+                for dtype, (atol, rtol) in tolerances.items()
+            },
             "correctness": "pass", "baseline_us": bl_us, "kernel_us": kr_us, "speedup": speedup,
         }
         with args.report.open("x") as output:

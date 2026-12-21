@@ -108,12 +108,14 @@ python scripts/trial_manager.py status <kernel_name>
 python scripts/trial_manager.py best <kernel_name>
 python scripts/trial_manager.py baseline-us <kernel_name>
 python scripts/trial_manager.py finalize <kernel_name> <output_path>
-python scripts/trial_manager.py measure <kernel_name> <output_path> --kernel-package my_kernel --op my_kernel.forward
+python scripts/trial_manager.py measure <kernel_name> <output_path> --kernel-package my_kernel --op my_kernel.forward [--atol <float>] [--rtol <float>]
 ```
 
-Use a dedicated output directory. Both export commands replace its contents. `finalize` copies the sources alone. `measure` excludes previous build directories, wheels and reports before running the configured build in the export. Keep `dist/*.whl` as one argument in the configured install command. The manager requires one wheel and adds `--target` for an isolated install. It accepts a distribution name such as `my-kernel` for the import `my_kernel`. Other package and operation prefixes must match.
+Use a dedicated output directory. Both commands replace its contents only after success. `finalize` copies the sources alone. `measure` excludes previous build directories, wheels and reports before running the configured build in a temporary sibling directory. Keep `dist/*.whl` as one argument in the configured install command. The manager requires one wheel and adds `--target` for an isolated install. It accepts a distribution name such as `my-kernel` for the import `my_kernel`. Other package and operation prefixes must match.
 
-The final process uses the same NUMA binding as t0 and always times the recorded baseline again. It checks the package and callable files against the wheel before running the kernel. A build, import, correctness or timing failure stops the run. Publish only the new `measurement.json` from a successful command. It records the trial, wheel digest, loaded module, baseline path and digest, operation, pinning, correctness and both timings.
+Record the reason for any approved tolerance change in the trial's `--strategy`. Pass the same finite, nonnegative `--atol` or `--rtol` values to `measure`, preserving explicit zeros. Leave each default unset. The report includes the supplied values, effective tolerances by dtype and the winning strategy as the rationale for overrides.
+
+The final process uses the same NUMA binding as t0 and always times the recorded baseline again. It checks the package and callable files against the wheel before running the kernel. A build, install, import, correctness or timing failure discards the staged files and leaves the previous output intact. An existing report after failure belongs to a prior run. Publish only the new `measurement.json` from a successful command. It records the trial, wheel digest, loaded module, baseline path and digest, operation, pinning, correctness and both timings.
 
 ## Benchmarking
 

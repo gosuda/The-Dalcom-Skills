@@ -13,16 +13,22 @@ Usage:
     python scripts/trial_manager.py best <kernel_name>
     python scripts/trial_manager.py baseline-us <kernel_name>
     python scripts/trial_manager.py finalize <kernel_name> <output_dir>
+    python scripts/trial_manager.py measure <kernel_name> <output_dir> --kernel-package my_kernel --op my_kernel.forward
 """
 
 import argparse
+import hashlib
 import json
+import math
 import os
+import shlex
+import subprocess
 import re
 import shutil
 import sys
 import tempfile
 from pathlib import Path
+from typing import Any
 
 TRIALS_DIR = os.path.join(os.getcwd(), "trials")
 OUTPUT_DIR = os.path.join(os.getcwd(), "output")
@@ -100,51 +106,52 @@ def _escaping_symlinks(source):
     return escaping
 
 
-def _validate_state(state, kernel_name):
-    """Trial ids are t<number> and a trial's dir is its own id; nothing else is valid state."""
-    for tid, trial in state.get("trials", {}).items():
-        if not re.fullmatch(r"t\d+", tid):
-            print(
-                f"Error: Corrupt trial state for '{kernel_name}':"
-                f" trial id '{tid}' is not a t<number> id.",
-                file=sys.stderr,
-            )
-            sys.exit(1)
-        if trial.get("dir") != tid:
-            print(
-                f"Error: Corrupt trial state for '{kernel_name}':"
-                f" trial '{tid}' dir '{trial.get('dir')}' does not match its id.",
-                file=sys.stderr,
-            )
-            sys.exit(1)
-        for field in ("speedup", "baseline_us", "kernel_us"):
-            v = trial.get(field)
-            if v is not None and not isinstance(v, (int, float)):
-                print(
-                    f"Error: Corrupt trial state for '{kernel_name}':"
-                    f" trial '{tid}' field '{field}' is not a number.",
-                    file=sys.stderr,
-                )
-                sys.exit(1)
-    baseline_us = state.get("baseline_us")
-    if baseline_us is not None and (
-        not isinstance(baseline_us, list)
-        or not all(isinstance(v, (int, float)) for v in baseline_us)
-    ):
-        print(
-            f"Error: Corrupt trial state for '{kernel_name}':"
-            " 'baseline_us' is not a list of numbers.",
-            file=sys.stderr,
-        )
-        sys.exit(1)
+def _positive(value: object) -> bool:
+    return type(value) in (int, float) and 0 < value <= sys.float_info.max
+
+
+def _validate_state(state: dict[str, Any], kernel_name: str) -> None:
+    """Rebuild derived fields from the same validated measurements on read and write."""
+    trials = state["trials"]
     best = state.get("best_trial")
-    if best is not None and (not isinstance(best, str) or best not in state.get("trials", {})):
-        print(
-            f"Error: Corrupt trial state for '{kernel_name}':"
-            f" best_trial '{best}' is not a known trial.",
-            file=sys.stderr,
-        )
-        sys.exit(1)
+    if best is not None and (not isinstance(best, str) or best not in trials):
+        raise ValueError(f"Unknown best trial {best!r} for {kernel_name}")
+    cache = state.get("baseline_us")
+    if cache is not None and (
+        not isinstance(cache, list) or not cache or not all(map(_positive, cache))
+    ):
+        raise ValueError("Cached baseline timings must be finite and positive")
+
+    winner = None
+    for tid, trial in trials.items():
+        if not re.fullmatch(r"t[0-9]+", tid) or trial.get("dir") != tid:
+            raise ValueError(f"Invalid trial id or directory for {tid!r}")
+        for key in ("speedup", "baseline_us", "kernel_us"):
+            if trial.get(key) is not None and not _positive(trial[key]):
+                raise ValueError(f"{tid} {key} must be finite and positive")
+        correctness = trial.get("correctness")
+        if correctness not in (None, "pass", "fail"):
+            raise ValueError(f"{tid} has invalid correctness")
+        measured = trial.get("baseline_us") is not None and trial.get("kernel_us") is not None
+        if measured:
+            ratio = trial["baseline_us"] / trial["kernel_us"]
+            if not _positive(ratio):
+                raise ValueError(f"{tid} has an invalid timing ratio")
+            supplied = trial.get("speedup")
+            if supplied is not None and not math.isclose(supplied, ratio, rel_tol=0, abs_tol=0.005 + math.ulp(ratio)):
+                raise ValueError(f"{tid} speedup conflicts with the measured timings")
+            trial["speedup"] = ratio
+        if correctness == "fail":
+            trial["status"] = "failed"
+        elif correctness == "pass" and measured:
+            trial["status"] = "completed"
+            if winner is None or trial["speedup"] > trials[winner]["speedup"]:
+                winner = tid
+        elif correctness is not None or any(trial.get(k) is not None for k in ("speedup", "baseline_us", "kernel_us")):
+            trial["status"] = "partial"
+        else:
+            trial["status"] = "saved"
+    state["best_trial"] = winner
 
 
 def _load_state(kernel_name):
@@ -158,10 +165,17 @@ def _load_state(kernel_name):
     return state
 
 
-def _save_state(kernel_name, state):
-    path = _state_path(kernel_name)
-    with open(path, "w") as f:
-        json.dump(state, f, indent=2)
+def _save_state(kernel_name: str, state: dict[str, Any]) -> None:
+    _validate_state(state, kernel_name)
+    path = Path(_state_path(kernel_name))
+    stream = tempfile.NamedTemporaryFile("w", dir=path.parent, delete=False)
+    temporary = Path(stream.name)
+    try:
+        with stream:
+            json.dump(state, stream, indent=2, allow_nan=False)
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 # ============================================================================
@@ -303,36 +317,16 @@ def cmd_result(args: argparse.Namespace) -> None:
 
     if args.correctness:
         trial["correctness"] = args.correctness
-    if args.speedup is not None:
-        trial["speedup"] = args.speedup
-    if args.baseline_us is not None:
-        trial["baseline_us"] = args.baseline_us
-    if args.kernel_us is not None:
-        trial["kernel_us"] = args.kernel_us
+    if args.baseline_us is not None or args.kernel_us is not None:
+        trial["speedup"] = None
+    for field in ("baseline_us", "kernel_us", "speedup"):
+        value = getattr(args, field)
+        if value is not None:
+            trial[field] = value
 
-    # The baseline time is per kernel, not per trial; caching it lets later trials skip re-timing it.
-    if args.baseline_us is not None and state.get("baseline_us") is None:
-        state["baseline_us"] = [args.baseline_us]
-
-    if trial["correctness"] == "fail":
-        trial["status"] = "failed"
-    elif trial["correctness"] == "pass" and trial["speedup"] is not None:
-        trial["status"] = "completed"
-    else:
-        trial["status"] = "partial"
-
-    best_speedup = -1.0
-    best_id = None
-    for tid, t in state["trials"].items():
-        if (
-            t.get("correctness") == "pass"
-            and t.get("speedup") is not None
-            and t["speedup"] > best_speedup
-        ):
-            best_speedup = t["speedup"]
-            best_id = tid
-    state["best_trial"] = best_id
-
+    if (state.get("baseline_us") is None and trial["correctness"] == "pass"
+            and trial["baseline_us"] is not None and trial["kernel_us"] is not None):
+        state["baseline_us"] = [trial["baseline_us"]]
     _save_state(kernel_name, state)
 
     status_icon = {"completed": "+", "failed": "X", "partial": "~", "saved": "?"}
@@ -449,7 +443,42 @@ def cmd_baseline_us(args: argparse.Namespace) -> None:
         )
         sys.exit(1)
 
-    print(",".join(f"{v:.2f}" for v in baseline_us))
+    print(",".join(map(str, baseline_us)))
+
+
+def _measure(args: argparse.Namespace, dest: Path, trial: str, baseline: Path) -> None:
+    """Build a clean export, then measure its wheel in an isolated import directory."""
+    from config import load_config
+
+    config = load_config()
+    build = shlex.split(str(config["build_command"]))
+    install = shlex.split(str(config["install_command"]))
+    if not build or not install or install.count("dist/*.whl") != 1:
+        raise ValueError("Expected build_command and install_command with one dist/*.whl argument")
+    subprocess.run(build, cwd=dest, check=True)
+    wheels = list((dest / "dist").glob("*.whl"))
+    if len(wheels) != 1 or wheels[0].is_symlink() or not wheels[0].is_file():
+        raise ValueError("Build must produce one new wheel in dist/")
+    wheel = wheels[0]
+    install[install.index("dist/*.whl")] = str(wheel)
+    pin = ["numactl", "--cpunodebind=0", "--membind=0"]
+    benchmark = Path(__file__).resolve().with_name("benchmark_cpu.py")
+    with tempfile.TemporaryDirectory(dir=dest) as workspace:
+        root = Path(workspace) / "installed"
+        result = Path(workspace) / "result.json"
+        subprocess.run([*install, "--target", root], cwd=dest, check=True)
+        subprocess.run([
+            *pin, sys.executable, benchmark, baseline, "--kernel-package", args.kernel_package,
+            "--op", args.op, "--wheel", wheel, "--artifact-root", root, "--report", result,
+        ], check=True)
+        report = json.loads(result.read_text())
+        report.update(
+            trial_id=trial, wheel=wheel.name, wheel_sha256=hashlib.sha256(wheel.read_bytes()).hexdigest(),
+            pinning=pin,
+        )
+        result.write_text(json.dumps(report, indent=2, allow_nan=False))
+        result.replace(dest / "measurement.json")
+    print(f"Measured {trial} from {wheel.name} -> {dest / 'measurement.json'}")
 
 
 def cmd_finalize(args: argparse.Namespace) -> None:
@@ -479,6 +508,11 @@ def cmd_finalize(args: argparse.Namespace) -> None:
         os.makedirs(OUTPUT_DIR, exist_ok=True)
         output_path = os.path.join(OUTPUT_DIR, output_path)
 
+    if _overlaps_trial_store(output_path):
+        raise ValueError("Output must not overlap the trial store")
+    if _escaping_symlinks(src):
+        raise ValueError("Trial has symlinks outside its source directory")
+
     # Stage beside the destination, then swap, so an existing output never
     # keeps files the chosen trial no longer has. Resolve a symlinked
     # destination first so the swap replaces the target, not the link.
@@ -493,7 +527,12 @@ def cmd_finalize(args: argparse.Namespace) -> None:
         staged = staging / dest.name
         backup = Path(f"{staged}.old")
         if Path(src).is_dir():
-            shutil.copytree(src, staged, symlinks=True)
+            ignore = shutil.ignore_patterns("measurement.json")
+            if args.command == "measure":
+                ignore = shutil.ignore_patterns(
+                    "dist", "build", "target", "__pycache__", "*.whl", "measurement.json",
+                )
+            shutil.copytree(src, staged, symlinks=True, ignore=ignore)
         else:
             shutil.copy2(src, staged)
         if dest.exists() or dest.is_symlink():
@@ -516,11 +555,10 @@ def cmd_finalize(args: argparse.Namespace) -> None:
         print(f"Warning: finalized into '{output_path}' but could not remove the displaced output '{backup}': {e}", file=sys.stderr)
     shutil.rmtree(staging, ignore_errors=True)
 
-    runtime_str = ""
-    if best.get("baseline_us") is not None and best.get("kernel_us") is not None:
-        runtime_str = f", baseline={best['baseline_us']:.2f}us, kernel={best['kernel_us']:.2f}us"
-    print(f"Finalized {best_id} ({best['speedup']}x{runtime_str}) -> {output_path}")
+    print(f"Exported sources from {best_id} -> {output_path}")
     print(f"  Strategy: {best['strategy']}")
+    if args.command == "measure":
+        _measure(args, dest.resolve(), best_id, Path(state["baseline_file"]).resolve(strict=True))
 
 
 # ============================================================================
@@ -563,6 +601,12 @@ def main():
     p_finalize.add_argument("kernel_name", help="Kernel identifier")
     p_finalize.add_argument("output_path", help="Output path (bare name defaults to output/)")
 
+    p_measure = subparsers.add_parser("measure", help="Export, rebuild and measure the best trial")
+    p_measure.add_argument("kernel_name")
+    p_measure.add_argument("output_path")
+    p_measure.add_argument("--kernel-package", required=True)
+    p_measure.add_argument("--op", required=True)
+
     args = parser.parse_args()
 
     commands = {
@@ -573,8 +617,12 @@ def main():
         "best": cmd_best,
         "baseline-us": cmd_baseline_us,
         "finalize": cmd_finalize,
+        "measure": cmd_finalize,
     }
-    commands[args.command](args)
+    try:
+        commands[args.command](args)
+    except (ValueError, OSError, subprocess.CalledProcessError) as error:
+        parser.error(str(error))
 
 
 if __name__ == "__main__":

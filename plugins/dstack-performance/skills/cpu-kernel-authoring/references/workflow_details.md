@@ -44,7 +44,7 @@ A validation failure is fixed in place and does not count as a trial.
 
 ```bash
 kernel-builder build --release
-pip install dist/*.whl --force-reinstall
+pip install dist/*.whl --force-reinstall --no-deps
 ```
 
 ### d. Save the trial
@@ -59,20 +59,22 @@ Omit `--parent` for the first trial.
 
 ```bash
 # Trial t0 measures both baseline and kernel:
-python scripts/benchmark_cpu.py baseline.py --kernel-package my_kernel --op my_kernel.forward
+numactl --cpunodebind=0 --membind=0 python scripts/benchmark_cpu.py <baseline_file> --kernel-package my_kernel --op my_kernel.forward
 
 # Trials t1 and later reuse the cached baseline time:
 python scripts/trial_manager.py baseline-us <kernel_name>
-python scripts/benchmark_cpu.py baseline.py --kernel-package my_kernel --op my_kernel.forward --baseline-us <cached_value>
+numactl --cpunodebind=0 --membind=0 python scripts/benchmark_cpu.py <baseline_file> --kernel-package my_kernel --op my_kernel.forward --baseline-us <cached_value>
 ```
 
 ### f. Record the result
 
 ```bash
 python scripts/trial_manager.py result <kernel_name> <trial_id> \
-    --correctness <pass|fail> --speedup <float> \
+    --correctness pass \
     --baseline_us <float> --kernel_us <float>
 ```
+
+Record a mismatch with `--correctness fail` alone. Only passing trials with both positive, finite timings can win. Use unrounded microseconds. The manager ranks by baseline time divided by kernel time. Optional `--speedup` must agree within 0.005 for two-decimal display rounding.
 
 ### g. Decide the next trial
 
@@ -101,12 +103,17 @@ python scripts/trial_manager.py best <kernel_name>
 ```bash
 python scripts/trial_manager.py init <kernel_name> <baseline_file>
 python scripts/trial_manager.py save <kernel_name> <source> [--parent <parent_id>] [--strategy "..."]
-python scripts/trial_manager.py result <kernel_name> <trial_id> [--correctness pass] [--speedup 3.2] [--baseline_us 150.0] [--kernel_us 47.0]
+python scripts/trial_manager.py result <kernel_name> <trial_id> [--correctness pass] [--speedup 3.19] [--baseline_us 150.0] [--kernel_us 47.0]
 python scripts/trial_manager.py status <kernel_name>
 python scripts/trial_manager.py best <kernel_name>
 python scripts/trial_manager.py baseline-us <kernel_name>
 python scripts/trial_manager.py finalize <kernel_name> <output_path>
+python scripts/trial_manager.py measure <kernel_name> <output_path> --kernel-package my_kernel --op my_kernel.forward
 ```
+
+Use a dedicated output directory. Both export commands replace its contents. `finalize` copies the sources alone. `measure` excludes previous build directories, wheels and reports before running the configured build in the export. Keep `dist/*.whl` as one argument in the configured install command. The manager requires one wheel and adds `--target` for an isolated install. It accepts a distribution name such as `my-kernel` for the import `my_kernel`. Other package and operation prefixes must match.
+
+The final process uses the same NUMA binding as t0 and always times the recorded baseline again. It checks the package and callable files against the wheel before running the kernel. A build, import, correctness or timing failure stops the run. Publish only the new `measurement.json` from a successful command. It records the trial, wheel digest, loaded module, baseline path and digest, operation, pinning, correctness and both timings.
 
 ## Benchmarking
 
@@ -114,17 +121,17 @@ python scripts/trial_manager.py finalize <kernel_name> <output_path>
 
 Correctness compares the kernel output to the baseline output with a structure-aware comparator. Tuples, lists, and dicts are walked element-wise and must agree in type, length, and keys. Every tensor leaf must agree in dtype and shape. Each leaf is compared in its own dtype against a per-dtype tolerance: half an ulp relative for bf16 and fp16, `atol=1e-6, rtol=1e-5` for fp32, `atol=1e-12, rtol=1e-9` for fp64, and exact equality for integer and bool dtypes. A mismatch names the leaf path, for example `output[1]`. Pass `--atol` and `--rtol` to widen every floating tolerance when the kernel's accumulation order legitimately differs from the reference. The baseline must define `get_inputs()` and either `get_reference_output()` or a `Model` class.
 
-Performance times both implementations with `torch.utils.benchmark.Timer.blocked_autorange(min_run_time=2.0)` and reports the median time and the speedup.
+The benchmark copies the complete input graph for each function and freezes the expected output before calling the kernel. A mismatch or exception stops the run before timing. For read-only inputs it times both implementations with `torch.utils.benchmark.Timer.blocked_autorange(min_run_time=2.0)` and reports the median time and the speedup. If either function changes its inputs during validation, each function gets 10 warmups and 100 single-call samples. A fresh copy precedes each call outside the timed interval.
 
 `python scripts/benchmark_cpu.py --self-check` exercises the comparator on a wrong second tuple element, a bf16 truncation error, a scalar reference paired with a tensor kernel output, and the structure, dtype, and shape checks. It exits 1 if any expectation fails. It exits 2 with a stated reason when torch is not installed, so the check fails closed on a host without torch.
 
 ## Profiling with perf stat
 
 ```bash
-python scripts/cpu_profiler.py --kernel-package my_kernel --op my_kernel.forward
+python scripts/cpu_profiler.py --baseline <baseline_file> --kernel-package my_kernel --op my_kernel.forward
 ```
 
-The script runs `perf stat`, collects hardware counters, and maps each finding to a reference file.
+Use the same baseline path as the benchmark. If input creation fails or no counter pair is usable, report profiling as unavailable and choose the next trial from `optimization_levels.yaml`. A missing event or zero denominator makes its rate unavailable. Ignore those rates. Reserve `--synthetic` for a separate diagnostic with labeled synthetic inputs.
 
 Run it after the first benchmarked trial (t1), again when the speedup plateaus after two or more further trials, and whenever the next optimization level is unclear.
 
@@ -137,16 +144,7 @@ It reports:
 | LLC (L3) miss rate | Working set size |
 | Branch miss rate | SIMD versus scalar branching |
 
-The output names a reference file for each recommendation, for example:
-
-```
->> IPC < 1.0: memory-bound or dependency-bound if L1 or LLC miss rates are also high;
-   - Add prefetch instructions (_mm_prefetch with _MM_HINT_T0 or _MM_HINT_T1)
-   - Reduce cache blocking tile size
-   Reference: references/memory_patterns.yaml
-```
-
-Read the referenced file and apply the pattern in the next trial.
+Use low IPC as evidence of a possible memory bottleneck only alongside a measured high cache miss rate. Read the reference named by the recommendation before the next trial.
 
 ## Skill layout
 

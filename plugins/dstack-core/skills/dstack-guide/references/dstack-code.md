@@ -4,7 +4,7 @@ DStack workflows for writing, changing, and simplifying code. Install it with `c
 
 ## Routes
 
-- Structural search or a codemod where regex is too fragile: `/skill:ast-grep`.
+- Structural search or a codemod where regex is too fragile: `/skill:ast-grep`. Use the helper's `--help` to check the Python entry point without starting the external matcher.
 - Designing, building, or reviewing a command-line interface so coding agents and scripts can run it headlessly (flags, help output, stdin, errors, idempotency, dry-run, structured output): `/skill:cli-for-agents`.
 - Dependency upgrades, CVE sweeps, and major releases: core `/skill:deps-upgrade`, with core `/skill:ground-latest` to pick the target versions.
 - Units, rates, money, or fixed point: `/skill:dimensional-analysis`. A question bounded by one symbol, path, or line range: `/skill:slicing-code-context`.

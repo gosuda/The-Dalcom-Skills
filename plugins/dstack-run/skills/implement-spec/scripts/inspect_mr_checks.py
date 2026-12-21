@@ -25,11 +25,12 @@ import subprocess
 import sys
 from collections.abc import Iterable, Sequence
 from pathlib import Path
+from typing import Union
 from urllib.parse import quote
 
 JsonDict = dict[str, "JsonValue"]
 JsonList = list["JsonValue"]
-JsonValue = JsonDict | JsonList | str | int | float | bool | None
+JsonValue = Union[JsonDict, JsonList, str, int, float, bool, None]
 FAILURE_MARKERS = (
     "error",
     "fail",
@@ -465,6 +466,8 @@ def fetch_job_trace(host: str, project: str, job_id: JsonValue,
     if returncode != 0:
         message = (stderr or payload.decode(errors="replace")).strip()
         return "", message or "glab api job trace failed"
+    if not payload.strip():
+        return "", stderr.strip() or "Job trace is empty."
     return payload.decode(errors="replace"), ""
 
 

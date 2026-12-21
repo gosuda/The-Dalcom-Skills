@@ -8,6 +8,7 @@ import os
 import re
 import subprocess
 import sys
+from functools import partial
 from urllib.parse import quote, urlencode
 
 DEFAULT_TIMEOUT_S = 60.0
@@ -206,6 +207,7 @@ def _run_json(
     label: str,
     is_gh: bool = False,
     input_text: str | None = None,
+    paginated: bool = False,
 ) -> object:
     proc = _run(argv, timeout_s, label, is_gh=is_gh, input_text=input_text)
     if proc.returncode != 0:
@@ -217,7 +219,20 @@ def _run_json(
     if not (proc.stdout or "").strip():
         raise HelperError("malformed_payload", f"empty output from {label}", {"endpoint": label})
     try:
-        return json.loads(proc.stdout)
+        if not paginated:
+            return json.loads(proc.stdout)
+        decoder = json.JSONDecoder()
+        items: list[dict] = []
+        cursor = 0
+        while cursor < len(proc.stdout):
+            if proc.stdout[cursor].isspace():
+                cursor += 1
+                continue
+            page, cursor = decoder.raw_decode(proc.stdout, cursor)
+            if not isinstance(page, list):
+                raise HelperError("malformed_payload", f"expected a JSON array from {label}")
+            items.extend(page)
+        return items
     except json.JSONDecodeError as err:
         raise HelperError("malformed_payload", f"invalid JSON from {label}: {err}", {"endpoint": label}) from err
 
@@ -251,14 +266,7 @@ def resolve_github_repo(explicit_repo: str | None, timeout_s: float) -> str:
     return check_repo(proc.stdout.strip())
 
 
-def resolve_github_head_sha(repo_slug: str, explicit_repo: str | None, branch: str, timeout_s: float) -> str:
-    if explicit_repo is None:
-        proc = _run(["git", "ls-remote", "--heads", "origin", f"refs/heads/{branch}"], timeout_s, f"git ls-remote {branch}")
-        if proc.returncode == 0 and (proc.stdout or "").strip():
-            first_line = proc.stdout.strip().splitlines()[0]
-            sha_part = first_line.split()[0] if first_line.split() else ""
-            if sha_part:
-                return check_head_sha(sha_part)
+def resolve_github_head_sha(repo_slug: str, branch: str, timeout_s: float) -> str:
     endpoint = f"repos/{repo_slug}/git/ref/heads/{quote(branch, safe='')}"
     payload = _run_json(["gh", "api", endpoint], timeout_s, endpoint, is_gh=True)
     if not isinstance(payload, dict) or not isinstance(payload.get("object"), dict):
@@ -459,68 +467,59 @@ def _tail_lines(text: str, max_lines: int) -> str:
     return "\n".join(lines[-max_lines:])
 
 
-def _fetch_github_runs(repo_slug: str, branch: str, head_sha: str, timeout_s: float) -> list[dict]:
-    runs: list[dict] = []
+def validate_ids(rows: list, seen: set[int], endpoint: str) -> None:
+    for row in rows:
+        item_id = row.get("id") if isinstance(row, dict) else None
+        if type(item_id) is not int or item_id <= 0 or item_id in seen:
+            raise HelperError("incomplete_fetch", f"missing, invalid or repeated ID from {endpoint}")
+        seen.add(item_id)
+
+
+def _github_pages(path: str, field: str, filters: dict[str, str], timeout_s: float) -> list[dict]:
+    items: list[dict] = []
+    seen: set[int] = set()
+    total: int | None = None
     page = 1
     while True:
-        params = urlencode({
-            "branch": branch,
-            "head_sha": head_sha,
-            "per_page": PER_PAGE,
-            "page": page,
-        })
-        endpoint = f"repos/{repo_slug}/actions/runs?{params}"
+        params = urlencode({**filters, "per_page": PER_PAGE, "page": page})
+        endpoint = f"{path}?{params}"
         payload = _run_json(["gh", "api", endpoint], timeout_s, endpoint, is_gh=True)
-        if not isinstance(payload, dict) or not isinstance(payload.get("workflow_runs"), list):
-            raise HelperError("malformed_payload", f"missing workflow_runs array from {endpoint}")
-        batch = payload["workflow_runs"]
-        runs.extend(batch)
-        if len(batch) < PER_PAGE:
-            break
+        if not isinstance(payload, dict) or not isinstance(payload.get(field), list):
+            raise HelperError("malformed_payload", f"missing {field} array from {endpoint}")
+        batch = payload[field]
+        count = payload.get("total_count")
+        if type(count) is not int or count < 0 or (total is not None and count != total):
+            raise HelperError("incomplete_fetch", f"missing or inconsistent total_count from {endpoint}")
+        total = count
+        if len(batch) != min(PER_PAGE, total - len(items)):
+            raise HelperError("incomplete_fetch", f"page size does not match total_count from {endpoint}")
+        validate_ids(batch, seen, endpoint)
+        items.extend(batch)
+        if len(items) == total:
+            return items
         page += 1
-    return runs
 
 
 def _fetch_github_failing_details(repo_slug: str, run: dict, max_lines: int, timeout_s: float) -> dict:
-    run_id = run.get("id")
-    failed_jobs: list[dict] = []
-    if type(run_id) is int:
-        page = 1
-        while True:
-            jobs_endpoint = f"repos/{repo_slug}/actions/runs/{run_id}/jobs?per_page={PER_PAGE}&page={page}"
-            jobs_proc = _run(["gh", "api", jobs_endpoint], timeout_s, jobs_endpoint, is_gh=True)
-            if jobs_proc.returncode != 0 or not (jobs_proc.stdout or "").strip():
-                break
-            try:
-                jobs_payload = json.loads(jobs_proc.stdout)
-            except json.JSONDecodeError:
-                break
-            batch = jobs_payload.get("jobs") if isinstance(jobs_payload, dict) else None
-            if not isinstance(batch, list):
-                break
-            for job in batch:
-                if isinstance(job, dict) and job.get("conclusion") in FAILED_CONCLUSIONS:
-                    failed_jobs.append({
-                        "id": job.get("id"),
-                        "name": job.get("name"),
-                        "conclusion": job.get("conclusion"),
-                        "html_url": job.get("html_url"),
-                    })
-            if len(batch) < PER_PAGE:
-                break
-            page += 1
-        log_proc = _run(
-            ["gh", "run", "view", str(run_id), "--repo", repo_slug, "--log-failed"],
-            timeout_s,
-            f"gh run view {run_id} --log-failed",
-            is_gh=True,
-        )
-        if log_proc.returncode == 0 and (log_proc.stdout or "").strip():
-            log_excerpt = _tail_lines(log_proc.stdout, max_lines)
-        else:
-            log_excerpt = "log_unavailable"
-    else:
-        log_excerpt = "log_unavailable"
+    run_id = run["id"]
+    try:
+        jobs = _github_pages(f"repos/{repo_slug}/actions/runs/{run_id}/jobs", "jobs", {}, timeout_s)
+    except HelperError as err:
+        print(f"Failed to read job details for run {run_id}: {err}", file=sys.stderr)
+        jobs = []
+    failed_jobs = [
+        {key: job.get(key) for key in ("id", "name", "conclusion", "html_url")}
+        for job in jobs if job.get("conclusion") in FAILED_CONCLUSIONS
+    ]
+    log_proc = _run(
+        ["gh", "run", "view", str(run_id), "--repo", repo_slug, "--log-failed"],
+        timeout_s,
+        f"gh run view {run_id} --log-failed",
+        is_gh=True,
+    )
+    log_excerpt = "log_unavailable"
+    if log_proc.returncode == 0 and log_proc.stdout.strip():
+        log_excerpt = _tail_lines(log_proc.stdout, max_lines)
     return {
         "run_id": run_id,
         "name": run.get("name"),
@@ -602,7 +601,15 @@ def inspect_github_branch(
     trusted_heads: dict[int, str] | None = None,
     include_drafts: bool = False,
 ) -> dict:
-    raw_runs = _fetch_github_runs(repo_slug, branch, head_sha, timeout_s)
+    raw_runs = _github_pages(
+        f"repos/{repo_slug}/actions/runs", "workflow_runs",
+        {"branch": branch, "head_sha": head_sha}, timeout_s,
+    )
+    for run in raw_runs:
+        if _optional_head_sha(run.get("head_sha")) != head_sha or run.get("head_branch", branch) != branch:
+            raise HelperError("incomplete_fetch", "workflow run does not match the requested branch head")
+        if not isinstance(run.get("status"), str) or not isinstance(run.get("conclusion"), (str, type(None))):
+            raise HelperError("malformed_payload", "invalid workflow status or conclusion")
     latest_runs = select_latest_github_workflows(raw_runs, head_sha)
     verdict = classify_github_workflows(latest_runs)
     failing_runs: list[dict] = []
@@ -692,9 +699,15 @@ def _fetch_gitlab_complete_list(host: str, endpoint: str, timeout_s: float) -> l
         ["glab", "api", "--hostname", host, endpoint, "-X", "GET", "--paginate", "--output", "json"],
         timeout_s,
         endpoint,
+        paginated=True,
     )
     if not isinstance(payload, list):
         raise HelperError("malformed_payload", f"expected JSON array from {endpoint}")
+    validate_ids(payload, set(), endpoint)
+    for row in payload:
+        status = row.get("status")
+        if not isinstance(status, str) or not status.strip() or type(row.get("allow_failure", False)) is not bool:
+            raise HelperError("malformed_payload", f"invalid status or allow_failure from {endpoint}")
     return payload
 
 
@@ -728,6 +741,8 @@ def inspect_gitlab_branch(
     qproj = quote(project, safe="")
     params = urlencode({"ref": branch, "sha": head_sha, "per_page": PER_PAGE})
     pipelines = _fetch_gitlab_complete_list(host, f"projects/{qproj}/pipelines?{params}", timeout_s)
+    if any(_optional_head_sha(p.get("sha")) is None or p.get("ref", branch) != branch for p in pipelines):
+        raise HelperError("malformed_payload", "invalid pipeline SHA or branch")
     state, pipeline = select_gitlab_head_pipeline(pipelines, head_sha)
     jobs: list[dict] = []
     failing_runs: list[dict] = []
@@ -1204,42 +1219,43 @@ def main(argv: list[str] | None = None) -> int:
         trusted_heads = parse_trusted_heads(args.trust_head)
         branch = check_branch(args.branch) if args.branch is not None else resolve_default_branch(timeout_s)
 
+        expected = check_head_sha(args.head_sha) if args.head_sha is not None else None
         if args.provider == "github":
             repo_slug = resolve_github_repo(args.repo, timeout_s)
-            head_sha = (
-                check_head_sha(args.head_sha)
-                if args.head_sha is not None
-                else resolve_github_head_sha(repo_slug, args.repo, branch, timeout_s)
-            )
-            result = inspect_github_branch(
-                repo_slug,
-                branch,
-                head_sha,
-                max_lines,
-                timeout_s,
-                sandboxed=args.sandboxed,
-                trusted_heads=trusted_heads,
-                include_drafts=args.include_drafts,
-            )
+            read_head = partial(resolve_github_head_sha, repo_slug, branch, timeout_s)
+            inspect = partial(inspect_github_branch, repo_slug, branch)
+            target = {"target_repo": repo_slug}
+            repair_key = "existing_ci_fix_prs"
         else:
             host = check_host(args.host)
             project = check_project(args.project)
-            head_sha = (
-                check_head_sha(args.head_sha)
-                if args.head_sha is not None
-                else resolve_gitlab_head_sha(host, project, branch, timeout_s)
-            )
-            result = inspect_gitlab_branch(
-                host,
-                project,
-                branch,
-                head_sha,
-                max_lines,
-                timeout_s,
-                sandboxed=args.sandboxed,
-                trusted_heads=trusted_heads,
-                include_drafts=args.include_drafts,
-            )
+            read_head = partial(resolve_gitlab_head_sha, host, project, branch, timeout_s)
+            inspect = partial(inspect_gitlab_branch, host, project, branch)
+            target = {"host": host, "project": project}
+            repair_key = "existing_ci_fix_mrs"
+
+        head_sha = read_head()
+        result = {
+            "provider": args.provider, **target, "branch": branch, "head_sha": head_sha,
+            "verdict": "unrelated", repair_key: [], "failing_runs": [],
+        }
+        observed = head_sha
+        if expected is None or expected == head_sha:
+            try:
+                result = inspect(
+                    head_sha, max_lines, timeout_s,
+                    sandboxed=args.sandboxed,
+                    trusted_heads=trusted_heads,
+                    include_drafts=args.include_drafts,
+                )
+            except HelperError as err:
+                emit_error(err, {"provider": args.provider, "branch": branch})
+                result.update(verdict="missing", error=err.code)
+            observed = read_head()
+            if observed != head_sha:
+                result.update(verdict="unrelated", failing_runs=[])
+                result[repair_key] = []
+        result.update(expected_head_sha=expected, observed_head_sha=observed)
 
         if args.json:
             print(json.dumps(result, indent=2, sort_keys=True))

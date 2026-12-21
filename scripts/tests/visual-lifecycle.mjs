@@ -94,6 +94,14 @@ test("two launchers share one reachable server per root", async (t) => {
     assert.equal((await invoke("status", other)).pid, separate.pid);
     await invoke("stop", other);
     assert.deepEqual(processes(other), []);
+    const reused = join(dir, "reused");
+    const claim = join(reused, "state/server-owner");
+    mkdirSync(claim, { recursive: true });
+    writeFileSync(join(claim, String(process.pid)), "");
+    const replacement = await start(reused);
+    assert.notEqual(replacement.pid, process.pid);
+    assert.equal((await fetch(replacement.url)).status, 200);
+    await invoke("stop", reused);
     const blocker = createServer().listen(0, "127.0.0.1");
     await once(blocker, "listening");
     try {

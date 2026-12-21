@@ -100,7 +100,7 @@ function processAlive(pid) {
 
 function processArgs(pid) {
   try {
-    return execFileSync("ps", ["-p", String(pid), "-o", "args="], {
+    return execFileSync("ps", ["-ww", "-p", String(pid), "-o", "args="], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
     }).trim()
@@ -109,12 +109,12 @@ function processArgs(pid) {
   }
 }
 
-function ownsServerProcess(options, pid) {
+function ownsServerProcess(options, pid, allowLauncher = false) {
   const claimed = fs.existsSync(path.join(options.claimDir, String(pid)))
   if (!claimed && fs.existsSync(options.claimDir)) return false
   const args = processArgs(pid)
   if (args === null) return claimed
-  if (claimed && args.includes(`${path.basename(scriptPath)} start `) && args.includes("--foreground")) return true
+  if (claimed && args.includes(`${path.basename(scriptPath)} start `) && (allowLauncher || args.includes("--foreground"))) return true
   return args.includes(`${scriptPath} serve --root ${options.root} --host `)
 }
 
@@ -300,7 +300,8 @@ async function claimServer(options) {
       }
       try {
         const [marker] = fs.readdirSync(options.claimDir)
-        if (!marker || (/^\d+$/.test(marker) && !processAlive(Number(marker)))) {
+        const pid = Number(marker)
+        if (!marker || (/^\d+$/.test(marker) && (!processAlive(pid) || !ownsServerProcess(options, pid, true)))) {
           if (marker) fs.rmSync(path.join(options.claimDir, marker), { force: true })
           fs.rmdirSync(options.claimDir)
           continue

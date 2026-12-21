@@ -5,6 +5,11 @@ All notable changes to The Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.3] - 2026-12-21
+
+### Fixed
+- Fixed private GitHub branch checks for `github.com` repositories where an ADMIN GraphQL inventory proves no classic branch protection rules and no rulesets, including inherited rulesets. Any failed, denied, mismatched, incomplete, or ambiguous lookup still refuses the push.
+
 ## [3.1.2] - 2026-12-21
 ### Changed
 - Aligned `writing-for-agents` with the explicit peer-orchestration handoff boundary and clarified that paired autoplan and autopilot execution authority comes from implementation intent rather than a skill name.

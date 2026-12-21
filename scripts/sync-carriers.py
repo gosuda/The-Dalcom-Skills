@@ -371,7 +371,11 @@ def main() -> int:
     if not BASELINE.exists():
         print(f"sync-carriers: {BASELINE} is missing", file=sys.stderr)
         return 1
-    baseline_text = read_exact(BASELINE)
+    try:
+        baseline_text = read_exact(BASELINE)
+    except (OSError, UnicodeDecodeError) as err:
+        print(f"sync-carriers: {BASELINE}: {err}", file=sys.stderr)
+        return 1
 
     carriers = []
     for c in CARRIERS:
@@ -395,13 +399,24 @@ def main() -> int:
             any_error = True
             continue
 
-        carrier_text = read_exact(path)
+        try:
+            carrier_text = read_exact(path)
+        except (OSError, UnicodeDecodeError) as err:
+            print(f"sync-carriers: {path}: {err}", file=sys.stderr)
+            any_error = True
+            continue
         changes, new_text, error, failures = _evaluate(
             baseline_text, carrier_text, str(path)
         )
 
         if error:
             print(f"sync-carriers: {path}: {error}", file=sys.stderr)
+            any_error = True
+            continue
+
+        if failures:
+            for line in failures:
+                print(f"sync-carriers: {line}", file=sys.stderr)
             any_error = True
             continue
 
@@ -414,18 +429,17 @@ def main() -> int:
                     mode="wb",
                     delete=False,
                 ) as tmp:
-                    tmp.write(new_text.encode("utf-8"))
                     tmp_path = Path(tmp.name)
-                if path.exists():
-                    os.chmod(tmp_path, path.stat().st_mode)
+                    tmp.write(new_text.encode("utf-8"))
+                os.chmod(tmp_path, path.stat().st_mode)
                 os.replace(tmp_path, path)
-            except PermissionError:
-                if tmp_path is not None and tmp_path.exists():
+            except OSError as err:
+                print(f"sync-carriers: {path}: {err}", file=sys.stderr)
+                if tmp_path is not None:
                     try:
-                        os.unlink(tmp_path)
-                    except OSError:
-                        pass
-                print(f"sync-carriers: {path}: not writable, skipped", file=sys.stderr)
+                        tmp_path.unlink(missing_ok=True)
+                    except OSError as cleanup:
+                        print(f"sync-carriers: {tmp_path}: {cleanup}", file=sys.stderr)
                 any_error = True
                 continue
         for action, tag in changes:
@@ -435,13 +449,9 @@ def main() -> int:
                 verb = "would rewrite" if check_mode else "rewrote"
             print(f"sync-carriers: {path}: {verb} <{tag}>")
 
-        for line in failures:
-            print(f"sync-carriers: {line}", file=sys.stderr)
-            any_error = True
-
         if changes:
             any_change = True
-        elif not failures:
+        else:
             in_sync += 1
             if not check_mode:
                 print(f"sync-carriers: {path}: in sync")

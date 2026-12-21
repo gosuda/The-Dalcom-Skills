@@ -148,6 +148,9 @@ opens the persona voice, the second opens the canonical charter.
 | 1 | With `--check`, drift was found and named; without it, drifted styles were rewritten |
 | 2 | `system-prompt-baseline.md` is missing, or a style has fewer than two `<role>` lines |
 
+The command checks all selected layouts before the first write. It preserves the preamble bytes
+and compares every byte of the embedded tail, including line endings. Read and write errors exit 2.
+
 A style with one `<role>` line is refused rather than rewritten, because the generator cannot tell
 the persona from the charter and would emit a file with no preamble or a doubled one.
 
@@ -167,6 +170,9 @@ runs the harness, so this is a manual command (`just sync-carriers`), never a re
 would-be result. An unknown section, a missing tool-layer tag, a duplicate shared section, or a
 malformed overlay therefore fails even when the shared bodies already match. A missing carrier is
 skipped; an existing path that is not a regular file is an error.
+
+Each carrier must pass the audit before the command opens a temporary file. A failed audit leaves
+that carrier unchanged. Other carriers can still sync. Any failed carrier makes the command exit 1.
 
 The rewriter loads `check-carriers.py` by path. The hyphen in the file name blocks a plain import.
 

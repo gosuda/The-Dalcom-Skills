@@ -10,7 +10,7 @@ Idiomatic Go is no longer a timeless checklist: since 1.22 it is **version-sensi
 - The Google guide is three tiers (verified at source): **Style Guide** (normative **+ canonical**, long-term rules) > **Style Decisions** (normative, *not* canonical, changes with language features) > **Best Practices** (neither, patterns, not law).
 - Code Review Comments is frozen/legacy ("a supplement to Effective Go… not a comprehensive style guide"); `staticcheck` + `go vet` + the Google guide are its living equivalents.
 - The #1 source of stale model output is pre-1.22 idiom: `interface{}` not `any`, loop-var copies (`x := x`), hand-rolled `Contains`/`min`/`max`, `sort.Slice` over `slices.Sort`, `for i:=0;i<n;i++`, `tools.go`, third-party loggers over `slog`, capitalized error strings. `go fix` [1.26] auto-rewrites most via the **modernize** analyzers.
-- Tooling consolidated: `golint` is archived (→ `revive` + `staticcheck`); `golangci-lint v2.15.0` split formatters from linters and changed the schema; `gofumpt` is the de-facto stricter formatter (policy choice, not baseline).
+- Tooling consolidated: `golint` is archived (→ `revive` + `staticcheck`); `golangci-lint` v2.0.0 (March 2025) split formatters from linters and changed the schema; `gofumpt` is the de-facto stricter formatter (policy choice, not baseline).
 
 ## Contents
 1. [Naming](#naming)
@@ -345,7 +345,7 @@ Correctness trap in the testify split: `require.*` must only be called from the 
 | `go fix` | **rewritten [1.26]** | safe modernization | hosts the `modernize` analyzers; review the diff (comments/perf can shift) |
 | `gopls` | active, **v0.24.0** | LSP, modernize hints, vuln prompts | same modernize suite as code actions |
 | `staticcheck` | active (2026.x / v0.8.2) | ~150 SA bug + ST style checks | absorbed `gosimple`+`stylecheck` in golangci-lint v2 |
-| `golangci-lint` | active, **v2.x** | CI lint orchestration | v2 (2025-03-23) split formatters from linters; `version: "2"`, `linters.default: standard\|all\|none\|fast` |
+| `golangci-lint` | active, **v2.x** | CI lint orchestration | v2.0.0 (2025-03-24) split formatters from linters; `version: "2"`, `linters.default: standard\|all\|none\|fast` |
 | `revive` | active, v1.17.1 | configurable golint-style rules | drop-in `golint` replacement, ~6× faster |
 | `errorlint` | active | 1.13 wrap mistakes (`==` on wrapped, `%v` where `%w` meant) | |
 | `sloglint` | active | slog key/value misuse | |

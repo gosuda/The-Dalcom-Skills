@@ -2,11 +2,11 @@
 
 Logging is not observability. Traces, metrics, and structured logs (**correlated by `trace_id`**) are the minimum to diagnose production failures. The whole point is jumping from an alert to the exact request: span carries the work, metrics aggregate it, logs explain it, all sharing one ID. In Go the hard parts are *lifecycle* (flush exporters before exit), *propagation* (the default propagator is a **no-op**), and *cardinality* (one unbounded label OOMs your TSDB).
 
-> Verified against Go **1.27.3** (stable); OpenTelemetry-Go **v1.47.0** (stable signals **and logs**), contrib `otelhttp`/`otelgrpc` **v0.72.0**, `prometheus/client_golang` **v1.25.0**, semconv **v1.43.0**, 2026-06; logs stability re-verified 2026-10 against the v1.47.0 changelog (first stable Logs API and SDK, 2026-10-02). Version tags `[1.N]` mark the Go release a claim applies to; OTel maturity is noted by module/signal, not Go version.
+> Verified against Go **1.27.3** (stable); OpenTelemetry-Go **v1.47.0** (stable signals **and logs**; releases re-checked 2026-12-22 at **v1.48.0**), contrib `otelhttp`/`otelgrpc` **v0.72.0** (re-checked 2026-12-22 at **v0.73.0**), `prometheus/client_golang` **v1.25.0**, semconv **v1.43.0** (**v1.45.0** with OpenTelemetry-Go v1.48.0), 2026-06; logs stability re-verified 2026-10 against the v1.47.0 changelog (first stable Logs API and SDK, 2026-10-02). Version tags `[1.N]` mark the Go release a claim applies to; OTel maturity is noted by module/signal, not Go version.
 
 ## TL;DR: the modern deltas (read first)
 
-- OTel-Go traces, metrics, and logs are STABLE as of v1.47.0 (first stable Logs API and SDK, 2026-10). Code emitting the removed `exporters/jaeger`, or `otelgrpc` *interceptors*, is stale. There is **no `otel.SetLoggerProvider`** on the stable root: logs globals live in `otel/log/global` (re-check the OTel status page for the global helper's maturity before relying on it).
+- OTel-Go traces, metrics, and logs are STABLE as of v1.47.0 (first stable Logs API and SDK, 2026-10). Code emitting the removed `exporters/jaeger`, or `otelgrpc` *interceptors*, is stale. From v1.47.0 the logs globals `Logger`, `GetLoggerProvider`, and `SetLoggerProvider` are in the root `go.opentelemetry.io/otel` package, and `otel/log/global` is deprecated. In v1.48.0 `otel/log/global` became a separate compatibility module with no later release planned. On v1.46.x and earlier the globals are only in `otel/log/global`.
 - The default `TextMapPropagator` is a no-op. Without `otel.SetTextMapPropagator(...)`, every cross-service span becomes a root and distributed traces silently break. Set the W3C composite (or `autoprop`).
 - Default metric cardinality limit = 2000 per instrument per cycle [OTel SDK]. New attribute sets past the cap are dropped into `attribute.Bool("otel.metric.overflow", true)`; dashboards flatline silently. It's a guardrail, not a license; Prometheus still charges every labelset.
 - `otelgrpc` interceptors are deprecated/removed: use `stats.Handler`. The stats handler sees connection/payload events and processes trace context *before* user interceptors, killing the "OTel ordered too late, auth/log interceptors get no trace ID" bug.
@@ -60,7 +60,7 @@ import (
     sdkmetric "go.opentelemetry.io/otel/sdk/metric"
     "go.opentelemetry.io/otel/sdk/resource"
     sdktrace "go.opentelemetry.io/otel/sdk/trace"
-    semconv "go.opentelemetry.io/otel/semconv/v1.43.0" // versioned path: pin ONE per binary
+    semconv "go.opentelemetry.io/otel/semconv/v1.45.0" // match the SDK: v1.48.0 uses v1.45.0; pin ONE per binary
 )
 
 func setupOTel(ctx context.Context, service, version string) (shutdown func(context.Context) error, err error) {
@@ -244,7 +244,7 @@ view := sdkmetric.NewView(
     }},
 )
 mp := sdkmetric.NewMeterProvider(sdkmetric.WithView(view))
-// Disable the cap (rarely wise): WithCardinalityLimit(0) or OTEL_GO_X_CARDINALITY_LIMIT=0
+// Disable the cap (rarely wise): WithCardinalityLimit(0); v1.48.0 removed OTEL_GO_X_CARDINALITY_LIMIT
 ```
 
 ### Direct Prometheus + exemplars
@@ -479,13 +479,13 @@ Continuous profiling: Pyroscope (`grafana/pyroscope-go`, push) or Parca (pull/eB
 
 | Library / module | Current (mid-2026) | Status | Note |
 |---|---|---|---|
-| `go.opentelemetry.io/otel` (+ `sdk`, `trace`, `metric`, `sdk/metric`) | v1.47.0 | **Stable** | Traces + metrics GA |
-| `otel/log`, `otel/sdk/log`, `otel/log/global` | v1.47.0 | **Stable** | Logs stable as of v1.47.0; re-check OTel status page for helper maturity |
-| OTLP exporters `otlp{trace,metric}{http,grpc}` | v1.47.0 | Stable | HTTP fixed ≥ v1.43.0 (GHSA advisory) |
-| `otel/exporters/prometheus` | v0.69.0 | **Experimental** | OTel→Prometheus bridge; older `exporters/metric/prometheus` is frozen |
-| `otel/semconv/v1.43.0` | versioned path | Stable | Pin **one** version per binary; v1.39.0 RPC renames |
-| contrib `otelhttp`, `otelgrpc`, `propagators/autoprop` | v0.72.0 | Stable instrumentation | Use `stats.Handler`; avoid interceptors / `WithRouteTag` |
-| contrib `bridges/otelslog` | v0.x (last verified) | Beta (pre-1.47 pin; re-check contrib tags now that the Logs SDK is stable) | Or custom handler + Collector |
+| `go.opentelemetry.io/otel` (+ `sdk`, `trace`, `metric`, `sdk/metric`) | v1.48.0 | **Stable** | Traces + metrics GA |
+| `otel/log`, `otel/sdk/log` | v1.48.0 | **Stable** | Logs stable as of v1.47.0; globals are in root `otel` from v1.47.0, and `otel/log/global` is deprecated |
+| OTLP exporters `otlp{trace,metric}{http,grpc}` | v1.48.0 | Stable | HTTP fixed ≥ v1.43.0 (GHSA advisory); from v1.48.0 an `http` or `https` endpoint scheme in the environment overrides `OTEL_EXPORTER_OTLP_INSECURE` |
+| `otel/exporters/prometheus` | v0.70.0 | **Experimental** | OTel→Prometheus bridge; older `exporters/metric/prometheus` is frozen |
+| `otel/semconv/v1.45.0` | versioned path | Stable | Pin **one** version per binary, and match the SDK: `resource.Default()` in SDK v1.48.0 uses v1.45.0, so merging a v1.43.0 schema URL returns an error; v1.39.0 RPC renames |
+| contrib `otelhttp`, `otelgrpc`, `propagators/autoprop` | v0.73.0 | Stable instrumentation | Use `stats.Handler`; avoid interceptors / `WithRouteTag` |
+| contrib `bridges/otelslog` | v0.21.1 | Beta (v0.x; requires `otel/log` v1.48.0) | Or custom handler + Collector |
 | contrib `instrumentation/runtime` | current | Stable | New `go.*` metric names; old `runtime.go.*` gated by env |
 | `log/slog` (stdlib) | [1.21] | **Default** | `NewMultiHandler` [1.26], `DiscardHandler` [1.24] |
 | `prometheus/client_golang` | v1.25.0 | **Stable** | Native histograms ≥1.14 (client-experimental) |
@@ -520,7 +520,7 @@ Month 1: SLIs (p50/p99, error rate) on **histograms**, alerts on burn rate, View
 
 ## What models get wrong {#anti-patterns}
 
-1. Claiming **OTel-Go logs are still beta**: the Logs API and SDK are stable as of v1.47.0 (2026-10); there is still no `otel.SetLoggerProvider` on the stable root.
+1. Claiming **OTel-Go logs are still beta**: the Logs API and SDK are stable as of v1.47.0 (2026-10); `otel.SetLoggerProvider` is on the root package from v1.47.0.
 2. Forgetting the **propagator** (or setting only `TraceContext{}`): the default is a no-op; cross-service spans become roots, baggage is dropped.
 3. **No flush on exit** / using `context.Background()` for shutdown: drops the last batch, or hangs the container on a slow backend.
 4. `otelgrpc` **interceptors** instead of `stats.Handler`; `otelhttp.WithRouteTag`/`WithPublicEndpoint`/`DefaultClient`; the removed `exporters/jaeger`; `grpc.WithInsecure()`.
@@ -550,7 +550,7 @@ Month 1: SLIs (p50/p99, error rate) on **histograms**, alerts on burn rate, View
 
 ## Sources {#sources}
 - opentelemetry.io/docs/languages/go (instrumentation, sampling, getting-started); OTel Go status page (Traces/Metrics/Logs Stable as of v1.47.0)
-- pkg.go.dev/go.opentelemetry.io/otel/{trace,metric,sdk/trace,sdk/metric,sdk/log,semconv/v1.43.0}; contrib `otelhttp`/`otelgrpc`/`bridges/otelslog`/`propagators/autoprop`/`exporters/autoexport`
+- pkg.go.dev/go.opentelemetry.io/otel/{trace,metric,sdk/trace,sdk/metric,sdk/log,semconv/v1.45.0}; contrib `otelhttp`/`otelgrpc`/`bridges/otelslog`/`propagators/autoprop`/`exporters/autoexport`
 - open-telemetry/opentelemetry-go CHANGELOG (cardinality cap #8247; `Enabled`/`AlwaysRecord` v1.40; exemplar filter v1.32); advisory GHSA-w8rr-5gcm-pp58
 - pkg.go.dev/{log/slog,runtime/metrics,runtime/trace,net/http/pprof}; go.dev/doc/go1.{21..27} release notes; go.dev/blog/{flight-recorder,testing-time}
 - github.com/prometheus/client_golang (exemplars, collectors, native histograms); Prometheus docs (cardinality, histogram vs summary, native histograms v3.8/v3.9); Kubernetes probe docs

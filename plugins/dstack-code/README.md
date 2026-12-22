@@ -69,7 +69,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-code:<name>`
 | practice-lean | Use when writing, reviewing, or refactoring Lean 4 definitions, proofs, tactics, and Lake packages. |
 | practice-logos | Use when writing, reviewing, or refactoring LoGOs code in .lgo files, when a logos.toml sits beside go.mod, or when a Go module is migrated to LoGOs or ejected back to Go. |
 | practice-lua | Use when writing, reviewing, or refactoring Lua code, tests, or rockspecs. |
-| practice-mojo | Use when writing, reviewing, or refactoring Mojo code, including GPU kernels, standard library calls, and Python interop, against the Mojo 1.2 toolchain. |
+| practice-mojo | Use when writing, reviewing, or refactoring Mojo code, including GPU kernels, standard library calls, and Python interop, against the Mojo 1.3 toolchain. |
 | practice-nestjs | Use when writing, reviewing, or refactoring NestJS backends built from modules, controllers, and providers. |
 | practice-nextjs | Use when writing, reviewing, or refactoring Next.js 16 App Router code: routes, caching, Server Actions, proxy.ts, config, error boundaries, images, or tests. |
 | practice-nim | Use when writing, reviewing, or refactoring Nim code and toolchain setup. |

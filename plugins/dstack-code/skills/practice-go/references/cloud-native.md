@@ -2,7 +2,7 @@
 
 Kubernetes controllers are **level-triggered, idempotent state reconcilers**, not event handlers. `client-go` versions as `v0.<k8s-minor>` (not semver), `controller-runtime` splits its client (**cached reads, direct writes**), webhooks and workqueues went **generic**, and Server-Side Apply replaced GET-modify-PUT. Reconcile the full desired state every call; never assume a read is fresh or an event fires once.
 
-> Verified against Go **1.27.3** (stable), **Kubernetes 1.37** / `client-go` **v0.37.x** / `controller-runtime` **v0.25.2** / `controller-tools` v0.23.0 / Kubebuilder v4.16.0 go/v4, 2026-06. This ecosystem moves fast: version tags `[CR vX]` / `[k8s 1.N]` mark the release a claim applies to; patch numbers drift weekly.
+> Verified against Go **1.27.3** (stable), **Kubernetes 1.37** (1.38 shipped 2026-12-16; no matching controller-runtime release on 2026-12-22) / `client-go` **v0.37.x** / `controller-runtime` **v0.25.2** (re-checked 2026-12-22 at **v0.25.3**) / `controller-tools` v0.23.0 / Kubebuilder v4.16.0 go/v4, 2026-06. This ecosystem moves fast: version tags `[CR vX]` / `[k8s 1.N]` mark the release a claim applies to; patch numbers drift weekly.
 
 ## TL;DR: the modern deltas (read first)
 
@@ -444,9 +444,9 @@ Fast-moving: pin to the row matching your cluster's k8s minor.
 
 | Library | Status [mid-2026] | Note |
 |---|---|---|
-| `k8s.io/client-go` | **v0.37.2** ⇔ k8s 1.37 *(fast-moving)* | `v0.<minor>` scheme since 1.17; not semver |
-| `k8s.io/apimachinery` | **v0.37.2** *(fast-moving)* | Matches client-go minor |
-| `sigs.k8s.io/controller-runtime` | **v0.25.2** ⇔ k8s 1.37 *(fast-moving)* | Generic webhooks/queues; priority queue default; min Go 1.26 |
+| `k8s.io/client-go` | **v0.37.4** ⇔ k8s 1.37; v0.38.0 ⇔ k8s 1.38 *(fast-moving)* | `v0.<minor>` scheme since 1.17; not semver |
+| `k8s.io/apimachinery` | **v0.37.4** ⇔ k8s 1.37; v0.38.0 ⇔ k8s 1.38 *(fast-moving)* | Matches client-go minor |
+| `sigs.k8s.io/controller-runtime` | **v0.25.3** ⇔ k8s 1.37 *(fast-moving)* | Generic webhooks/queues; priority queue default; min Go 1.26 |
 | `sigs.k8s.io/controller-tools` | v0.23.0 *(fast-moving)* | `controller-gen`: CRD/RBAC/webhook codegen; v1 CRDs only |
 | Kubebuilder | v4.16.0 go/v4 (k8s 1.37 / Go 1.27) *(fast-moving)* | go/v2, go/v3 layouts removed; Apple-silicon support |
 | Operator SDK | tracks Kubebuilder *(fast-moving)* | Uses Kubebuilder as a library |
@@ -464,9 +464,10 @@ Fast-moving: pin to the row matching your cluster's k8s minor.
 | **1.33** | v0.33 | **v0.21** | Webhook custom paths (`WithValidatorCustomPath`) |
 | **1.34** | v0.34 | **v0.22** | MutatingAdmissionPolicy progressing `[verify]` |
 | **1.35** | v0.35 | **v0.23** | **Generic webhook builder** (`NewWebhookManagedBy(mgr, &T{})`, no `.For()`); priority queue default-on; events → `events.k8s.io` |
-| **1.37** | v0.37 | **v0.25** | Current; min Go 1.26; MutatingAdmissionPolicy GA; v0.25.2 latest patch |
+| **1.37** | v0.37 | **v0.25** | Newest minor with a controller-runtime release; min Go 1.26; MutatingAdmissionPolicy GA; v0.25.3 latest patch |
+| **1.38** | v0.38 | none released | Current Kubernetes (2026-12-16). The README maps CR v0.26 to it, but v0.25.3 is the newest tag on 2026-12-22, so controller-runtime projects stay on the 1.37 row |
 
-Cross-minor pairings are untested and often won't compile; always match the row. Go: **1.27.3** stable (green-tea GC default), **generic methods shipped [1.27]** (interface methods still may not declare type parameters nor be implemented by generic methods).
+Cross-minor pairings are untested and often won't compile; always match the row. Go: **1.27.5** stable (green-tea GC default), **generic methods shipped [1.27]** (interface methods still may not declare type parameters nor be implemented by generic methods).
 
 ---
 

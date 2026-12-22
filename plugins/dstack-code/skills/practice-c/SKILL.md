@@ -15,9 +15,9 @@ Read the project's own pins: `CMakeLists.txt`, `CMakePresets.json`, `Makefile`, 
 
 Name the standard in the build. GCC 15 changed its default C mode from `-std=gnu17` to `-std=gnu23`, so a tree that never named a standard changes language mode with no source edit. Use `-std=c23` in userland. Use `-std=c17` only on a toolchain that rejects C23. Use a `gnu` spelling only when the code needs a GNU extension, and a comment names it. Clang's C23 support is partial, and `-std=c2y` needs Clang 19 or later.
 
-Kernel code builds with the tree `Makefile` at `-std=gnu11`; no CMake preset applies. The kernel minimum-requirements table, read from the latest kernel docs on 2026-12-12, lists GNU C 8.1, Clang/LLVM 17.0.1, and binutils 2.30.
+Kernel code builds with the tree `Makefile` at `-std=gnu11`; no CMake preset applies. The kernel minimum-requirements table, read from the latest kernel docs on 2026-12-22, lists GNU C 8.1, Clang/LLVM 17.0.1, and binutils 2.30.
 
-Grounded on 2026-12-12 against GCC 16.2, Clang 23.1.7, glibc 2.44, and Linux 7.3.8.
+Grounded on 2026-12-22 against GCC 16.2, Clang 23.1.8, glibc 2.44, and Linux 7.4.
 
 ## Picks for new code
 

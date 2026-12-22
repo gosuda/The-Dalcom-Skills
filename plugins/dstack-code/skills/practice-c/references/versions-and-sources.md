@@ -1,6 +1,6 @@
 # C versions and sources
 
-Grounded on 2026-12-12.
+Grounded on 2026-12-22.
 
 Loaded only when refreshing the skill or checking where a fact came from.
 
@@ -9,13 +9,13 @@ Loaded only when refreshing the skill or checking where a fact came from.
 | Item | Version | Released | Supported until | Source |
 |---|---|---|---|---|
 | C standard | ISO/IEC 9899:2024 (C23) | 2024 | current revision | `https://www.open-std.org/jtc1/sc22/wg14/` |
-| Linux kernel | 7.3.8 | 2026-12-06 | not end of life on 2026-12-12 | `https://www.kernel.org/` |
-| Linux LTS line | 6.18.67 | 2026-12-06 | 2028-12-31 | `https://endoflife.date/linux` |
+| Linux kernel | 7.4 (mainline release; 7.3.10 is the current stable point release) | 2026-12-20 | not end of life on 2026-12-22 | `https://www.kernel.org/` |
+| Linux LTS line | 6.18.70 | 2026-12-20 | 2028-12-31 | `https://endoflife.date/linux` |
 | GCC | 16.2; 15.3 and 14.4 also supported | 2026-08-07 | GCC 16.2 maintained (unconfirmed on 2026-12-12) | `https://gcc.gnu.org/releases.html` |
-| Clang and LLVM | 23.1.7 | 2026-12-02 | current stable, no LTS line (unconfirmed on 2026-12-12) | `https://github.com/llvm/llvm-project/releases` |
+| Clang and LLVM | 23.1.8 | 2026-12-15 | current stable, no LTS line (unconfirmed on 2026-12-12) | `https://github.com/llvm/llvm-project/releases` |
 | glibc | 2.44 | 2026-07-25 | next release around 2027-02-01 | `https://sourceware.org/glibc/` |
-| CMake and CTest | 4.5.1 | 2026-11-19 | current stable | `https://cmake.org/download/`; `https://github.com/Kitware/CMake/releases/tag/v4.5.1` |
-| Conan | 2.35.0 | 2026-11-30 | current stable | `https://github.com/conan-io/conan/releases/tag/2.35.0` |
+| CMake and CTest | 4.5.2 | 2026-12-18 | current stable | `https://cmake.org/download/`; `https://github.com/Kitware/CMake/releases/tag/v4.5.2` |
+| Conan | 2.36.0 | 2026-12-21 | current stable | `https://github.com/conan-io/conan/releases/tag/2.36.0` |
 | Unity | 2.7.0 | 2026-07-16 | current stable | `https://github.com/ThrowTheSwitch/Unity/releases/tag/v2.7.0` (tag datetime 2026-07-16T15:01:40Z) |
 | AFL++ | 5.03c, latest tagged release on 2026-12-12 | 2026-09-02 | current release | `https://github.com/AFLplusplus/AFLplusplus/releases.atom` |
 

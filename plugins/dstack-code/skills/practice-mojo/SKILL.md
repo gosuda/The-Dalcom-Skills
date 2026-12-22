@@ -1,23 +1,23 @@
 ---
 name: practice-mojo
-description: 'Use when writing, reviewing, or refactoring Mojo code, including GPU kernels, standard library calls, and Python interop, against the Mojo 1.2 toolchain. Not for MAX model serving or Python-only work.'
+description: 'Use when writing, reviewing, or refactoring Mojo code, including GPU kernels, standard library calls, and Python interop, against the Mojo 1.3 toolchain. Not for MAX model serving or Python-only work.'
 ---
 
 # Mojo practice
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-Write and review Mojo against the `1.2` syntax, standard library paths, and CLI instead of removed pre-`1.0` spellings.
+Write and review Mojo against the `1.3` syntax, standard library paths, and CLI instead of removed pre-`1.0` spellings.
 
 ## Before you write
 
-Read the project's pins and config first: `pixi.toml`, `pixi.lock`, `conda.recipe/recipe.yaml` (`mojo-compiler` pin), `uv.lock` or `requirements.txt`, plus any `justfile`, `Makefile`, or `.pre-commit-config.yaml`. The project's pinned version and existing tools win; a project on Mojo `1.0` keeps `1.0` rules where `1.2` changed them, and you never raise a pin or migrate tools unless asked.
+Read the project's pins and config first: `pixi.toml`, `pixi.lock`, `conda.recipe/recipe.yaml` (`mojo-compiler` pin), `uv.lock` or `requirements.txt`, plus any `justfile`, `Makefile`, or `.pre-commit-config.yaml`. The project's pinned version and existing tools win; a project on Mojo `1.0` keeps `1.0` rules where a later release changed them, and you never raise a pin or migrate tools unless asked.
 
 - Keep MAX and Mojo aligned by installing `max-all` (`pixi` or `conda`) or `max[all]` (`uv` or `pip`); MAX and Mojo use separate version numbers.
 - For nightly PyPI installs, pass `--extra-index-url https://whl.modular.com/nightly/simple/` (never `--index-url`, which drops PyPI third-party dependencies).
 - `__init__.mojo` makes a directory an importable package and does not support top-level code; re-export with `from .utils import *`.
 
-Grounded on 2026-12-12 against Mojo `1.2.0` (MAX `26.7.0`).
+Grounded on 2026-12-22 against Mojo `1.3.0` (MAX `26.8.0`).
 
 ## Picks for new code
 
@@ -40,7 +40,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 | `fn` | `def` | `1.1.0`, parse error |
 | `alias X = ...` | `comptime X = ...` | `1.1.0` |
 | `@parameter if` / `@parameter for` | `comptime if` / `comptime for` | `1.1.0` |
-| `@parameter` on a closure | `@__parameter`, legacy closures only | `1.1.0` |
+| `@parameter` on a closure | declare captures in `{}` and pass the closure as a value | `1.3`, `@parameter` and `@__parameter` are errors |
 | Bare assignment introducing a name in a branch | declare `var x: Int` before the branches | `1.1.0`, compile error |
 | `let x = ...` | `var x = ...` | no `let` keyword in any `1.x` release |
 | `borrowed` | `imm` | `1.0` |
@@ -54,7 +54,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 | `@value` | `@fieldwise_init` plus explicit trait conformance | `1.0` |
 | `@register_passable` | `RegisterPassable` trait | `1.0` |
 | `Stringable`, `__str__` | `Writable`, `write_to` | `1.0` |
-| `escaping`, `capturing`, `@__copy_capture` | unified closures, capture list in `{}` | migration ongoing through `1.2` |
+| `escaping`, `capturing`, `@__copy_capture` | unified closures, capture list in `{}`; a function passed as a compile-time parameter must be `thin` | `1.3`, `capturing` and `@__copy_capture` removed |
 | `constrained(cond, msg)` | `comptime assert cond, msg` | current in `1.2` |
 | `Trait where False` to opt out | `struct H(not Trait):` | `1.2`, old spelling still works |
 | `where (cond, "msg")` | `where cond else "msg"` | `1.2`, old spelling planned for deprecation |
@@ -71,26 +71,30 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 | `from collections import ...` | `from std.collections import ...` | `1.0` |
 | `std.hashlib` | `std.hash` | `1.2` |
 | `hash(text.ptr(), text.byte_length())` | `hash_bytes(text.as_bytes())` | `1.2` |
-| `String.isspace()` | `String.is_ascii_whitespace()` | `1.2`, old name deprecated |
+| `String.isspace()` | `String.is_ascii_whitespace()` | deprecated in `1.2`, removed in `1.3` |
 | `MutStringSpan`, `MutStringSlice`, `StringSpan[mut=True]` | immutable `StringSpan` | `1.2`, removed |
 | `UInt16.from_bytes[big_endian=True](b)` | `UInt16.from_bytes[endian=.big](b)` | `1.2` |
-| `is_big_endian()` / `is_little_endian()` | compare `Endian.native()` with `.big` | `1.2`, deprecated |
+| `is_big_endian()` / `is_little_endian()` | compare `Endian.native()` with `.big` | deprecated in `1.2`, removed in `1.3` |
 | `v.reduce[add]()` | `v.reduce(add)`, `v.reduce[2](add)` | `1.2` |
 | `t^.consume_elements[handler]()` | `t^.consume_elements(handler)` | `1.2` |
-| `has_nvidia_gpu_accelerator()` | `default_accelerator().is_nvidia_gpu()` | `1.2`, removed |
+| `has_nvidia_gpu_accelerator()` | `default_accelerator().is_nvidia_gpu()`, with `from max.gpu.host import default_accelerator` | `1.2`, removed; `default_accelerator()` left `std.sys` in `1.3` |
 | `CoordLike.sum()`, `Coord.inner_product()` | `product()`, or iterate and add | `1.2`, removed |
 | `mojo test` | `mojo run` on a `TestSuite` file | before `1.0` |
 | `.mojopkg` package files | `.mojoc` from `mojo precompile` | `1.1`, removed |
 | `std.gpu.{compute,host,memory,sync}` | the `max` package | `26.5` |
 | `magic` CLI | `pixi` CLI | retired |
+| `case .Some(x)`, `case .None` on `Optional` | `case .some(x)`, `case .none` | `1.3`, no deprecated alias |
+| `s.find(x) == -1`, `s.find(x) != -1`, `if s.find(x):` | `x not in s`, `x in s`, or `if case .some(i) = s.find(x):` for the offset | `1.3`; `find()` and `rfind()` return `Optional[Int]`, and the old forms compile but give the wrong answer |
+| `Int.MAX`, `UInt8.MIN`, `Float32.MAX_FINITE`, `Ordering.SEQUENTIAL` | `Int.max`, `UInt8.min`, `Float32.max_finite`, `Ordering.sequential` | `1.3`, old names deprecated |
+| a pointer or span from `List`, `String`, or `Optional` used after its owner is mutated | take it again after the mutation; leave its origin unbound (`Span[Byte, _]`) | `1.3`, compile error |
 
 - Declarations and keywords: `var` and `ref` are hard keywords; `imm`, `mut`, `out`, and `deinit` are soft keywords valid as local names but invalid as argument names (`def cmp(got: T, imm: T)` fails). The walrus operator only assigns to an existing variable (`if var id := map.get("k"):` fails; declare `var id: Optional[Int]` first).
 - Compile-time work: Use `comptime assert` to check parameters where they are in scope. Passing a `comptime` value where a runtime `Int` is expected erases it.
 - Structs: qualify struct parameters with `Self` inside the struct body (`var data: Self.T`). Types without `ImplicitlyCopyable` (such as `Dict`) require `.copy()` or transfer `^`.
-- Pattern matching (stabilized in `1.2`): unwrap `Optional` with `if case .Some(x) = opt:` plus an `else` branch for the empty case, or with `opt.or_else(default)`; avoid `.value()`, which aborts on an empty `Optional`. In `match`, a bare name binds (`case == W:` or `case == (e + 1):` to compare; dotted paths like `case .float32:` compare without `==`). Guards do not count toward exhaustiveness. `comptime match` binds parameters and rejects `var` and `ref`.
+- Pattern matching (stabilized in `1.2`): unwrap `Optional` with `if case .some(x) = opt:` plus an `else` branch for the empty case, or with `opt.or_else(default)`; avoid `.value()`, which aborts on an empty `Optional`. In `match`, a bare name binds (`case == W:` or `case == (e + 1):` to compare; dotted paths like `case .float32:` compare without `==`). Guards do not count toward exhaustiveness. `comptime match` binds parameters and rejects `var` and `ref`.
 - Strings: UTF-8 byte indexing uses `s[byte=i]` (`s[i]` and `s[0:10]` do not compile); `len(s)` is deprecated in favor of `s.byte_length()`, and `s.count_codepoints()` differs for non-ASCII. `split`, `removeprefix`, and `removesuffix` return `StringSpan` views (wrap in `String(...)` to own). Use t-strings (`t"x={x}"`).
-- Collections and memory: `List` has no variadic positional constructor (`List[Int](1, 2, 3)` fails) and rejects negative indices at compile time; `Dict` iteration yields entries directly (`entry.key`, not `entry[].key`). Default to `List[Float32](length=n, fill=0)` for owned buffers; `alloc` takes a `Layout` (`alloc(Layout[Int32](count=4))`) and returns a linear `Allocation` that must be consumed by `dealloc(allocation^)` on every path (or stored on a struct and freed in `__deinit__`). Write no `unsafe_alloc`, `unsafe_free`, or `Pointer.free()`.
-- Pointers, origins, and lifetimes: `Pointer` is non-nullable; use `ImmPointer[T, _]` for reads and `MutPointer[T, _]` for writes, and never write `AnyOrigin`, `UnsafeAnyOrigin`, or `.as_unsafe_any_origin()`. GPU kernel entry points are the exception (`enqueue_function` rejects `_` and takes `ImmUntrackedOrigin`/`MutUntrackedOrigin`; keep helpers on `_`). Mojo destroys values after last use, not at end of scope; keep async-read buffers alive with `_ = buf^`.
+- Collections and memory: `List` has no variadic positional constructor (`List[Int](1, 2, 3)` fails) and rejects negative indices at compile time; `Dict` iteration yields entries directly (`entry.key`, not `entry[].key`). Default to `List[Float32](length=n, fill=0)` for owned buffers; `alloc` takes a `Layout` (`alloc(Layout[Int32](length=4))`, after `from std.memory import Layout, alloc, dealloc`) and returns a linear `Allocation` that must be consumed by `dealloc(allocation^)` on every path (or stored on a struct and freed in `__deinit__`). Write no `unsafe_alloc`, `unsafe_free`, or `Pointer.free()`.
+- Pointers, origins, and lifetimes: `Pointer` is non-nullable; use `ImmPointer[T, _]` for reads and `MutPointer[T, _]` for writes, and never write `AnyOrigin`, `UnsafeAnyOrigin`, or `.as_unsafe_any_origin()`. GPU kernel entry points are the exception (`enqueue_function` rejects `_` and takes `ImmUnsafeUntrackedOrigin`/`MutUnsafeUntrackedOrigin`, named without `Unsafe` before `1.3`; keep helpers on `_`). Mojo destroys values after last use, not at end of scope; keep async-read buffers alive with `_ = buf^`.
 - Numeric, SIMD, and FP: no implicit conversion between numeric variables (`Float32(my_int)`), while literals adapt to context. Write `SIMD[.float32, 4]` where the expected type is known. `min` and `max` are free functions in `std.math`; use `v.gt(0.0)` and `mask.select(a, b)` for lane masks, and `v.reduce_add()`, `v.reduce_max()`, `v.reduce_min()`. `--fp-mode contract=fast` is the default and fuses FMA across statements; pass `--fp-mode contract=off` for strict IEEE behavior. Use `WARP_SIZE` instead of hard-coded `32` and `std.math` helpers (`ceildiv`, `align_up`, `divmod`; `sigmoid` lives in `nn.activations`); avoid redundant `rebind` or cross-layout `rebind`.
 - Errors, interop, and tooling: raise typed error structs in libraries (`def parse(s: String) raises ParseError -> Int:`) and keep plain `raises` for `main` and tests. `.mojoc` files are compiler-version locked; recompile to rename a package. Treat `--experimental-fixit` as unsafe.
 - Testing and packaging: mirror `src/` with `test/test_<module>.mojo`. Pass at most one filter flag per invocation (`--skip`, `--only`, `--skip-all`; unmatched names exit non-zero). In `conda.recipe/recipe.yaml`, `source.rev` must be a full 40-character commit SHA, write to `$PREFIX/lib/mojo/<name>.mojoc`, pin `mojo-compiler` in `requirements.build`, and use `${{ pin_compatible('mojo-compiler') }}` in `requirements.run`.

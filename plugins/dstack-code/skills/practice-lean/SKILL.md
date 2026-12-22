@@ -7,11 +7,11 @@ description: 'Use when writing, reviewing, or refactoring Lean 4 definitions, pr
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-This skill keeps Lean 4 code on the project's pinned toolchain, replaces deprecated `4.34.0` to `4.36.0` tactics and library forms, and gates completion on warning-free builds and kernel replay.
+This skill keeps Lean 4 code on the project's pinned toolchain, replaces deprecated `4.34.0` to `4.37.0` tactics and library forms, and gates completion on warning-free builds and kernel replay.
 
 ## Before you write
 
-Grounded on 2026-12-12 against Lean `4.36.0`.
+Grounded on 2026-12-22 against Lean `4.37.1`.
 
 - Read `lean-toolchain`, `lakefile.toml` or `lakefile.lean`, `lake-manifest.json`, and the module header (`import` and `open` lines) before editing.
 - Before a proof relies on a lemma name, a projection path, or a planned intermediate lemma, confirm it on the pinned toolchain with the corresponding check in `references/practices.md`.
@@ -22,7 +22,7 @@ Grounded on 2026-12-12 against Lean `4.36.0`.
 
 | Job | Pick | Replaces | Why |
 |---|---|---|---|
-| Formatter | `leanfmt` `v1.0.3` (`lake exe fmt --check -r <Pkg>`) | `lean-fmt`, hand formatting | parses with Lean's parser and checks token preservation; `lean-fmt` is pre-1.0 with changing output, and Lake `4.36.0` ships no formatter |
+| Formatter | `leanfmt` `v1.0.7` (`lake exe fmt --check -r <Pkg>`) | `lean-fmt`, hand formatting | parses with Lean's parser and checks token preservation; `lean-fmt` is pre-1.0 with changing output, and Lake `4.37.1` ships no formatter |
 | Proof replay | `lake check --paranoid` | trusting `lake build` alone | replays the export through Lean's kernel and bundled external checkers (`lean4lean`, `nanoda`, `con-leche`, `con-ron`), rejecting non-standard axioms |
 | Test driver | library test driver of `#guard_msgs`, run by `lake test` | executable printing test output | elaboration errors fail `lake test`, so changed messages cannot pass unnoticed |
 | Finite and bit-vector claims | `decide`, and `bv_decide` for `BitVec` | `native_decide`, sampled property tests | kernel evaluation checks the full domain with standard axioms only; `native_decide` adds an axiom `lake check` rejects |
@@ -65,6 +65,9 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 | `lake cache put-staged` without `--rev` | `lake cache put-staged --rev=<revision>` | `4.35.0` | `--rev` is required |
 | `lake lint --code-quality` used as a failing gate | `lake lint --builtin-only` or `lake build --wfail` | `4.34.0` | `--code-quality` emits JSON metrics and exits `0` even on violations |
 | environment linter missing a module | `lake shake --add-downstream <module>` | `4.36.0` | environment linters run only on modules that transitively import their defining module |
+| `grind (splits := n)`, `grobner (splits := n)` | for `grind`, drop the option, or set `branches := m` when the default of 1024 total branches is too low; for `grobner`, set `branches := m` to turn case splitting on | `4.37.0` | `splits` is deprecated and every value except `0` is ignored; `branches` counts all case-split branches, not depth, so do not reuse the old `n` |
+| checking for exit code `255` when `IO.Process.spawn` cannot start a command | catch the `IO` error | `4.37.0` | `spawn` now throws if the command cannot be run or the working directory does not exist |
+| assigning an outer `mut` variable in a `finally` block | remove the assignment, or move it after the whole `try` block | `4.37.0` | such assignments were silently lost and are now an error |
 
 ## Check the work
 
@@ -84,7 +87,7 @@ timeout 300 lake shake
 - Pass `--fail-fast` (`4.35.0+`) to `lake build --wfail` when stopping on the first failing module is needed.
 - `lake check --paranoid` fails on any axiom outside `propext`, `Quot.sound`, and `Classical.choice`. A proof that uses `sorry` reports `sorryAx`, which is not a standard axiom and also fails. A `native_decide` proof reports an axiom with `_native` in its name; inspect one theorem with `#print axioms <name>`.
 - Run `lake exe fmt --check -r <Pkg>` only when the project uses `leanfmt`; do not reformat a tree without a formatter unless asked. Run `lake shake` without `--fix` unless the task asks for import edits.
-- Line coverage: Lean `4.36.0` and Lake ship no line-coverage command (verified on the `4.36.0` release notes and the Lake CLI reference on 2026-12-12). When running under `proof-driven`, do not invent a coverage percentage; unless the project defines its own coverage harness, report that no Lean line-coverage command exists so exit `14` has an explicit outcome.
+- Line coverage: Lean `4.37.1` and Lake ship no line-coverage command (verified on the `4.37.0` and `4.37.1` release notes and the Lake CLI reference on 2026-12-22). When running under `proof-driven`, do not invent a coverage percentage; unless the project defines its own coverage harness, report that no Lean line-coverage command exists so exit `14` has an explicit outcome.
 
 ## Keep this skill current
 

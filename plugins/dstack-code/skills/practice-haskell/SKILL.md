@@ -13,13 +13,13 @@ Write and review Haskell against GHC `9.14` and `cabal-install` `3.18` changes i
 
 Read the project's pins and config first: `<name>.cabal` (`cabal-version`, `build-depends`, `default-extensions`, `ghc-options`), `cabal.project`, `cabal.project.freeze`, `cabal.project.local`, `hie.yaml`, and `fourmolu.yaml` or `.ormolu`. The project's pinned GHC and package versions win; never raise a pin or migrate tools unless asked. Resolve every imported module against `build-depends`, and put extensions and `-Wall -Wcompat` in the `.cabal` file or module `LANGUAGE` pragmas rather than CLI flags only so Fourmolu and GHC agree. Commit `cabal.project.freeze` for executables, not for libraries.
 
-Grounded on 2026-12-12 against GHC `9.14.2` (`base` `4.22.1.0`) and `cabal-install` `3.18.2.0`.
+Grounded on 2026-12-22 against GHC `9.14.2` (`base` `4.22.1.0`) and `cabal-install` `3.18.2.0`.
 
 ## Picks for new code
 
 | Pick | Replaces | Why |
 |---|---|---|
-| `cabal-install` | `Stack` | first-party tool, and GHC `9.14.2` `-jsem` requires `cabal-install` `3.18` or later |
+| `cabal-install` | `Stack` | first-party tool, and `-jsem` with GHC `9.14.2` or `9.12.5` requires `cabal-install` `3.18` or later |
 | `Fourmolu` | `Ormolu` | added GHC `9.14.2` and `Cabal-syntax-3.18` support seven days after release, and HLS formats with it |
 | `HLint` | GHC warnings alone | flags refactorings that the compiler does not report |
 | `Hspec` | `Tasty` | runs QuickCheck properties, parallel tests, and test discovery in one package |
@@ -53,7 +53,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 | Manually rebuilding exception context across `SomeException` `toException`, `catchSTM`, `modifyIOError`, `mapException`, `Handle` ops | exception context now propagates automatically | GHC `9.14.2` |
 | `Data.List.head` and `Data.List.tail` without warning | carry the `x-partial` warning; replace with total functions | GHC `9.8.1` (`base` `4.19.0.0`) |
 | `cabal run -- myapp` | `cabal run myapp -- arg` (target before `--`) | `cabal-install` `3.18` |
-| `cabal-install` older than `3.18` with GHC `9.14.2` `-jsem` | `cabal-install` `3.18` or later (`semaphore-compat` version `2`; older Cabal falls back to sequential builds) | GHC `9.14.2` and `cabal-install` `3.18` |
+| `cabal-install` older than `3.18` with GHC `9.14.2` or `9.12.5` `-jsem` | `cabal-install` `3.18` or later (`semaphore-compat` version `2`; older Cabal falls back to sequential builds) | GHC `9.14.2`, GHC `9.12.5`, and `cabal-install` `3.18` |
 
 - Cabal project invocation: pass `all` or `all:tests` (`cabal build all`, `cabal test all:tests`). Bare `cabal test` fails with `Cabal-7134` at a project root that has no `.cabal` file (unconfirmed on 2026-12-12). `cabal test` runs from the package directory while `cabal run` runs from the current directory, so tests reading relative paths work under `cabal test` only.
 - GHC `9.14.2` fixes miscompilations in CorePrep, demand analysis, the specialiser, and strict fields; when an older `9.14` patch gives a wrong result, reproduce it under `9.14.2` before debugging the code, and change the project's pin only when asked.

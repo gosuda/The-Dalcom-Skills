@@ -14,7 +14,7 @@ Grounded on 2026-12-12.
 | `anyhow` | 1.0.105 | 2026-11-23 | unconfirmed on 2026-12-12 | crates.io API |
 | `jiff` | 1.1.1 | 2026-12-09 | unconfirmed on 2026-12-12 | crates.io API |
 | `chrono` (rival) | 0.4.46 | 2026-12-10 | unmaintained; RUSTSEC-2026-0543 covers all versions and names `jiff` or `time` | crates.io API, RustSec |
-| `tokio` | 1.54.2 | 2026-12-11 | not an LTS line; the LTS lines are `1.51.x` until March 2027 and `1.53.x` until September 2027 | crates.io API, tokio README |
+| `tokio` | 1.55.0 | 2026-12-20 | not an LTS line; the LTS lines are `1.51.x` until March 2027 and `1.53.x` until September 2027. From 1.55.0 the `full` feature no longer enables `parking_lot` | crates.io API, tokio README, tokio 1.55.0 release notes, OSV (no records), read on 2026-12-22 |
 | `async-std` (rival) | 1.13.2 | 2025-08-15 | discontinued; RUSTSEC-2025-0052 marks it unmaintained | crates.io API, async-std README, RustSec |
 | `serde` / `serde_json` (existing projects only) | 1.0.230 / 1.0.157 | 2026-12-08 / 2026-12-07 | unconfirmed on 2026-12-12 | crates.io API |
 | `sonic-rs` | 0.5.12 | 2026-11-19 | unconfirmed on 2026-12-12 | `https://crates.io/api/v1/crates/sonic-rs`; OSV query returned no records on 2026-12-12 |
@@ -29,7 +29,7 @@ Rust ships a new stable release every six weeks, and the security policy says th
 
 ## Maintenance check
 
-Checked 2026-12-12: each pick is the `max_stable_version` of its crate on crates.io, and none is yanked. The GitHub API shows `archived: false` for `thiserror`, `jiff`, `tokio`, `proptest`, and `nextest`. An OSV `v1/query` returns no advisories for any pick at its pinned version. The rivals carry INFO Unmaintained advisories: `chrono` (RUSTSEC-2026-0543) and `async-std` (RUSTSEC-2025-0052). Downloads: `serde` 1.9B, `serde_json` 1.8B, `tokio` 1.3B, `proptest` 284M against `quickcheck` at 85M, `criterion` 373M against `divan` at 12M.
+Checked 2026-12-12: each pick is the `max_stable_version` of its crate on crates.io, and none is yanked; `tokio` 1.55.0 was checked on 2026-12-22. The GitHub API shows `archived: false` for `thiserror`, `jiff`, `tokio`, `proptest`, and `nextest`. An OSV `v1/query` returns no advisories for any pick at its pinned version. The rivals carry INFO Unmaintained advisories: `chrono` (RUSTSEC-2026-0543) and `async-std` (RUSTSEC-2025-0052). Downloads: `serde` 1.9B, `serde_json` 1.8B, `tokio` 1.3B, `proptest` 284M against `quickcheck` at 85M, `criterion` 373M against `divan` at 12M.
 
 ## Sources
 

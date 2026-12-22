@@ -27,7 +27,7 @@ Render the reduced screen at the same viewport as the baseline and compare the f
 Every run ends in exactly one terminal class, named honestly:
 
 - Success: the frozen byte target is met with pixel identity and passing tests.
-- Stalled: no further byte reduction preserves pixel identity and the byte target is not met. Report the best reduction achieved, what was attempted and why identity broke.
+- Stalled: the byte target is not met and no further byte reduction both preserves pixel identity and passes the tests. Report the best reduction achieved, what was attempted, and which check each rejected reduction failed.
 - Blocked: the environment or pipeline cannot be exercised. Report the blocking condition.
 - Capped: the declared budget ran out before the byte target was met. Report the best reduction achieved. Budget exhaustion is never success unless it was the predeclared success predicate.
 

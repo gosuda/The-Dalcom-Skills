@@ -39,6 +39,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 BINARY = "ast-grep"
 
@@ -159,6 +160,35 @@ def emit_regex_smell(pattern: str, label: str) -> None:
          "did you mean $VAR / $$$, or switch to rg?")
 
 
+class ValidationResult(NamedTuple):
+    """Outcome of pattern validation.
+
+    status is one of:
+      - "ok": ast-grep parsed the pattern cleanly (exit 0, no ERROR node)
+      - "error": ast-grep parsed the pattern with an ERROR node
+      - "failed": ast-grep failed operationally (nonzero exit code)
+      - "skipped": ast-grep binary was not found on PATH
+    """
+
+    status: str
+    output: str = ""
+    returncode: int = 0
+
+
+class PreviewResult(NamedTuple):
+    """Outcome of the dry-run JSON preview pass.
+
+    status is one of:
+      - "matches": valid non-empty match list (exit 0)
+      - "empty": valid empty result (exit 0 or 1 with empty/[] stdout)
+      - "failed": operational failure, partial output, or invalid JSON shape
+    """
+
+    status: str
+    matches: list[dict] | None
+    proc: subprocess.CompletedProcess[str]
+
+
 def pattern_has_error(pattern: str, lang: str) -> tuple[bool, str]:
     """Parse pattern via --debug-query=pattern; True if it contains an ERROR.
 
@@ -185,26 +215,39 @@ def pattern_has_error(pattern: str, lang: str) -> tuple[bool, str]:
     return has_error, raw
 
 
-def validate_pattern(pattern: str, lang: str, *, role: str = "pattern") -> str:
+def validate_pattern(pattern: str, lang: str, *, role: str = "pattern") -> ValidationResult:
     """Run advisory regex-smell + authoritative pattern-parse check.
 
-    Returns one of: "ok", "error" (parse ERROR found), "skipped" (binary
-    absent). Prints findings. Attaches the raw pattern tree on error.
+    Returns a ValidationResult distinguishing "ok", "error" (parse ERROR
+    found), "failed" (ast-grep exited nonzero), and "skipped" (binary
+    absent). Prints diagnostics to stderr.
     """
     emit_regex_smell(pattern, role)
     if find_binary() is None:
         warn(f"warning: {BINARY} not found on PATH; "
              "pattern-parse validation skipped (regex-smell check only).")
-        return "skipped"
-    has_error, raw = pattern_has_error(pattern, lang)
-    if has_error:
+        return ValidationResult("skipped")
+    proc = run_ast_grep(
+        ["run", "-p", pattern, "-l", lang, "--debug-query=pattern", "--stdin"],
+        capture=True,
+        input="",
+    )
+    raw = (proc.stdout or "") + (proc.stderr or "")
+    if proc.returncode != 0:
+        warn(f"error: {BINARY} failed while validating {role} "
+             f"(exit {proc.returncode}).")
+        detail = (proc.stderr or proc.stdout or "").rstrip("\n")
+        if detail:
+            warn(detail)
+        return ValidationResult("failed", output=raw, returncode=proc.returncode)
+    if re.search(r"(?:\(ERROR\b|\bERROR\b)", raw) is not None:
         warn(f"verdict: {role} is MALFORMED -- ERROR node in ast-grep's "
              "parsed pattern tree.")
         warn("--- pattern debug tree ---")
         warn(raw.rstrip("\n"))
         warn("--- end pattern tree ---")
-        return "error"
-    return "ok"
+        return ValidationResult("error", output=raw, returncode=2)
+    return ValidationResult("ok", output=raw, returncode=0)
 
 
 def cmd_validate(ns: argparse.Namespace) -> int:
@@ -212,10 +255,12 @@ def cmd_validate(ns: argparse.Namespace) -> int:
     from_stdin = ns.pattern == "-"
     pattern = sys.stdin.read().strip() if from_stdin else ns.pattern
     lang = resolve_lang(ns.lang, ns.paths, from_stdin=from_stdin)
-    outcome = validate_pattern(pattern, lang, role="pattern")
-    if outcome == "error":
+    result = validate_pattern(pattern, lang, role="pattern")
+    if result.status == "error":
         return 2
-    if outcome == "skipped":
+    if result.status == "failed":
+        return result.returncode or 1
+    if result.status == "skipped":
         print("pattern: parse check skipped (ast-grep unavailable); "
               "regex-smell layer ran.")
         return 0
@@ -263,16 +308,40 @@ def render_diff(matches: list[dict], context: int | None) -> tuple[str, str]:
     return "\n".join(lines_out), summary
 
 
-def replace_dry_run(pattern: str, rewrite: str, lang: str, paths: list[str], ns: argparse.Namespace) -> tuple[list[dict] | None, subprocess.CompletedProcess[str]]:
-    """Pass 1: JSON dry-run. Returns (matches, proc). Mutates nothing."""
+def replace_dry_run(
+    pattern: str, rewrite: str, lang: str, paths: list[str], ns: argparse.Namespace
+) -> PreviewResult:
+    """Pass 1: JSON dry-run. Validates exit semantics and JSON shape. Mutates nothing."""
     args = base_run_args(pattern, rewrite, lang, paths, ns) + ["--json=compact"]
     proc = run_ast_grep(args, capture=True)
     raw = (proc.stdout or "").strip()
+
+    # Documented `ast-grep run` exit semantics:
+    #   0 -> matches found (or empty array)
+    #   1 -> no matches found (stdout must be empty or [])
+    #   other -> operational/CLI failure regardless of stdout contents
+    if proc.returncode not in (0, 1):
+        return PreviewResult("failed", None, proc)
+
+    if not raw:
+        return PreviewResult("empty", [], proc)
+
     try:
-        matches = json.loads(raw) if raw else []
+        parsed = json.loads(raw)
     except json.JSONDecodeError:
-        matches = None
-    return matches, proc
+        return PreviewResult("failed", None, proc)
+
+    if not isinstance(parsed, list) or not all(isinstance(item, dict) for item in parsed):
+        return PreviewResult("failed", None, proc)
+
+    if proc.returncode == 1:
+        if parsed:
+            return PreviewResult("failed", None, proc)
+        return PreviewResult("empty", [], proc)
+
+    if not parsed:
+        return PreviewResult("empty", [], proc)
+    return PreviewResult("matches", parsed, proc)
 
 
 def replace_apply(pattern: str, rewrite: str, lang: str, paths: list[str], ns: argparse.Namespace) -> subprocess.CompletedProcess[str]:
@@ -295,46 +364,63 @@ def cmd_replace(ns: argparse.Namespace) -> int:
     # Validate the SEARCH pattern only (pattern-parse authoritative). The
     # rewrite is frequently a non-standalone fragment, so it gets an advisory
     # smell warning but is NEVER parse-checked.
-    outcome = validate_pattern(pattern, lang, role="search pattern")
-    if outcome == "error":
+    validation = validate_pattern(pattern, lang, role="search pattern")
+    if validation.status == "error":
         return 2
+    if validation.status != "ok":
+        return validation.returncode or 1
     emit_regex_smell(ns.rewrite, "rewrite")
 
     paths = ns.paths or ["."]
-    matches, proc = replace_dry_run(pattern, ns.rewrite, lang, paths, ns)
-    if matches is None:
-        warn("error: ast-grep failed during dry-run (malformed rewrite?).")
-        if proc.stderr:
-            warn(proc.stderr.rstrip("\n"))
-        return proc.returncode or 1
+    preview = replace_dry_run(pattern, ns.rewrite, lang, paths, ns)
+    if preview.status == "failed" or preview.matches is None:
+        rc = preview.proc.returncode
+        if rc not in (0, 1):
+            warn(f"error: {BINARY} failed during dry-run (exit {rc}).")
+        elif rc == 1:
+            warn(f"error: {BINARY} returned exit 1 (no match) with unexpected stdout during dry-run.")
+        else:
+            warn(f"error: {BINARY} returned unreadable or invalid JSON during dry-run.")
+        if preview.proc.stderr:
+            warn(preview.proc.stderr.rstrip("\n"))
+        return rc or 1
+
+    matches = preview.matches
+    if ns.apply and preview.status == "matches":
+        apply_proc = replace_apply(pattern, ns.rewrite, lang, paths, ns)
+        if apply_proc.returncode != 0:
+            warn(f"error: {BINARY} failed during apply pass (exit {apply_proc.returncode}).")
+            if apply_proc.stderr:
+                warn(apply_proc.stderr.rstrip("\n"))
+            return apply_proc.returncode
+
+        if ns.json_out:
+            print(json.dumps(matches, indent=2))
+            out = (apply_proc.stdout or "").strip()
+            if out:
+                warn(out)
+            warn("(applied: files updated via --update-all)")
+        else:
+            diff, summary = render_diff(matches, ns.context)
+            print(diff)
+            print(summary)
+            out = (apply_proc.stdout or "").strip()
+            if out:
+                print(out)
+            print("(applied: files updated via --update-all)")
+        return 0
 
     if ns.json_out:
         print(json.dumps(matches, indent=2))
     else:
-        if not matches:
+        if preview.status == "empty":
             print("0 matches across 0 files (nothing to rewrite).")
         else:
             diff, summary = render_diff(matches, ns.context)
             print(diff)
             print(summary)
-
-    if not ns.apply:
-        if matches and not ns.json_out:
-            print("(dry-run: no files modified; re-run with --apply to write)")
-        return 0
-
-    if not matches:
-        return 0
-    apply_proc = replace_apply(pattern, ns.rewrite, lang, paths, ns)
-    if apply_proc.returncode != 0:
-        warn("error: ast-grep failed during apply pass.")
-        if apply_proc.stderr:
-            warn(apply_proc.stderr.rstrip("\n"))
-        return apply_proc.returncode
-    out = (apply_proc.stdout or "").strip()
-    if out:
-        print(out)
-    print("(applied: files updated via --update-all)")
+            if not ns.apply:
+                print("(dry-run: no files modified; re-run with --apply to write)")
     return 0
 
 

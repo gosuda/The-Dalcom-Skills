@@ -60,13 +60,9 @@ Permitted test edits are mechanical migration to the new layout (imports, paths,
 
 ## Stop conditions and recovery
 
-- Vague or missing scope: ask for the exact path set; infer nothing.
-- Red baseline: report the failures; cut nothing.
-- Slice regression: revert the slice, record the check, keep prior green slices.
-- Boundary cut on silence: restore, record, and leave the compatibility cut deferred.
-- Hidden consumer: stop that surface, enumerate tokens, migrate or record no.
+The sections above say when to stop and how to recover from a missing or vague scope, a red baseline, a slice regression, a boundary cut attempted on silence, a hidden consumer, or a missing verifier. Two more cases apply:
+
 - Ghost references remain: remove the survivors or roll back the slice.
-- No verifier or end-to-end: name the unproved claims.
 - Partial result: keep green slices, report rejected slices with reasons, and never call the layout done while callers dangle or residue stands.
 
 ## What you hand back

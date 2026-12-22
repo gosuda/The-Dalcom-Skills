@@ -14,6 +14,6 @@ Start by removing needless structure. Keep four jobs distinct: this skill handle
 1. Before adding structure, show why no file, helper, flag, or branch can be removed or folded into the general case.
 2. Compare callers with and without the abstraction. Allow at most one shallow layer that hides a decision likely to change. Reject stacked wrappers, forwarding barrels, and single-implementation ports.
 3. Keep calls searchable through static call graphs, direct imports, and domain names. Forbid catch-all `utils`, `helpers`, `manager`, and `core` directories.
-4. Apply `keep-it-flat`: stop when 1 to 3 plain files meet the contract.
+4. Stop when 1 to 3 plain files meet the contract.
 
 Run in the parent. Do not start another worker for this skill.

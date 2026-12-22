@@ -11,7 +11,7 @@
 
 ## Practical guidance
 
-- Quint: Modern syntax (TypeScript-like) with built-in simulation and REPL runs; simulation exercises finite traces, and exhaustive temporal guarantees still require a TLA+ model checker. Preferred for teams new to formal methods.
+- Quint: Modern syntax (TypeScript-like) with built-in simulation and REPL runs; simulation exercises finite traces, while `quint verify` passes invariants and temporal properties to a TLA+ model checker. Apalache is the default and checks only up to `--max-steps`; `--backend tlc` selects TLC, which explores a finite state space exhaustively. Preferred for teams new to formal methods.
 - TLA+: Standard for distributed systems verification (AWS, Azure). Steep learning curve, but the strongest option for temporal properties.
 - Alloy 6: Best for domain modeling and constraint satisfaction. Lightweight: specs can be written in hours, not weeks.
 - XState v5: Not formal verification, but provides visual state machine editing + runtime guards. Actor model enables concurrent state management. Integrates with React, Vue, Svelte.

@@ -1,6 +1,6 @@
 ---
 name: type-driven
-description: 'Use when modeling a domain, encoding a state machine, hardening APIs, making invalid states unrepresentable, or parsing instead of validating. Not for TypeScript: use practice-typescript.'
+description: 'Use when modeling a domain, encoding a state machine, hardening APIs, making invalid states unrepresentable, or parsing instead of validating. Not for TypeScript style or strictness settings: use practice-typescript.'
 ---
 
 # Making invalid states unbuildable
@@ -9,7 +9,7 @@ Autonomy: Within the requested scope and this skill's authority, decide routine 
 
 Domain mistakes should fail at compile time, not in production. This skill encodes the domain as types, parses untrusted input once at the boundary, and matches state transitions exhaustively.
 
-It fits modeling a domain, encoding a state machine, hardening an API boundary, making invalid states unrepresentable, or parsing instead of validating. Reach for it when writing stateful logic, when a feature keeps growing a conditional chain or repeating a shape assumption across files, or when two booleans must stay in sync. For TypeScript style and strictness specifics, use practice-typescript instead. Skip this approach entirely and report when the language lacks sum types (ADTs, sealed hierarchies, or an equivalent). Per-language constructor and check commands live in references/patterns.md, with worked constructors in references/examples.md and dependent-type background in references/formal-tools.md.
+It fits modeling a domain, encoding a state machine, hardening an API boundary, making invalid states unrepresentable, or parsing instead of validating. Reach for it when writing stateful logic, when a feature keeps growing a conditional chain or repeating a shape assumption across files, or when two booleans must stay in sync. For TypeScript style and strictness specifics, use practice-typescript instead. When the language lacks sum types (ADTs, sealed hierarchies, or an equivalent), as Go does, apply the distinct types and boundary parsers, encode states with the closest shape that references/patterns.md lists, and report that the compiler cannot check state exhaustiveness.
 
 ## Work from the domain inward
 
@@ -19,7 +19,7 @@ It fits modeling a domain, encoding a state machine, hardening an API boundary, 
 4. Encode state machine transitions as exhaustive `match`/`switch`/`visit` over the sum type. Treat incomplete-arm warnings as failures. Add the missing variant to the type; never add a wildcard arm to silence the checker, and never add runtime guards to cover a type-design failure.
 5. Run the language strict type checker and exhaustiveness check, then the full target build. When the checker reports an illegal state is still representable, fix the type design rather than the implementation. Complete or remove every hole (`todo!()`, `any` casts, `TODO()`, `...` bodies, and equivalents in references/patterns.md) before proceeding.
 
-Local reversible writes only: domain types, public signatures, and affected callers and tests, with rollback through version control or undo. No remote mutation. Finished work means every algebraic constructor is present, invalid states are unconstructible, matches are exhaustive, boundaries parse, and the target build passes.
+Local reversible writes only: domain types, public signatures, and affected callers and tests, with rollback through version control or undo. No remote mutation. Finished work means every algebraic constructor is present, invalid states are unconstructible, matches are exhaustive, boundaries parse, and the target build passes. In a language without sum types, the report that the compiler cannot check state exhaustiveness replaces the compiler-enforced state and exhaustiveness conditions.
 
 ## Reach for more only when
 

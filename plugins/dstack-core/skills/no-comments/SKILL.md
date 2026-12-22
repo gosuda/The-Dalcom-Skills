@@ -9,10 +9,6 @@ Autonomy: Within the requested scope and this skill's authority, decide routine 
 
 Remove the dependence on comments, then remove the comments. Preserve the knowledge and behavior that still matter. Nothing should remain that the code or its documentation does not already carry. A comment describing a hidden decision moves into the module, its contract, its test, or its design record.
 
-## When this applies
-
-Use this when asked to clear source comments by replacing them with clear code or reachable documentation. It never covers deleting legal notices, required tool directives, or public documentation contracts without an equivalent home for them.
-
 ## What you may touch
 
 You need the target files, directory, or code surface named before you start.
@@ -65,7 +61,6 @@ Re-inventory the final source with the same language-aware method. Recheck affec
 - Useful knowledge has no safe replacement: retain the comment and name the missing invariant, documentation home, compatibility mechanism, or approval.
 - An edit or verification fails: repair the source. Where recovery means undoing one of your own edits, preserve unrelated and intervening user changes. Never restore an entire stale file over them.
 - The work would require changing a public contract: request approval for the exact change before crossing that boundary.
-- Verification is prohibited or unavailable: state the unproved claims and the precise restriction. Do not label them verified.
 
 ## What to hand back
 

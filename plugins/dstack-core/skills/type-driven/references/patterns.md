@@ -19,7 +19,7 @@
 |----------|--------------|--------------|------------------------|
 | Rust | `forge check` | `todo!()`, `unimplemented!()` | `unsafe`, `as` casts |
 | TypeScript | `npx tsc --noEmit --strict` | `any`, `unknown` casts, `// @ts-ignore` | `as any`, `as unknown` |
-| Python | `pyright --strict` | `...` (ellipsis body), `pass`, `# type: ignore` | `cast()`, `Any` |
+| Python | `pyright` with `typeCheckingMode` set to `strict` | `...` (ellipsis body), `pass`, `# type: ignore` | `cast()`, `Any` |
 | Kotlin | `./gradlew compileKotlin` | `TODO()`, `NotImplementedError` | `!!`, unscoped `lateinit` |
 | Go | `go build ./...` | `panic("not implemented")` | type assertions without ok check |
 | Java 21+ | `./gradlew compileJava` | `throw new UnsupportedOperationException()` | raw types, unchecked casts |

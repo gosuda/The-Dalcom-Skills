@@ -12,8 +12,6 @@ A user-invoked skill strips the description from the agent's reach: only the hum
 
 Pick model invocation only when the agent must reach the skill on its own or another skill must. When it fires solely by hand, keep it user-invoked and pay no context load.
 
-Shared reference that two user-invoked skills both need lives in neither. With no model-facing descriptions neither can fire the other, so push it to a plain file outside the skill system that any skill points at.
-
 ## Splitting by invocation
 
 Split off a model-invoked skill when a distinct leading word should trigger the material on its own, when a trigger word actually appears in your prompts, or when another skill must reach it. The new always-loaded description costs context load, so that independent reach has to be worth it.

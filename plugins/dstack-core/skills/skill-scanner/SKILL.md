@@ -72,4 +72,4 @@ Set the overall risk level to the maximum severity across all retained findings.
 
 Report in this order: `risk_level`, `skill_name`, `file_count`, `findings`, `false_positives_filtered`, `recommendation`, `coverage_note`.
 
-If the directory is missing or inaccessible, report `blocked`, state the path that was not found, and stop. Never downgrade a risk level because a scan errored, never widen scope beyond the skill directory, and never claim the job is done when the scan could not complete.
+If the directory exists but cannot be read, report `blocked`, state the path, and stop. Never downgrade a risk level because a scan errored, never widen scope beyond the skill directory, and never claim the job is done when the scan could not complete.

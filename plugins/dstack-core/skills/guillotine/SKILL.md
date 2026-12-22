@@ -31,7 +31,7 @@ Then classify every candidate into exactly one of these five:
 | Generated residue | The repository generator reproduces the required output and does not select this copy. |
 | Keep | The evidence still names a live job, even if the artifact is ugly. Ugly is not dead. |
 
-No candidate goes unclassified, and nothing gets two labels.
+Every candidate you examine gets exactly one label, and a candidate you did not examine is marked unread instead.
 
 Fix the boundary, classification rubric and candidate corpus revision before auditing. Record every candidate's disposition, including keep, and mark any candidate not examined as unread. For the reviewed subset report confirmed / (confirmed + overturned) with its denominator, never a bare verified number, and do not extrapolate to unread candidates.
 

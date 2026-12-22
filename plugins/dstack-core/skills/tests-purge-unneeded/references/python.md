@@ -88,4 +88,4 @@ def test_admin_endpoint_rejects_unauthenticated_request(client):
     assert response.status_code == 401
 ```
 
-Authz boundary. Always keep.
+Authz boundary. Keep unless class C proves the same attack path is covered elsewhere.

@@ -40,7 +40,7 @@ Use `?` for `line` only when whole-file drift has no exact stale line. Prefer an
 | Issue | Certainty | Safe-fix | Detection recipe | Action |
 |---|---:|---:|---|---|
 | `version-mismatch` | HIGH when manifest and labeled doc semver disagree | Yes | Read manifest version; search docs for labeled semver (`version`, package badge, install snippet, `@x.y.z`). Confirm doc version is older/different and line context is clearly package/app version. | Replace that exact semver with manifest version. |
-| `missing-unreleased-changelog` | HIGH when changed branch has user-visible commits and no `## [Unreleased]` | Yes | Read `CHANGELOG.md`; inspect branch commit subjects and changed files. User-visible prefixes: `feat`, `fix`, `perf`, `refactor`, `breaking`, public docs/API/config changes. | Insert `## [Unreleased]` below title and add concise evidence-backed bullet. |
+| `missing-unreleased-changelog` | HIGH when changed branch has user-visible commits and `## [Unreleased]` is absent or has no entry for them | Yes | Read `CHANGELOG.md`; inspect branch commit subjects and changed files. User-visible prefixes: `feat`, `fix`, `perf`, `refactor`, `breaking`, public docs/API/config changes. | Add `## [Unreleased]` below title if absent, then add concise evidence-backed bullet. |
 | `removed-export` | HIGH with codegraph/LSP/ast-grep proof; MEDIUM with regex-only diff | No | For deleted/renamed symbols from changed files, verify current code has no public symbol by same name. Search docs for the old symbol. Codegraph: search symbol, callers/impact for live status. Fallback: compare exports at base vs HEAD with `git show <base>:<file>` + `ast-grep`/`git grep`. | Flag `file:line`; describe old symbol and changed source file. Do not rewrite docs by guessing replacement. |
 | `changed-import-path` | HIGH if diff proves one-to-one rename and old import no longer exists; MEDIUM otherwise | No | Extract import strings from fenced code blocks and prose. Compare against changed path/module renames. Check old path with codegraph_files or `git grep -n` over source manifests/exports. | Flag old and candidate new path if exact. Do not auto-edit examples unless explicitly requested. |
 | `stale-code-example` | MEDIUM by default; HIGH only when example references removed symbol/path | No | Parse fenced blocks. Search for changed filenames, imports, exported symbols, CLI flags, config keys, and package names. Re-read surrounding prose for intent. | Flag block start line and stale token; require manual semantic update. |
@@ -128,7 +128,7 @@ Unsafe version-looking values: years, dates, protocol versions, API versions (`v
 
 Safe edit requirements:
 
-1. `CHANGELOG.md` exists or user asked to update changelog.
+1. `CHANGELOG.md` exists. If it does not, flag that and create nothing.
 2. Branch has user-visible code changes.
 3. Entry is evidence-backed: commit subject or changed-file behavior; no marketing claims.
 4. Insertion point is under `## [Unreleased]`; if missing, create it below the title.

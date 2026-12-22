@@ -25,7 +25,7 @@ Work the steps in order:
 2. Scan every paragraph against the 21 checks below until each paragraph has a verdict per check.
 3. Before rewriting, inventory the load-bearing claims: one line per section stating what must survive, including glossary terms in their defined sense, modals, negation, identifiers, link anchors, and any repetition a standalone reader needs in this place. After rewriting, confirm every recorded claim is still there in the same sense and with the same force. A cut that would lose one gets restored and recorded as a near-miss, never kept silently.
 4. Rewrite while preserving meaning and the intended tone. Respect earned length: prose meant to teach or orient, such as a quickstart or a worked example, keeps the length its accessibility needs. Compress the bloat, not the teaching.
-5. Add voice: have opinions, vary rhythm, acknowledge complexity, use "I" when it fits, let some mess in, be specific.
+5. Vary rhythm and be specific, in the voice set by the requested tone or the file. Where that voice is personal, or the user asks to add voice, also state the opinions that the text or the user supplies, acknowledge complexity, use "I" when it fits, and let some mess in.
 6. Self-audit with one question: "what makes this obviously AI-generated?" Fix whatever answers it. If the rewrite introduces a fresh checklist pattern, re-run this audit on the affected paragraph.
 7. Verify no edit changed factual content or logical claim. A shorter rewrite that loses a prohibition, a prerequisite, a modal, or a negation fails this check however clean it reads: revert it and rephrase. If no rephrase can satisfy both meaning and the check, keep the original and flag the conflict.
 

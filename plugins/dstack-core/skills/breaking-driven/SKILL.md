@@ -15,7 +15,7 @@ It works only where version control can undo it: every mutation touches VCS-trac
 
 A named path goes straight to work. When the user stacks this skill with other directives as a standing stance and the current work has identifiable targets, apply it only to those targets. Do not start a repo-wide survey.
 
-Outside that case, a blank invocation or explicit repo-wide wording is the only license to survey: rank candidates by bloat signal, size, duplication, indirection depth, and branch density, then work the list in order, one target committed before the next begins. Anything identifiable scopes to itself. Each invocation is one run with no standing cadence; a recurring sweep needs a cadence request in that invocation. Escalating a named grievance into a whole-tree campaign is this skill's worst failure, and trigger phrasing alone never distinguishes a single target from a sweep.
+Outside that case, a blank invocation or explicit repo-wide wording is the only license to survey: rank candidates by bloat signal, size, duplication, indirection depth, and branch density, then work the list in order, one target committed before the next begins. Anything identifiable scopes to itself. Each invocation is one run with no standing cadence; a recurring sweep needs a cadence request in that invocation. Never escalate a named grievance into a whole-tree campaign, and never treat a trigger phrase alone as a request for a sweep.
 
 ## Separate interior from boundary
 
@@ -28,7 +28,7 @@ Interior is a conclusion, not a default: every consumer channel static analysis 
 
 ## Write the contract, then look away
 
-State what the target owes its callers, sourced from call-site usage, existing tests, and the public signature (never from the target's own internals), and build the replacement from that statement alone. Reaching into the old structure for the contract is how the buildup reproduces itself; state the contract, then look away.
+State what the target owes its callers, sourced from call-site usage, existing tests, and the public signature (never from the target's own internals), and build the replacement from that statement alone. Taking the contract from the old structure would carry the buildup into the replacement.
 
 ## Walk every old behavior
 
@@ -46,7 +46,7 @@ Present every boundary surface and get an explicit answer before touching it. In
 *   Yes: cut it.
 *   No: keep it permanently. It is contract, not residue.
 
-Cut none on silence or after a no. A general instruction such as no defer or do all of it is never a recorded answer for a boundary surface. Each boundary surface needs its own yes or no after it has been presented with its class. This is the one place the skill stops, and stopping is the design, not hedging.
+Cut none on silence or after a no. A general instruction such as no defer or do all of it is never a recorded answer for a boundary surface. Each boundary surface needs its own yes or no after it has been presented with its class.
 
 ## Demolish, test, commit
 
@@ -54,13 +54,13 @@ Delete the old implementation and every surface reachable only from it. Do not w
 
 ## When it goes wrong
 
-- Residue remains (exit 1): symbols, imports, config keys, or doc references classified residue still resolve. Delete them; do not ship until the search is empty.
-- Verifier red (exit 2): the repo's own tests or build fail against the replacement. Fix the replacement or revert the target; never ship red.
-- Campaign stalled mid-target (exit 3): a target is half old, half new. Finish it or revert it to the last green commit; never ship the middle.
-- Divergence unclassified (exit 4): old behavior neither folded in as essential nor cut as residue. Complete the walk before proceeding.
-- Boundary cut without an answer (exit 5): a published surface was destroyed on silence or after a no. Restore it from version control and settle the question.
-- Scope exceeded (exit 6): a repo-wide sweep ran off a named target. Revert the untargeted work.
-- A half-demolished target is never left in the tree. Revert to the last green commit rather than widen scope or invent evidence, and never swallow a verifier failure or pretend the work is done when it is not.
+- Residue remains: symbols, imports, config keys, or doc references classified residue still resolve. Delete them; do not ship until the search is empty.
+- Verifier red: the repo's own tests or build fail against the replacement. Fix the replacement or revert the target; never ship red or swallow the failure.
+- Campaign stalled mid-target: a target is half old, half new. Finish it or revert it to the last green commit rather than widen scope or invent evidence; never leave or ship the middle.
+- Divergence unclassified: old behavior neither folded in as essential nor cut as residue. Complete the walk before proceeding.
+- Boundary cut without an answer: a published surface was destroyed on silence or after a no. Restore it from version control and settle the question.
+- Scope exceeded: a repo-wide sweep ran off a named target. Revert the untargeted work.
+- Never report the work as done while any of these conditions holds.
 
 ## What you hand back
 

@@ -71,7 +71,6 @@ When a UI change needs a diff alongside the visual, match the diff to the view. 
 ## When the request cannot become a visual
 
 - Text is the only option, because the idea cannot be rendered in this format at all. Return the concept in prose instead of a visual.
-- Scope is too wide. Ask the user to narrow it before generating more than two views.
 - Wrong skill. The request is really a standalone sketch, concept teaching, or review walk. Stop and name the skill that handles it.
 - `unsupported-pattern`. The request matches no supported widget pattern. Name the seven supported shapes (comparison table, data record, metric card, stepper, mockup, chart, explainer) in one sentence and ask the user to rephrase. Never guess or emit a closest match.
 - `INVALID_DATA`. Chart data is malformed. Name the class and stop. Never chart invalid input.
@@ -79,4 +78,4 @@ When a UI change needs a diff alongside the visual, match the diff to the view. 
 - `ambiguous-concept`. The explainer request has several unrelated readings. Ask the user to narrow the scope. Never guess or emit a generic explainer.
 - `unrepresentable-interaction`. No control maps to a meaningful state change under any interaction model. Say the concept cannot be represented with the available models. Never emit a non-functional explainer.
 - `external-dependencies-detected`. The HTML contains an external URL, CDN reference, or fetch call. Strip the dependency and reimplement with inline assets and pure DOM manipulation.
-- Scope violation. The work would need a file write, network call, tool invocation, or repository change. Stop at once and refuse, naming the violated boundary.
+- Scope violation. The work would need a file write, a network or remote call, or a repository change. Stop at once and refuse, naming the violated boundary.

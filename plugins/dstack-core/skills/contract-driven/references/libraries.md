@@ -17,7 +17,7 @@ Grounded: 2026-08-31
 
 ## Notes
 
-- C++26 contracts (P2900R14, Feb 2025): Standardizing `[[pre]]`, `[[post]]`, `[[assert]]` with enforce/observe/quick-enforce/ignore semantics. GSL remains the bridge until compiler adoption.
+- C++26 contracts (P2900R14, Feb 2025): `pre(...)`, `post(...)` and `contract_assert(...)` with enforce/observe/quick-enforce/ignore semantics. GCC 16 lists P2900 support, but C++26 is not published yet, so use GSL in portable code.
 - Zod v4 (4.6.x): z.templateLiteral(), @zod/mini for lightweight validation. Primary choice for TypeScript boundary contracts.
 - beartype (Python): O(1) runtime type checking via random sampling. Complements deal for performance-sensitive code.
 - Effect-TS: Provides branded types + Schema validation as an alternative to Zod for TypeScript contract enforcement.

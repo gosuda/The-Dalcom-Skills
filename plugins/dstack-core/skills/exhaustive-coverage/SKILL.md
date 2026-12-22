@@ -36,7 +36,7 @@ Before checking cells, have one new read-only reviewer enumerate the same target
 
 Classify every cell as exactly one of `covered`, `gap`, or `deferred`, each with a one-line reason. `deferred` requires a named owner or follow-up; it is not a silent drop. Gaps and deferred cells are expected outputs, not failures.
 
-Emit the coverage manifest: the classified cell list plus the one-line tally `covered: N, gap: M, deferred: K, total: T`. For a code state space, also assert zero wildcard catch-alls over the enumerated constructors, verifiable with structural search. Each wildcard catch-all over the enumerated constructors is a `gap` covering its unexplored arms, and the run is not done until that assertion passes.
+Emit the coverage manifest: the classified cell list plus the one-line tally `covered: N, gap: M, deferred: K, total: T`. For a code state space, also search structurally for wildcard catch-alls over the enumerated constructors and state whether there are zero. Each one is a `gap` covering its unexplored arms, and the run is not done until this check has run and every hit is classified.
 
 Sort `gap` cells in dependency order so a caller can hand them to a follow-up workflow without rebuilding the space, and emit the ordered gaps. Do not run downstream question or ideation workflows yourself.
 
@@ -44,7 +44,7 @@ After any fix the user applies to a `gap`, re-enumerate once. Stop when a re-enu
 
 ## When the space will not cooperate
 
-* Unbounded space: stop after one read, ask exactly one bounding question, and mutate nothing. If it remains unbounded, return blocked naming the missing boundary, and emit no manifest as done.
+* Space still unbounded after the bounding question: return blocked naming the missing boundary, and emit no manifest as done.
 * Unverifiable universe: if discovery tooling fails or returns nothing for a region, classify the affected cells `gap` with the tool failure as the reason. If the universe itself cannot be enumerated, return blocked. Never claim zero unclassified cells over an unverified universe.
 
 What you hand back: the coverage manifest with every cell (id, description, classification, reason, executed check), the tally line, the named target space, the wildcard catch-all assertion for code state spaces, and the dependency-ordered gap list, as human-readable text or `exhaustive-manifest/v1` YAML on request, plus the second enumeration's two-axis isolation or `not run`.

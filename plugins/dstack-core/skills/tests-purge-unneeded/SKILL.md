@@ -1,6 +1,6 @@
 ---
 name: tests-purge-unneeded
-description: 'Use when a legacy, slow, or duplicate test suite needs purging, a post-refactor sweep is due, or types cover a contract.'
+description: 'Use when a legacy, slow, or duplicate test suite needs purging, a post-refactor sweep is due, or types cover a contract. Not for writing tests: use tests-practices. Not for hardening error paths: use tests-adversarial. Not for making tests faster without deleting them: use reduce-testing-time.'
 ---
 
 # Purge unneeded tests
@@ -9,7 +9,7 @@ Autonomy: Within the requested scope and this skill's authority, decide routine 
 
 Test suites accumulate weight: stale claims about flags that no longer exist, tautologies that assert what they just constructed, duplicates that cover the same case twice. This job deletes the tests that prove nothing, keeps everything load-bearing, and proves each deletion with the cheapest evidence that settles the case. Aggression here means investigating the uncertain candidate, never deleting by assumption.
 
-This job is reversible and local. You delete only VCS-tracked test files, and you mutate production code only temporarily, only inside the enumerated VCS-tracked production files, reverting each mutation before the next step or before reporting. Rollback is version control recovery. There is no remote, VCS-history, credential, paid, published, or deployed mutation. You show the exact deletion set before cutting.
+This job is reversible and local. You delete only VCS-tracked test files, and you mutate production code only temporarily, only inside the enumerated VCS-tracked production files, reverting each mutation before the next step or before reporting. Rollback is version control recovery. The batch commits and their reverts are the only version control writes. There is no history rewrite and no remote, credential, paid, published, or deployed mutation. You show the exact deletion set before cutting.
 
 ## What you need before starting
 
@@ -39,7 +39,7 @@ A test whose matched proof failed is load-bearing: keep it. A test whose failure
    | C proved subsumption | Run the named surviving tests on current code (they must pass) and record a per-assertion table mapping every assertion in the deleted test to a specific surviving check. Extend the surviving suite or keep the test for anything unmatched. |
    | D meaningful mutation | Modify the VCS-tracked production file to introduce exactly the named bug, run the candidate test, record caught or survived, then revert immediately before the next step. If caught, keep and record. Never leave a mutation in the tree. Never use a second mutant to overrule a settled class A, B, or C verdict. |
 
-   Mutation hygiene is strict. Before mutating an enumerated production file, preserve its actual pre-probe content, including uncommitted work. Apply one attributable mutation and verify it landed. Run the intended test and record the selected test population, the producer status, and the specific behavioral result. A compilation or setup failure does not show the test catches the claimed bug. Restore from the preserved pre-probe content before the next mutation or any deletion. Verify content identity against that preserved state, not merely against HEAD, and confirm the relevant tests again. Isolate or invalidate runtime artifacts when needed so the run exercises the intended source rather than stale mutant code. Do not delete unrelated caches. A caught mutation keeps the test. A survived mutation is only a deletion witness for that specific candidate, still subject to the boundary and language protections. A restoration failure stops the purge and reports the affected files; it must not be hidden by a passing suite. Treat any prefilter survivor the same way, it shortlists a candidate for proof and never deletes by itself.
+   Mutation hygiene is strict. Before mutating an enumerated production file, preserve its actual pre-probe content, including uncommitted work. Apply one attributable mutation and verify it landed. Run the intended test and record the selected test population, the producer status, and the specific behavioral result. A compilation or setup failure does not show the test catches the claimed bug. Restore from the preserved pre-probe content before the next mutation or any deletion. Verify content identity against that preserved state, not merely against HEAD, and confirm the relevant tests again. Isolate or invalidate runtime artifacts when needed so the run exercises the intended source rather than stale mutant code. Do not delete unrelated caches. A caught mutation keeps the test. A survived mutation is only a deletion witness for that specific candidate, still subject to the boundary and language protections. A restoration failure stops the purge and reports the affected files; it must not be hidden by a passing suite.
 6. Delete in batches. Delete only tests whose matched proof records uselessness (compiler guarantee holds, tautology demonstrated, subsumption proved, or named mutation survived). Before committing each batch, search the declared audit root and constraint for live references to each deleted path and update or remove them; annotate historical records instead of rewriting them, and stop the batch on unresolved dangling references. Each batch is an atomic commit with a rationale naming the proof class and evidence. Run the full suite after each batch. On regression, revert the batch and investigate. You are done when all proved-useless tests are deleted in atomic commits and the suite passes after each batch.
 
 ## What stops the purge
@@ -54,8 +54,6 @@ A test whose matched proof failed is load-bearing: keep it. A test whose failure
 | Matched proof failed (mutant caught, subsumption gap found, tautology or compiler claim false) | Revert any mutation and keep the test as load-bearing. |
 | Suite regressed after a batch deletion | Revert the batch via VCS. Successful batches stand; rolled-back batches do not invalidate them. |
 | Suspected test-only seam reachable via dynamic use, configuration, or package exports | Keep seam and asserting test, classify only after reach check clears. |
-
-No production mutation persists beyond its proof step.
 
 ## What you hand back
 

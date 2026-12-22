@@ -116,4 +116,4 @@ it("admin endpoint requires auth", async () => {
 });
 ```
 
-Always keep.
+Keep unless class C proves the same attack path is covered elsewhere.

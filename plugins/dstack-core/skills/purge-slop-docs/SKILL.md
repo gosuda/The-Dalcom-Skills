@@ -19,9 +19,9 @@ Refuse the rest outright:
 - New strategy documents, channel marketing copy, and outward publication are not this skill. Never draft, send, post, or publish on the user's behalf.
 - Unbounded or uncertain scope means no changes. Return `BLOCKED` naming the unresolved boundary or authorship question.
 - Deletion without a separate explicit approval covering that exact set leaves the file unchanged. Never combine approvals across different sets.
-- Never touch code blocks, quoted text, frontmatter, link targets, identifiers, or any token the caller's own contract requires, unless the user names that content as the thing to fix. Preserve externally fixed machine or standard identifiers, legal notices, and numbered procedure steps.
+- Never touch code blocks, quoted text, frontmatter, link targets, identifiers, or any token the caller's own contract requires, unless the user names that content as the thing to fix. Two exceptions apply outside code blocks, quoted text, and frontmatter: update a link target when a move, rename, or approved deletion in this run changes it or when it no longer resolves, and correct an outdated path, symbol, flag, command, or version as the Outdated test allows. Preserve externally fixed machine or standard identifiers, legal notices, and numbered procedure steps.
 - Never state whether text was written by a model.
-- Never delete unverified or protected material by assumption. Being aggressive here means investigating uncertain candidates and completing the authorized cleanup, not cutting blindly.
+- Never delete unverified or protected material by assumption. Investigate uncertain candidates and complete the authorized cleanup.
 
 ## Start with a bounded file list
 

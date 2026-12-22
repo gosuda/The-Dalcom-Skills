@@ -1,6 +1,6 @@
 ---
 name: organize-directories
-description: 'Use when a directory tree needs rebuilding into an elegant, well organized, readable, and easy-to-reach layout; when a hard-to-read layout hides where files belong or makes them hard to find; when a layout needs deciding; or when files must move without breaking imports, build files, or doc links. Not for module boundaries and interface seams: use architect.'
+description: 'Use when a directory layout needs deciding, when a directory tree needs rebuilding because it is hard to read or its files are hard to find or have no obvious home, or when files must move without breaking imports, build files, or doc links. Not for module boundaries and interface seams: use architect.'
 ---
 
 # Rebuild the directory tree from its consumers

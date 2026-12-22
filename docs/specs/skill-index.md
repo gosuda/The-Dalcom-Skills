@@ -168,7 +168,7 @@
 | open-source-adoption | dstack-marketing | Marketing | Use when planning open-source adoption through README quality, contributor funnel, and sustainable maintenance. |
 | optimize | dstack-performance | Coding | Use when one named path or performance symptom needs a single measured fix. |
 | optimize-extremely | dstack-performance | Coding | Use when a named subsystem must be made as fast as possible through a measured-floor campaign. |
-| organize-directories | dstack-core | Coding | Use when a directory tree needs rebuilding into an elegant, well organized, readable, and easy-to-reach layout; when a hard-to-read layout hides where files belong or makes them hard to find; when a layout needs deciding; or when files must move without breaking imports, build files, or doc links. |
+| organize-directories | dstack-core | Coding | Use when a directory layout needs deciding, when a directory tree needs rebuilding because it is hard to read or its files are hard to find or have no obvious home, or when files must move without breaking imports, build files, or doc links. |
 | parallel-reviews | dstack-core | Coding | Use when reviewing every issue, PR, or MR in named repositories or filters, or one named GitHub stack (stack:<NUMBER>, PR Stack <NUMBER>, stacked PRs with a stack number or containing PR, or the stack containing a named PR), with independent per-target reviewers and duplicate-safe comments. |
 | partition-scopes-to-subagents | dstack-run | Coding | Use when asked to partition non-overlapping scopes across subagents and drive each to completion. |
 | perspective-complete-review | dstack-review | Coding | Use when one named review viewpoint must run fix cycles until a fresh reviewer finds nothing. |
@@ -272,7 +272,7 @@
 | size-the-run | dstack-run | Coding | Use when a run could be over- or under-powered, before dispatching a subagent, or the user asks how hard to think about a task. |
 | skill-scanner | dstack-core | Coding | Use when a user asks to scan, audit, or validate a skill for security issues. |
 | slicing-code-context | dstack-code | Coding | Use when an exact symbol, path, entrypoint, or line range can bound a focused code question or patch proposal under a fixed source budget. |
-| sloplint | dstack-core | Coding | Use when running sloplint, interpreting its findings or exit status, configuring an explicitly requested scan, or fixing reported code-quality defects in any of its thirty languages. |
+| sloplint | dstack-core | Coding | Use when running sloplint, interpreting its findings or exit status, configuring an explicitly requested scan, or fixing reported code-quality defects in any language it supports. |
 | smart-contract-guidelines-advisor | dstack-security | Security | Use when a smart-contract project needs architecture, testing, or a maturity scorecard. |
 | smart-contract-secure-workflow | dstack-security | Security | Use when a smart-contract team invokes this before check-in or deployment. |
 | social-sentiment | dstack-marketing | Marketing | Use when the user asks for a weekly sentiment report, weekly social summary, or how mentions looked this week. |

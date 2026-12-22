@@ -9,7 +9,7 @@ Autonomy: Within the requested scope and this skill's authority, decide routine 
 
 A build costs too much on the clean run or on the edit-compile-test loop. This skill derives what the build owes its consumers, measures where the time goes, and rebuilds the structure that costs it or corrects the setting that costs it. No move changes observable behavior: the same artifacts come out, faster. The proof is the toolchain's own timing report taken the same way before and after, plus the artifact checks that show the contract still holds.
 
-## Write the contract, then look away
+## Write the contract from consumer evidence
 
 State what the build owes and to whom, from consumer evidence rather than from the build files as they grew. The contract names the artifacts each consumer uses (binaries, libraries, test executables, published packages), the guarantees behind each one (reproducibility, supported targets and toolchain versions, the debug information crash triage needs, the optimization level of what ships), and the loop a developer must get (how fast an edit compiles, links, and runs its tests). Sources are who downloads or links each artifact, which checks protect which guarantee, and how developers actually run the loop. Build files record how the graph grew, not what it owes. A guarantee no consumer uses is residue waiting for a classification; a consumer need the graph ignores is a gap to report.
 

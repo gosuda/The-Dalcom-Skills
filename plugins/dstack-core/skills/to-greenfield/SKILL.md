@@ -32,14 +32,14 @@ Greenfield itself needs no action: when a re-diagnosis assigns no color to any s
 
 ## Land one clean replacement
 
-Execute exactly one first corrective action for the diagnosed field, and make it a scoped clean replacement by default: replace the broken structure rather than patching around it, absorb its special cases into the canonical path, migrate all in-scope callers onto the replacement, delete the obsolete mechanism the replacement supersedes, and preserve essential behavior, validation, and proof. Never break live consumers, destroy data, or take a nonreversible step without explicit user approval. When the replacement needs such an act, stop and propose it instead.
+Execute exactly one first corrective action for the diagnosed field. For red and blue, make it a scoped clean replacement by default: replace the broken structure rather than patching around it, absorb its special cases into the canonical path, migrate all in-scope callers onto the replacement, delete the obsolete mechanism the replacement supersedes, and preserve essential behavior, validation, and proof. Never break live consumers, destroy data, or take a nonreversible step without explicit user approval. When the replacement needs such an act, stop and propose it instead.
 
 - Red: fix the single highest-priority verifier failure with a replacement that turns that check green. A flaky check gets named in the report as quarantined, never silently deleted.
 - Dark: map the subsystem (structure, entry points, dependencies) and write one newcomer doc as a local artifact. Every doc claim must trace to a mapped path.
 - Blue: record the concern's canonical and legacy paths with their remaining callers, then migrate all remaining callers onto the canonical path so every migrated caller resolves against the canonical path only.
 - Brown: add one behavior-pinning characterization test where coverage is thinnest. The new test must pass as written. A failing one refutes the diagnosis.
 
-At most one edit or one artifact is ever in flight. Verify the action in the field's own terms: red reruns the single failing verifier and confirms green; dark checks every doc claim against a mapped path; blue confirms all migrated callers resolve canonically; brown requires the new test to pass. If the action fails (verifier stays red, a migrated caller breaks, the doc or test cannot be validated), revert the touched change to its prior state completely, report the failure, the unchanged field state, and the next action, and end non-converged. Never swallow the error or claim success.
+At most one action is ever in flight: one replacement, including every in-scope caller it migrates, or one doc or test. Verify the action in the field's own terms: red reruns the single failing verifier and confirms green; dark checks every doc claim against a mapped path; blue confirms all migrated callers resolve canonically; brown requires the new test to pass. If the action fails (verifier stays red, a migrated caller breaks, the doc or test cannot be validated), revert the touched change to its prior state completely, report the failure, the unchanged field state, and the next action, and end non-converged. Never swallow the error or claim success.
 
 ## Report so the next step is obvious
 

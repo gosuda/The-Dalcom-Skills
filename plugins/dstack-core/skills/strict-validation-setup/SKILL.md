@@ -73,11 +73,11 @@ Create `.agent-tasks/<task-id>/GOALS.md` with no placeholders:
 - Task-specific goals and criteria remain under `.agent-tasks/<task-id>/`.
 ```
 
-Substitute every angle-bracket form with its resolved value and emit only as many criterion and verification lines as exist. Success criteria state observable purpose directly, and verification lines map each meaningful slug to its test file without decorative coded prefixes. Preserve the user goal verbatim under Goal. Never mention or point from AGENTS.md.
+Substitute every angle-bracket form with its resolved value and emit only as many criterion and verification lines as exist. Preserve the user goal verbatim under Goal.
 
 ## Write one failing test per criterion, commit atomically, verify once
 
-Each test file is named with a meaningful slug reflecting the criterion purpose instead of `sc-01.*`, joined to the framework extension. Test names state the actual criterion purpose directly without `SC-NN:` prefixes or decorative codes. The deliberate failure executes unconditionally when that test runs. Task implementation replaces it later. Skip, xfail, todo, `pass`, empty bodies, and generic assertions never count.
+Name each test file with its criterion's slug plus the framework extension, and name each test with the criterion purpose. The deliberate failure executes unconditionally when that test runs. Task implementation replaces it later. Skip, xfail, todo, `pass`, empty bodies, and generic assertions never count.
 
 Per-framework patterns:
 

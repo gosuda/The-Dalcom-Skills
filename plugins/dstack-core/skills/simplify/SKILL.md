@@ -1,6 +1,6 @@
 ---
 name: simplify
-description: 'Use when the user asks to autodecomplexify or simplify a change-set, diff, branch, module, file set, or dependency slice without losing required behavior, or to refactor through a behavior-preserving restructure that pins the contract and migrates callers, removing dead code, unused settings, and redundant wrappers or routing structural cuts to the owning level.'
+description: 'Use when the user asks to autodecomplexify or simplify a change-set, diff, branch, module, file set, or dependency slice without losing required behavior, or to refactor through a behavior-preserving restructure that pins the contract and migrates callers, removing dead code, unused settings, and redundant wrappers or routing structural cuts to the owning level. Not for residue spread across code, docs, tests, and config: use guillotine. Not for removing a consumer-facing surface: use refactor-break-compat.'
 ---
 
 # Simplify
@@ -21,7 +21,7 @@ Resolve what is under review before judging anything:
 
 `simplify --surgical`, `added lines only`, or `no caller moves` restricts the run to remove-only edits inside the diff hunks with no caller migration. Without those flags, cover added lines, modified lines, and affected callers or module structure.
 
-Inspect callers, contract boundaries, dependencies, and artifact classes before deciding a cut. Derive the consumer contract and real invariants (protocol, error, security, persistence, compatibility) from call sites, tests, and public signatures, never from internals. Load `references/quality.md` when triaging structural shape signals in a module interior, and `references/efficiency.md` when cost signals ride along with a structural route.
+Inspect callers, contract boundaries, dependencies, and artifact classes before deciding a cut. Derive the consumer contract and real invariants (protocol, error, security, persistence, compatibility) from call sites, tests, and public signatures, never from internals.
 
 This step is done when the scope, mode, consumer contract, and invariant checks are recorded.
 

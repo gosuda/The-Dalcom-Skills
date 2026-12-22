@@ -51,7 +51,7 @@ Work the steps in order:
 
 ## When the work blocks
 
-A design that meets the high-risk threshold but whose TLA+ or Alloy checker cannot be installed or run comes back as exit 11 with a blocked verdict. Never proceed past that point without verification. Below the threshold no checker is needed, so its absence blocks nothing.
+A design that meets the high-risk threshold but whose TLA+ or Alloy checker cannot be installed or run comes back as exit 11 with a blocked verdict. Never proceed past that point without verification.
 
 A specification syntax or type error returns exit 12 with the first error location, and implementation waits. A violated invariant returns exit 13 with the violating state or transition; never mask or suppress it. A test failure returns exit 14 with the failing test, and required tests gate the work. An implementation that no longer matches the spec returns exit 15 with the mismatched function or type, and finalization waits.
 

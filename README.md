@@ -228,16 +228,35 @@ use the `plugins/<plugin>` subdirectory.
 
 ### Scripted install for seven CLIs
 
-Install the base plugins in each supported CLI agent found on your `PATH` with one command. These commands pipe a remote script into your shell; review the script before running it. Grok asks you to trust a plugin, so the script passes `--trust`; Hermes and omp receive `--force` because you chose to run it. Cursor and Kimi Code need the manual steps above. On Linux and macOS:
+Install the base plugins in each supported CLI agent found on your `PATH` with one command. These commands download a remote script to a temporary file and run it only after a complete, nonempty download; review the script before running it. Grok asks you to trust a plugin, so the script passes `--trust`; Hermes and omp receive `--force` because you chose to run it. Cursor and Kimi Code need the manual steps above. On Linux and macOS:
 
 ```shell
-curl -fsSL https://raw.githubusercontent.com/gosuda/The-Dalcom-Skills/main/install.sh | bash
+(
+  tmp="$(mktemp)" &&
+    trap 'rm -f -- "$tmp"' EXIT &&
+    curl -fsSL -o "$tmp" https://raw.githubusercontent.com/gosuda/The-Dalcom-Skills/main/install.sh &&
+    test -s "$tmp" &&
+    bash "$tmp"
+)
 ```
 
 On Windows, in PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/gosuda/The-Dalcom-Skills/main/install.ps1 | iex
+$tmp = [System.IO.Path]::GetTempFileName()
+try {
+    Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/gosuda/The-Dalcom-Skills/main/install.ps1' -OutFile $tmp -ErrorAction Stop
+    if ((Get-Item -LiteralPath $tmp -ErrorAction Stop).Length -le 0) {
+        throw 'Downloaded installer is empty.'
+    }
+    $script = Get-Content -LiteralPath $tmp -Raw -ErrorAction Stop
+    if ([string]::IsNullOrWhiteSpace($script)) {
+        throw 'Downloaded installer is empty.'
+    }
+    & ([scriptblock]::Create($script))
+} finally {
+    Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+}
 ```
 
 These commands run the script on `main`. To pin the script, replace `main` in the URL with a commit SHA.
@@ -254,11 +273,32 @@ matches, and otherwise installs it with `--trust`. For Devin it installs each se
 `DSTACK_PLUGINS` and `DSTACK_AGENTS` to choose plugins and agents:
 
 ```shell
-curl -fsSL https://raw.githubusercontent.com/gosuda/The-Dalcom-Skills/main/install.sh | DSTACK_PLUGINS="dstack-core dstack-code dstack-planning" DSTACK_AGENTS="claude omp" bash
+(
+  tmp="$(mktemp)" &&
+    trap 'rm -f -- "$tmp"' EXIT &&
+    curl -fsSL -o "$tmp" https://raw.githubusercontent.com/gosuda/The-Dalcom-Skills/main/install.sh &&
+    test -s "$tmp" &&
+    DSTACK_PLUGINS="dstack-core dstack-code dstack-planning" DSTACK_AGENTS="claude omp" bash "$tmp"
+)
 ```
 
 ```powershell
-$env:DSTACK_PLUGINS = 'dstack-core dstack-code dstack-planning'; $env:DSTACK_AGENTS = 'claude omp'; irm https://raw.githubusercontent.com/gosuda/The-Dalcom-Skills/main/install.ps1 | iex
+$env:DSTACK_PLUGINS = 'dstack-core dstack-code dstack-planning'
+$env:DSTACK_AGENTS = 'claude omp'
+$tmp = [System.IO.Path]::GetTempFileName()
+try {
+    Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/gosuda/The-Dalcom-Skills/main/install.ps1' -OutFile $tmp -ErrorAction Stop
+    if ((Get-Item -LiteralPath $tmp -ErrorAction Stop).Length -le 0) {
+        throw 'Downloaded installer is empty.'
+    }
+    $script = Get-Content -LiteralPath $tmp -Raw -ErrorAction Stop
+    if ([string]::IsNullOrWhiteSpace($script)) {
+        throw 'Downloaded installer is empty.'
+    }
+    & ([scriptblock]::Create($script))
+} finally {
+    Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+}
 ```
 
 ### One skill with gh skill

@@ -1,6 +1,6 @@
 {
   "name": "dstack-core",
-  "version": "3.1.4",
+  "version": "3.1.5",
   "description": "Cross-project workflows for planning, implementation, review, verification, and delivery.",
   "author": {
     "name": "gosuda",

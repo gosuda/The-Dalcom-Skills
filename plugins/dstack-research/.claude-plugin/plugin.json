@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "dstack-research",
   "displayName": "DStack Research",
-  "version": "3.1.4",
+  "version": "3.1.5",
   "description": "DStack workflows for source-backed investigation, verification, and design rationale.",
   "author": {
     "name": "gosuda",

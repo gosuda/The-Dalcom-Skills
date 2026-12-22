@@ -148,8 +148,8 @@ Local adaptations: cli-for-agents, recap-chat-changes, trace-forensics, release-
   reframe, runtime-forensics, benchmark-checklist, sharpen, why, formal-verification-skill (now tests-advanced/references/formal-verification-skill.md),
   reviews, visual-diff-review, interrogate, resolve-pr-comments, unslop, compound, catchup,
   fix, askme, subagent-driven, do-it-now, minimalism-driven, refactor-break-compat,
-  type-driven, simplify, architect, plans, grill-core, contract-driven, taste, fastopt,
-  from-first-principle, worktree, cybernetic-loop, figure-it-out, watch-and-repair-pr,
+  type-driven, simplify, architect, plans, grill-core, contract-driven, taste-audit, fastopt,
+  from-first-principles, worktree, cybernetic-loop, figure-it-out, watch-and-repair-pr,
   browser-testing, practice-typescript, review-plugin-submission, gate-and-merge,
   wait-what, autopilot, doubt-driven, e2e, onboard, explainer-artifact, tests-practices,
   prototype, humanizer-plain, writing-for-agents
@@ -159,7 +159,7 @@ Source: https://github.com/garrytan/gstack/tree/07b59e396c6be5a86619a43151cb9ed6
 License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 Garry Tan
 Local adaptations: autoplan, browse, browser-cookie-store, canary-deploy,
-  deployment-setup, design, design-variants, developer-experience-review, docs-update,
+  deployment-setup, ui-design, design-variants, developer-experience-review, docs-update,
   docs-writing, engineering-retrospective, idea-to-design, ios-build-cleanup, ios-build-fix,
   ios-visual-review, issue-intake, markdown-to-pdf, merge-and-deploy, plan,
   polished-web-prototype, release-gate, release-landing-report, scrape, skill-benchmark,
@@ -227,7 +227,7 @@ License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 Matthew Blode
 Local adaptations: agents-md, autoship, ax-audit, copywriting, docs-writing, dx-audit, eli5,
   multi-tenant-architecture, optimise-seo, plan, presentation-creator, product-design,
-  save-md, scaffold-nextjs, typography-audit, ui-animation, ui-design
+  save-md, scaffold-nextjs, typography-audit, ui-animation, ui-design (retired React/Tailwind adaptation)
 
 mcollina/skills
 Source: https://github.com/mcollina/skills/tree/856efd268ae85482d882f3d0bed869fd020b5c06
@@ -235,7 +235,7 @@ License: MIT (https://opensource.org/licenses/MIT)
 Copyright: Copyright (c) 2026 Matteo Collina
 Local adaptations: agents-md, diataxis-docs-authoring, eslint-to-biome-migration,
   fastify-inject-testing, fastify-production-hardening, fastify-schema-first-service,
-  github-gh-cli-operations, node-core-contribution-cycle, node-internals-diagnosis,
+  github-gh-cli-operations, node-core-contribution-cycle, nodejs-internals-diagnosis,
   nodejs-hanging-test-diagnosis, nodejs-service-foundations,
   nodejs-stream-pipeline, oauth2-flow-implementation, skill-benchmark,
   snippet-image-rendering, practice-typescript
@@ -454,7 +454,7 @@ License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/legalcode)
 Copyright: Made by Trail of Bits
 Local adaptations: sanitizers, agentic-actions-injection-audit, atheris,
   audit-context-building, burpsuite-project-parser, c-security-review, cargo-fuzz,
-  chain-vulnerability-scanner, chrome-mcp-troubleshooting, codeql-security-analysis,
+  blockchain-vulnerability-scanner, chrome-mcp-troubleshooting, codeql-security-analysis,
   constant-time-analysis, crypto-protocol-diagram, culture-burnout-detection,
   culture-conflict-mediation, culture-interview-debrief,
   culture-interview-profile-prediction, culture-manager-coaching, culture-onboarding-plan,

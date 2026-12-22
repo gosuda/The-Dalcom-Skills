@@ -71,7 +71,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-code:<name>`
 | practice-lua | Use when writing, reviewing, or refactoring Lua code, tests, or rockspecs. |
 | practice-mojo | Use when writing, reviewing, or refactoring Mojo code, including GPU kernels, standard library calls, and Python interop, against the Mojo 1.2 toolchain. |
 | practice-nestjs | Use when writing, reviewing, or refactoring NestJS backends built from modules, controllers, and providers. |
-| practice-next | Use when writing, reviewing, or refactoring Next.js 16 App Router code: routes, caching, Server Actions, proxy.ts, config, error boundaries, images, or tests. |
+| practice-nextjs | Use when writing, reviewing, or refactoring Next.js 16 App Router code: routes, caching, Server Actions, proxy.ts, config, error boundaries, images, or tests. |
 | practice-nim | Use when writing, reviewing, or refactoring Nim code and toolchain setup. |
 | practice-ocaml | Use when writing, reviewing, or refactoring OCaml code, interfaces, tests, and build files. |
 | practice-odin | Use when writing, reviewing, or refactoring Odin code, or settling a design question about allocators, error handling, #soa layouts, or tests. |

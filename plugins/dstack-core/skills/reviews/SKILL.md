@@ -1,6 +1,6 @@
 ---
 name: reviews
-description: 'Use when asked to review a named diff, pull request, one named member of a GitHub stack, merge request, code changes, snippet, or branch for bugs, regressions, tests, standards, or a deep multi-pass audit (standard or depth mode). Not for reviewing requirements or plans (use plan-review), handling PR feedback already left, iterative review-fix loops (use audit-project), shipping, or a whole GitHub stack (use parallel-review).'
+description: 'Use when asked to review a named diff, pull request, one named member of a GitHub stack, merge request, code changes, snippet, or branch for bugs, regressions, tests, standards, or a deep multi-pass audit (standard or depth mode). Not for reviewing requirements or plans (use plans-review), handling PR feedback already left, iterative review-fix loops (use audit-project), shipping, or a whole GitHub stack (use parallel-reviews).'
 ---
 
 # Reading a change for what it can break
@@ -18,7 +18,7 @@ Reviews are read-only by default: no file edits, commits, pushes, branch switche
 | review this PR, examine these changes, find bugs, code review, security review, audit this branch | `standard` | single-pass severity-graded findings report |
 | deep review, combined bug/security and quality audit, full branch audit | `depth` | unified deduplicated verdict from three parallel passes |
 
-One named PR, MR, or diff defaults to `standard`: one read-only pass through the dispatch rules in section 4, even on a small diff. Reserve `depth` for combined bug, security, and quality audits or full branch audits. Use `plan-review` for plans and `parallel-review` for multi-target review. A whole GitHub stack or PR Stack is a multi-target request: use `parallel-review`. This skill reviews one named stack member, or one layer the caller selects, as a single diff.
+One named PR, MR, or diff defaults to `standard`: one read-only pass through the dispatch rules in section 4, even on a small diff. Reserve `depth` for combined bug, security, and quality audits or full branch audits. Use `plans-review` for plans and `parallel-reviews` for multi-target review. A whole GitHub stack or PR Stack is a multi-target request: use `parallel-reviews`. This skill reviews one named stack member, or one layer the caller selects, as a single diff.
 
 ## 2. Settle scope and forge identity
 

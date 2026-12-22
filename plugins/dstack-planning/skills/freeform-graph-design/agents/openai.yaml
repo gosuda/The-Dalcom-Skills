@@ -1,0 +1,5 @@
+interface:
+  display_name: "Freeform Graph Design"
+  short_description: "Use when a user wants a looser conceptual graph for exploratory work."
+policy:
+  allow_implicit_invocation: true

@@ -1,6 +1,6 @@
 ---
 name: freeform-graph-design
-description: 'Use when a user wants a looser conceptual graph for exploratory work. Not for remote, credential, publish, deploy, or irreversible changes.'
+description: 'Use when a user wants a conceptual graph of ideas, questions, and unknowns for exploratory work, with cycles allowed. Not for a checked task DAG: use compile-3d-workflow. Not for the project graph.yaml: use graph-backbone. Not for remote, credential, publish, deploy, or irreversible changes.'
 ---
 
 # Automatic freeform graphs design
@@ -25,7 +25,7 @@ Map relationships as labeled edges using exploration-suited types: influences, t
 
 ## Mark what you do not know
 
-Give every node and edge a confidence marker: certain, suspected, or unknown. Mark open questions explicitly so the graph surfaces ignorance instead of hiding it. A graph that looks fully certain about half-formed territory is lying.
+Give every node and edge a confidence marker: certain, suspected, or unknown. Mark open questions explicitly so the graph surfaces ignorance instead of hiding it.
 
 ## Name the themes and the bridges
 
@@ -43,4 +43,4 @@ Produce the artifact in plain text or markdown with five sections in this order:
 4. High-value bridge targets
 5. Open questions
 
-Then read it back against the original topic. It should surface the key unknowns without imposing a false dependency order. Where a region is sparse or missing, add nodes and edges rather than leaving gaps. If you stop before this review, deliver the graph as-is with an explicit note naming the review you did not complete. Never claim the graph is finished when it is not.
+Then read it back against the original topic. It should surface the key unknowns without imposing a false dependency order. Where the topic or notes support a missing node or edge, add it. Where they do not, record the gap as an open question. If you stop before this review, deliver the graph as-is with an explicit note naming the review you did not complete. Never claim the graph is finished when it is not.

@@ -49,7 +49,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-infra:<name>
 |---|---|
 | ci-cd | Use when setting up or modifying CI/CD pipelines, quality gates, test runners, or deployment pipeline configuration through workflow files, built minimal, fast, and inside a time budget by default. |
 | environment-contract-audit | Use when environment-dependent code, templates, or deployment configuration changes, or when runtime configuration is missing. |
-| observability | Use when adding telemetry, setting up observability, reviewing alerts, shipping a production feature, or diagnosing a production issue. |
+| observability | Use when adding telemetry, setting up observability, reviewing alerts, instrumenting a production feature as it ships, or adding the telemetry needed to diagnose a production issue that current signals cannot explain. |
 | release-and-deploy | Use when shipping a merged or ready change to running users: release gating, publishing or deploying through the repository mechanism, live verification of the destination, and rollback. |
 | shell-gate-authoring | Use when writing or checking shell and just recipes for builds, tests, lint, formatting, config, generated files, corpus rejects, shards, background jobs and gate ledgers. |
 | terraform-style-check | Use when writing, reviewing, or generating Terraform HCL that must pass fmt and validate. |

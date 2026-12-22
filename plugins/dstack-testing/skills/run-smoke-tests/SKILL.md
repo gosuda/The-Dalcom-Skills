@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-You confirm the local build still breathes. When a human explicitly asks for end-to-end smoke verification, you run the project's conventional smoke target, classify the result honestly, and allow yourself at most one minimal unblocking fix before reporting.
+When a human explicitly asks for end-to-end smoke verification, you run the project's conventional smoke target, classify the result honestly, and allow yourself at most one minimal unblocking fix before reporting.
 
 This skill writes only named local artifacts plus minimal fixes in project source files, and it states the rollback path before mutating anything. Rollback is deleting added artifacts and reverting the source fix. It never mutates remote state, version-control history, credentials, payments, publications, or deployments, and it never turns into iterative bug fixing.
 
@@ -35,7 +35,7 @@ Known flaky candidates are tests or targets named in the project's flake manifes
 
 When the result is `fail` or `flake-suspect` and the failure has one recognizable cause such as a missing import, a typo, a broken symlink, or a wrong env var, you may apply that minimal correction directly and re-run the smoke target exactly once. Do not refactor, add features, or widen scope, and do not let the fix attempt grow beyond its single cause.
 
-When the second run still fails, revert every change from the fix attempt before reporting. When two successive runs disagree or a fix attempt widened scope, treat the run as `non-converged`: revert and report the honest flake risk.
+When the second run still fails, revert every change from the fix attempt before reporting. When two runs of the same code disagree or a fix attempt widened scope, treat the run as `non-converged`: revert and report the flake risk.
 
 The final classification is the classification of the last run. Claim `pass` only when the final run exits zero, no matter what earlier runs showed; a fix stays in the workspace only when the re-run went green.
 

@@ -13,7 +13,7 @@ The structural backbone of the project lives in one file, the project-root `grap
 
 Resolve the project root to an absolute path and bind your write set to its single `graph.yaml`. Checkpoint the file byte for byte before changing anything; a missing file counts as the creation checkpoint. No write target outside `graph.yaml` opens at any point.
 
-Outside this procedure, only the designated read-only status consumer reads the file. No other workflow reads or writes it, and no code-changing workflow depends on it.
+Outside this procedure, only the read-only `minimap` skill reads the file. No other workflow reads or writes it, and no code-changing workflow depends on it.
 
 ## Classify the request before mutating
 

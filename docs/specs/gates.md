@@ -6,7 +6,7 @@ scripts as they stand in the tree; when a script and this page disagree, the scr
 page has drifted.
 
 `.pre-commit-config.yaml` is the gate list. This page explains the entries; it does not own their
-order or their membership, because a second copy of that list drifted twice before it was cut.
+order or their membership, because a second copy of that list can drift.
 
 ## Running the set
 
@@ -26,7 +26,7 @@ Every local hook carries `pass_filenames: false` and `always_run: true`, so each
 whole tree on every commit no matter which files were touched. Expect the full set to take a few
 seconds.
 
-The scripts need no package manager. Every `.mjs` imports only `node:` builtins and local project modules (chiefly `./plugin-surfaces.mjs`); every `.py` imports only the standard library and local project modules (chiefly `carriers.py`). There are no external package dependencies, so each one runs directly when `prek` or `just` is absent:
+The scripts need no package manager. Every `.mjs` imports only `node:` builtins and local project modules (chiefly `./plugin-surfaces.mjs`); every `.py` imports only the standard library and local project modules (chiefly `carriers.py`). Each script therefore runs directly when `prek` or `just` is absent:
 
 ```shell
 node scripts/check-plugin-surfaces.mjs
@@ -39,7 +39,9 @@ Each `.mjs` hook runs `node`. Each `.py` hook except `check-voice-self-test` run
 supported minimum no matter which `python3` the host carries. `check-skill-frontmatter.py --self-test`
 proves the gate itself still parses on Python 3.9 before it checks anything else.
 
-One hook writes. `sync-baseline` runs without `--check`, so when an output style has drifted it
+Among the local hooks, only `sync-baseline` writes. The upstream `trailing-whitespace`,
+`mixed-line-ending`, `fix-byte-order-marker` and `tombi-format` hooks also rewrite files.
+`sync-baseline` runs without `--check`, so when an output style has drifted it
 rewrites the file, prints `synced <path>`, and exits 1 to fail the commit. Stage the repaired styles
 and commit again; the second run is clean. `just check` can therefore leave the tree modified, and
 `git status` shows what it repaired.
@@ -50,8 +52,8 @@ Each generator has a `--check` mode that diffs its output against the tree and e
 instead of writing. The hooks run the check modes of all but `sync-baseline`, which repairs in
 place; `just render` runs the write modes of the in-tree generators. `sync-carriers` is
 manual: a hook that rewrote home-directory files on every commit would fire on machines with no
-carriers to repair. Its `--self-test` is a hook, because the planner has shipped a wrong overlay
-rule and the fixtures catch that without touching a live carrier.
+carriers to repair. Its `--self-test` is a hook, because the fixtures catch a wrong overlay
+rule without touching a live carrier.
 
 ### render-skill-manifests.mjs
 
@@ -61,13 +63,13 @@ file carries two fields under `interface` and one top-level policy field:
 | Field | Derivation |
 |---|---|
 | `display_name` | The frontmatter `name`, split on hyphens and title-cased, with an in-script acronym table (`api` to `API`, `mcp` to `MCP`, and so on) and a whole-name literal table (`agents-md` to `AGENTS.md`) |
-| `short_description` | The first sentence of `description`, emitted whole. A sentence longer than 1024 characters is cut at its last clause boundary |
+| `short_description` | The first sentence of `description`, emitted whole. A sentence longer than 1024 characters is cut at the last space within that limit |
 | `policy.allow_implicit_invocation` | `false` when `disable-model-invocation` is unquoted `true`, `True`, or `TRUE`; `true` when it is unquoted `false`, `False`, or `FALSE`, or absent (missing means implicit eligibility), read through the shared reader in `plugin-surfaces.mjs`; a quoted boolean or a duplicate `disable-model-invocation` entry is invalid |
 
 A `short_description` under 25 characters is an error, not a warning: the first sentence is where a
 skill states its trigger, and a fragment that short states none.
 
-The 64 character ceiling the generator once imposed was a local choice, not an Agent Plugins requirement. The Codex skill parser in `codex-rs/skills/src/interface.rs` resolves `interface.short_description` against `MAX_DESCRIPTION_LEN = 1024` and only warns above that. The upstream `openai.yaml` reference calls 25 to 64 characters a soft "for quick scanning" guideline, not an enforced limit. Cutting a sentence at 64 characters left dangling conjunctions, articles, prepositions, and mid-clause fragments on the user-facing surface, so the first sentence is now emitted in full. The defensive 1024 cap cuts at the last clause boundary (comma, semicolon, colon, or spaced dash) at or before 1024, strips trailing punctuation, and falls back to the last space. Then, the longest observed first sentence was 342 characters, so the cap branch was unreachable.
+The 1024 character cap matches the Codex skill parser: `codex-rs/skills/src/interface.rs` resolves `interface.short_description` against `MAX_DESCRIPTION_LEN = 1024`, and above that it logs a warning and ignores the value. The upstream `openai.yaml` reference calls 25 to 64 characters a soft "for quick scanning" guideline, not an enforced limit. The generator does not cut to that length, because a cut sentence leaves dangling conjunctions, articles, prepositions, and mid-clause fragments on the user-facing surface. A sentence longer than 1024 characters is cut at the last space within that limit, and trailing separators are stripped.
 
 `--only <slug>[,<slug>...]` limits the run to named skills, which is how a fixture is checked while
 the tree is mid-edit. Any other invocation processes every skill the catalog reaches.
@@ -85,7 +87,7 @@ Mirrors authored canonical sources into destination skills as byte-identical cop
 
 `commit-push-pr/references/routine-writes.md` supplies the decision rules for hosted operations. Each consuming skill loads its own generated copy before acting. Edit only the source in `commit-push-pr`.
 
-Direction is strictly one-way: canonical sources are authored and never overwritten; destinations are generated mirrors. Default mode writes missing or drifted destinations with exact source bytes and preserves source permissions (`chmod` matching source mode). `--check` reports missing or drifted files and exits 1 without writing, which is how the pre-commit hook runs it.
+Direction is strictly one-way: canonical sources are authored and never overwritten, and destinations are generated mirrors. Default mode writes missing or drifted destinations. `--check` reports missing or drifted files and exits 1 without writing, which is how the pre-commit hook runs it.
 
 | Exit | Meaning |
 |---|---|
@@ -131,8 +133,8 @@ ends, no `--`, no periods.
 
 ### render-skill-index.mjs
 
-Writes `docs/specs/skill-index.md`: one row per skill, sorted by slug, naming its plugin and
-category. `--check` diffs against the file and exits 1 on drift. The hook runs the check mode; `just
+Writes `docs/specs/skill-index.md`: one row per skill, sorted by slug, naming its plugin,
+category, and trigger. `--check` diffs against the file and exits 1 on drift. The hook runs the check mode; `just
 render` writes it.
 
 ### sync-baseline.py
@@ -154,8 +156,7 @@ and compares every byte of the embedded tail, including line endings. Read and w
 A style with one `<role>` line is refused rather than rewritten, because the generator cannot tell
 the persona from the charter and would emit a file with no preamble or a doubled one.
 
-File arguments are accepted and filtered to the styles directory, which is how the hook tolerates
-being handed every staged path.
+File arguments are accepted and filtered to the styles directory.
 
 A crashed run exits 2. It must not share the rewrite exit 1. The render recipe treats exit
 1 as success.
@@ -208,10 +209,11 @@ this script holds the invariants no renderer can restate.
 | The root Devin meta-plugin exists, carries the release version, disables direct skills, names no MCP servers, and requires every catalog plugin in catalog order | `missing root .devin-plugin/plugin.json`, `must disable direct skill loading`, or `requiredPlugins does not list every catalog plugin in order` |
 
 The name-parity rule exists because Codex resolves a plugin's namespace from the dotdir manifest list
-alone. Eight dotdir manifests with different names load one plugin's components under another's namespace,
-and nothing else reports it.
+alone. Eight dotdir manifests with different names load one plugin's components under another's namespace.
+`render-plugin-surfaces.mjs --check` reports a hand-edited `name` as drift; this gate also catches a renderer
+that writes a wrong one.
 
-Retired surfaces stay listed because each one regrew at least once from a generator that outlived its purpose.
+Retired surfaces stay listed so that the gate catches a leftover generator that writes one again.
 
 Historical passing output example (quoted): `plugin surfaces ok: 20 plugins, 330 skills`. The numbers in a live run are the catalog plugin count and skill total from the current tree, so the quoted counts are not current release evidence.
 
@@ -253,8 +255,7 @@ Checks registered independent-review owners and scans authored skill and referen
 It reads the skill body after frontmatter, ignores fenced examples, and keeps inline code.
 It skips the exact vendored paths named by the voice checker and audits authored files beside them.
 Findings include a path, line, and rule.
-`--self-test` uses a synthetic catalog; it does not prove runtime isolation.
-The self-test and the default catalog scan are independent surfaces: a synthetic pass does not prove the catalog clean, and neither surface proves runtime isolation. The full scan and fixture checks run in `just check`, and the catalog scan requires every registered owner and required evaluator reference to exist; a missing or unreadable required input fails closed (exit 1) rather than passing.
+`--self-test` uses a synthetic catalog, so a pass there does not prove the real catalog clean. Neither mode proves runtime isolation. The full scan and fixture checks run in `just check`, and the catalog scan requires every registered owner and required evaluator reference to exist; a missing or unreadable required input fails closed (exit 1) rather than passing.
 
 The checker uses Python 3's standard-library runpy to read the vendored-path inventory from check-voice.py.
 
@@ -281,14 +282,14 @@ rather than passing unnoticed.
 The `metadata` key the Agent Skills specification allows is rejected here, so a skill that needs it
 has to widen `ALLOWED_KEYS` first.
 
-The gate parses on Python 3.9, the oldest interpreter a contributor may carry. A backslash in an f-string field is a SyntaxError below 3.12, and this exact form shipped here once. `ast.parse(feature_version=...)` misses it, because the flag does not downgrade the f-string tokenizer. The self-test therefore checks both halves: grammar newer than 3.9, and backslashes in f-string fields.
+The gate parses on Python 3.9, the oldest interpreter a contributor may carry. A backslash in an f-string field is a SyntaxError below 3.12. `ast.parse(feature_version=...)` misses it, because the flag does not downgrade the f-string tokenizer. The self-test therefore checks both halves: grammar newer than 3.9, and backslashes in f-string fields.
 
 `--self-test` runs the inline fixtures for the scalar rules and the compatibility rules, then exits
 before the tree scan. Fixtures are string literals rather than files because every tracked markdown
 file is gated by `check-voice`, and a fixture carrying a defect by design would need an ignored
 directory the gates can see.
 
-The f-string check is measured on Python 3.9 and 3.14, thirteen cases on each, with zero wrong verdicts. It does not slice the field by node position, because positions are unreliable below 3.12 and the slice catches legal backslashes in the literal part. It does not unparse the field, because unparsing drops a line continuation and reports a false pass.
+Below Python 3.12 the f-string check relies on the parser, which rejects a backslash in a field. On 3.12 and later it reads each field's source with `ast.get_source_segment` and flags a backslash there. Node positions are unreliable below 3.12, where a slice would also catch legal backslashes in the literal part, so the check does not use them on those versions. It does not unparse the field, because unparsing drops a line continuation and reports a false pass.
 
 ### check-voice.py
 
@@ -311,15 +312,13 @@ carrier is skipped with a notice. A carrier that exists but cannot be written is
 fails the run if it carries findings, because they cannot be repaired from here. Passing file
 arguments gates only those files, including a vendored path named explicitly.
 
-Scope comes from the index on purpose; `docs/specs/voice.md` (Scope) records the untracked-tree
-incident that motivates this rule.
+Scope comes from the index on purpose; `docs/specs/voice.md` (Scope) gives the reason for this rule.
 When `git` is missing or the path is not a work tree, the gate exits 1 rather than falling back to a
 walk that would change its scope silently.
 
 The inventory is the 92 byte-identical fate assets (78 cards, 12 houses,
 `INTERPRETATION_GUIDE.md`, `TECHNICAL_CONTEXT_LENSES.md`) pinned in
-`plugins/dstack-planning/skills/let-fate-decide/references/SOURCE-MAP.md` ("Files to copy
-byte-identically") from `trailofbits/skills` at `2be6433b39e009cd2b6fd3be1895f6b1faa5af9a`,
+`plugins/dstack-planning/skills/let-fate-decide/references/SOURCE-MAP.md` ("Verbatim assets") from `trailofbits/skills` at `2be6433b39e009cd2b6fd3be1895f6b1faa5af9a`,
 loaded via standard library `runpy` from the skill's public `expected_asset_files()`
 (`scripts/draw.py`). It is an exact path set, not a directory or suffix exclusion, so a new
 file under the fate skill stays gated. The skill's authored files (`SKILL.md`, `agents/draw.md`,
@@ -338,7 +337,7 @@ Proves the two external harness carriers hold the canonical shared doctrine. Sec
 whole-line `<tag>` to `</tag>` blocks of `system-prompt-baseline.md`, compared byte for byte, with
 line endings preserved so a CRLF carrier cannot pass an LF baseline.
 
-Tags match on whole lines only. A substring match starts on a tag name inside prose and reports drift that is not there. A style-clean carrier can still carry wrong doctrine, so the voice gate cannot stand in for this check. A green run does not assert whether a carrier may hold rules the baseline lacks.
+Tags match on whole lines only. A substring match starts on a tag name inside prose and reports drift that is not there. A style-clean carrier can still carry wrong doctrine, so the voice gate cannot stand in for this check. A green run does not cover text outside the tagged sections.
 
 Four sections are the harness tool layer and are exempt from comparison but required to be present:
 `git`, `directives`, `code_tools`, `thinking`. The gate prints this bound on every run, because
@@ -363,9 +362,7 @@ neither harness is not blocked. `--self-test` builds every drift shape synthetic
 baseline and proves each is caught, so it runs identically on a machine with no carrier.
 
 The carriers are edited in place and never committed from this repository. The baseline generator
-does not update them. A doctrine change means editing `system-prompt-baseline.md`, running
-`sync-baseline.py`, then `just sync-carriers` so the two external carriers pick up the shared
-sections. `check-carriers.py` and `just sync-carriers-check` both have to be green.
+does not update them. After a doctrine change, follow "Changing doctrine" under Workflows.
 
 ### check-mcp-handshake.mjs
 
@@ -399,7 +396,7 @@ The separate `benchmark_cpu.py --self-check` exercises the structured comparator
 
 The pacing CLI reads a single response record and outputs `allow`, `wait`, `reconcile`, or `block`. `allow` and `wait` exit 0; `reconcile` and `block` exit 1; malformed input exits 2. The GitLab comment commands require an expected head and read back a receipt. `comment-diff` checks an added line; unsupported positions belong in a summary. Run both scripts with `--self-check` for offline tests. Those tests do not contact a forge.
 
-The `list-pr-targets.py` selector accepts `--provider github --state open --stack https://github.com/OWNER/REPO/stack/N` or `--repo OWNER/REPO --stack N`, where N is the stack number and stack N is not PR N. Run from the bundle that ships the script, it fetches and bounds discovery and performs no remote writes. `--include-drafts --include-all-open` retains all eligible targets, but execution requires an exact `--trust-head ID:FULL_HEX_SHA` pin or a true credential-free, network-denied `--sandboxed` process. In addition to `actionable_targets`, `skipped_clean`, `skipped_drafts`, `skipped_untrusted_heads`, `execution_waves`, and `coverage`, a stack run returns `stack.number,stack.base_ref,stack.url,stack.members`. Open waves derive only from a same-repository edge where a child `base_ref` equals a candidate `head_ref`, so a fork head ref alone never forms a parent. Trust runs before the draft bucket, so an untrusted draft lands in `skipped_untrusted_heads`, while a trusted or sandboxed draft without `--include-drafts` lands in `skipped_drafts`. The offline self-check `python3 plugins/dstack-core/skills/grill-core/scripts/list-pr-targets.py --self-check` is required by `check-skill-scripts.py` and proves no live forge state. Canonical registration is the required offline self-check `python3 plugins/dstack-git/skills/gate-and-merge/scripts/merge-queue.py --self-check`.
+`plugins/dstack-core/skills/grill-core/references/parallel-pr-resolve.md` owns the arguments, trust rules, and output fields of the `list-pr-targets.py` selector. The selector performs no remote writes. Open waves derive only from a same-repository edge where a child `base_ref` equals a candidate `head_ref`, so a fork head ref alone never forms a parent. Trust runs before the draft bucket, so an untrusted draft lands in `skipped_untrusted_heads`, while a trusted or sandboxed draft without `--include-drafts` lands in `skipped_drafts`. The selector's offline `--self-check` proves no live forge state.
 
 ## Shared modules
 
@@ -428,25 +425,16 @@ Install one Hermes plugin with `hermes plugins install <repo>/plugins/<id>`.
 | Hermes | none | `plugins/<id>/plugin.yaml` plus `plugins/<id>/__init__.py` |
 
 A dotdir manifest declares only what the harness default does not resolve.
-Kimi defaults to a root `SKILL.md` fallback, so `skills` is mandatory there.
-Codex and Grok default to the dotted `.mcp.json`, so `mcpServers` is explicit there.
-omp defaults to `skills/` and the dotted `.mcp.json`, so `mcpServers` is explicit there too.
-Devin defaults to `skills/` inside each module, while the root meta-plugin declares `skills: []`
-because its skills arrive through dependencies; its dotless `mcp.json` convention applies only to
-Agent Plugins root manifests, so `mcpServers` is explicit in each module.
-Claude Code defaults to `skills/`, Codex defaults to `./skills`, and Grok defaults
-to `skills/`.
-Cursor discovers `skills/` and the dotless `mcp.json` by default.
+The manifest table below gives the rule and reason for each lane. It leaves out these defaults:
+Codex, Grok, and omp default to their `skills/` directory, and Kimi falls back to a root `SKILL.md`.
+The Devin root meta-plugin declares `skills: []` because its skills arrive through dependencies.
 
 Codex reads `.claude-plugin/marketplace.json` today.
 `MARKETPLACE_MANIFEST_RELATIVE_PATHS` in `codex-rs/core-plugins/src/marketplace.rs`
 holds no `.codex-plugin/` entry, so the Codex registry here is forward-compat and
 inert today.
 
-`loadCatalog` accepts an `id` of 1 to 64 characters.
-Use lowercase alphanumerics and hyphens, with alphanumerics at both ends.
-Use no `--` and no period.
-Grok and Kimi reject periods, so the shared grammar excludes them.
+Grok and Kimi reject periods, so the shared `id` grammar that `loadCatalog` enforces excludes them.
 
 Every harness dotdir manifest carries the same `name`.
 Codex resolves the plugin namespace from the dotdir list only
@@ -480,7 +468,7 @@ otherwise default authentication to `ON_INSTALL`.
 
 Claude marketplace entries use a string source starting with `./`.
 Codex marketplace entries use a separate source object with local source and path keys, and Grok spells its local source as `{"type": "local", "path"}`.
-Each object path resolves against its marketplace root and, as emitted, starts with `./` and stays inside the repository. The renderer source does not show whether the Codex or Grok parsers reject `..` or absolute paths.
+Each object path resolves against its marketplace root and, as emitted, starts with `./` and stays inside the repository. The Codex and Grok parsers both reject `..` and absolute paths; `docs/specs/distribution-surfaces.md` cites the source lines.
 Grok `owner` carries name only because `IndexOwner` has no `url` field.
 Kimi resolves a relative source against the registry directory, so the source
 climbs one level to `../plugins/<id>`.
@@ -499,8 +487,8 @@ or newline in a trigger cannot split the row.
 `renderRootReadme` owns three spans in the root `README.md`: the plugin table, the
 skills-in-plugins sentence, and the largest-plugins sentence. All other README prose
 remains authored, and `renderRootReadme` replaces those three spans in the current file.
-A hand-kept copy drifted: a category flip in `catalog/plugins.json` left the table
-stale with every gate green.
+They are generated because a category change in `catalog/plugins.json` would otherwise leave a
+hand-kept table stale with every gate green.
 
 ### carriers.py
 
@@ -508,9 +496,9 @@ Names the two external harness carriers. Both live in the home directory of the 
 runs the harness. Git cannot list them, so each gate that touches them imports this list.
 The entries are `~/.codex/AGENTS.md` and `~/.omp/agent/AGENTS.md`. `check-voice.py` holds
 them to the voice contract. `check-carriers.py` holds them to the canonical doctrine. The
-list uses `Path.home()`. A hardcoded absolute path once carried a username. It resolved to
-nothing on other machines. The gate then skipped both carriers without a word. A gate that
-needs another location takes it as an argument. It must not add a third copy of this list.
+list uses `Path.home()`, because a hardcoded absolute path carries a username and resolves to nothing
+on other machines, where the gate would skip both carriers. A gate that needs another location takes
+it as an argument. It must not add its own copy of this list.
 
 ## Exit codes
 
@@ -546,6 +534,7 @@ Changing doctrine: edit `system-prompt-baseline.md`, run `python3 scripts/sync-b
 with `--check`, and commit the canonical file with all six styles. Then run `just sync-carriers` and
 confirm with `just sync-carriers-check` and `check-carriers.py`.
 
-Reading a failure: each gate names the file and the rule in its stderr lines and ends with a count.
-A generator's drift message ends with the command that repairs it. A `retired surface present`
+Reading a failure: each gate names the file and the rule, on stderr except for
+`check-skill-scripts.py`, which prints to stdout. `just render` repairs drift in the in-tree
+generators' output, and `just sync-carriers` repairs drift in a carrier's shared sections. A `retired surface present`
 finding means a generator that should be dead has run again; delete the file and find what wrote it.

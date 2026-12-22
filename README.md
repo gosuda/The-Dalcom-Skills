@@ -20,7 +20,7 @@ This prints alpha then beta. It has no repeats so a duplicate-only check passes 
 /dstack-core:autopilot Fix filter.sh. Remove repeats in first-seen order, including one empty line. Change only filter.sh. Do not commit or publish.
 ```
 
-The same input then prints beta then alpha, so that one name stays on one line and one empty line stays exactly one empty line. See [First change](docs/guides/first-change.md) and [Invoke skills](docs/guides/invoke-skills.md). The spelling shown is the Claude Code and Devin form while other agents spell the same invocation differently.
+The same input then prints beta then alpha. An input with empty lines keeps exactly one of them, at its first position. See [First change](docs/guides/first-change.md) and [Invoke skills](docs/guides/invoke-skills.md). The spelling shown is the Claude Code and Devin form while other agents spell the same invocation differently.
 
 321 skills in 20 plugins.
 
@@ -54,13 +54,13 @@ To install the base plugins for other CLI agents, see the manual steps and scrip
 
 ## Quick start
 
-Say what should change and what must still work. For example, "Fix `filter.sh`. Keep the first occurrence of each line, including an empty line. Change only that file." The agent can select `autopilot` from that request alone. When implementation is explicit but the contract is not decision-complete, `autopilot` launches `autoplan` first and executes only the approved digest-bound result. See [First change](docs/guides/first-change.md) for the checks.
+Say what should change and what must still work. For example, "Fix `filter.sh`. Keep the first occurrence of each line, including an empty line. Change only that file." The agent can select `autopilot` from that request alone. When implementation is explicit but the contract is not decision-complete, `autopilot` launches `autoplan` first and executes only the exact plan version that was reviewed and approved. See [First change](docs/guides/first-change.md) for the checks.
 
 ```text
 /dstack-core:autopilot Fix filter.sh. Remove repeats in first-seen order, including one empty line. Change only filter.sh. Do not commit or publish.
 ```
 
-Restoring a named failing check alone selects grill-core. A plain imperative stating a new result, or explicitly requesting full delivery of a named failing check, selects autopilot. An observed edit is not verified completion: without an isolated read-only reviewer the review is not run and the final verdict is blocked even when the edit is visible. dstack-guide still recommends a route and runs none of it when you do not know where to start.
+Restoring a named failing check alone selects grill-core. A plain imperative stating a new result, or explicitly requesting full delivery of a named failing check, selects autopilot. An observed edit is not verified completion: without an isolated read-only reviewer the review is not run and the final verdict is blocked even when the edit is visible. When you do not know where to start, `dstack-guide` recommends a route and runs none of it.
 
 ## Features
 
@@ -99,7 +99,8 @@ invocation. No single slash spelling covers every client.
 ## Installation
 
 Every surface installs from this repository; the manifests live at the repository root and at
-`plugins/<plugin>/.<agent>-plugin/plugin.json`. The evidence for each surface is in
+`plugins/<plugin>/.<agent>-plugin/plugin.json`, except that Hermes Agent reads `plugin.yaml` and
+`__init__.py` in each plugin directory. The evidence for each surface is in
 [docs/specs/distribution-surfaces.md](docs/specs/distribution-surfaces.md), and recorded install runs
 are in [docs/specs/install-proof.md](docs/specs/install-proof.md).
 
@@ -299,7 +300,7 @@ through `/config` or set `outputStyle` in `settings.json`. Every style embeds a 
 
 ## Development
 
-There is no package manager for the skills in this repository. Most authored scripts use Node ESM built-ins or the Python standard library; running the gates requires external tools on your machine, such as Node.js, Python 3, `just`, and `prek`, and `just validate-skills` also requires the GitHub CLI (`gh`). The separate MCP probe (`just check-mcp`) needs the pinned `repomix` MCP server from npm (`repomix@1.19.0` in `dstack-core`'s `mcp.json`).
+There is no package manager for the skills in this repository. Most authored scripts use Node ESM built-ins or the Python standard library; running the gates requires external tools on your machine, such as Node.js, Python 3, `just`, and `prek`, and `just validate-skills` also requires the GitHub CLI (`gh`). The separate MCP probe (`just check-mcp`) also needs the `repomix` MCP server from npm, at the version pinned in `dstack-core`'s `mcp.json`.
 
 ```shell
 just              # list tasks

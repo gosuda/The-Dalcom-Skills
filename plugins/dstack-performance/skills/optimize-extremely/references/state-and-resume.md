@@ -15,7 +15,7 @@ Last `run` record wins for overall status.
 
 | record | written | key fields |
 |---|---|---|
-| `run` | candidate fan-out start (`in-progress`), landing (`done`) | `status`, `run_id`, `target`, `started_at`, `fingerprint`, `stop` config, `exit_code` |
+| `run` | candidate fan-out start (`in-progress`), every clean terminal outcome (`done`) | `status`, `run_id`, `target`, `started_at`, `fingerprint`, `stop` config, terminal `class`, `exit_code` |
 | `baseline` | baseline pinning | `median_ms`, `stddev_ms`, `bench_cmd` |
 | `candidate` | as each agent returns, including failures | `lens`, `after_median_ms`, `speedup_ratio`, `behavior_self_assessment`, `test_result`, `readability_cost`, `parent_turn`, `host_instructions`, `status` |
 | `rank` | scoring | `winner`, `runner_up`, `composite` |
@@ -26,8 +26,8 @@ A `candidate` or `gate` record carries its isolation fields (`parent_turn` and `
 
 ## Telling a crash apart from a clean stop
 
-Once the candidate fan-out `in-progress` marker is written, every clean terminal exit (0, 12,
-13, 14, 16, 17) appends a `done` marker carrying its `exit_code`. An `in-progress` marker as the
+Once the candidate fan-out `in-progress` marker is written, every clean terminal outcome
+appends a `done` marker carrying its terminal class and `exit_code` (0 only on success). An `in-progress` marker as the
 last record therefore means a genuine crash. Only that offers resume; a clean non-zero exit does
 not.
 

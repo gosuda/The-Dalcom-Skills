@@ -2,7 +2,7 @@
 
 Load when the data lens is active, or when a measured hot unit spends its time allocating, copying, cloning, or chasing pointers per element. This reference supplies shared principles for `optimize-extremely`, `optimize`, and `fastopt`; the invoking skill's benchmark protocol, behavior contract, and win rule still decide whether a change lands.
 
-A change here is a measured candidate. Before editing, record the allocation count or bytes, cache misses, or pointer-chase cost the profile attributes to the hot unit; after editing, run the same workload, input, verifier, and measurement protocol. A copy removed without a measurable gain, or one that changes aliasing, lifetime, or error behavior, is reverted.
+A change here is a measured candidate. Before editing, record the allocation count or bytes, cache misses, or pointer-chase cost the profile attributes to the hot unit; after editing, run the same workload, input, verifier, and measurement protocol. A change that alters aliasing, lifetime, or error behavior is reverted. For a copy removed without a measurable gain, follow the invoking skill's win rule.
 
 ## Borrowing and slicing
 
@@ -67,7 +67,7 @@ Reuse an allocation across iterations instead of allocating and freeing a buffer
 - Measure the cost that should move: allocation calls and bytes, peak RSS, cache misses, or pointer-chase cycles, plus the end-to-end workload time under the invoking skill's protocol. Compare before and after on the same machine and inputs.
 - Prove that aliasing, borrow lifetimes, ordering, error paths, and boundary inputs are unchanged. A zero-copy view that changes validity rules or lets a caller observe bytes after a free fails the behavior gate.
 - Check the tail and the cold path: an empty buffer, a non-aligned offset, a buffer longer than the inline capacity, and an input that spills the arena or `SmallVec`. The new path needs the scalar path's results on all of them.
-- Revert a layout or lifetime change whose win sits inside measurement noise or whose readability cost is not justified by the measured gain.
+- Revert a layout or lifetime change whose readability cost is not justified by the measured gain. Also revert one whose win sits inside measurement noise, unless the invoking skill's win rule keeps it.
 
 ## Sources
 All sources below were opened and checked on 2026-12-18.

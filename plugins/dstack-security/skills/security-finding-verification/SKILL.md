@@ -59,7 +59,7 @@ At each step, check that the evidence supports the next step. Stop at the first 
 
 ## Issue the verdict
 
-For each finding state `true positive` when the data flow is confirmed, class checks fail as described, and exploitability is established. State `false positive` when the data flow is broken, the pattern matches a known false positive shape, the class checks pass, or exploitability cannot be established on sufficient evidence. Include the full trace, threat model, check results, and the adversarial challenge with its response. A true positive also carries the severity and exploitability rating the verifier derives from the threat model (never a reporter-supplied severity) and recommended remediation.
+For each finding state `true positive` when the data flow is confirmed, class checks fail as described, and exploitability is established. State `false positive` when the data flow is broken, the pattern matches a known false positive shape, the class checks pass, or sufficient evidence shows the finding is not exploitable. Include the full trace, threat model, check results, and the adversarial challenge with its response. A true positive also carries the severity and exploitability rating the verifier derives from the threat model (never a reporter-supplied severity) and recommended remediation.
 
 ## When evidence runs short
 

@@ -42,7 +42,7 @@ You are done when exactly one verdict (`Promote`, `Needs manual review`, `Deprio
 6. Estimate blast radius. Classify it as `function`, `module`, `service`, or `system` by the scope of code affected if the finding confirms, and record why.
 7. Identify manual review targets. List every code path, configuration, or dependency needing human judgment, each with the exact question the reviewer must answer.
 8. Record limitations. List the assumptions, unread code, unobserved dynamic behavior, and untraced dependencies that bound the verdict.
-9. Emit the verdict. Choose exactly one: `Promote` for strong binding, clear reachability, defined boundaries, and a plausible attack surface (proceed to PoC work); `Needs manual review` where partial evidence needs a human ruling on one or more review targets first; `Deprioritize` for weak binding, unreachable code, or negligible blast radius (record the reasoning and stop); `Blocked` where unresolvable anchors, missing context, or analysis limits prevent triage (record the blocker and stop). Base every verdict on the anchored source and observed graph evidence, never on the reporter's account or claimed impact.
+9. Emit the verdict. Choose exactly one: `Promote` for strong binding, clear reachability, defined boundaries, and a plausible attack surface (proceed to PoC work); `Needs manual review` where partial evidence needs a human ruling on one or more review targets first; `Deprioritize` for weak binding, unreachable code, or negligible blast radius (record the reasoning and stop); `Blocked` where unresolvable anchors, missing context, or analysis limits prevent triage (record the blocker and stop).
 
 ### When something gives
 

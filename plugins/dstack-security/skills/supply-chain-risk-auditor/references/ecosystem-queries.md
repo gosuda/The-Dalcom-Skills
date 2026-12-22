@@ -29,12 +29,11 @@ Parse `go.mod` for direct dependencies (require blocks without `// indirect`) an
 
 Query the Go vulnerability database for each module. The database is served at `https://vuln.go.dev` and exposes JSON indexes:
 
-- `https://vuln.go.dev/index/modules` lists every module with known vulnerabilities.
+- `https://vuln.go.dev/index/modules.json` lists every module with known vulnerabilities, with the vulnerability IDs for each.
 - `https://vuln.go.dev/ID/<vuln-id>.json` returns the full advisory for a specific vulnerability ID.
-- `https://vuln.go.dev/<module-path>.json` returns all vulnerabilities for a module path.
 
-For each direct dependency, fetch `https://vuln.go.dev/<module-path>.json`. If the response is a JSON array of vulnerability entries, check each entry's `affected` ranges against the declared version. Record advisory ID (`id`), severity (derived from `database_specific.severity` or the CVSS score), affected version ranges, and fixed version for each match.
+Fetch `https://vuln.go.dev/index/modules.json` once and look up each direct dependency by its `path`. For every ID in that module's `vulns`, fetch `https://vuln.go.dev/ID/<vuln-id>.json` and check the `affected` ranges listed for that module against the declared version. Record advisory ID (`id`), severity (recorded as missing, because the Go vulnerability database publishes none), affected version ranges, and fixed version for each match.
 
 When `go.sum` is absent, direct dependencies are assessed against their `go.mod` declared versions. Transitive dependencies (those with `// indirect` in `go.mod`) are marked unassessable with reason `no-lockfile` because their resolved versions cannot be confirmed without `go.sum`.
 
-A `404` response for a module path means no known vulnerabilities: classify the dependency as assessed-clean.
+A module path absent from a successfully fetched `index/modules.json` has no known vulnerabilities: classify the dependency as assessed-clean. If the index cannot be fetched, classify it as unassessable with reason `network-failure`.

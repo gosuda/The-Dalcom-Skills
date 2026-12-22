@@ -274,7 +274,7 @@
 | slicing-code-context | dstack-code | Coding | Use when an exact symbol, path, entrypoint, or line range can bound a focused code question or patch proposal under a fixed source budget. |
 | sloplint | dstack-core | Coding | Use when running sloplint, interpreting its findings or exit status, configuring an explicitly requested scan, or fixing reported code-quality defects in any language it supports. |
 | smart-contract-guidelines-advisor | dstack-security | Security | Use when a smart-contract project needs architecture, testing, or a maturity scorecard. |
-| smart-contract-secure-workflow | dstack-security | Security | Use when a smart-contract team invokes this before check-in or deployment. |
+| smart-contract-secure-workflow | dstack-security | Security | Use when smart-contract source needs a combined property, test, manual-review, fuzzing, and deployment-readiness pass before check-in or deployment. |
 | social-sentiment | dstack-marketing | Marketing | Use when the user asks for a weekly sentiment report, weekly social summary, or how mentions looked this week. |
 | source-driven | dstack-core | Coding | Use when writing or verifying framework-specific code, boilerplate, or a documented, correct implementation. |
 | spec-driven | dstack-core | Coding | Use when starting a project or feature, requirements are unclear, or a change crosses modules. |

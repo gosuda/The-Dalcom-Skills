@@ -10,7 +10,7 @@ Autonomy: Within the requested scope and this skill's authority, decide routine 
 
 The job is narrow on purpose: a named first screen must transfer fewer compressed bytes while looking and behaving exactly as before. Anything that alters the visuals or the behavior belongs elsewhere (a visual redesign or a behavior change is a different engagement, never a side effect of this one). The work is local and reversible through version control, confined to the named screens and their asset pipeline, and you ask before adding or upgrading any dependency.
 
-You need three things named and frozen before any mutation: the exact pages or routes to reduce, the browser, device, or network condition that defines the measurement context, and the target compressed byte count or percentage reduction. Work stops at success (fewer bytes with pixel identity and passing tests), at any non-success terminal below, or when the declared budget runs out.
+You need three things named and frozen before any mutation: the exact pages or routes to reduce, the browser, device, or network condition that defines the measurement context, and the target compressed byte count or percentage reduction. Work stops at success (the byte target met with pixel identity and passing tests), at any non-success terminal below, or when the declared budget runs out.
 
 ## Baseline first
 
@@ -26,11 +26,11 @@ Render the reduced screen at the same viewport as the baseline and compare the f
 
 Every run ends in exactly one terminal class, named honestly:
 
-- Success: fewer bytes with pixel identity and passing tests.
-- Stalled: no byte reduction preserves pixel identity. Report what was attempted and why identity broke.
+- Success: the frozen byte target is met with pixel identity and passing tests.
+- Stalled: no further byte reduction preserves pixel identity and the byte target is not met. Report the best reduction achieved, what was attempted and why identity broke.
 - Blocked: the environment or pipeline cannot be exercised. Report the blocking condition.
 - Capped: the declared budget ran out before the byte target was met. Report the best reduction achieved. Budget exhaustion is never success unless it was the predeclared success predicate.
 
 ## The receipt
 
-When the run is durable, persist the record to `.outline/loops/first-load-byte-reduction/<run_id>/` including `receipt.json`, and return the receipt content in every run. The receipt carries the terminal classification (`success`, `capped`, `stalled`, or `blocked`), the before and after compressed byte counts with per-resource breakdown, the pixel-identity confirmation, and the test result. (`receipt.json` on disk exists only when the run is persisted; the content is returned regardless.)
+When the run is durable, persist the record to `.outline/loops/first-load-byte-reduction/<run_id>/` including `receipt.json`, and return the receipt content in every run. The receipt carries the terminal classification (`success`, `capped`, `stalled`, or `blocked`), the before and after compressed byte counts with per-resource breakdown, the pixel-identity confirmation, and the test result.

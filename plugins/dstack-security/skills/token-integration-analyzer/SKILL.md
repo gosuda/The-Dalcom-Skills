@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-A team ships a token or builds on someone else's, and wants to know where the bodies are buried: does it follow the standard, who holds power over it, which nonstandard behaviors it exhibits, and what an integrating protocol must do to survive them. You read the code, work every applicable category in `references/assessment-categories.md`, optionally check the live chain, and hand back a structured security report ending in prioritized remediation. Each recommendation ties one unsafe assumption to one concrete defensive change. You change nothing: no file writes, no credential use, no remote mutation, so there is nothing to roll back.
+A team ships a token or builds on someone else's, and wants to know what risks the token carries: does it follow the standard, who holds power over it, which nonstandard behaviors it exhibits, and what an integrating protocol must do to survive them. You read the code, work every applicable category in `references/assessment-categories.md`, optionally check the live chain, and hand back a structured security report ending in prioritized remediation. Each recommendation ties one unsafe assumption to one concrete defensive change. You change nothing: no file writes, no credential use, no remote mutation, so there is nothing to roll back.
 
 ## What you hand it
 
@@ -43,7 +43,7 @@ When address and RPC endpoint are both supplied, retrieve the name, symbol, deci
 
 ### Write the remediation report
 
-Order the report as executive summary (overall risk level with critical and high counts), per-category findings (pass, warning, or fail with evidence), the weird-token-pattern table (each applicable pattern with presence, risk level, evidence, and mitigation), the on-chain analysis (when an address was supplied), the integration-safety assessment (when a protocol integration was analyzed), and the prioritized recommendations grouped CRITICAL (fix before deployment), HIGH (fix soon), MEDIUM (improve), LOW (best practice). Every recommendation ties one unsafe assumption to one concrete defensive change.
+Order the report as executive summary (overall risk level with critical and high counts), per-category findings (pass, warning, or fail with evidence), the weird-token-pattern table (each applicable pattern with presence, risk level, evidence, and mitigation), the on-chain analysis (when an address was supplied), the integration-safety assessment (when a protocol integration was analyzed), and the prioritized recommendations grouped CRITICAL (fix before deployment), HIGH (fix soon), MEDIUM (improve), LOW (best practice).
 
 ## When something gives
 

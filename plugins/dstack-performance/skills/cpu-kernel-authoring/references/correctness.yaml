@@ -7,10 +7,9 @@ alignment:
   - id: unaligned_simd_load
     severity: critical
     description: |
-      Use UNALIGNED load/store intrinsics unless you guarantee alignment.
+      Use UNALIGNED load/store intrinsics for every access.
       Aligned intrinsics (_mm512_load_ps) will SEGFAULT on unaligned data.
-    rule: "Default to _mm512_loadu_ps / _mm512_storeu_si512 (note the 'u')"
-    exception: "Use aligned versions only if you allocate with posix_memalign or torch's aligned allocator AND the stride guarantees alignment"
+    rule: "Always use _mm512_loadu_ps / _mm512_storeu_si512 (note the 'u')"
 
   - id: stack_alignment
     severity: high

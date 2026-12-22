@@ -128,6 +128,5 @@ Before handing over, verify that every rating cites file:line evidence or an una
 - A finding that will not resolve on the available evidence becomes a question for the human, not a guess.
 - Missing tools change the method, not the coverage: if Slither, Echidna, or other analysis tools are unavailable, do the manual pass and note which checks would have benefited from tooling. No area is skipped because a tool is missing.
 - Findings outside the framework (economic-model flaws, governance design) stay in the report as out-of-scope observations rather than stretching the framework.
-- A category that code inspection cannot rate is `evidence-unavailable`: out of the mean, listed separately, never backfilled with WEAK.
 - A codebase too large for one session gets a scorecard for the covered portion with the rest explicitly marked `not assessed`; never extrapolate ratings onto unexamined areas.
 - If the human withdraws or the codebase becomes inaccessible, return the partial scorecard with the last-known ratings and the questions that stayed unanswered.

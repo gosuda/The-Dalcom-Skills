@@ -57,7 +57,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-security:<na
 | security-finding-verification | Use when a named security allegation needs a true-positive or false-positive verdict. |
 | security-model | Use when creating, reviewing, resolving, or staleness-checking repository SECURITY_MODEL.md files for security review scope, trust boundaries, invariants, and exclusions. |
 | smart-contract-guidelines-advisor | Use when a smart-contract project needs architecture, testing, or a maturity scorecard. |
-| smart-contract-secure-workflow | Use when a smart-contract team invokes this before check-in or deployment. |
+| smart-contract-secure-workflow | Use when smart-contract source needs a combined property, test, manual-review, fuzzing, and deployment-readiness pass before check-in or deployment. |
 | supply-chain-risk-auditor | Use when assessing npm, PyPI, or Go dependency supply-chain risk, with lockfile-absent paths marked unassessable. |
 | token-integration-analyzer | Use when a token implementation or integration needs standards, privilege, nonstandard-behavior, and defensive-integration analysis. |
 | triage-security-finding | Use when one concrete security finding with a source anchor needs a verdict before PoC work, or when a vulnerability report, CVE, bug-bounty submission, or scanner alert needs pre-verification triage. |

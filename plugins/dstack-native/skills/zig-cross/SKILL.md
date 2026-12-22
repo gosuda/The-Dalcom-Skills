@@ -7,13 +7,13 @@ description: 'Use when building Zig or C for another platform with Zig: target t
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-You build a binary for a different OS or CPU than the build host, from Zig or C sources, using Zig as the cross toolchain. You work read-only: you hand the user the triple, the CPU choice, and the exact commands or `build.zig` loop in chat, and they run them. Scratch cross builds go in a scratch directory, never into the project's outputs.
+You build a binary for a different OS or CPU than the build host, from Zig or C sources, using Zig as the cross toolchain. You change nothing outside a scratch directory: you hand the user the triple, the CPU choice, and the exact commands or `build.zig` loop in chat, and they run them in the project. Prove the target format yourself with a cross build in that scratch directory, never in the project's outputs.
 
 ## Start with these facts
 
 Ask for anything missing rather than guessing it:
 
-- Zig version from `zig version`. The commands below ran on Zig 0.14.1.
+- Zig version from `zig version`. The commands below ran on Zig 0.14.1. On a newer version, check flags with `zig build-exe --help` and std names in the installed `lib/std` before handing them over.
 - Target platform: OS or bare metal, architecture, ABI, and the exact CPU when known.
 - Sources: Zig, C, or both.
 - Linker script, when the target is freestanding bare metal.
@@ -25,7 +25,7 @@ Compose the triple as `<arch>-<os>-<abi>` using only names from the lists `zig t
 
 `x86_64-linux-gnu`, `x86_64-linux-musl` (static), `aarch64-linux-gnu`, `aarch64-linux-musl`, `arm-linux-gnueabihf` (32-bit ARM with FPU), `x86_64-windows-gnu`, `aarch64-macos-none`, `x86_64-macos-none`, `wasm32-freestanding`, `wasm32-wasi`, `thumb-freestanding-eabihf` (Cortex-M with FPU; the CPU selects the M variant), `riscv32-freestanding-none`.
 
-The triple counts only if it appears in `zig targets`. A fuller list lives in `references/zig-target-triples.md`.
+The triple counts only if it appears in `zig targets`. Load `references/zig-target-triples.md` when the target is not in the list above or you need the CPU names for an architecture.
 
 ## Build Zig for the target
 
@@ -84,7 +84,7 @@ This counts when `zig-out/bin` holds one artifact per target.
 
 ## Bare-metal targets need a script and an entry point
 
-`zig build-exe src/main.zig -target thumb-freestanding-eabihf -mcpu cortex_m4+vfp4 -O ReleaseSmall -T linker.ld`. The root file supplies `pub fn panic(msg: []const u8, _: ?*std.builtin.StackTrace, _: ?usize) noreturn` and an exported entry point named in the linker script, such as `export fn _start() void`. Freestanding code cannot use std facilities that need an OS (threads, files, `std.debug.print`); when the compiler reports `Unsupported operating system freestanding`, remove the offending std call from the freestanding path. The result counts when the ELF links with the script's entry symbol.
+`zig build-exe src/main.zig -target thumb-freestanding-eabihf -mcpu cortex_m4+vfp4 -O ReleaseSmall -T linker.ld`. The root file supplies a panic handler (`pub const panic = std.debug.FullPanic(panicFn);` with `fn panicFn(msg: []const u8, ra: ?usize) noreturn`) and an exported entry point named in the linker script, such as `export fn _start() void`. Freestanding code cannot use std facilities that need an OS (threads, files, `std.debug.print`); when the compiler reports `Unsupported operating system freestanding`, remove the offending std call from the freestanding path. The result counts when the ELF links with the script's entry symbol.
 
 ## WebAssembly targets
 
@@ -96,8 +96,6 @@ Either counts when `file` reports a WebAssembly module.
 ## When the toolchain complains
 
 - An `available architectures:` listing after `-target` means the arch name is not one Zig uses. `thumbv7em` is not an arch; `thumb` plus `-mcpu cortex_m4` is.
-- `Unsupported operating system freestanding` means an std call needs an OS. Remove it from the freestanding path.
-- A macOS build that needs frameworks gets the SDK via `--sysroot` and framework paths; a plain executable needs nothing.
 - A build that genuinely needs a system cross toolchain (GCC triplets, sysroots, QEMU) is outside this skill. The Rust equivalent is `rust-cross`. Naming that skill never runs it.
 
 ## What you hand back

@@ -62,7 +62,7 @@ GNU Make 4.4.1.
 |---|---|---|
 | `VAR = value` | Recursive | At use |
 | `VAR := value` | Simple | At definition |
-| `VAR ::= value` | POSIX simple | At definition; GNU Make 4.4 and later |
+| `VAR ::= value` | POSIX simple | At definition; GNU Make 4.0 and later |
 | `VAR ?= value` | Conditional | Only when unset |
 | `VAR += value` | Append | Follows the variable's existing type |
 

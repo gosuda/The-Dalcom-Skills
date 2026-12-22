@@ -9,7 +9,7 @@ Autonomy: Within the requested scope and this skill's authority, decide routine 
 
 Use this when someone must understand a binary without source: triage an unknown file, recover logic with a decompiler, script an analysis, identify C++ patterns or the entry point in a stripped binary, patch a copy, or find which functions changed between two builds. Work on a copy in a scratch directory named in the report, never on the original in place. Untrusted binaries belong in an isolated lab machine or VM, never on a workstation with credentials. There is no remote mutation. Each question is answered with tool output as evidence: the file type, the protections, the decompiled region or disassembly, and for diffs the list of changed functions.
 
-Bring the binary path and the question (file identity, a function's logic, a patch location, or a between-builds comparison). The toolchain is gathered as needed: `file`, `strings`, `readelf`, `objdump`, `checksec`, Ghidra, radare2 6.2.0 (the flags below are confirmed against that installed build).
+Bring the binary path and the question (file identity, a function's logic, a patch location, or a between-builds comparison). The toolchain is gathered as needed: `file`, `strings`, `readelf`, `objdump`, `checksec`, Ghidra, radare2 6.2 (the flags below were confirmed on 6.2.0).
 
 ## Triage before opening a disassembler
 
@@ -115,8 +115,8 @@ Prove each check by altering one thing in a disposable passing copy and requirin
 | radare2 analysis is incomplete | Large binary | Run `aaa`, then broaden with `-AA`, and raise analysis depth before concluding a function is absent |
 | Wrong instruction decoding | Architecture or mode mismatch (ARM versus Thumb, MIPS variant) | Set the arch (`-a arm`) or the Ghidra language and re-analyze |
 | Patching refuses to write | The file was opened read-only | Reopen with `r2 -w` on a copy, never on the original |
-| No cross-reference to a string | Position-independent code reaches it through the GOT | Follow the GOT entry or analyze at runtime with `gdb`. For dynamic behavior, use `gdb` |
-| Packed binary shows no code | Unpack first and analyze the unpacked copy; entropy spikes mark encrypted sections | Unpack, then re-analyze |
+| No cross-reference to a string | Position-independent code reaches it through the GOT | Follow the GOT entry, or analyze at runtime with `gdb` |
+| Packed binary shows no code | The code is compressed or encrypted; entropy spikes mark those sections | Unpack, then analyze the unpacked copy |
 
 Never claim a partial result as complete. If a step cannot finish, the report states which steps ran and which are blocked.
 

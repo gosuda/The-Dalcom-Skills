@@ -16,7 +16,7 @@ thiserror = "1.0"
 
 [workspace.package]
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
 authors = ["team@example.com"]
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/org/repo"
@@ -171,7 +171,7 @@ forge +1.85 check --workspace
 [package]
 name = "mycrate"
 version = "1.0.0"
-edition = "2021"
+edition = "2024"
 description = "Short description"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/..."

@@ -68,7 +68,7 @@ while (!val.compare_exchange_weak(expected, 42,
 }
 ```
 
-The failure ordering is a load, so it cannot be Release or AcqRel and cannot be stronger than the success ordering.
+The failure ordering is a load, so it cannot be Release or AcqRel. It may be stronger than the success ordering since C++17 and Rust 1.64; earlier versions do not allow that.
 
 ## Lock-free stack, with the caveat
 

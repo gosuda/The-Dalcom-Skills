@@ -34,8 +34,6 @@ unsafe extern "C" {
 }
 ```
 
-Move on when the strategy is named.
-
 ## Generating bindings with bindgen
 
 When the C headers are too large to declare by hand, add `bindgen = "0.73"` under `build-dependencies` and restrict output with allowlists so system headers do not leak in:

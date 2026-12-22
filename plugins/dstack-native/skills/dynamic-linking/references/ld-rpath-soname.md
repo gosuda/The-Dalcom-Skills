@@ -91,13 +91,13 @@ ln -sf libfoo.so.1.0.0 libfoo.so.1   # loader name, maintained by ldconfig
 ln -sf libfoo.so.1     libfoo.so     # linker name, used by -lfoo
 ```
 
-Minor bump, ABI compatible. The soname stays the same, so existing binaries keep loading. Keep the old file installed for binaries already linked to it:
+Minor bump, ABI compatible. The soname stays the same, so existing binaries keep loading and pick up the new file through the refreshed symlink. The old file is only needed for rollback:
 
 ```bash
 gcc -shared -Wl,-soname,libfoo.so.1 libfoo.o -o libfoo.so.1.1.0
 ln -sf libfoo.so.1.1.0 libfoo.so.1
 sudo ldconfig
-# libfoo.so.1.0.0 stays installed for binaries already linked to it
+# libfoo.so.1.0.0 is no longer loaded; keep it only for rollback
 ```
 
 Major bump, ABI breaks. Raise the soname so old binaries keep binding to the old series:

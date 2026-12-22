@@ -57,7 +57,7 @@ Shifts fill from opposite ends. `shl` and `sal` are the same instruction. Rotate
 
 | Instruction | Effect |
 |-------------|--------|
-| `cmp a, b` | Set flags from `a - b` without storing |
+| `cmp src, dst` | Set flags from `dst - src` without storing |
 | `test a, b` | Set flags from `a & b` without storing |
 | `jmp target` | Unconditional jump |
 | `jcc target` | Conditional jump, see the table below |

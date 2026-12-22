@@ -71,18 +71,11 @@ Keep SeqCst for the cases that need a single global order. Two flags each read a
 
 ## The same model in Rust names
 
-| C++ | Rust |
-|-----|------|
-| `memory_order_relaxed` | `Ordering::Relaxed` |
-| `memory_order_acquire` | `Ordering::Acquire` |
-| `memory_order_release` | `Ordering::Release` |
-| `memory_order_acq_rel` | `Ordering::AcqRel`, RMW only |
-| `memory_order_seq_cst` | `Ordering::SeqCst` |
-| `atomic_thread_fence(order)` | `std::sync::atomic::fence(order)` |
+The table under "The five orderings, weakest first" gives the Rust name of each ordering. The Rust form of `atomic_thread_fence(order)` is `std::sync::atomic::fence(order)`.
 
 Rust signs the intent in the type: `AtomicBool`, `AtomicUsize`, and friends, with `compare_exchange` returning the previous value and the failure ordering taken explicitly.
 
-Respect the CAS rules. The failure ordering of a compare-exchange is a load, so it may not be Release or AcqRel, and it may not be stronger than the success ordering. Use `compare_exchange_weak` in retry loops, where spurious failure costs one iteration.
+Respect the CAS rules. The failure ordering of a compare-exchange is a load, so it may not be Release or AcqRel. It may be stronger than the success ordering since C++17 and Rust 1.64; earlier versions do not allow that. Use `compare_exchange_weak` in retry loops, where spurious failure costs one iteration.
 
 ```cpp
 int expected = 0;

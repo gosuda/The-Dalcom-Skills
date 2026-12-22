@@ -118,9 +118,9 @@ The trace is accurate at the kernel boundary; the misleading readings below come
 | Successful `read` from an unlinked path | The path must still exist | The descriptor was opened before `unlink`; `-y` shows the deleted path |
 | Relative `openat` path | The path is relative to the working directory | Resolve it against the `dirfd` argument, shown with `-y` |
 
-## Trace-only boundary: no repair applied
+## Trace-only boundary
 
-This is a trace-only boundary: no repair applied. Tracing observes the program as it is; it does not fix a missing library, change permissions or limits, edit configuration, restart a service, or kill a process. Capture the trace, report the syscall and errno that failed, and treat any repair as a separate, separately authorized step.
+Tracing observes the program as it is; it does not fix a missing library, change permissions or limits, edit configuration, restart a service, or kill a process. Capture the trace, report the syscall and errno that failed, and treat any repair as a separate, separately authorized step.
 
 ## Line format
 
@@ -143,7 +143,7 @@ openat(AT_FDCWD, "/missing", O_RDONLY) = -1 ENOENT (No such file or directory)
 
 ## Binary will not start
 
-Run one of these commands. `-Z` prints only syscalls that returned with an error code (verified as `--failed-only` in `strace --help`). `ENOEXEC` means the binary targets another architecture or has a bad interpreter line. `ENOENT` on a `.so` path means a missing shared library.
+Run one of these commands. `ENOEXEC` means the binary targets another architecture or has a bad interpreter line. `ENOENT` on a `.so` path means a missing shared library.
 
 ```bash
 strace -f -e trace=execve ./myapp

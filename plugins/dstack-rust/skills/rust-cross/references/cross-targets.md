@@ -21,7 +21,6 @@ Rust tier 1 targets have project CI and host-tooling support.
 | `x86_64-unknown-linux-gnu` | Linux 64-bit (glibc) |
 | `x86_64-pc-windows-gnu` | Windows 64-bit (MinGW) |
 | `x86_64-pc-windows-msvc` | Windows 64-bit (MSVC) |
-| `x86_64-apple-darwin` | macOS 64-bit |
 | `aarch64-unknown-linux-gnu` | ARM64 Linux |
 | `aarch64-apple-darwin` | macOS Apple Silicon |
 | `i686-unknown-linux-gnu` | Linux 32-bit |
@@ -34,7 +33,8 @@ Rust tier 1 targets have project CI and host-tooling support.
 | `aarch64-unknown-linux-musl` | ARM64 Linux static | |
 | `armv7-unknown-linux-gnueabihf` | ARM 32-bit Linux | Raspberry Pi 2/3 (32-bit) |
 | `wasm32-unknown-unknown` | WASM browser | No std |
-| `wasm32-wasi` | WASM WASI | Some std |
+| `wasm32-wasip1` | WASM WASI | Full std |
+| `x86_64-apple-darwin` | macOS 64-bit | Host tools available |
 | `x86_64-unknown-freebsd` | FreeBSD | |
 | `aarch64-linux-android` | Android ARM64 | |
 | `x86_64-linux-android` | Android x86-64 | |
@@ -50,7 +50,7 @@ Rust tier 1 targets have project CI and host-tooling support.
 | `thumbv8m.main-none-eabi` | Cortex-M33 | STM32U5, nRF9160 |
 | `riscv32imac-unknown-none-elf` | RISC-V 32-bit | ESP32-C3, GD32VF |
 | `riscv64imac-unknown-none-elf` | RISC-V 64-bit | SiFive boards |
-| `avr-unknown-gnu-atmega328` | AVR | Arduino Uno (nightly only) |
+| `avr-none` | AVR | Arduino Uno with `-Zbuild-std=core` and `-C target-cpu=atmega328p` (nightly only) |
 
 ## Glibc version targeting with cargo-zigbuild
 
@@ -121,7 +121,7 @@ my-embedded/
 target = "thumbv7em-none-eabihf"
 
 [target.thumbv7em-none-eabihf]
-runner = "probe-run --chip STM32F411CEUx"
+runner = "probe-rs run --chip STM32F411CEUx"
 rustflags = [
     "-C", "link-arg=-Tlink.x",
     "-C", "link-arg=--nmagic",

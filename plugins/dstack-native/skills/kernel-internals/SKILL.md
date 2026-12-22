@@ -13,7 +13,7 @@ Tell me the question or symptom: latency, allocation failure, cache behavior, me
 
 ## Pin the kernel and its scheduler first
 
-Run `uname -r` before reasoning about anything. EEVDF (Earliest Eligible Virtual Deadline First) replaced CFS: it merged as an option in 6.6 and the transition completed in 6.12, so mainline 7.3 and LTS 6.18 run EEVDF. On 6.6 through 6.11, check which fair scheduler is active before applying CFS reasoning. Each CPU carries a runqueue with three classes:
+Run `uname -r` before reasoning about anything. EEVDF (Earliest Eligible Virtual Deadline First) replaced CFS: it became the fair-class pick logic in 6.6 and the transition completed in 6.12, so mainline 7.3 and LTS 6.18 run EEVDF. Kernels from 6.6 on have no switch back to CFS, so apply CFS reasoning only to kernels before 6.6. Each CPU carries a runqueue with three classes:
 
 ```
 Per-CPU runqueue (struct rq)
@@ -26,7 +26,7 @@ Record the kernel version and the active fair scheduler before going further.
 
 ## Measure scheduling before touching anything
 
-`chrt -p <pid>` reads the scheduling class, `/proc/<pid>/sched` the per task counters, `/sys/kernel/debug/sched/debug` the runqueue state, and `perf sched record` with `perf sched latency` the delay picture. The old CFS sysctls (`kernel.sched_latency_ns`, `kernel.sched_min_granularity_ns`, `kernel.sched_wakeup_granularity_ns`) were removed in 6.12 with EEVDF and exist only on pre 6.12 kernels, so never tune them on a newer one. `vruntime` is virtual runtime, meaning CPU time consumed normalized by weight. Under EEVDF a task with positive lag is eligible and the earliest eligible virtual deadline wins. Name the unfair or slow path from one measurement before changing anything.
+`chrt -p <pid>` reads the scheduling class, `/proc/<pid>/sched` the per task counters, `/sys/kernel/debug/sched/debug` the runqueue state, and `perf sched record` with `perf sched latency` the delay picture. The old CFS sysctls (`kernel.sched_latency_ns`, `kernel.sched_min_granularity_ns`, `kernel.sched_wakeup_granularity_ns`) exist only up to 5.12. Linux 5.13 moved them to `latency_ns`, `min_granularity_ns` and `wakeup_granularity_ns` under `/sys/kernel/debug/sched/`, and EEVDF replaced those three with `base_slice_ns` in 6.6, so never tune any of them on a kernel that no longer has it. `vruntime` is virtual runtime, meaning CPU time consumed normalized by weight. Under EEVDF a task with positive lag is eligible and the earliest eligible virtual deadline wins. Name the unfair or slow path from one measurement before changing anything.
 
 ## Read fragmentation from the buddy allocator
 
@@ -84,8 +84,8 @@ Never diagnose from one field. The pressure verdict should come from two or more
 
 ## Explain the OOM pick, then move the pick
 
-The killer scores candidates from memory use, child processes, and `oom_score_adj` (-1000 to 1000). Protect a daemon by lowering its adj. Cap a service with a cgroup `memory.max` instead of tuning adj upward for everyone else. Events land in `dmesg` and `journalctl -k`. When the wrong process dies, the cause is usually a big user with a neutral adj, so set `oom_score_adj` or cap with `memory.max`. When real time tasks starve the fair class, audit with `chrt` and use `isolcpus` to split CPUs. State the victim choice and the correction for the next episode.
+The killer scores candidates from memory use (resident pages, swap entries, and page tables) and `oom_score_adj` (-1000 to 1000). Protect a daemon by lowering its adj. Cap a service with a cgroup `memory.max` instead of tuning adj upward for everyone else. Events land in `dmesg` and `journalctl -k`. When the wrong process dies, the cause is usually a big user with a neutral adj, so set `oom_score_adj` or cap with `memory.max`. When real time tasks starve the fair class, audit with `chrt` and use `isolcpus` to split CPUs. State the victim choice and the correction for the next episode.
 
-Trust the kernel over the claim. When a claim contradicts the running kernel, re-read the sysctl or counter and restate the claim with the version attached. When a tunable is missing, the version likely removed it (EEVDF removed the CFS sysctls in 6.12), so do not advise it for newer kernels. When two metrics disagree, measure again under the same load before explaining and never average across episodes.
+Trust the kernel over the claim. When a claim contradicts the running kernel, re-read the sysctl or counter and restate the claim with the version attached. When a tunable is missing, the version likely removed it (5.13 removed the CFS sysctls, and 6.6 removed their debugfs successors), so do not advise it for newer kernels. When two metrics disagree, measure again under the same load before explaining and never average across episodes.
 
 Hand back three things: the mechanism that explains the observation, the measurements that confirm it with the kernel version attached, and the specific correction to apply.

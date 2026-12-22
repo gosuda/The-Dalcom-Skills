@@ -9,7 +9,7 @@ Autonomy: Within the requested scope and this skill's authority, decide routine 
 
 Linux starts a dynamically linked program through `ld.so`, which finds each needed shared library at startup, or on demand when the program calls `dlopen`. Reach for this skill when a launch dies with `cannot open shared object file` or `symbol lookup error`, when you are versioning a library with a soname, when a binary needs an embedded search path, or when you want to load a plugin or interpose a function with `LD_PRELOAD`. Static archives are out of scope.
 
-Tell me which binary fails or which library you are building, where the library is supposed to live, and whether the install has to be relocatable; that choice decides between `$ORIGIN`, RUNPATH, and system registration. Everything here stays local: the skill writes built `.so` files, symlinks, and source, plus `/etc/ld.so.cache` when `ldconfig` runs, and `ldconfig` needs root. Environment variables and loader flags never leave the session. If you need to undo, revert in version control, delete the symlinks you created, and re-run `ldconfig`.
+Establish which binary fails or which library is being built, where the library is supposed to live, and whether the install has to be relocatable. Ask only for what the project does not show. The library location and the need for relocation decide between `$ORIGIN`, RUNPATH, and system registration. Everything here stays local: the skill writes built `.so` files, symlinks, and source, plus `/etc/ld.so.cache` when `ldconfig` runs, and `ldconfig` needs root. Environment variables and loader flags never leave the session. If you need to undo, revert in version control, delete the symlinks you created, and re-run `ldconfig`.
 
 ## Build a library the loader can track
 
@@ -118,7 +118,7 @@ gcc -shared -fPIC -fvisibility=hidden -Wl,--version-script=mylib.map \
     mylib.c -o libmylib.so
 ```
 
-`nm -D --defined-only libmylib.so` should list exactly the public API and nothing else. Non-PIC objects fail here with `relocation R_X86_64_32 against .rodata`; recompile that object with `-fPIC`.
+`nm -D --defined-only libmylib.so` should list exactly the public API and nothing else.
 
 ## When loading still fails
 

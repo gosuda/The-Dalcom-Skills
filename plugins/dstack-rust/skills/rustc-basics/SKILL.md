@@ -89,16 +89,7 @@ Measure with `forge bloat --release --crates` for per-crate size and `forge bloa
 
 ## Reading a compilation error
 
-| Error | Cause | Fix |
-|---|---|---|
-| `cannot find function in this scope` | Missing `use` or wrong module path | Import the item |
-| `the trait X is not implemented for Y` | Missing impl or wrong generic bound | Implement the trait or fix the bound |
-| `lifetime may not live long enough` | Borrow outlives its owner | Add or fix lifetime annotations |
-| `cannot borrow as mutable` | Overlapping borrows | Restructure so borrows do not overlap |
-| `use of moved value` | Value moved earlier | Borrow or clone |
-| `mismatched types` | `String` vs `&str` and similar | Convert at the boundary |
-
-Use `rustc --explain E0382` for the long form of any error code. The step is done when each error maps to a row. An error that matches no row gets reported verbatim with the closest class, never an invented fix.
+Use `rustc --explain <code>`, for example `rustc --explain E0382`, for the long form of an error code. The step is done when each error is reported with its cause and fix. When the cause is not established, report the error verbatim with the closest known kind of error, and never invent a fix.
 
 ## Verifying against the installed toolchain
 

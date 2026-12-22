@@ -1,6 +1,6 @@
 ---
 name: rust-security
-description: 'Use when auditing Rust dependencies for vulnerabilities, enforcing license and source policies with cargo-deny, reviewing RUSTSEC advisories, or fuzzing and testing unsafe code for security.'
+description: 'Use when auditing Rust dependencies for vulnerabilities, enforcing license and source policies with cargo-deny, reviewing RUSTSEC advisories, or fuzzing and testing unsafe code for security. Not for reviewing unsafe-block invariants: use rust-unsafe.'
 ---
 
 # Rust security
@@ -17,7 +17,7 @@ Run `forge audit`, the built-in Forge check of `Cargo.lock` against the RustSec 
 
 ## Enforcing policy with cargo-deny
 
-Install `cargo-deny 0.20.2` with `forge install cargo-deny --locked`, run `forge deny init` for a template, then run `forge deny check [advisories|licenses|bans|sources|all]`. Configure `deny.toml` along these lines:
+Install `cargo-deny 0.22.3` with `forge install cargo-deny@0.22.3 --locked`, run `forge deny init` for a template, then run `forge deny check [advisories|licenses|bans|sources|all]`. Configure `deny.toml` along these lines:
 
 ```toml
 [advisories]
@@ -60,7 +60,7 @@ Use `forge audit` or browse `https://rustsec.org/`, and classify each advisory a
 
 ## Checking FFI boundaries
 
-For each `extern "C"` function, validate pointer and length arguments, document the C-side invariant, and prefer safe wrapper crates where one exists. The step is done when every FFI entry point has explicit validation. When an FFI input cannot be validated as written, add checks or renegotiate the C contract to require valid pointers and lengths.
+For each `extern "C"` function, validate pointer and length arguments, document the C-side invariant, and prefer safe wrapper crates where one exists. The step is done when the report lists every FFI entry point with its validation or the missing check. When an FFI input cannot be validated as written, recommend added checks or a C contract that requires valid pointers and lengths.
 
 ## Fuzzing for security bugs
 

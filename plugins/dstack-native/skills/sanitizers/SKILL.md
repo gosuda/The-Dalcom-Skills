@@ -35,14 +35,14 @@ ASan and UBSan combine in one build. TSan and MSan each need their own build; ne
 
 ## Build the instrumented target
 
-For a compiler-sanitizer selection, build the selected target; for Miri, skip this build and run `forge +nightly miri test` or `forge +nightly miri run` as described in the Miri section. Use ASan plus UBSan as the default only when selected, and put the selected flags in both compile and link steps:
+For a compiler-sanitizer selection, build the selected target; for Miri, skip this build and run `forge +nightly miri test` or `forge +nightly miri run` as described in the Miri section. When both ASan and UBSan are selected, build them together as shown below; otherwise use only the selected sanitizer's flags. Put the selected flags in both the compile and the link step:
 
 ```bash
 gcc -fsanitize=address,undefined -fno-sanitize-recover=all \
     -fno-omit-frame-pointer -g -O1 -o prog main.c
 ```
 
-Use `clang` as the compiler where required. `-fno-omit-frame-pointer` and `-g` make reports readable; `-O1` keeps the build representative without hiding bugs; `-fno-sanitize-recover=all` makes the first error fatal. For native TSan, use `clang -fsanitize=thread -g -O1 -o prog_tsan main.c`; for native MSan, use `clang -fsanitize=memory -fsanitize-memory-track-origins=2 -fno-omit-frame-pointer -g -O1 -o prog_msan main.c`, instrumenting every linked object. For native HWASan, use `clang -fsanitize=hwaddress -g -O1 main.c -o prog_hwasan`; for native MemTagSanitizer, use `clang -fsanitize=memtag-stack -march=armv8a+memtag -g -O1 main.c -o prog_memtag`. If sanitized slowdown versus the uninstrumented run exceeds roughly 4x, use `-O2` or `-O3` and record the trade-off. For Rust compiler sanitizers, set `RUSTFLAGS="-Z sanitizer=<tool>"`; for Rust MSan also add `-Z sanitizer-memory-track-origins`; run `forge +nightly test -Zbuild-std --target <triple>`.
+Use `clang` as the compiler where required. `-fno-omit-frame-pointer` and `-g` make reports readable; `-O1` keeps the build representative without hiding bugs; `-fno-sanitize-recover=all` makes the first error fatal. For native TSan, use `clang -fsanitize=thread -g -O1 -o prog_tsan main.c`; for native MSan, use `clang -fsanitize=memory -fsanitize-memory-track-origins=2 -fno-omit-frame-pointer -g -O1 -o prog_msan main.c`, instrumenting every linked object. For native HWASan, use `clang -fsanitize=hwaddress -g -O1 main.c -o prog_hwasan`; for native MemTagSanitizer, use `clang -fsanitize=memtag-stack -march=armv8a+memtag -g -O1 main.c -o prog_memtag`. If sanitized slowdown versus the uninstrumented run exceeds roughly 4x, use `-O2` or `-O3` and record the trade-off. For Rust compiler sanitizers, set `RUSTFLAGS="-Z sanitizer=<tool>"`; for Rust MSan also add `-Z sanitizer-memory-track-origins`; run `cargo +nightly test -Zbuild-std --target <triple>` (sanitizers need LLVM, so this command runs plain `cargo`).
 
 For an ASan selection with an existing fuzzer, adapt only its sanitizer run; TSan, MSan, and Miri use their dedicated runs rather than ASan fuzzer flags. If no ASan fuzzer is supplied, no fuzzer setup is required. For libFuzzer use `-fsanitize=fuzzer,address` and `-rss_limit_mb=0`; for AFL++ set `AFL_USE_ASAN=1` and `-m none`; for cargo-fuzz pass `--sanitizer=address`; for honggfuzz compile with `hfuzz-clang -fsanitize=address`. These memory-limit changes are required because ASan reserves approximately 20 TB of virtual address space; fuzzer planning and harness setup belong to `fuzzing`.
 
@@ -117,7 +117,6 @@ When concurrent replacement is established, use an already available immutable t
 | `-fsanitize=memtag*` is rejected | The target is not ARM or lacks `+memtag`; use ASan or HWASan instead |
 | ASan runtime is not initialized | `-fsanitize=address` was missing from the link step; relink with it and rerun |
 | ASan prints no startup info | The binary was not instrumented; rebuild and confirm `verbosity=1` prints initialization |
-| Rust toolchain or component is missing | Report an absent nightly toolchain before any component command; this workflow does not install a missing toolchain. When nightly is present and the user accepts component installation, record the baseline and add only missing `rust-src` or `miri` components; otherwise leave shared toolchain state unchanged |
 | Rust sanitizer fails to build | Check the target triple, `-Zbuild-std`, and sanitizer compatibility for that target |
 | Miri reports an unsupported operation | Guard the operation with `cfg` and provide a Miri stub, or report that the target cannot run under Miri |
 | CI cannot fetch nightly | Pin a known-good nightly date and add it to the CI cache |

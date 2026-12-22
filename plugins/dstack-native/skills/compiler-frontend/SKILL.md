@@ -49,7 +49,7 @@ Token lexer_next(Lexer *l) {
 }
 ```
 
-A generated lexer is the alternative when the token set is large: `flex lexer.l && gcc -o lexer lex.yy.c -lfl`. With flex, order rules so the longest match wins and keywords precede the identifier rule; on a token clash, rely on longest match and move keyword rules before the identifier rule. Every test input must produce the expected token stream, including the EOF token.
+A generated lexer is the alternative when the token set is large: `flex lexer.l && gcc -o lexer lex.yy.c -lfl`. Flex takes the longest match and breaks ties by rule order, so put keyword rules before the identifier rule. Every test input must produce the expected token stream, including the EOF token.
 
 ## Parse expressions with Pratt, statements by recursion
 
@@ -122,6 +122,8 @@ Symbol *scope_lookup(Scope *s, const char *name) {
 }
 
 void scope_define(Scope *s, const char *name, Type *type) {
+    for (Symbol *cur = s->symbols; cur; cur = cur->next)
+        if (strcmp(cur->name, name) == 0) { error("redefinition of %s", name); return; }
     Symbol *sym = malloc(sizeof *sym);
     if (!sym) abort();
     sym->name = strdup(name); sym->type = type; sym->llvm_val = NULL;

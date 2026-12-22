@@ -119,7 +119,7 @@ panic = "abort"
 ```toml
 # .cargo/config.toml
 [build]
-rustflags = ["-C", "target-cpu=native"]
+rustflags = ["-C", "target-cpu=x86-64-v3"]   # the deployment baseline
 ```
 
 ### Minimum binary size

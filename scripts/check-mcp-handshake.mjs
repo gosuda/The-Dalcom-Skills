@@ -3,6 +3,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import {
   chmodSync,
+  copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -19,6 +20,7 @@ import { fileURLToPath } from "node:url";
 import { ROOT, loadCatalog } from "./plugin-surfaces.mjs";
 
 const DEFAULT_TIMEOUT_MS = 60000;
+const MAX_TIMEOUT_MS = 2147483647;
 const SEMVER_PIN_RE =
   /^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+@\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/i;
 const NPX_VALUE_FLAGS = new Set([
@@ -318,8 +320,17 @@ async function terminateProcessTree(child) {
   }
 }
 
+export function validateTimeoutMs(timeoutMs) {
+  if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > MAX_TIMEOUT_MS) {
+    throw new Error(
+      `timeout must be an integer between 1 and ${MAX_TIMEOUT_MS}ms, got ${timeoutMs}`,
+    );
+  }
+}
+
 export async function probeServer(label, config, timeoutMs = DEFAULT_TIMEOUT_MS) {
   validateServerConfig(label, config);
+  validateTimeoutMs(timeoutMs);
   const sandboxDir = mkdtempSync(join(tmpdir(), "mcp-handshake-"));
   let cleanupPromise = null;
   const entry = {
@@ -1311,7 +1322,197 @@ process.stdin.on("data", (chunk) => {
     await testCliInterrupt("SIGINT", 130);
     await testCliInterrupt("SIGTERM", 143);
 
-    process.stdout.write("check-mcp-handshake self-test: 28/28 cases passed\n");
+    // Regression: separate manifest errors from attempted/failed probe counts
+    const catalogRoot = join(dir, "synthetic-catalog");
+    mkdirSync(join(catalogRoot, "scripts"), { recursive: true });
+    mkdirSync(join(catalogRoot, "catalog"), { recursive: true });
+    copyFileSync(
+      fileURLToPath(import.meta.url),
+      join(catalogRoot, "scripts", "check-mcp-handshake.mjs"),
+    );
+    copyFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), "plugin-surfaces.mjs"),
+      join(catalogRoot, "scripts", "plugin-surfaces.mjs"),
+    );
+    const catalogEntries = [
+      { index: 1, id: "good", directory: "plugins/good" },
+      { index: 2, id: "bad-json", directory: "plugins/bad-json" },
+      { index: 3, id: "bad-shape", directory: "plugins/bad-shape" },
+    ];
+    for (const entry of catalogEntries) {
+      mkdirSync(join(catalogRoot, entry.directory), { recursive: true });
+    }
+    writeFileSync(
+      join(catalogRoot, "catalog", "plugins.json"),
+      JSON.stringify({ schema: "odin-plugin-catalog/v1", entries: catalogEntries }),
+    );
+    const goodProto = `proto-${nonce()}`;
+    const goodName = `srv-${nonce()}`;
+    writeFileSync(
+      join(catalogRoot, "plugins", "good", "mcp.json"),
+      JSON.stringify({
+        mcpServers: {
+          local: {
+            command: process.execPath,
+            args: [mockPath, "ndjson"],
+            env: { MOCK_PROTOCOL_VERSION: goodProto, MOCK_SERVER_NAME: goodName },
+          },
+        },
+      }),
+    );
+    writeFileSync(join(catalogRoot, "plugins", "bad-json", "mcp.json"), "{not valid json");
+    writeFileSync(join(catalogRoot, "plugins", "bad-shape", "mcp.json"), "{}");
+    const mixedCatalogRun = spawnSync(
+      process.execPath,
+      [join(catalogRoot, "scripts", "check-mcp-handshake.mjs")],
+      { encoding: "utf8" },
+    );
+    assert(
+      mixedCatalogRun.status === 1,
+      `mixed catalog: expected exit 1, got ${mixedCatalogRun.status} (stderr=${mixedCatalogRun.stderr})`,
+    );
+    assert(
+      mixedCatalogRun.stdout.includes("ok good/local:"),
+      `mixed catalog: expected passing good/local output, got stdout=${mixedCatalogRun.stdout}`,
+    );
+    assert(
+      mixedCatalogRun.stderr.includes("fail bad-json:") &&
+        mixedCatalogRun.stderr.includes("fail bad-shape:"),
+      `mixed catalog: expected both manifest failures in stderr, got ${mixedCatalogRun.stderr}`,
+    );
+    assert(
+      mixedCatalogRun.stderr.includes("0/1 MCP handshake probe(s) failed; 2 manifest error(s)"),
+      `mixed catalog: unexpected summary in stderr: ${mixedCatalogRun.stderr}`,
+    );
+
+    // Regression: invalid manifest alone reports zero attempted probes
+    const emptyManifestPath = join(dir, "empty-mcp.json");
+    writeFileSync(emptyManifestPath, JSON.stringify({ mcpServers: {} }));
+    const emptyManifestRun = spawnSync(
+      process.execPath,
+      [fileURLToPath(import.meta.url), "--mcp-file", emptyManifestPath],
+      { encoding: "utf8" },
+    );
+    assert(
+      emptyManifestRun.status === 1,
+      `empty manifest: expected exit 1, got ${emptyManifestRun.status}`,
+    );
+    assert(
+      emptyManifestRun.stderr.includes("0/0 MCP handshake probe(s) failed; 1 manifest error(s)"),
+      `empty manifest: unexpected summary in stderr: ${emptyManifestRun.stderr}`,
+    );
+
+    // Regression: single real failing peer is counted exactly once
+    const crashManifestPath = join(dir, "crash-mcp.json");
+    writeFileSync(
+      crashManifestPath,
+      JSON.stringify({
+        mcpServers: {
+          broken: { command: process.execPath, args: [mockPath, "crash"] },
+        },
+      }),
+    );
+    const crashManifestRun = spawnSync(
+      process.execPath,
+      [fileURLToPath(import.meta.url), "--mcp-file", crashManifestPath],
+      { encoding: "utf8" },
+    );
+    assert(
+      crashManifestRun.status === 1,
+      `crash manifest: expected exit 1, got ${crashManifestRun.status}`,
+    );
+    assert(
+      crashManifestRun.stderr.includes("1/1 MCP handshake probe(s) failed; 0 manifest error(s)"),
+      `crash manifest: unexpected summary in stderr: ${crashManifestRun.stderr}`,
+    );
+
+    // Regression: out-of-range/invalid --timeout exits 2 before launching any child
+    const timeoutMarkerFile = join(dir, "timeout-should-not-start.pid");
+    const markerManifestPath = join(dir, "marker-mcp.json");
+    writeFileSync(
+      markerManifestPath,
+      JSON.stringify({
+        mcpServers: {
+          marker: {
+            command: process.execPath,
+            args: [mockPath, "mark-started", timeoutMarkerFile],
+          },
+        },
+      }),
+    );
+    for (const badTimeout of ["0", "-1", "2147483648", "99999999999999999999", "1.5", "abc"]) {
+      const badTimeoutRun = spawnSync(
+        process.execPath,
+        [fileURLToPath(import.meta.url), "--mcp-file", markerManifestPath, "--timeout", badTimeout],
+        { encoding: "utf8" },
+      );
+      assert(
+        badTimeoutRun.status === 2,
+        `timeout ${badTimeout}: expected exit 2, got ${badTimeoutRun.status}`,
+      );
+      assert(
+        badTimeoutRun.stderr.includes("usage:"),
+        `timeout ${badTimeout}: expected usage in stderr, got ${badTimeoutRun.stderr}`,
+      );
+      assert(
+        !existsSync(timeoutMarkerFile),
+        `timeout ${badTimeout}: child process started despite invalid timeout`,
+      );
+    }
+    await expectRejection(
+      probeServer(
+        "self/overflow-timeout",
+        { command: process.execPath, args: [mockPath, "mark-started", timeoutMarkerFile] },
+        MAX_TIMEOUT_MS + 1,
+      ),
+      "overflow-timeout",
+      (err) => {
+        assert(
+          err.message.includes(String(MAX_TIMEOUT_MS)),
+          `overflow-timeout error lacked max bound: ${err.message}`,
+        );
+      },
+    );
+    assert(
+      !existsSync(timeoutMarkerFile),
+      "overflow-timeout: child process started despite invalid timeout",
+    );
+
+    // Regression: largest valid setTimeout value (2147483647ms) works without TimeoutOverflowWarning
+    const maxTimeoutProto = `proto-${nonce()}`;
+    const maxTimeoutName = `srv-${nonce()}`;
+    const maxTimeoutManifestPath = join(dir, "max-timeout-mcp.json");
+    writeFileSync(
+      maxTimeoutManifestPath,
+      JSON.stringify({
+        mcpServers: {
+          fast: {
+            command: process.execPath,
+            args: [mockPath, "ndjson"],
+            env: { MOCK_PROTOCOL_VERSION: maxTimeoutProto, MOCK_SERVER_NAME: maxTimeoutName },
+          },
+        },
+      }),
+    );
+    const maxTimeoutRun = spawnSync(
+      process.execPath,
+      [fileURLToPath(import.meta.url), "--mcp-file", maxTimeoutManifestPath, "--timeout", String(MAX_TIMEOUT_MS)],
+      { encoding: "utf8" },
+    );
+    assert(
+      maxTimeoutRun.status === 0,
+      `max timeout: expected exit 0, got ${maxTimeoutRun.status} (stderr=${maxTimeoutRun.stderr})`,
+    );
+    assert(
+      maxTimeoutRun.stdout.includes(`ok max-timeout-mcp.json/fast: ${maxTimeoutName}`),
+      `max timeout: expected ok output, got stdout=${maxTimeoutRun.stdout}`,
+    );
+    assert(
+      !maxTimeoutRun.stderr.includes("TimeoutOverflowWarning"),
+      `max timeout: unexpected TimeoutOverflowWarning in stderr: ${maxTimeoutRun.stderr}`,
+    );
+
+    process.stdout.write("check-mcp-handshake self-test: 34/34 cases passed\n");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -1333,7 +1534,13 @@ async function main() {
       if (i + 1 >= argv.length) usage();
       const raw = argv[i + 1];
       if (!/^[1-9]\d*$/.test(raw)) usage();
-      timeoutMs = Number.parseInt(raw, 10);
+      timeoutMs = Number(raw);
+      if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > MAX_TIMEOUT_MS) {
+        process.stderr.write(
+          `invalid --timeout ${raw}: must be an integer between 1 and ${MAX_TIMEOUT_MS}ms\n`,
+        );
+        usage();
+      }
       i += 1;
     } else if (arg === "--mcp-file") {
       if (i + 1 >= argv.length || !argv[i + 1]) usage();
@@ -1364,20 +1571,21 @@ async function main() {
 
   try {
     const targets = collectManifestTargets(mcpFile);
-    const failures = [];
-    let checked = 0;
+    const manifestErrors = [];
+    const probeFailures = [];
+    let attempted = 0;
     for (const target of targets) {
       if (shuttingDown) break;
       let servers;
       try {
         servers = parseManifestServers(target.pluginId, target.path);
       } catch (err) {
-        failures.push(err.message);
+        manifestErrors.push(err.message);
         continue;
       }
       for (const server of servers) {
         if (shuttingDown) break;
-        checked += 1;
+        attempted += 1;
         try {
           const res = await probeServer(server.label, server.config, timeoutMs);
           if (shuttingDown) break;
@@ -1390,7 +1598,7 @@ async function main() {
           );
         } catch (err) {
           if (shuttingDown) break;
-          failures.push(err.message);
+          probeFailures.push(err.message);
         }
       }
     }
@@ -1400,11 +1608,16 @@ async function main() {
       return;
     }
 
-    if (failures.length > 0) {
-      for (const failure of failures) {
-        process.stderr.write(`fail ${failure}\n`);
+    if (manifestErrors.length > 0 || probeFailures.length > 0) {
+      for (const err of manifestErrors) {
+        process.stderr.write(`fail ${err}\n`);
       }
-      process.stderr.write(`${failures.length}/${checked || 1} MCP handshake probe(s) failed\n`);
+      for (const err of probeFailures) {
+        process.stderr.write(`fail ${err}\n`);
+      }
+      process.stderr.write(
+        `${probeFailures.length}/${attempted} MCP handshake probe(s) failed; ${manifestErrors.length} manifest error(s)\n`,
+      );
       process.exit(1);
     }
   } finally {

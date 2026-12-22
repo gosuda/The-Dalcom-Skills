@@ -115,6 +115,17 @@ claude plugin install dstack-code@dstack
 `claude plugin install <plugin>@dstack` adds any other plugin module, for example
 `dstack-planning`, `dstack-run`, or `dstack-knowledge`.
 
+Claude Code reserves 1% of the context window for its skill list. When the list is longer, it drops
+descriptions, starting with the skills you use least, and is then less likely to choose those skills
+on its own ([Claude Code documentation](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short),
+checked 2026-12-22). Install only the plugins you use, or raise the limit in `~/.claude/settings.json`:
+
+```json
+{ "skillListingBudgetFraction": 0.02 }
+```
+
+`/skill-doctor` shows what each skill costs.
+
 ### Codex
 
 ```shell
@@ -126,6 +137,14 @@ codex plugin add dstack-code@dstack
 Codex resolves the plugin list from `.claude-plugin/marketplace.json` (the generated
 `.codex-plugin/marketplace.json` is a forward-compatible copy); each plugin's own
 `.codex-plugin/plugin.json` is what Codex loads first, including the core MCP configuration path.
+
+Since version 0.176.0, Codex CLI leaves skill descriptions out of the model's skill list by default, so it
+chooses a skill by name alone ([Codex documentation](https://learn.chatgpt.com/docs/build-skills), checked
+2026-12-22). To bring the descriptions back, run this command and restart Codex:
+
+```shell
+codex features disable omit_skill_descriptions
+```
 
 ### Cursor
 

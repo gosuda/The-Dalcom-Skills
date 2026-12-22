@@ -13,16 +13,16 @@ Applies Svelte `5` runes mode, SvelteKit `3` APIs and project layout, and `.svel
 
 Language tooling (package manager, test runner, validation, and non-`.svelte` rules) follows the project's TypeScript setup. Read `package.json` for `svelte`, `@sveltejs/kit`, `vite`, and `typescript` versions, `vite.config.js` for `sveltekit(...)` options, `tsconfig.json` for `extends: "$app/tsconfig"`, `src/env.ts` and `src/params.ts` for declared variables and matchers, `hooks.server.ts` and `src/app.d.ts` for `handleError` and `App.Error`, and `eslint.config.js` with `.prettierrc` for local conventions. The project's pinned version and existing tools win over every row here; never raise a pin or migrate unless asked. On SvelteKit `2` or Svelte `4`, keep that project's forms; run `npx sv migrate sveltekit-3` or `npx sv migrate svelte-5` only when the task asks for the upgrade.
 
-Grounded on 2026-12-12 against `svelte` `5.60.2` and `@sveltejs/kit` `3.5.2`.
+Grounded on 2026-12-22 against `svelte` `5.63.0` and `@sveltejs/kit` `3.6.0`.
 
 ## Picks for new code
 
 | Job | Pick | Replaces | Why |
 |---|---|---|---|
 | Formatter (`.svelte`) | Prettier `3` with `prettier-plugin-svelte` `4` | `biome` | Overrides TypeScript practice for `.svelte` files: plugin `4` is the only line formatting Svelte `5` syntax, while `biome` reports false positives on `.svelte` files |
-| Linter (`.svelte`) | ESLint `9` with `eslint-plugin-svelte` `3` | `oxlint` and `biome` | Overrides TypeScript practice for `.svelte` files: adds Svelte and a11y rules plus type-aware checks via `typescript-eslint` on TypeScript `6`, while `biome` leaves Svelte rules off and reports false positives on `.svelte` files |
+| Linter (`.svelte`) | ESLint `10` with `eslint-plugin-svelte` `3` | `oxlint` and `biome` | Overrides TypeScript practice for `.svelte` files: adds Svelte and a11y rules plus type-aware checks via `typescript-eslint` on TypeScript `6`, while `biome` leaves Svelte rules off and reports false positives on `.svelte` files |
 | Type checker | `svelte-check` `4.8` (via `sv check` or `svelte-check`) | `tsc --noEmit` | Overrides TypeScript practice: checks `.svelte` markup, CSS, and TypeScript in one pass |
-| TypeScript pin | `typescript` `6.0.3` | `typescript` `7.0.2` | Overrides TypeScript practice: `svelte-check` `4.8.0` runs TypeScript `7` mode (`--tsgo`) only on pre-release `7.1+`, which is experimental and does not implicitly type SvelteKit route files (exports need explicit annotations from `./$types`) |
+| TypeScript pin | `typescript` `6.0.3` | `typescript` `7.1.2` | Overrides TypeScript practice: `svelte-check` `4.8` switches to its TypeScript `7` mode automatically when the project's `typescript` is `7.1+` (or with `--tsgo` beside TypeScript `6`); that mode needs `@sveltejs/ts-content-mapper`, is experimental and does not implicitly type SvelteKit route files (exports need explicit annotations from `./$types`) |
 | Route errors | `error` and `fail` with `App.Error` in `src/app.d.ts` | `throw new Error` inside `load` | Kit renders the nearest `+error` boundary and types `App.Error` once |
 
 Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
@@ -39,8 +39,8 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 | `on:click={fn}` | `onclick={fn}` | Svelte `5.0` |
 | `<svelte:component this={C} />` | `<C />` | Svelte `5.0` |
 | `<svelte:self />` | Import the component file and render `<Self />` | Svelte `5.0` |
-| `class:active={on}` | `class={{ active: on }}` or `class={[...]}` | Svelte `5.16` |
-| `use:action` for DOM sync | `{@attach}` (with types and helpers in `svelte/attachments`) | Svelte `5.29` |
+| `class:active={on}` | `class={{ active: on }}` or `class={[...]}` | Svelte `5.16`; directive deprecated in `5.62` |
+| `use:action` for DOM sync | `{@attach}` (with types and helpers in `svelte/attachments`) | Svelte `5.29`; actions deprecated in `5.62` |
 | `compilerOptions.experimental.async` or `experimental.remoteFunctions` enabled for new code | Keep both off for new code (`async` defaults on only in Svelte `6`); where already enabled, use `<svelte:boundary>` (`pending`, `failed`, `onerror`) and `$effect.pending()`, and keep `await` out of bindings, transitions, animations, and attachments (compile error) | Svelte `5.36` / SvelteKit `3.0` |
 | `setContext` with string keys | `createContext<T>()` returning `[get, set, has]` | Svelte `5.40` (`has` in `5.57`) |
 | `{@const total = ...}` | `{const total = ...}` declaration tag | Svelte `5.56` |
@@ -56,7 +56,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 
 - State and typing helpers: pass `$state.snapshot(value)` to `structuredClone` or external APIs that cannot read a proxy; use `$state.eager(value)` only for immediate feedback to a user action; use `$state` class fields instead of stores; use `createSubscriber` to observe external state; type page and layout props with `PageProps` and `LayoutProps` from `./$types`.
 - Config files: `tsconfig.json` extends `$app/tsconfig` (keep `isolatedModules` and `verbatimModuleSyntax` on, with explicit `include` and `exclude`); service workers use `src/service-worker/tsconfig.json` extending `$app/tsconfig/service-worker`. Flat `eslint.config.js` needs `extraFileExtensions: ['.svelte']` and `projectService: true` for `.svelte` files (`npx sv add eslint prettier vitest playwright` wires configs).
-- Minimum floors and packaging: `@sveltejs/kit` `3.5.2` requires Node `>= 22.17`, TypeScript `>= 6`, Vite `>= 8.0.12`, Svelte `>= 5.57.1`, and `@sveltejs/vite-plugin-svelte` `7`. `@sveltejs/package` `3.0.3` reads `package.json` instead of generating one.
+- Minimum floors and packaging: `@sveltejs/kit` `3.6.0` requires Node `>= 22.17`, TypeScript `6` or `7.1+` (not `7.0`), Vite `>= 8.0.12`, Svelte `>= 5.57.1`, and `@sveltejs/vite-plugin-svelte` `7`. `@sveltejs/package` `4.0.1` runs on Node `^24.22.0 || >= 26.9.0`, brings its own TypeScript `7.1`, writes runtime files to `dist/src` and declarations to `dist/types` (update `package.json` entry points, and use the `svelte` export condition), and no longer runs preprocessors or reads `files.lib` or `alias`.
 
 ## Check the work
 

@@ -13,7 +13,7 @@ This skill changes what an agent writes for TypeScript and plain JavaScript on N
 
 Read the project's pins and config first: `package.json` (`engines`, `packageManager`, `type`, `exports`, `scripts`), the lockfile, `tsconfig.json` or `jsconfig.json`, `biome.json`, the oxlint config (`.oxlintrc.json` or `oxlint.config.ts`), and `vitest.config.ts` when present. The project's pinned versions and existing tools win. Never raise a pin unasked, never migrate a project to a pick unless asked, and never emit syntax newer than the project's compiler accepts. TypeScript ships no LTS line, so current stable is the maintained target for new work.
 
-Grounded on 2026-12-12 against TypeScript 7.0.2 and Node.js 26.15.0.
+Grounded on 2026-12-22 against TypeScript 7.1.2 and Node.js 26.15.1.
 
 For a new plain JavaScript project that type-checks with `checkJs`, start from this `tsconfig.json`:
 
@@ -40,7 +40,7 @@ For a new plain JavaScript project that type-checks with `checkJs`, start from t
 | Pick | Replaces | Why |
 |---|---|---|
 | `biome`, pinned exact with `-E` | `prettier` | one native formatter and checker with no plugin tree; `oxfmt` is still 0.x |
-| `oxlint` with `oxlint-tsgolint` | `typescript-eslint` | type-aware rules run on the TS 7 program and run 12 to 18 times faster than ESLint on large repos; `typescript-eslint` 8.75.0 peers stop below TS 7; in a React project keep ESLint for the react-hooks rules (`eslint-plugin-react-hooks`), because `oxlint` covers 14 of the 17 rules in that plugin's recommended preset |
+| `oxlint` with `oxlint-tsgolint` | `typescript-eslint` | type-aware rules run on the TS 7 program and run 12 to 18 times faster than ESLint on large repos; `typescript-eslint` 8.77.0 peers stop below TS 7; in a React project keep ESLint for the react-hooks rules (`eslint-plugin-react-hooks`), because `oxlint` covers 14 of the 17 rules in that plugin's recommended preset |
 | `vitest` | `jest` | one runner covers unit tests and `expect-type` compile-time tests in a TypeScript project |
 | `node:test` with `node:assert/strict` | `vitest`, `jest`, `mocha` | in a JavaScript project with no Vitest setup: built in, one child process per test file, no extra dependency |
 | `fast-check` | hand-written edge cases | randomized properties from declared arbitraries find the input a fixed example misses |
@@ -49,7 +49,7 @@ For a new plain JavaScript project that type-checks with `checkJs`, start from t
 | `valibot` | `zod` | modular schemas with Standard Schema output; parse untrusted input at the boundary and never re-export the raw parsed shape |
 | JSDoc result objects with an `ok` flag, `throw` only for faults | untyped `throw` for expected failures in plain JavaScript | `checkJs` makes callers narrow the flag; wrap a fault with `{ cause }` |
 | built-in `Temporal` | `Date`, `moment`, `date-fns` | immutable and timezone-explicit; on by default in Node.js 26 |
-| `rolldown` 1.5.0 | `webpack`, `rollup` | Rollup-compatible Rust bundler for new bundles; `tsdown` and `esbuild` are pre-1.0, and a project's own builder wins; skip bundling for pure Node.js |
+| `rolldown` 1.5.1 | `webpack`, `rollup` | Rollup-compatible Rust bundler for new bundles; `tsdown` and `esbuild` are pre-1.0, and a project's own builder wins; skip bundling for pure Node.js |
 
 Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
@@ -59,7 +59,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 |---|---|---|
 | `strict` left out or `false` | `strict` is `true` by default; still set it explicitly | 6.0 |
 | `module` inferred as commonjs-era | `esnext` by default; set `nodenext` for Node code | 6.0 |
-| `target` pinned to an older ES | default floats with the year, now `es2025` | 6.0 |
+| `target` pinned to an older ES | default floats with the year: `es2025` in 6.0 and 7.0, `es2026` in 7.1 | 6.0 |
 | `noUncheckedSideEffectImports` off | on by default; a bare side-effect import must resolve | 6.0 |
 | `libReplacement` true | `false` by default | 6.0 |
 | `rootDir` inferred from the common source root | `./` by default; set `"rootDir": "./src"` or emit nests under `dist/src` | 6.0 |
@@ -79,7 +79,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 | `"outFile"` | an external bundler | 6.0 |
 | `tsc foo.ts` beside `tsconfig.json` (`TS5112`) | bare `tsc`, or `tsc --ignoreConfig foo.ts` | 6.0 |
 | `"ignoreDeprecations": "6.0"` | short bridge on 6.0 only; TS 7 accepts no such flag | 7.0 |
-| `"target": "es2025"` in code that uses ES2026 APIs | `"target": "esnext"`, which loads the ES2026 lib, `Temporal`, and `using` | 7.0 |
+| `"target": "es2025"` in code that uses ES2026 APIs | `"target": "es2026"` on TypeScript 7.1 or later for the ES2026 APIs; `"target": "esnext"` on 7.0, or when the code also uses `Temporal` or `using` | 7.1 |
 | `import * as ns` where side effects must wait for first use | `import defer * as ns from "./m.js"`; needs `"module"` of `preserve` or `esnext`, namespace imports only | 5.9 |
 | long relative imports such as `../../utils.js` | `"imports": { "#/*": "./dist/*" }` and `import "#/utils.js"`; needs `nodenext` or `bundler` | 6.0 |
 | `"lib": ["dom", "dom.iterable"]` | `"lib": ["dom"]`; DOM iteration moved into `lib.dom.d.ts` | 6.0 |
@@ -95,7 +95,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 | postfix `!` in JavaScript files | plain `T`; the operator is gone | 7.0 |
 | aliasing `this` or reassigning `prototype` for analysis | no special treatment; write the class or function form | 7.0 |
 | `typescript` alone for everything, including editor plugins that need TS 6 | `typescript@npm:@typescript/typescript6` for `tsc6`, with `@typescript/native` aliased to TS 7 | 7.0 |
-| running Vue, Svelte, Astro, MDX, or Angular template checkers on TS 7 | run them on TS 6; TS 7 has no programmatic API until 7.1 adds one | 7.0 |
+| running Vue, Svelte, Astro, MDX, or Angular template checkers on TS 7 | run them on TS 6 unless the checker documents TS 7.1 support; TS 7.0 has no programmatic API, and 7.1 adds a new API plus content mappers (`tsc --runExternalCode`), but `svelte-check` marks its 7.1 mode experimental and `vue-tsc` 3.4 still needs TS 5 or 6 | 7.0 and 7.1 |
 | `err instanceof Error` | `Error.isError(err)` | Node.js 24.0.0 and ES2026 |
 | `AbortController` or GC used to close a server, stream, child process, `fs.Dir`, or `node:sqlite` `Database` | `using` or `await using` | default in Node.js 24.0.0; `DEP0200` (`fs.Dir` GC close) at 24.9.0; `DEP0209` (`AbortSignal` disposal) at 26.8.2 |
 | `new Date()` with manual UTC or offset math | `Temporal.Now.zonedDateTimeISO('UTC')`, `Temporal.PlainDate`, `Temporal.ZonedDateTime` | Node.js 26.0.0 |
@@ -112,8 +112,8 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 | extensionless CommonJS fallback in `"type": "module"` packages | explicit file extensions | removed in Node.js 26.0.0 |
 | `.npmrc` for dependency resolution, catalogs, and lifecycle-script policy | `pnpm-workspace.yaml` for `minimumReleaseAge`, `allowBuilds`, and catalogs; `.npmrc` keeps auth, registry, TLS, and proxy | pnpm 12 |
 | `workspaces` in `package.json` | the `packages` list in `pnpm-workspace.yaml` | pnpm 12 |
-| `engines.node` unset or on an old line | `">=26.15.0 <27"` for new Node.js 26 projects | Node.js 26 LTS, 2026-10-28 |
-| Node.js 26, 24, or 22 patch older than 26.15.0, 24.24.0, or 22.24.0 | the 2026-12-09 patch releases, which fix `http2`, `tls`, `crypto`, `fs`, `net`, and `permission` CVEs and update Undici and OpenSSL | 2026-12-09 |
+| `engines.node` unset or on an old line | `">=26.15.1 <27"` for new Node.js 26 projects | Node.js 26 LTS, 2026-10-28 |
+| Node.js 26, 24, or 22 patch older than 26.15.1, 24.24.0, or 22.24.0 | 26.15.1 or later on the 26 line, which fixes the critical `JSON.parse()` memory corruption CVE-2026-143945 (`try`/`catch` does not help; 24 and 22 are not affected); 24.24.0 and 22.24.0 are the 2026-12-09 security releases, which fix `http2`, `tls`, `crypto`, `fs`, `net`, and `permission` CVEs | 2026-12-17 for 26, 2026-12-09 for 24 and 22 |
 
 ## Check the work
 

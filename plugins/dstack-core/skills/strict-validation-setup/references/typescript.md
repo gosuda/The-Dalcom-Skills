@@ -1,6 +1,6 @@
 # TypeScript strict-mode bootstrap (2026)
 
-**Grounded: 2026-08-26**
+**Grounded: 2026-12-22**
 
 ## tsconfig.json
 
@@ -24,17 +24,17 @@
 }
 ```
 
-TypeScript 7.0.2 is the current stable release, a Go-native port of the compiler; `strict: true` has been the default since 6.0. The additional flags above harden array/index access, optional-property semantics, and override-keyword discipline. `skipLibCheck: false` is intentional, type-check upstream `.d.ts` files to catch upstream regressions.
+TypeScript 7.1.2 is the current stable release, a Go-native port of the compiler; `strict: true` has been the default since 6.0. The additional flags above harden array/index access, optional-property semantics, and override-keyword discipline. `skipLibCheck: false` is intentional, type-check upstream `.d.ts` files to catch upstream regressions.
 
 ## biome.json
 
 ```jsonc
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.10/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "complexity": { "noUselessStringConcat": "error" },
       "correctness": { "noUndeclaredVariables": "error" },
       "style": { "useImportType": "error" },
@@ -52,10 +52,10 @@ Biome replaces ESLint + Prettier in the 2026 idiom for new projects. `noExplicit
 ```ts
 import { z } from "zod";
 
-const RequestSchema = z.object({
-  userId: z.string().uuid(),
+const RequestSchema = z.strictObject({
+  userId: z.uuid(),
   payload: z.record(z.string(), z.unknown()),
-}).strict();
+});
 
 type Request = z.infer<typeof RequestSchema>;
 
@@ -63,7 +63,7 @@ export const parseRequest = (input: unknown): Request =>
   RequestSchema.parse(input);
 ```
 
-Zod `.strict()` rejects unknown keys at IO boundaries. Use `z.infer` to derive the TypeScript type, single source of truth.
+Zod `z.strictObject()` rejects unknown keys at IO boundaries. Use `z.infer` to derive the TypeScript type, single source of truth.
 
 ## Notes
 

@@ -4,16 +4,16 @@ Grounded on 2026-12-12.
 
 ## Versions
 
-Shared TypeScript family tools (`node`, `typescript`, `vitest`, `pnpm`, `valibot`, `fast-check`) are tracked in `practice-typescript`. Release dates come from the npm registry `time` field, read on `2026-12-12`.
+Shared TypeScript family tools (`node`, `typescript`, `vitest`, `pnpm`, `valibot`, `fast-check`) are tracked in `practice-typescript`. Release dates come from the npm registry `time` field, read on `2026-12-12`; the `vue`, `vue` pre-release, and `vue-tsc` rows were read again on `2026-12-22`.
 
 | Item | Version | Released | Supported until | Source |
 |---|---|---|---|---|
-| `vue` | `3.5.47` | `2026-12-03` | no end date published; `3.4` ended `2024-09-03`; `2.7` ended `2023-12-31`; `3.5` line since `2024-09-03` | `https://endoflife.date/api/v1/products/vue/` |
-| `vue` pre-releases | `3.6.0-rc.19`, `3.6.0-beta.17`, `3.6.0-alpha.7` | `2026-12-11` (`rc.19`), `2026-06-24` (`beta.17`), `2025-12-12` (`alpha.7`) | do not pin | `https://registry.npmjs.org/-/package/vue/dist-tags` |
+| `vue` | `3.5.48` | `2026-12-18` | no end date published; `3.4` ended `2024-09-03`; `2.7` ended `2023-12-31`; `3.5` line since `2024-09-03` | `https://endoflife.date/api/v1/products/vue/` |
+| `vue` pre-releases | `3.6.0-rc.20`, `3.6.0-beta.17`, `3.6.0-alpha.7` | `2026-12-18` (`rc.20`), `2026-06-24` (`beta.17`), `2025-12-12` (`alpha.7`) | do not pin | `https://registry.npmjs.org/-/package/vue/dist-tags` |
 | `nuxt` | `4.7.1` | `2026-11-30` | `6` months after `5.x` release; `3.x` ended `2026-07-31`; Node `^22.22.3 \|\| ^24.15.0 \|\| >=26.0.0` | `https://nuxt.com/docs/4.x/community/roadmap` |
 | `vue-router` | `5.7.1` | `2026-12-11` | `unconfirmed on 2026-12-12`; Nuxt `4.7.1` depends on `^5.5.3` | `https://github.com/vuejs/router` |
 | `pinia` | `4.1.0` | `2026-10-14` | `unconfirmed on 2026-12-12`; Vue `2` support dropped in `2025` | `https://github.com/vuejs/pinia` |
-| `vue-tsc` | `3.4.1` | `2026-12-07` | `unconfirmed on 2026-12-12`; peer `typescript >=5.0.0`; requires TypeScript `5` or `6` (or `@typescript/typescript6`), not TypeScript `7.0` (no `typescript/lib/tsc` JS API) | `https://registry.npmjs.org/vue-tsc/latest` |
+| `vue-tsc` | `3.4.4` | `2026-12-20` | `unconfirmed on 2026-12-12`; peer `typescript >=5.0.0`; requires TypeScript `5` or `6` (or `@typescript/typescript6`), not TypeScript `7`, stable `7.1.2` included (no `typescript/lib/tsc` export) | `https://registry.npmjs.org/vue-tsc/latest` |
 | `@vue/tsconfig` | `0.9.1` | `2026-03-24` | `unconfirmed on 2026-12-12` | `https://github.com/vuejs/tsconfig` |
 | `vite` | `8.4.2` | `2026-12-08` | current minor gets regular fixes; previous major latest minor and previous minor get important and security fixes; second-to-last major/minor get security fixes | `https://vite.dev/releases` |
 | `@vitejs/plugin-vue` | `6.1.1` | `2026-12-02` | `unconfirmed on 2026-12-12` | `https://vuejs.org/guide/scaling-up/tooling.md` |
@@ -36,7 +36,7 @@ Checked on `2026-12-12`: GitHub repository pages show no archive banner, npm sho
 |---|---|---|---|---|
 | `nuxt` | `2026-11-30` | None | `30` | `15712793` |
 | `vite` | `2026-12-08` | Not checked | Not queried | Not queried |
-| `vue-tsc` | `2026-12-07` | None (`vuejs/language-tools`) | `0` | `42994074` |
+| `vue-tsc` | `2026-12-20` | None (`vuejs/language-tools`) | `0` | `42994074` |
 | `@vue/tsconfig` | `2026-03-24` | None | Not queried | Not queried |
 | `eslint-plugin-vue` | `2026-11-30` | None | `0` | `42601668` |
 | `@nuxt/eslint` | `2026-08-06` | None (`nuxt/eslint`) | `0` | `5918951` |
@@ -128,7 +128,7 @@ Whether an advisory touches the picked version was not checked for `nuxt`. Run `
 - https://eslint.org/version-support/
 - https://vite.dev/releases
 - https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/
-- https://github.com/vuejs/language-tools/blob/v3.4.1/packages/tsc/index.ts
+- https://github.com/vuejs/language-tools/blob/v3.4.4/packages/tsc/index.ts
 - https://blog.vuejs.org/posts/vue-3-2
 - https://blog.vuejs.org/posts/vue-3-3
 - https://nuxt.com/docs/4.x/api/utils/call-once

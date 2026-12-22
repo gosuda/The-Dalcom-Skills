@@ -15,7 +15,7 @@ Language tooling (package manager, formatter, linter, type checker, test runner)
 
 For a new project, keep the app in `src/app.ts`, exporting the app and `export type AppType = typeof app`, and bind the runtime adapter in `src/index.ts`. Then `vitest` and `@hono/cli` load `src/app.ts` without opening a port.
 
-Grounded on 2026-12-12 against hono 5.0.1.
+Grounded on 2026-12-22 against hono 5.0.5. For new code, use 5.0.5 or later, or 4.13.28 or later on v4: older releases leave a streaming `GET` handler running after each `HEAD` request (GHSA-mw99-gmf7-9h45, high). If an existing project pins an older release, report the advisory and raise the pin only when asked.
 
 ## Picks for new code
 

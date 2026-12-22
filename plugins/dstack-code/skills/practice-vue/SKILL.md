@@ -11,7 +11,7 @@ Applies Vue `3.5` Composition API forms, Nuxt `4` conventions, and `.vue` toolch
 
 ## Before you write
 
-Language tooling (package manager, test runner, validation, and non-`.vue` rules) follows the project's TypeScript setup. Read `package.json`, the lockfile, `nuxt.config.ts`, `vite.config.ts`, `tsconfig.json`, `eslint.config.js` or `eslint.config.mjs`, and `.prettierrc` first. The project's pinned version and existing tools win over every row here; never raise a pin or migrate unless asked. Do not pin a Vue `3.6` pre-release (`3.6.0-rc.19` and earlier). `vue-tsc` `3.4` requires TypeScript `5` or `6` (or `typescript@npm:@typescript/typescript6`) because TypeScript `7.0` ships no JS compiler API (`typescript/lib/tsc`); keep the project's `typescript` pin.
+Language tooling (package manager, test runner, validation, and non-`.vue` rules) follows the project's TypeScript setup. Read `package.json`, the lockfile, `nuxt.config.ts`, `vite.config.ts`, `tsconfig.json`, `eslint.config.js` or `eslint.config.mjs`, and `.prettierrc` first. The project's pinned version and existing tools win over every row here; never raise a pin or migrate unless asked. Do not pin a Vue `3.6` pre-release (`3.6.0-rc.20` is the newest; `latest` is still `3.5`). `vue-tsc` `3.4` requires TypeScript `5` or `6` (or `typescript@npm:@typescript/typescript6`) because TypeScript `7` (`7.1.2` included) does not export the JS compiler that it loads (`typescript/lib/tsc`); keep the project's `typescript` pin.
 
 Grounded on 2026-12-12 against `vue` `3.5.47` and `nuxt` `4.7.1`.
 
@@ -19,7 +19,7 @@ Grounded on 2026-12-12 against `vue` `3.5.47` and `nuxt` `4.7.1`.
 
 | Job | Pick | Replaces | Why |
 |---|---|---|---|
-| Type checker | `vue-tsc` `3.4` | `tsc --noEmit` | Overrides TypeScript practice: `Vite` transpiles without checking, and only `vue-tsc` checks `.vue` templates (requires TypeScript `5` or `6`, not TypeScript `7.0`) |
+| Type checker | `vue-tsc` `3.4` | `tsc --noEmit` | Overrides TypeScript practice: `Vite` transpiles without checking, and only `vue-tsc` checks `.vue` templates (requires TypeScript `5` or `6`, not TypeScript `7`) |
 | Linter (`.vue`) | ESLint `10` with `eslint-plugin-vue` `10` and `@vue/eslint-config-typescript` (`@nuxt/eslint` in Nuxt) | `oxlint` `vue` plugin and `biome` | Overrides TypeScript practice for `.vue` files: `oxlint` covers script tags only, and `biome` marks Vue support experimental and off by default |
 | Formatter (`.vue`) | Prettier `3` | `biome` | Overrides TypeScript practice for `.vue` files: `biome` marks Vue support experimental and off by default |
 | Component tests | `@vue/test-utils` `2.6` | `@testing-library/vue` | Vue docs warn about `Suspense` in `@testing-library/vue` (last released `2024-05-18`) |

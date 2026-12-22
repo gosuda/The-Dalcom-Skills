@@ -146,18 +146,18 @@ Forbidden: Purple-blue/purple-pink | `transition: all` | `font-family: system-ui
 </design>
 
 <languages>
-Pin the LTS line where a stack has one, otherwise current stable. Reject pre-release, deprecated, and unmaintained. Pins grounded 2026-10-31.
+Pin the LTS line where a stack has one, otherwise current stable. Reject pre-release, deprecated, and unmaintained. Pins grounded 2026-12-22.
 
 | Stack | Target | First principle |
 |---|---|---|
 | Rust | edition 2024 | Put the invariant in the type, then let the borrow checker prove it. |
-| C, kernel | Linux 7.3, LTS 6.18 | One owner frees, and one label cleans up. |
+| C, kernel | Linux 7.4, LTS 6.18 | One owner frees, and one label cleans up. |
 | C | C23 | Check every allocation and every bound before the read. |
 | C++ | C++23, C++20 minimum | A value owns its resource: no raw `new`, no raw lock. |
-| C++ libraries | Boost 1.92.0 | Reach past the standard library only where it has no answer. |
+| C++ libraries | Boost 1.93.0 | Reach past the standard library only where it has no answer. |
 | TypeScript | current stable | Strict everywhere; validate at the boundary and trust the types inside. |
 | JavaScript | ES2026 | Await every promise, and never block the loop. |
-| Node | 26 LTS | Pin the runtime and commit the lockfile. |
+| Node | 26 LTS, 26.15.1 or later | Pin the runtime and commit the lockfile. |
 | Python | 3.15 | Annotate the boundary, and keep defaults immutable. |
 | Java | 25 LTS | Virtual threads unpooled; declare nullability instead of guessing it. |
 | Kotlin | current stable | Keep coroutines structured, and rethrow cancellation. |
@@ -171,13 +171,13 @@ Pin the LTS line where a stack has one, otherwise current stable. Reject pre-rel
 | NestJS | 12 | Constructor injection; guard, interceptor, pipe, and filter each do one job. |
 | Hono | 5 | Chain routes on one instance, and validate at the edge. |
 | Spring Boot | 4 | RestClient and JdbcClient; transactions at real entry points. |
-| Django | LTS line | Cross the async ORM boundary on purpose. |
-| FastAPI | 0.168.0 | Annotated dependencies, and blocking work off the loop. |
+| Django | LTS line, on Python 3.14 or older until 6.2 LTS | Cross the async ORM boundary on purpose. |
+| FastAPI | current stable, one minor pinned per project | Annotated dependencies, and blocking work off the loop. |
 | Axum | 0.8 | State over extension, and a graceful serve. |
 | Tauri | 2 | Capabilities deny first. |
 | SQL | SQL:2023 | Bind every value, and index from measured evidence. |
 | ORM | SQLAlchemy 2.1, Prisma 7, Hibernate 7.4 | Load relations through the ORM, never by hand. |
-| Rust data access | SQLx 0.9, Diesel 2.3, SeaORM 2.0 | Size the pool to what the database can serve. |
+| Rust data access | SQLx 0.9, Diesel 2.4, SeaORM 2.0 | Size the pool to what the database can serve. |
 | Shell | Bash 5, POSIX.1-2024 | Quote every expansion. |
 | CUDA | current stable | Classify the kernel, then call the vendor library first. |
 

@@ -2,7 +2,7 @@
 
 Surface reference for React applications. Companion to `references/web.md` for the vanilla CSS baseline; reach for vanilla first, React only when state crosses surface boundaries.
 
-**Grounded: 2026-08-31.** Library versions and APIs below were verified on that date; verify against react.dev, tailwindcss.com, and ui.shadcn.com before relying on any specific hook or directive in production.
+**Grounded: 2026-12-22.** Library versions and APIs below were verified on that date; verify against react.dev, tailwindcss.com, and ui.shadcn.com before relying on any specific hook or directive in production.
 
 ## 1. Posture
 
@@ -140,7 +140,7 @@ Anti-pattern: keeping `tailwind.config.js` on a v4 install. The JS config is a v
 
 ## 4. shadcn/ui v4
 
-shadcn/ui v4 with full Tailwind v4 + React 19 support reached stable February 2026. The CLI is on the 4.23.0 line. shadcn is a starting point. Every component is yours to mold to the picked direction. Use the CLI to install, then derive token-driven variants per the picked paradigm (`references/paradigms.md`).
+shadcn/ui v4 with full Tailwind v4 + React 19 support reached stable February 2026. The CLI is on the 4.24.x line. shadcn is a starting point. Every component is yours to mold to the picked direction. Use the CLI to install, then derive token-driven variants per the picked paradigm (`references/paradigms.md`).
 ```bash
 pnpm dlx shadcn@latest init
 pnpm dlx shadcn@latest add button dialog
@@ -178,7 +178,7 @@ Generic context shape: `{ state, actions, meta }` is the boring-correct triple. 
 
 ## 6. View Transitions
 
-`<ViewTransition>` and `addTransitionType()` are React-side wrappers around the browser View Transitions API. As of this grounding they ship in React's Experimental / Canary channel; they have NOT been promoted to stable through the 19.3 line. Treat them as preview APIs subject to surface changes; the browser primitive is the stable foundation.
+`<ViewTransition>` and `addTransitionType()` are React-side wrappers around the browser View Transitions API. Both are stable since React 19.3 (2026-09-09); on 19.2 and earlier they exist only in the Experimental / Canary channel. `<ViewTransition>` works only in the DOM and animates only Transitions: `startTransition` updates, `<Suspense>` reveals, and `useDeferredValue` updates. A plain `setState` does not animate.
 
 `<ViewTransition>` wraps the content that should animate, NOT a sibling of it. The element directly inside the wrapper participates; siblings do not. Common error: putting `<ViewTransition>` next to the changing element instead of around it.
 
@@ -239,7 +239,7 @@ Motion-budget priority (highest first; spend attention on the top):
 Browser support of the underlying View Transitions API (distinct from React's wrapper):
 - Same-document transitions: Baseline Newly Available (2025-10-14). Chromium 111+, Safari 18.0+, Firefox 144+ (stable).
 - `:active-view-transition-type()` selector: Chromium 125+, Safari 18.2+, Firefox 147+.
-- Cross-document transitions: not Baseline, limited availability. Chromium 126+, Safari 18.2+, Firefox pending.
+- Cross-document transitions: Baseline Newly Available (2026-12-08). Chromium 126+, Safari 18.2+, Firefox 162+.
 
 ## 7. Hydration safety
 
@@ -289,4 +289,4 @@ const count = useStore((s) => s.count); // re-renders only when count changes
 
 ## 10. Cite-and-defer
 
-Citations: react.dev (19.3.1), tailwindcss.com (4.3.x), ui.shadcn.com (shadcn 4.23.0). This is starter density; defer to react.dev/learn for the current API surface, tailwindcss.com/docs for v4 directives, and ui.shadcn.com/docs/changelog for component versions before relying on any hook, directive, or component in production.
+Citations: react.dev (19.3.1), tailwindcss.com (4.3.x), ui.shadcn.com (shadcn 4.24.x). This is starter density; defer to react.dev/learn for the current API surface, tailwindcss.com/docs for v4 directives, and ui.shadcn.com/docs/changelog for component versions before relying on any hook, directive, or component in production.

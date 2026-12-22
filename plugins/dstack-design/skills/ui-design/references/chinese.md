@@ -40,9 +40,9 @@ License caveats matter: MiSans reads as SIL-OFL-shaped from a distance, ships un
 
 The densest market for design systems in CJK. Five tracked in production:
 
-- Ant Design 6.0 (2025-11-22): pure CSS-variables architecture by default, React 18 floor, removed IE compat, smooth v5 → v6 migration with no codemod, Masonry component, mask-blur defaults, `zeroRuntime` opt-in. Current stable line 6.6.8; 6.6.0 added `Listy`, deprecating the legacy `List`. The CSS-variables flip is the breaking change most teams notice because it reshapes runtime theming, design-token interop, and theme-package authoring. `zeroRuntime` is the performance lever for SSR-heavy surfaces, removing cssinjs runtime cost on first paint.
+- Ant Design 6.0 (2025-11-22): pure CSS-variables architecture by default, React 18 floor, removed IE compat, smooth v5 → v6 migration with no codemod, Masonry component, mask-blur defaults, `zeroRuntime` opt-in. Current stable line 6.7.x; 6.6.0 added `Listy`, deprecating the legacy `List`. The CSS-variables flip is the breaking change most teams notice because it reshapes runtime theming, design-token interop, and theme-package authoring. `zeroRuntime` is the performance lever for SSR-heavy surfaces, removing cssinjs runtime cost on first paint.
 - Ant Design X 2.10.x: AGI-oriented "RICH paradigm" component set: **R**ole / **I**ntention / **C**onversation / **H**ybrid-UI. Monorepo split into `@ant-design/x` + `x-markdown` + `x-sdk`. A2UI-protocol dynamic card rendering. It is the only mainstream DS that treats AGI-native primitives as first-class layout instead of bolting a chat sidecar onto a CRUD shell.
-- TDesign Vue Next 1.20.10: Tencent's open DS. Added lunar calendar `cell` API for DatePicker (mainland UI is bicultural-calendar by default; Gregorian-only date pickers read as foreign), horizontal-menu auto-collapse, ChatEngine / ChatMarkdown chat primitives. Multi-framework (React / Vue / Mobile / Miniprogram).
+- TDesign Vue Next 1.21.x: Tencent's open DS. Added lunar calendar `cell` API for DatePicker (mainland UI is bicultural-calendar by default; Gregorian-only date pickers read as foreign), horizontal-menu auto-collapse, ChatEngine / ChatMarkdown chat primitives. Multi-framework (React / Vue / Mobile / Miniprogram).
 - Arco Design (@arco-design/web-react 2.66.18, @arco-design/web-vue 2.59.0): ByteDance enterprise system, jointly built by ByteDance GIP UED + Infra FE. React, Vue, Mobile. iF Design 2025 winner. Closer in register to Ant than to material, dense, neutral, blue-accent default; the surface defaults that ByteDance internal tools ship.
 - Element Plus 2.14.7: Vue 3 community workhorse for Chinese SaaS; dedicated `cn.element-plus.org` mirror. Less ambitious than Ant or TDesign on tokens and theming; more familiar to teams migrating from Element UI / Vue 2.
 
@@ -143,7 +143,7 @@ Tier 2 (vendor and platform documentation):
 
 - `ant.design/docs/react/introduce`: Ant Design 6 docs.
 - `ant-design-x.antgroup.com/changelog`: Ant Design X 2.10.x changelog.
-- `github.com/Tencent/tdesign-vue-next/releases`: TDesign Vue Next 1.20.10.
+- `github.com/Tencent/tdesign-vue-next/releases`: TDesign Vue Next 1.21.x.
 - `arco.design`: Arco Design (ByteDance).
 - `element-plus.org`: Element Plus mirror.
 - `hyperos.mi.com/font`: MiSans license terms.

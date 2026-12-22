@@ -74,7 +74,7 @@ A stance changes how a step is done, not what it does. Examples: `/skill:archite
 | Less code | `/skill:minimalism-driven`, `/skill:necessary-work`, `/skill:no-comments` |
 | Replace instead of patch | `/skill:offensive-driven`, `/skill:breaking-driven` with `/skill:refactor-break-compat`, `/skill:fromzero`, `/skill:to-greenfield` |
 | Rebuild from primitives | `/skill:from-first-principles` |
-| Correct by construction | `/skill:type-driven`, `/skill:contract-driven`, `/skill:proof-driven`, `/skill:validation-first-driven`, `/skill:constraint-driven` |
+| Correct by construction | `/skill:type-driven`, `/skill:contract-driven`, `/skill:proof-driven`, `/skill:validation-first-driven` (state models in TLA+, Quint, Alloy, or XState), `/skill:constraint-driven` |
 | Tests | `/skill:tests-practices`, `/skill:tests-adversarial`, `/skill:exhaustive-coverage` |
 | Evidence before claims | `/skill:no-excuses`, `/skill:doubt-driven`, `/skill:source-driven` |
 | Abstraction shape | `/skill:tasty-abstraction`, `/skill:complexity-grill` |
@@ -89,7 +89,7 @@ A stance changes how a step is done, not what it does. Examples: `/skill:archite
 
 ## Writing and visuals
 
-`/skill:unslop` strips AI tells from prose while preserving glossary meaning, modals, negation, anchors, and prohibitions. `/skill:writing-for-agents` shapes agent-consumed documents and checks inbound links, triggers, and referenced commands when moving rules. `/skill:show-me` turns an explanation into a table, chart, diagram, or mockup, and refuses work that needs a file write, a network call, or a repository change. `/skill:brainstorm` refines supplied material. `/skill:ideate-multiple-agents` generates independent candidates from at least two generators.
+`/skill:unslop` strips AI tells from prose while preserving glossary meaning, modals, negation, anchors, and prohibitions. `/skill:writing-for-agents` shapes agent-consumed documents and checks inbound links, triggers, and referenced commands when moving rules. `/skill:show-me` turns an explanation into a table, chart, diagram, or mockup, and refuses work that needs a file write, a network call, or a repository change. `/skill:brainstorm` refines supplied material; clickable browser options need Bun 1.4.5. `/skill:ideate-multiple-agents` generates independent candidates from at least two generators.
 
 ## Skills themselves
 

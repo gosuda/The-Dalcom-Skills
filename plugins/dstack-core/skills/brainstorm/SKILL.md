@@ -58,7 +58,7 @@ Offer a visual sketch or a credible text description, using the host's question 
 | Branch | When | How |
 |---|---|---|
 | Display-only, feedback in chat | Nobody needs to click | Read `references/visual-probes.md` and use `scripts/visual-probe-server.js`, resolved relative to this skill directory. Its existing Node launch, status, stop, and host-reachability behavior apply. |
-| Browser clicks requested | The question needs interaction | Read `references/visual-companion.md` and run `scripts/visual-companion-server.ts` in place. This needs Bun exactly `1.4.0` and a host managed-process primitive supporting launch, readiness and output, exit status, and stop under one stable name. |
+| Browser clicks requested | The question needs interaction | Read `references/visual-companion.md` and run `scripts/visual-companion-server.ts` in place. This needs Bun exactly `1.4.5` and a host managed-process primitive supporting launch, readiness and output, exit status, and stop under one stable name. |
 
 Keep the artifact directional. State what the user should judge and what to ignore. Never turn a decision sketch into polished UI or an implementation commitment.
 

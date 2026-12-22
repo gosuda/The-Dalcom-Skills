@@ -61,11 +61,11 @@ Shueisha "Jump TOON" (2025) launched as Webtoon-style vertical-scroll horizontal
 
 ## 4. BudouX line-break library
 
-Google project, ~15KB ML model, 0.10.2, Python / JS / Java bindings. Inserts zero-width-space breakpoints based on phrase-level segmentation, replaces brittle `<br>` placement and over-eager `word-break: break-all`.
+Google project, ~15KB ML model, 0.11.0, Python / JS / Java bindings. Inserts zero-width-space breakpoints based on phrase-level segmentation, replaces brittle `<br>` placement and over-eager `word-break: break-all`.
 
 Adobe.com is a confirmed BudouX production user, replaced AEM's JP line-breaking pipeline. Chrome 119+ ships BudouX-style segmentation natively via `<wbr>`-equivalent break opportunities, reducing the need to ship the JS for Chromium audiences.
 
-BudouX output wraps phrases in `<wbr>` tags or zero-width-space (ZWSP) characters; pair with `word-break: keep-all` on the wrapper element to let the engine break only at the BudouX-inserted opportunities. The CSS pairing is what makes the segmentation visible.
+BudouX output wraps phrases in `<wbr>` tags or zero-width-space (ZWSP) characters; pair with `word-break: keep-all` on the element that holds the text to let the engine break only at the BudouX-inserted opportunities. From 0.11.0, `translateHTMLString` sets that style on block elements directly and leaves unsegmented input unwrapped, so do not select on an outer `<span>`. The CSS pairing is what makes the segmentation visible.
 
 kuromoji.js remains the JP morphological analyzer (different job, full MeCab-style tokenization for IME / search / NLP, not line-breaking). Do not substitute. Cite (github.com/google/budoux), (gigazine.net/gsc_news/en/20231001-budoux).
 

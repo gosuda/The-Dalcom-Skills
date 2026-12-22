@@ -70,7 +70,7 @@ Restoring a named failing check alone selects grill-core. A plain imperative sta
 - Each skill has one authored copy, `SKILL.md` under `plugins/<plugin>/skills/<slug>/`. The manifests for all nine agents point to that tree. Source changes don't update installed copies. Refresh or reinstall the plugin in each agent to get the changes.
 - Skills ship as reviewable Markdown with named triggers, so you can read what a workflow will do before you run it.
 - dstack-core adds six output styles and one MCP server (repomix).
-- Review skills cover different scopes: `reviews` assesses a single change, `plan-review` assesses a plan, and `parallel-review` reviews multiple issues, PRs, or MRs.
+- Review skills cover different scopes: `reviews` assesses a single change, `plans-review` assesses a plan, and `parallel-reviews` reviews multiple issues, PRs, or MRs.
 
 ## Usage
 
@@ -271,7 +271,7 @@ Supported `--agent` values include `claude-code`, `codex`, `cursor`, `grok`, `ki
 
 `catalog/plugins.json` is the single record of plugin identity: it holds each plugin's name, description, category,
 and tags, and every manifest and registry is generated from it. Every plugin manifest and every
-marketplace entry the harnesses read ships at one `releaseVersion`, currently 3.1.3, held in
+marketplace entry the harnesses read ships at one `releaseVersion`, currently 3.1.4, held in
 `catalog/plugins.json`; the `"2"` at the top of `.kimi-plugin/marketplace.json`
 is the registry schema version, not the release. The inert `.codex-plugin/marketplace.json`
 forward-compat copy carries no per-entry version; Codex reads `.claude-plugin/marketplace.json`.

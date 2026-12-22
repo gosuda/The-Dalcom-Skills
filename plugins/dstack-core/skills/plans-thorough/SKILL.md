@@ -1,6 +1,6 @@
 ---
 name: plans-thorough
-description: 'Use when a new or existing implementation plan must leave no open decisions and pass an independent correctness and sanity check before handoff. Not for an ordinary outline (use plans), a read-only verdict (use plan-review), a four-perspective planning run with a task ledger (use autoplan), or checking completed work (use plans-complete).'
+description: 'Use when a new or existing implementation plan must leave no open decisions and pass an independent correctness and sanity check before handoff. Not for an ordinary outline (use plans), a read-only verdict (use plans-review), a four-perspective planning run with a task ledger (use autoplan), or checking completed work (use plans-complete).'
 ---
 
 # Make a plan ready to implement

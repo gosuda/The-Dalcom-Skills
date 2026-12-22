@@ -115,7 +115,7 @@
 | function-audit-context-analyzer | dstack-security | Security | Use when asked for audit-context analysis of one function, or to build audit context across codebase before vulnerability hunting. |
 | fuzzing | dstack-security | Security | Use when planning an end-to-end fuzzing program, running or triaging libFuzzer or AFL++ campaigns, generating coverage dictionaries, or bypassing checksums and validation gates blocking fuzzing coverage. |
 | gate-and-merge | dstack-git | Coding | Use when landing a queue of open PRs with native or synthetic merge queues, a GitHub PR Stack, or GitLab merge trains: gate each PR, sweep its review feedback to root cause, then merge, repair, hold, or close it. |
-| gdb | dstack-native | Coding | Use when running GDB: breakpoints, watchpoints, segfault or hang debugging, reverse debugging, remote gdbserver, core dumps, pretty-printers, Python scripting, or multi-threaded debugging. |
+| gdb | dstack-native | Coding | Use when running GDB: breakpoints, watchpoints, segfault or hang debugging, reverse debugging, remote gdbserver, core dumps, pretty-printers, Python scripting, or per-thread backtraces. |
 | generalize | dstack-core | Coding | Use when asked to derive the general rule a request carries as examples instead of a stated rule, then bound it. |
 | generate-my-taste | dstack-skills | Productivity | Use when asked to generate a personal taste skill from local evidence. |
 | git-branchless | dstack-git | Coding | Use when asked for multi-commit stack edits, rebases, fixups, or stacked-PR publishing with branchless git idioms. |

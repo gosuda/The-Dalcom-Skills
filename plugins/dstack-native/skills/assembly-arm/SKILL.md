@@ -78,7 +78,7 @@ my_func:               // non-leaf example
 
 ## Write inline asm the optimizer cannot break
 
-`volatile` stops reordering, `memory` declares side effects on memory, and hardware registers need explicit clobbers. Use the counter to read the timer. Move on once the fragment compiles and its inputs, outputs, and clobbers are each listed.
+`volatile` keeps the compiler from deleting the asm but does not order it against other code, `memory` declares side effects on memory, and hardware registers need explicit clobbers. The example reads the virtual timer counter. Move on once the fragment compiles and its inputs, outputs, and clobbers are each listed.
 
 ```c
 static inline uint64_t read_cntvct(void) {
@@ -96,12 +96,15 @@ Work through `<arm_neon.h>` intrinsics for 128-bit SIMD. They map one to one ont
 #include <arm_neon.h>
 
 void sum_f32(const float *a, const float *b, float *dst, int n) {
-    for (int i = 0; i + 4 <= n; i += 4) {
+    int i = 0;
+    for (; i + 4 <= n; i += 4) {
         float32x4_t va = vld1q_f32(a + i);   // load 4 floats
         float32x4_t vb = vld1q_f32(b + i);
         float32x4_t vc = vaddq_f32(va, vb);
         vst1q_f32(dst + i, vc);              // store 4 floats
     }
+    for (; i < n; i++)                       // scalar tail
+        dst[i] = a[i] + b[i];
 }
 ```
 

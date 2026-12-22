@@ -1,6 +1,6 @@
 ---
 name: rust-debugging
-description: 'Use when debugging Rust binaries with GDB or LLDB, enabling pretty-printers, interpreting panics and backtraces, debugging async with tokio-console, or stepping through no_std code.'
+description: 'Use when debugging Rust binaries with GDB or LLDB, enabling pretty-printers, interpreting panics and backtraces, debugging async with tokio-console, or stepping through no_std code. Not for explaining the poll model, Pin, or select!/join! behavior: use rust-async-internals.'
 ---
 
 # Rust debugging
@@ -44,11 +44,11 @@ Add `tracing` and `tracing-subscriber` to `Cargo.toml`, initialize a subscriber 
 
 ## Debugging async tasks
 
-Add `console-subscriber` and enable the `tokio/tracing` feature, run the program, then run `tokio-console`. Inspect task states, waker activity, blocked tasks, and poll durations. The async bottleneck or deadlock should become visible. When a task stays invisible, confirm `console_subscriber::init()` runs and the tokio `tracing` feature is on.
+Add `console-subscriber` and enable the `tokio/tracing` feature, build and run the program with `RUSTFLAGS="--cfg tokio_unstable"`, then run `tokio-console`. Inspect task states, waker activity, blocked tasks, and poll durations. The async bottleneck or deadlock should become visible. When a task stays invisible, confirm `console_subscriber::init()` runs, the tokio `tracing` feature is on, and the build set `--cfg tokio_unstable`.
 
 ## Debugging bare metal targets
 
-Connect with OpenOCD and `rust-gdb` over a target remote, or use `probe-run --chip <chip> target/<triple>/debug/<binary>`. Verify the probe connection and target power. The target should halt at a breakpoint or emit probe logs; when the probe is missing, check the OpenOCD config, connection, and power.
+Connect with OpenOCD and `rust-gdb` over a target remote, or use `probe-rs run --chip <chip> target/<triple>/debug/<binary>`. Verify the probe connection and target power. The target should halt at a breakpoint or emit probe logs; when the probe is missing, check the OpenOCD config, connection, and power.
 
 ## What you hand back
 

@@ -1,6 +1,6 @@
 ---
 name: gdb
-description: 'Use when running GDB: breakpoints, watchpoints, segfault or hang debugging, reverse debugging, remote gdbserver, core dumps, pretty-printers, Python scripting, or multi-threaded debugging.'
+description: 'Use when running GDB: breakpoints, watchpoints, segfault or hang debugging, reverse debugging, remote gdbserver, core dumps, pretty-printers, Python scripting, or per-thread backtraces. Not for deadlock cycles or race reports: use concurrency-debugging.'
 ---
 
 # GDB
@@ -111,12 +111,15 @@ Know each thread state before naming a cause. Deadlock cycle analysis across mut
 ## Walk backward when forward misses
 
 ```gdb
-(gdb) record                        # software record, slow but universal
+(gdb) break main
 (gdb) run
+(gdb) record                        # needs a running process; software record, slow
+(gdb) continue                      # run forward to the failure
 (gdb) reverse-continue              # back to the last event
 (gdb) reverse-next / reverse-step / reverse-finish
+(gdb) record stop                   # end the software record before switching method
 (gdb) record btrace                 # hardware branch trace (Intel PT or BTS)
-(gdb) record instruction-history    # replay recorded instructions
+(gdb) record instruction-history    # list recorded instructions (btrace)
 ```
 
 Use reverse debugging when the bug is easier to catch going backward. Stop when the execution history reaches the state before the bug.

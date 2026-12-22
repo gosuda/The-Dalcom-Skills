@@ -33,7 +33,7 @@ Create `src/errors.ts`. It exports a base `ServiceError` with `code: string`, `m
 
 ## Wire the shutdown spine
 
-In the service entry point, create an `AbortController`. Listen for `SIGTERM` and `SIGINT`, call `controller.abort()`, pass the signal to in-flight operations, drain active requests, then exit `0` on a clean drain or non-zero on timeout. When implementing or fixing full connection draining, health-check `503` signaling, and dependency teardown, follow `references/graceful-shutdown.md`.
+In the service entry point, create an `AbortController`. Listen for `SIGTERM` and `SIGINT`, call `controller.abort()`, pass the signal to in-flight operations, drain active requests, then exit `0` on a clean drain or non-zero on timeout.
 
 ## Confirm startup, failure, types, and redaction
 

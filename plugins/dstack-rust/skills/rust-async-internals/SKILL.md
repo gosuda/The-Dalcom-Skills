@@ -15,7 +15,7 @@ What you need before starting:
 
 - The Rust code or runtime behavior at issue (required). The async function, the runtime builder, or the tokio-console output.
 - The task (required). Explain the poll model, implement a `Future`, diagnose `Pin`/`Unpin`, debug with `tokio-console`, or fix blocking and `select!`/`join!` trouble.
-- The runtime version (optional). Defaults to `tokio` on Rust 1.99.1.
+- The runtime version (optional). Defaults to `tokio` on Rust 1.100.1.
 
 ## Tracing poll and wakeup
 
@@ -39,11 +39,7 @@ When asked, add `console-subscriber` to `Cargo.toml`, initialize it before the r
 
 ## Surviving select and join
 
-`select!` completes when the first branch wins and drops the rest; `join!` waits for all of them. `biased;` changes polling order, and a future polled repeatedly across loop iterations needs `Fuse` or re-creation inside the loop (polling a completed future without it is the classic stall). When a dropped branch needs cleanup, accept the cancellation semantics or guard the cleanup with the select and a drop guard, and rewrite the branch or loop so the cancellation point is explicit.
-
-## When async stalls or misleads
-
-A runtime blocked by synchronous work means moving the call to `spawn_blocking` or swapping in the async equivalent. A future that cannot be polled after completion means `Fuse` or fresh construction per iteration. A `Pin` error at an `await` means checking self-referential borrows and pinning with `Box::pin` or `pin!` first. An empty `tokio-console` means confirming subscriber initialization order and the `tokio_unstable` flag. A `select!` branch vanishing mid-work is cancellation semantics, handled with an explicit guard. Never pretend the branch survived.
+`select!` completes when the first branch wins and drops the rest; `join!` waits for all of them. `biased;` changes polling order, and a future polled repeatedly across loop iterations needs `Fuse` or re-creation inside the loop (polling a completed future without it is the classic stall). When a dropped branch needs cleanup, accept the cancellation semantics or guard the cleanup with the select and a drop guard, and rewrite the branch or loop so the cancellation point is explicit. Never pretend that a dropped branch survived.
 
 ## What you hand back
 

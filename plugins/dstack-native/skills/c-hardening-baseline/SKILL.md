@@ -56,7 +56,7 @@ Report each violation with `file:line` and its replacement:
 
 Report the flags the identified compiler accepts, split by compiler where support differs. Do not edit build files. Both GCC 16.2 and Clang 23.1.0 accept:
 
-- Warnings: `-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wcast-align -Wnull-dereference -Wdouble-promotion -Wimplicit-fallthrough -Wformat=2 -Wshift-overflow=2 -Wvla -Wbidi-chars=any -Wtrampolines`, with `-Werror` in CI. A clean `-Wall -Wextra` build is the floor, not the goal.
+- Warnings: `-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wcast-align -Wnull-dereference -Wdouble-promotion -Wimplicit-fallthrough -Wformat=2 -Wvla`, with `-Werror` in CI. On GCC add `-Wshift-overflow=2 -Wbidi-chars=any -Wtrampolines`; Clang does not recognize these three spellings, and `-Werror` turns its unknown-option warning into a build failure. A clean build with only `-Wall -Wextra` does not meet this baseline.
 - Fortification and stack: `-O2 -D_FORTIFY_SOURCE=3 -fstack-protector-strong -fstack-clash-protection -fstrict-flex-arrays=3 -ftrivial-auto-var-init=zero`.
 - Control flow on x86-64: `-fcf-protection=full`.
 - Position independence and link: `-fPIE -pie -Wl,-z,relro -Wl,-z,now -Wl,-z,noexecstack`, and `-Wl,-z,nodlopen` for an executable that no one loads with `dlopen`.

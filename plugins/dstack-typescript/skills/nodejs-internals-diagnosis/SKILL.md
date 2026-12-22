@@ -8,13 +8,13 @@ disable-model-invocation: true
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-Crashes and stalls in Node.js rarely explain themselves. This skill traces a native segfault, addon crash, memory leak, event-loop anomaly, thread-pool saturation, deoptimization storm, or binding.gyp failure to one root cause backed by tool evidence.
+This skill traces a native segfault, addon crash, memory leak, event-loop anomaly, thread-pool saturation, deoptimization storm, or binding.gyp failure to one root cause backed by tool evidence.
 
 Nothing here edits code or restarts services. The skill runs diagnostic binaries and writes only the diagnosis report plus its diagnostic artifacts; rollback deletes those artifacts. No file, version-control, credential, paid, published, deployed, or remote mutation occurs.
 
 What you need before diagnosing: the symptom class, which is required, and the Node.js version and platform (OS, arch), also required.
 
-Optional evidence sharpens the work: crash signal (such as SIGSEGV or SIGABRT) and process ID, a core dump or minidump path, a heap snapshot (`--heap-snapshot-signal` or `v8.writeHeapSnapshot()` output), a `--trace-deopt` log, libuv trace output (`LIBUV_TRACE` level 1-4), a gdb or lldb backtrace, and the crashing native addon or module name and version.
+Optional evidence sharpens the work: crash signal (such as SIGSEGV or SIGABRT) and process ID, a core dump or minidump path, a heap snapshot (`--heapsnapshot-signal` or `v8.writeHeapSnapshot()` output), a `--trace-deopt` log, active-resource output (`process.getActiveResourcesInfo()`), a gdb or lldb backtrace, and the crashing native addon or module name and version.
 
 ## Classify, then collect the evidence for that class
 
@@ -24,11 +24,11 @@ Gather the minimum evidence for the matched class:
 
 - Segfault or addon crash: run the process under gdb with a catchpoint on the signal, or attach to the core dump. Capture `thread apply all bt full`. Note the crashing instruction address and shared object name.
 - Native memory leak: run AddressSanitizer or Valgrind on the process and capture the leak report. Cross-reference the addon active at the earliest leak frame.
-- Heap leak (V8): take a heap snapshot with `--heap-snapshot-signal=SIGUSR2` or `v8.writeHeapSnapshot()`. Diff two snapshots and find which objects retain the most paths.
-- Event-loop anomaly: reproduce with `LIBUV_TRACE=4` enabled. Identify handles alive past their expected lifetime and check libuv refs on them.
+- Heap leak (V8): take a heap snapshot with `--heapsnapshot-signal=SIGUSR2` or `v8.writeHeapSnapshot()`. Diff two snapshots and find which objects retain the most paths.
+- Event-loop anomaly: reproduce it and list what keeps the loop alive with `process.getActiveResourcesInfo()`, or with `uv_print_active_handles()` from the debugger. Identify handles alive past their expected lifetime and check libuv refs on them.
 - Thread-pool saturation: probe with `UV_THREADPOOL_SIZE`, capturing queue depth and average wait time. Correlate with the async operations outstanding.
 - V8 deoptimization: parse the `--trace-deopt` output. For each deopt site, reconstruct the hidden class and property access order. A site firing repeatedly points at a polymorphic inline cache gone megamorphic.
-- binding.gyp failure: inspect `include_dirs`, `libraries`, and `cflags_c` in the generated `build/config.gypi`. Confirm the target Node.js `abi_{NODE_MODULE_VERSION}` matches the runtime and that platform detection (win, darwin, linux) is correct.
+- binding.gyp failure: inspect `include_dirs`, `libraries`, and `cflags_c` in `binding.gyp` and the generated build files under `build/`, and the Node build variables in `build/config.gypi`. Confirm the target Node.js `abi_{NODE_MODULE_VERSION}` matches the runtime and that platform detection (win, darwin, linux) is correct.
 
 ## Follow the decision tree to a root cause
 
@@ -47,8 +47,6 @@ Write the diagnosis report with the root cause named as one of: C++ object lifet
 ## When diagnosis stops instead
 
 The diagnostic binary errors or produces nothing: capture stderr and return `blocked: missing-evidence` with the message. Never fabricate a root cause.
-
-The symptom fits no decision tree: return `blocked: unsupported-failure-class`.
 
 Tool output contradicts itself, for instance a reported leak with a flat snapshot: return `blocked: ambiguous-root-cause` listing both findings. Resolve the contradiction before naming anything.
 

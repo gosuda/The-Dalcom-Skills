@@ -1,6 +1,6 @@
 ---
 name: concurrency-debugging
-description: 'Use when reading TSan race reports, debugging deadlocks with GDB thread inspection, analyzing Helgrind lock-order violations, or reviewing std::atomic and happens-before usage.'
+description: 'Use when reading TSan race reports, debugging deadlocks with GDB thread inspection, analyzing Helgrind lock-order violations, or reviewing std::atomic and happens-before usage. Not for choosing memory orderings or writing lock-free code: use memory-model. Not for other sanitizers or sanitizer CI setup: use sanitizers.'
 ---
 
 # Concurrency debugging
@@ -119,9 +119,9 @@ The edges are: sequenced-before orders statements inside one thread; `store(rele
 Ownership rejects data races at compile time: shared mutable state goes behind `Arc<Mutex<T>>` or atomics, and `Send`/`Sync` gate what crosses a thread boundary. TSan works on nightly:
 
 ```bash
-RUSTFLAGS="-Zsanitizer=thread" cargo +nightly test
+RUSTFLAGS="-Zsanitizer=thread" cargo +nightly test -Zbuild-std --target x86_64-unknown-linux-gnu
 ```
 
-Shared state sits behind `Arc<Mutex<T>>` or atomics, or the nightly TSan run is clean.
+Shared mutable state ends up behind `Arc<Mutex<T>>` or atomics, and a clean nightly TSan run is the verification.
 
 Hand back a verdict naming the race or deadlock by its conflicting accesses or lock cycle, the fix per pattern, and the verification run.

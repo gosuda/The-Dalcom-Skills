@@ -201,8 +201,8 @@ rust-gdb target/thumbv7em-none-eabihf/debug/firmware \
     --ex "target remote localhost:3333"
 
 # Or use probe-rs
-forge install probe-run
-probe-run --chip STM32F411CE target/thumbv7em-none-eabihf/debug/firmware
+forge install probe-rs-tools --locked
+probe-rs run --chip STM32F411CE target/thumbv7em-none-eabihf/debug/firmware
 ```
 
 ## Symbol demangling

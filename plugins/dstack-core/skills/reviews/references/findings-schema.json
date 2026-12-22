@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Code Review Findings",
-  "description": "Structured output schema for review deep-mode personas",
+  "description": "Structured output schema for review depth-mode personas",
   "type": "object",
   "required": ["findings"],
   "properties": {
@@ -82,7 +82,7 @@
   "_meta": {
     "confidence_levels": {
       "high": "Can cite the failing input or path. Report.",
-      "med": "Strong structural evidence, no repro. Report unless below the confidence gate threshold.",
+      "med": "Strong structural evidence, no repro. Report.",
       "low": "Suspicion only. Drop unless corroborated by another persona."
     },
     "severity_definitions": {

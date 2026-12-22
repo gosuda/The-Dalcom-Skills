@@ -25,7 +25,7 @@ When the target user or the observable success cannot be established from the su
 
 ## Grounding in the repository
 
-Read the smallest relevant repository surfaces and record the existing architecture, patterns, and constraints with `file:line` citations. Match the scouting effort to the subject: one read-only explorer for one known concern, three parallel explorers for multiple or uncertain concerns, five for a cross-module or architectural subject. Explorer work supplies evidence only; it never counts toward the generation minimum. When the evidence cannot identify the subject, report `blocked: subject-unidentified` and stop.
+Read the smallest relevant repository surfaces and record the existing architecture, patterns, and constraints with `file:line` citations. Read a single known concern yourself. When the subject has several or uncertain concerns, or crosses modules, send one read-only explorer per independent concern in parallel, up to five. Explorer work supplies evidence only; it never counts toward the generation minimum. When the evidence cannot identify the subject, report `blocked: subject-unidentified` and stop.
 
 ## Running the generators
 
@@ -45,9 +45,9 @@ Then hand a separate read-only reviewer, the only role besides the coordinator t
 
 When the raw candidate pool exceeds 40 items, split full-pool critic and reviewer inputs into disjoint sub-batches of at most 25 items each. Pass every sub-batch the grounding summary and the assignment inventory alongside its candidate slice (plus worker outcomes for critic sub-batches, and matching critic verdicts for reviewer sub-batches), then merge the sub-batch results through a read-only synthesizer and adjudication step that resolves cross-batch duplicates (naming the retained candidate id on duplicate rejections), audits cross-batch consistency, and preserves complete per-ID accounting across the full raw pool. Cross-batch duplicate resolution and consistency audits are decided independently per batch pair from the candidate evidence, never by poll or by generator or critic preference. Neither the coordinator nor any generator or critic may perform the synthesizer and adjudication step.
 
-A missing, invented, or repeated candidate id, a missing reason, or an unsupported survivor makes the round `non-converged: incomplete-adjudication`. Send it back for correction; when correction is unavailable, stop before writing any success artifact. A critic or reviewer that is unavailable ends the run as incomplete with the pool and the missing role named. The coordinator never impersonates either role.
+A missing, invented, or repeated candidate id, a missing reason, or an unsupported survivor makes the round `non-converged: incomplete-adjudication`. Send it back for correction; when correction is unavailable, stop before writing any success artifact.
 
-Judge candidates on user-facing value, the concrete pain or job relieved, the hardest feasibility dependency, and the differentiating decision or capability. Reject any candidate that cannot name a user-facing value or only restates an existing survivor. Keep a high-value but difficult candidate only when its feasibility risk is explicit and the reviewer states why the risk is worth it.
+Within the critic's survival test above, weigh the concrete pain or job relieved, the hardest feasibility dependency, and the differentiating decision or capability. Keep a high-value but difficult candidate only when its feasibility risk is explicit and the reviewer states why the risk is worth it.
 
 ## Giving every survivor a direction card
 

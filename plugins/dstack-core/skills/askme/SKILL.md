@@ -7,7 +7,7 @@ description: 'Use when eliciting intent/scope/referents or gating long/bundled/h
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-Askme is elicitation, not execution. It draws out what the user actually wants before anything gets built: intent, scope, referents, and the decisions hiding inside a bundled or high-stakes instruction. Nine modes cover nine elicitation postures, and routing to the right one is the first half of the job. The second half is asking good questions and knowing when to stop. Answers here never authorize implementation. Silence never counts as confirmation, and a question that times out or is skipped stays open: it is never a yes, a no, or a rejection.
+Askme is elicitation, not execution. It draws out what the user actually wants before anything gets built: intent, scope, referents, and the decisions hiding inside a bundled or high-stakes instruction. Choose one of the nine modes below first, then follow it until its finish condition holds. Answers here never authorize implementation. Silence never counts as confirmation, and a question that times out or is skipped stays open: it is never a yes, a no, or a rejection.
 
 The neighbors stay distinct. A request to scan a stated task or conversation for ambiguity or gaps belongs to clarify, unless it specifically asks to grill requirements or assumptions. An ordinary request to resolve one fork belongs to decide; an explicitly selected askme mode still wins over that automatic routing, so adversarial remains available to walk one fork at a time without implementing.
 
@@ -51,7 +51,7 @@ Before firing a question, check the session for an answer already given, reuse t
 
 ## Asking in rounds
 
-Batch and grill never dump every question at once, and never dribble them out one round per tool fire. Each round asks the whole current frontier together: every open decision whose factual and decision prerequisites are already settled. A question whose answer depends on another open question belongs to a later round, not this one. Hold questions while delegated factual-lookup subagents are in flight, and wait until those lookups settle so the user is never asked about facts already being fetched. Once the current frontier is ready, fire it in the same turn through `ask_question` (or the harness ask-user tool) rather than ending the turn with deferred prose.
+Batch and grill never dump every question at once, and never dribble them out one round per tool fire. Each round asks the whole current frontier together: every open decision whose factual and decision prerequisites are already settled. A question whose answer depends on another open question belongs to a later round, not this one. Hold questions while delegated factual-lookup subagents are in flight, and wait until those lookups settle so the user is never asked about facts already being fetched.
 
 When the frontier holds more than four questions, send the four highest-impact ones through the tool (rank by downstream decisions unblocked, break ties toward the least safe default to assume) and put the rest in the same message as:
 
@@ -63,7 +63,7 @@ When the frontier holds more than four questions, send the four highest-impact o
 -> Recommended: <answer>
 ```
 
-Tool and Markdown answers belong to one answer set, so do not omit overflow questions or split the ready frontier into successive tool-only rounds. Preserve stable ids across tool and Markdown forms. The three batch-family modes share this scheduling but stay distinct in method:
+Tool and Markdown answers belong to one answer set, so do not omit overflow questions or split the ready frontier into successive tool-only rounds. Preserve stable ids across tool and Markdown forms. Batch and grill share this scheduling. Adversarial does not: it takes one fork at a time. Each mode keeps its own method:
 
 | Mode | Method retained |
 |---|---|
@@ -103,7 +103,7 @@ In batch, seed the design-tree roots and initial frontier from the surviving hyp
 
 ## Wide search: exhaustive
 
-Deliberately seek unconventional, underexplored, and edge-case possibilities around the objective, drawing on context and plausible but non-obvious requirements. Include at least 3 edge cases (at least 5 when architectural) and stop expanding once additional cases no longer change decisions. Broaden sampling if no clear leader emerges; if none emerges after broadening, surface the decision point with concrete options and trade-offs rather than picking silently.
+Deliberately seek unconventional, underexplored, and edge-case possibilities around the objective, drawing on context and plausible but non-obvious requirements. Include every edge case that would change a decision, looking wider when the choice is architectural, and stop expanding once additional cases no longer change decisions. Broaden sampling if no clear leader emerges; if none emerges after broadening, surface the decision point with concrete options and trade-offs rather than picking silently.
 
 When the user requests exhaustive questioning, ask about every material open choice, even when one option leads. Include the goal, unclear assumptions, proposed additions, and edge cases. Within each broad discovery round, send as many sequential batches of up to four questions as needed. Use the answers to synthesize surviving hypotheses into one consolidated direction before the terminal summary.
 
@@ -117,7 +117,7 @@ Take one fork at a time: state the question, recommend an answer with a one-sent
 
 ## Parallel forks: batch
 
-Build a design tree where each node is a decision, then ask each frontier round whole using the shared scheduling rule, every question carrying a recommended answer. Finding facts is your job, not the user's: when a frontier question needs an environmental fact (filesystem, tools, codebase), dispatch a subagent to find it and never ask the user for something that can be looked up directly. Recompute the frontier once after each full answer set; resample hypotheses only when user answers materially change the survivor set. A partially answered batch is not done: re-fire only the unanswered axes, never the whole batch. When a user answer contradicts a falsifier, update the survivor set, adjust the design-tree roots, and recompute the frontier without discarding already-settled answers. When a fact lookup fails or stays inconclusive, record the prerequisite as unresolved with attempted sources, block dependent decisions, and continue independent reachable work. Never guess a fact to avoid asking.
+Build a design tree where each node is a decision, then ask each frontier round whole using the shared scheduling rule, every question carrying a recommended answer. Finding facts is your job, not the user's: when a frontier question needs an environmental fact (filesystem, tools, codebase), look it up yourself and never ask the user for something that can be looked up directly. Use a subagent when the search is wide or when several independent lookups can run in parallel. Recompute the frontier once after each full answer set; resample hypotheses only when user answers materially change the survivor set. A partially answered batch is not done: re-fire only the unanswered axes, never the whole batch. When a user answer contradicts a falsifier, update the survivor set, adjust the design-tree roots, and recompute the frontier without discarding already-settled answers. When a fact lookup fails or stays inconclusive, record the prerequisite as unresolved with attempted sources, block dependent decisions, and continue independent reachable work. Never guess a fact to avoid asking.
 
 ## Evidence first: grill
 
@@ -143,7 +143,7 @@ Pairing is an explicitly selected persistent posture, never auto-detected. Ask b
 
 ## Changing gear mid-session
 
-Promote from collaborative toward adversarial when any of these fire: ambiguity cardinality of at least 2 valid architectural decisions surfacing from a single user message; the user referencing "the function" or "that file" without a concrete path; the user describing a goal without a verifiable done signal. These signals are guidance, not hard rules, and the user can always override the mode by argument.
+Propose moving from collaborative to adversarial when any of these fire: ambiguity cardinality of at least 2 valid architectural decisions surfacing from a single user message; the user referencing "the function" or "that file" without a concrete path; the user describing a goal without a verifiable done signal. These signals are guidance, not hard rules, and the user can always override the mode by argument.
 
 ## When the harness cannot do everything
 

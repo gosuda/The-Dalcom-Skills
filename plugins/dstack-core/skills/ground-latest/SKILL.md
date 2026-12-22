@@ -1,6 +1,6 @@
 ---
 name: ground-latest
-description: 'Use when starting or scaffolding a codebase or service, migrating, refactoring, or picking language, framework, or dependency, or latest, LTS, or modern way. Not for remote or irreversible changes.'
+description: 'Use when starting or scaffolding a codebase or service, migrating, refactoring, or picking a language, framework, or dependency, or when the user asks for the latest version, an LTS version, or the modern way. Not for remote or irreversible changes.'
 ---
 
 # Ground latest
@@ -13,9 +13,9 @@ Pin what is stable and supported today, with dated evidence a later reader can c
 
 List every choice the change pins before grounding any of them: language edition, runtime, each framework and dependency, build and test tooling, and the platform baseline. Nothing is grounded until this list is complete. A request that names no change or choice to ground gets one question asking which, and nothing is looked up before the answer.
 
-Also collect the existing constraints: repo pins and version floors where they exist. A floor is a minimum compatibility constraint, never a frozen choice. An existing exact pin is a recorded default that can be raised, never a silent freeze.
+Also collect the existing constraints: repo pins and version floors where they exist.
 
-Apply this intake to every new or materially changed technical claim anywhere in the catalog, including examples, commands, and references: before writing it, enumerate every stack and tool that claim depends on, and apply the dated release, support-window, exact-version advisory, and current-API checks below to every item. Confirm the vendor support record and the endoflife.date product where one exists; where no vendor support record or endoflife.date product exists, claim no coverage. Hold the claim when the evidence is unavailable or inconsistent. Ground standards in their current normative text, not in a package selection. Do not rewrite a historical claim as a current one.
+Apply this intake to every new or materially changed technical claim you write, including examples, commands, and references: before writing it, enumerate every stack and tool that claim depends on, and apply the dated release, support-window, exact-version advisory, and current-API checks below to every item. Confirm the vendor support record and the endoflife.date product where one exists; where no vendor support record or endoflife.date product exists, claim no coverage. Hold the claim when the evidence is unavailable or inconsistent. Ground standards in their current normative text, not in a package selection. Do not rewrite a historical claim as a current one.
 
 ## Look everything up today
 

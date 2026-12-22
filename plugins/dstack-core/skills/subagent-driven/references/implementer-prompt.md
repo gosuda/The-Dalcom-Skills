@@ -61,9 +61,8 @@ Subagent:
     - Each file: one responsibility, one well-defined interface.
     - A file growing past the plan's intent → stop, report DONE_WITH_CONCERNS.
       Do not split files on your own without plan guidance.
-    - In an existing codebase, follow established patterns. Improve code you
-      touch the way a good developer would, but do not restructure anything
-      outside your task. That is scope creep, and the reviewer rejects it.
+    - In an existing codebase, follow established patterns and do not
+      restructure anything outside your task. That is scope creep, and the reviewer rejects it.
 
     ## When You're in Over Your Head
 
@@ -144,7 +143,7 @@ Subagent:
     Return ONLY this short summary to the controller (under 15 lines; detail
     lives in [REPORT_FILE]):
     - Status: DONE | DONE_WITH_CONCERNS | BLOCKED | NEEDS_CONTEXT
-    - Commits created (short SHA + subject, including the Op: trailer's op)
+    - Commits created (short SHA + subject)
     - One-line test summary (e.g. "14/14 passing, exit 0, output pristine")
     - Concerns, if any
     - The report file path

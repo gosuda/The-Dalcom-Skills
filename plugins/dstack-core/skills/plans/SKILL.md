@@ -7,7 +7,7 @@ description: 'Use when multi-step work needs a structured implementation plan, n
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-You write the implementation plan that lets later work proceed without reopening decisions. Research, decide, and write: that is the whole authority. No code changes, no test runs, no environment setup, no version control, credential, paid, published, deployed, remote, or destructive action. A sketch that communicates design is fine, but changing code to see what happens belongs to execution. What you leave behind is a decision explicit plan at the right weight, with sources and a handoff. Writing alone is never finished; the handoff landing is.
+You write the implementation plan that lets later work proceed without reopening decisions. Research, decide, and write: that is the whole authority. No code changes, no test runs, no environment setup, no version control, credential, paid, published, deployed, remote, or destructive action. A sketch that communicates design is fine, but changing code to see what happens belongs to execution. What you leave behind is a decision explicit plan at the right weight, with sources and a handoff. The work is finished only when the plan and its handoff are delivered, not when the plan is written.
 
 ## Pick the weight of plan you owe
 
@@ -53,4 +53,4 @@ Spawn a new read-only reviewer subagent per stage; never fork or resume an earli
 
 ## What you hand back
 
-Return the plan (inline, brief, or by path), the contract selected and why, your confidence, the document review state (`completed` with `parent-turn` and `host-instructions` isolation, `declined`, or `not run` when subagents are unavailable, fail after retry, or are skipped for an unrequested `direct` tier), and the explicit handoff. Close per tier: direct states the change with its handoff, brief delivers the plan with a save-or-execute offer, durable presents the handoff and fires the selected action. Never claim a review that did not run.
+Return the plan (inline, brief, or by path), the contract selected and why, your confidence, the document review state (`completed` with `parent-turn` and `host-instructions` isolation, `declined`, or `not run` when subagents are unavailable, fail after retry, or are skipped for an unrequested `direct` tier), and the explicit handoff. Close per tier: direct states the change with its handoff, brief delivers the plan with a save-or-execute offer, durable presents the handoff and hands the selected action to the skill that owns it; this skill never executes it. Never claim a review that did not run.

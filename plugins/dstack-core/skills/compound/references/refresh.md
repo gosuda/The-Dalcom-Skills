@@ -14,7 +14,7 @@ Read this for `compound mode:refresh [scope]`. Bounded refresh only: record only
 
 ## Execution notes
 
-- No candidate docs at all → report it and point the user at create mode.
+- No candidate docs at all → report it and point the user at the default Capture route.
 - Pick the lightest interaction path: Focused (1-2 files) → investigate, then recommend; Batch (up to ~8 mostly-independent docs) → grouped recommendations; Broad (9+, ambiguous, or repo-wide) → triage first (inventory frontmatter, cluster by area, spot-check whether referenced files still exist), then investigate in batches.
 - Investigators are read-only subagents: return path, evidence, recommended action, confidence, open questions; never write. Deletes, commits, and frontmatter metadata stay with the orchestrator. The one writing subagent is the Replace successor-drafter; even there the orchestrator validates the result, deletes the old file, and commits.
 - Tag memory-sourced findings `(auto memory [claude])`.
@@ -27,4 +27,4 @@ Most Updates and Consolidations apply directly without asking. Ask only when: th
 
 ## Commit
 
-One concern per commit, DStack `Op:` trailer in the body.
+One concern per commit, authored with `commit`.

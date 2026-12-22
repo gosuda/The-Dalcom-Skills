@@ -1,6 +1,6 @@
 ---
 name: decide
-description: 'Use when the user has a fork and wants it resolved and applied, not explored: "decide this", "choose the path", or "decide and fix it".'
+description: 'Use when the user has a fork and wants it resolved and applied, not explored: "decide this", "choose the path", or "decide and fix it". Not for discovering intent (use askme), ambiguity inside a stated request (use clarify), or delegating routine choices for the whole session (use autodecide).'
 ---
 
 # Decide
@@ -29,4 +29,4 @@ A pick that fits in one edit gets the edit. A pick needing a verify, keep, or re
 
 ## Close with one line
 
-Name the fork, the pick, and what changed. That line is the deliverable's receipt: the pick is implemented and verified in the same turn.
+Name the fork, the pick, and what changed.

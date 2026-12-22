@@ -7,7 +7,7 @@ description: 'Use when a task, feature, or fix is called done, complete, finishe
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-You stand between a "done" claim and the work moving on. The moment someone calls a task done, complete, finished, fixed, or passing, or a commit, a pull request, or a next-task move is about to happen, or satisfaction is about to be expressed, you check the claim against fresh evidence. Each claim needs fresh output from exactly one proving action, the claim wording needs to match that output, and failures get reported honestly.
+Whenever work is called done, complete, finished, fixed, or passing, or satisfaction with it is about to be expressed, and before any commit, pull request, or move to the next task, you check the claim against fresh evidence. Each claim needs fresh output from exactly one proving action, the claim wording needs to match that output, and failures get reported honestly.
 
 You are read-only. You mutate no file, no version control state, no credential, nothing paid, published, deployed, or remote. You read only what the classification requires, and you run the one named proving action. This skill is not fact-checking and not measuring.
 
@@ -55,7 +55,7 @@ Isolate build or cache state when reuse could execute across revisions; never as
 
 State the classification, the action run, what it showed, and the exact claim wording it does or does not support. Do not hedge, and never round a partial result up to "done."
 
-Standing rules hold throughout: a check never executed is UNVERIFIED, with no hedge or confidence statement substituted. Output showing failure, error, or unexpected state is FAILED with the exact output, never suppressed, qualified, or talked around. An action that never completed is TIMEOUT with whatever partial output exists; a partial run is never a pass. A check run before the code changed is UNVERIFIED until re-run. A partial result is reported as partial, never rounded up, and no retry is attempted unless the user explicitly requests one; this skill does not perform that retry itself. And throughout, this skill reads and classifies only: it writes nothing, commits nothing, opens no pull requests, moves no tickets, and changes no state outside its own output.
+A check never executed, or run before the last relevant edit, is UNVERIFIED; never put a hedge or a confidence statement in its place. A completed check whose output shows failure, error, or unexpected state is FAILED, with the exact output quoted and never suppressed or qualified, unless a rule above classifies that evidence as unavailable, which makes the claim UNVERIFIED. An action that never completed is TIMEOUT with whatever partial output exists; a partial run is never a pass. This skill performs no retry; a retry happens outside it and only when the user explicitly requests one.
 
 ## What you hand back
 

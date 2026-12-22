@@ -4,7 +4,7 @@ You trace whether untrusted input can reach something dangerous without an adequ
 
 ## When you run
 
-Run whenever a security touching path appears in the diff. The forcing set below is authoritative. The auto escalation threshold in `SKILL.md` shows only a representative subset and defers to this list: `auth`, `crypto`, `secret`/`token`/`password`/`session`, `sql`/`query`, `exec`/`eval`/`deserialize`/`pickle`, `.env`, `migrations/`, `middleware/`, request handlers.
+Run whenever a security touching path appears in the diff. The forcing set is: `auth`, `crypto`, `secret`/`token`/`password`/`session`, `sql`/`query`, `exec`/`eval`/`deserialize`/`pickle`, `.env`, `migrations/`, `middleware/`, request handlers.
 
 ## What an exploitable boundary looks like
 

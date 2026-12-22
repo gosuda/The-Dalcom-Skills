@@ -11,7 +11,7 @@ Shape messages to repository conventions. Two jobs share this skill. `create` st
 
 ## Yours and not yours
 
-This skill owns local commits, local branch placement, and message shape. It does not push, open or edit a PR or MR, compose a PR or MR body, watch CI, or resolve review threads. Push and PR or MR publication belong to `commit-push-pr` (which also owns title and body composition, including the `## Demo` / `## Screenshots` / `## Evidence` section and preserved `Related:` / `Fixes` trailers). A push to the checked-out non-default branch with no pull request belongs to `commit-push-current-branch`. Watching belongs to `watch-and-repair-pr`.
+This skill owns local commits, local branch placement, and message shape. It does not push, open or edit a PR or MR, compose a PR or MR body, watch CI, or resolve review threads. Push and PR or MR publication belong to `commit-push-pr` (which also owns title and body composition, including the `## Demo` / `## Screenshots` / `## Architecture` / `## Validation` section and preserved `Related:` / `Fixes` trailers). A push to the checked-out non-default branch with no pull request belongs to `commit-push-current-branch`. Watching belongs to `watch-and-repair-pr`.
 
 Everything here is reversible and local. `create` writes only the local index, one local feature branch, and local commits. `rewrite` writes only local commit messages. Rollbacks are `git reset --hard <prior-HEAD>`, `git branch -D <created-branch>`, and the reflog with original refs. No remote mutation happens in this skill.
 
@@ -35,7 +35,7 @@ Pick the convention in this order: repo conventions already in context first, th
 2. Check `git branch -r --contains <sha>`. When any target is pushed, stop and require explicit confirmation.
 3. Reword with `git rebase` plus `GIT_SEQUENCE_EDITOR` and `git commit --amend`, scoped to the range. Never create a new change.
 4. Re-sign with the recorded `GIT_AUTHOR_DATE` and `GIT_COMMITTER_DATE` by position.
-5. Verify `git diff <old>..<new>` is empty, dates match by position, and the log carries the handoff with the diff hidden. On drift, abort and restore original refs from the reflog.
+5. Verify `git diff <old>..<new>` is empty, dates match by position, and each message explains its change to a reader who sees only `git log`. On drift, abort and restore original refs from the reflog.
 
 ## Making the commits
 
@@ -55,7 +55,7 @@ Generate real unified or binary-safe patches with the external diff disabled on 
 
 Keep a standalone formatting sweep separate, but attribute repair-required formatter changes to the owning concern when constructing an explicitly authorized unpublished series. Do not put all formatting in the last commit by default. Folding, recutting committed blobs, or rewriting a published series needs authority covering that history operation; create mode and message-only rewrite mode do not silently grant it.
 
-On a default branch with work, automatically create a feature branch first. Before creating it, verify the base resolves, the name is unused (`git branch --list <branch-name>` must be empty), and the working tree is clean or its dirty files are surfaced for user decision; a blocked check changes nothing. Then run `git checkout -b <branch-name>` and confirm with `git branch --show-current`. Do not ask; committing on the default branch is not an option. A default branch with no work means nothing to do: report that and stop.
+On a default branch with work, automatically create a feature branch first. Before creating it, verify the base resolves and the name is unused (`git branch --list <branch-name>` must be empty); a blocked check changes nothing. The uncommitted work moves with the checkout: leave any dirty file outside the request uncommitted and name it in the report. Then run `git checkout -b <branch-name>` and confirm with `git branch --show-current`. Do not ask; committing on the default branch is not an option. A default branch with no work means nothing to do: report that and stop.
 
 Gate each group before staging it: run the repo-native typechecker or linter for that group. A failing group is not ready; skip it and name the failure. Skip silently when neither is configured.
 
@@ -69,7 +69,7 @@ git add file1 file2 file3
 git commit -F <message-file> -- file1 file2 file3
 ```
 
-The `-F` file avoids shell quoting for `$`, quotes, backticks, and multiline bodies. The trailing path list is required: a bare `git commit` would sweep anything already staged. Never include customer names, emails, secrets, PII, an AI signature, AI attribution, or a `Co-authored-by` trailer for an AI agent. When the commit carries someone else's ported work, end with one `Co-authored-by: Name <email>` trailer per credited person, copied exactly from their commits or patch trailers; when no email is recorded, name them in the body instead of guessing.
+The `-F` file avoids shell quoting for `$`, quotes, backticks, and multiline bodies. For a group of whole files the trailing path list is required: a bare `git commit` would sweep anything already staged. When any file in the group is staged by hunk with `git apply --cached`, omit the path list from the commit and do not run `git add` on that file, because either one records the whole working-tree file and undoes the split; before committing, confirm with `git diff --cached` that the index holds only that group. Never include customer names, emails, secrets, PII, an AI signature, AI attribution, or a `Co-authored-by` trailer for an AI agent. When the commit carries someone else's ported work, end with one `Co-authored-by: Name <email>` trailer per credited person, copied exactly from their commits or patch trailers; when no email is recorded, name them in the body instead of guessing.
 
 Before changing a shared checkout, read the intended repository root, .git identity, HEAD, and expected parent from the request. Read the actual root, .git identity, HEAD, and actual parent (the parent commit of HEAD) from that repository. Compare actual to intended. Do not use the shell start directory as the root. Stop on any mismatch. Preserve staged and unstaged work unchanged. Apply this check before trusting branch or default-branch probes. Those probes resolve from the shell directory. They do not prove the root, .git identity, or HEAD.
 
@@ -87,8 +87,8 @@ Run `git status` after the commit and report hash and subject.
 - Tree drift or date slip in rewrite: abort, restore original refs from the reflog, and report.
 - Partial result: committed groups are real. Name uncommitted groups and the reason.
 
-Preserve recoverable original content before reconstruction, including tracked, staged, unstaged, and relevant untracked files. Never use add-all as a final sweep over shared work. A failed split remains uncommitted; that is not permission for blanket restore, reset, or force publication.
+Preserve recoverable original content before reconstruction, including tracked, staged, unstaged, and relevant untracked files. A failed split remains uncommitted; that is not permission for blanket restore, reset, or force publication.
 
 ## What you hand back
 
-For `create`: local commits on a typed branch, each logical concern committed with an explicit named file list and a value-communicating message, plus a report of hashes, subjects, and excluded paths, where `git status` confirms success. For `rewrite`: rewritten messages over the exact range where `git diff <old>..<new>` is empty, dates are preserved by position, and `git log` alone carries the handoff, plus verification results.
+For `create`: local commits on a typed branch, each logical concern committed with an explicit named file list and a value-communicating message, plus a report of hashes, subjects, and excluded paths, where `git status` confirms success. For `rewrite`: rewritten messages over the exact range where `git diff <old>..<new>` is empty, dates are preserved by position, and each message explains its change without the diff, plus verification results.

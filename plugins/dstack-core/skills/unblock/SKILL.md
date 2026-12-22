@@ -34,7 +34,7 @@ Never accept a stale status label, old log, or prior summary as proof that work 
 
 | Class | Meaning | Authorized move |
 |---|---|---|
-| `stale-status` | Prerequisite or dependency is already satisfied in live state | Record live proof, clear the stale blocked state, and resume or hand back ready |
+| `stale-status` | Prerequisite or dependency is already satisfied in live state | Record live proof, clear the stale blocked state (in a hosted tracker, only after the separate ask above), and resume or hand back ready |
 | `local-fixable` | Broken local path, env, stale cache, wrong invocation, or reversible in-scope defect | Repair the cause locally and re-run the blocked operation to prove it passes |
 | `dependency-chain` | Blocked on an in-scope upstream unit or ordered prerequisite that has not run yet | Identify the exact root upstream unit, surface any cycle immediately, and clear or order the upstream first |
 | `decision-gap` | Ambiguous product intent, conflicting constraints, or unchosen boundary cut | Narrow to one concrete question with the options and trade-offs; never guess past a boundary |

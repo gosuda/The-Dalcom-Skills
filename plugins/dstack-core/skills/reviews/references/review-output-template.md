@@ -1,6 +1,6 @@
 # Output template for findings
 
-Use this skeleton for deep-mode review output. Copy the section structure. The example shows one good rendering, not the only permitted layout. Shape each finding for the reader's next action. Group findings by severity, not by persona.
+Use this skeleton for `depth` mode review output. Copy the section structure. The example shows one good rendering, not the only permitted layout. Shape each finding for the reader's next action. Group findings by severity, not by persona.
 
 ## Example
 
@@ -9,7 +9,7 @@ Use this skeleton for deep-mode review output. Copy the section structure. The e
 
 **Scope:** merge-base with the review base branch -> working tree (14 files, 342 lines)
 **Intent:** Add order export endpoint with CSV and JSON format support
-**Mode:** deep
+**Mode:** depth
 
 **Personas:** correctness, testing, maintainability, security, api-contract
 - security -- new public endpoint accepts user-provided format parameter
@@ -58,7 +58,10 @@ Use this skeleton for deep-mode review output. Copy the section structure. The e
 
 ### Coverage
 
-- Suppressed: 2 findings below the confidence gate
+- Passes returned: correctness, security, quality and conventions; no persona `not run`
+- Isolation: `parent-turn: verified`; `host-instructions: excluded`
+- Mutations: zero file or remote mutations
+- Suppressed: 2 low-confidence findings with no corroboration
 - Residual risks: No rate limiting on export endpoint
 - Testing gaps: No test for concurrent export requests
 
@@ -84,7 +87,7 @@ Use this skeleton for deep-mode review output. Copy the section structure. The e
 - Detail line per finding, as needed. Keep the scannable table line short. Put why it matters plus the needed response in a per-finding detail line keyed by stable `#`: `- **#N** -- <why it matters + what response it needs>`.
 - Actionable Findings section: include it when the actionable queue is non-empty. It always precedes Pre-existing and Coverage.
 - Pre-existing section: separate table with no confidence column.
-- Coverage section: suppressed count, residual risks, testing gaps.
+- Coverage section: passes returned, skipped or failed (`not run`) personas, isolation on two axes (`parent-turn` and `host-instructions`), confirmation of zero file or remote mutations, suppressed count, residual risks, testing gaps.
 - Verdict blockquote is always last and self-sufficient. It holds verdict, reasoning, and fix order. Use blockquotes for all three.
 - Horizontal rule (`---`) separates findings from verdict.
 - `###` headers for each section.

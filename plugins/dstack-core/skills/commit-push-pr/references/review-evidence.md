@@ -4,7 +4,7 @@ Load this reference when a pull request or merge request includes, generates, or
 
 ## Diagrams with D2 to SVG
 
-Never embed a Mermaid fenced block in a PR or MR body, and never leave raw `.d2` source as the only artifact. Render D2 source to SVG with D2 (`v0.11.0`, latest stable release as of 2026-12-12) and prove the SVG compiled cleanly before linking it.
+Never embed a Mermaid fenced block in a PR or MR body, and never leave raw `.d2` source as the only artifact. Render D2 source to SVG with D2 (`v0.11.0` or later, the first release with the `--title` and `--description` flags mentioned below) and prove the SVG compiled cleanly before linking it.
 
 1. Validate and check formatting on the source file:
 
@@ -40,7 +40,7 @@ Use one maintained tool per surface, keep recordings short (focused on the singl
 
 ## Uploading to GitHub pull requests
 
-GitHub CLI `gh` (`v2.99.0`+, shipped via `cli/cli#13256`, superseding `#1895`, `#4228`, `#4465`, `#12960`, `#13637`, and `#14771`; verified on `gh` `v2.107.0`) supports uploading local images and videos directly with `--attach` on `gh pr create`, `gh pr edit`, and `gh pr comment`.
+GitHub CLI `gh` (`v2.99.0`+; verified on `gh` `v2.107.0`) supports uploading local images and videos directly with `--attach` on `gh pr create`, `gh pr edit`, and `gh pr comment`.
 
 Capabilities and limits:
 
@@ -60,7 +60,7 @@ What `gh` and the GitHub API cannot upload:
 
 True fallbacks when `gh --attach` cannot run:
 
-- For D2 SVGs: commit the rendered `.svg` (and `.d2` source if the repo keeps diagram sources) on the PR branch under an explicit directory (for example `docs/pr-evidence/<name>.svg`), list those files in the commit and preview, and reference them in the PR body by full commit SHA (`../blob/<commit-sha>/docs/pr-evidence/<name>.svg?raw=true`, or inside `<picture>` for light/dark variants).
+- For D2 SVGs: commit the rendered `.svg` (and `.d2` source if the repo keeps diagram sources) on the PR branch under an explicit directory (for example `docs/pr-evidence/<name>.svg`), list those files in the commit and the step 9 record, and reference them in the PR body by full commit SHA (`../blob/<commit-sha>/docs/pr-evidence/<name>.svg?raw=true`, or inside `<picture>` for light/dark variants).
 - For recordings or screenshots that do not belong in git history: leave an explicit placeholder in the PR body (for example `<!-- attach ./clip.mp4 in the GitHub PR editor -->`) and tell the user the exact local file path to drag and drop into the PR description box in the browser. Never commit video binaries to the branch unless the repository already tracks them, and never report an upload that did not run.
 
 ## Uploading to GitLab merge requests
@@ -85,7 +85,7 @@ Rules and limits:
 
 ## Media preview checklist
 
-Include one line per media file in the step 9 remote-mutation preview:
+Include one line per media file in the step 9 record, next to the byte length and SHA-256 digest that step 9 requires:
 
 ```text
 Media:

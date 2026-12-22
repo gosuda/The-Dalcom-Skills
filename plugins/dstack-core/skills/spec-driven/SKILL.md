@@ -1,6 +1,6 @@
 ---
 name: spec-driven
-description: 'Use when starting a project or feature, requirements are unclear, or a change crosses modules. Accepts new specs and already-approved specs via the existing-spec entry.'
+description: 'Use when starting a project or feature, requirements are unclear, or a change crosses modules. Also reviews a draft spec or plan, and takes an approved spec through planning and, when the request asks for it, the build. Not for executing an already approved plan: use autopilot.'
 ---
 
 # Spec-driven development
@@ -60,4 +60,4 @@ An explicit human withholding, narrowing, or reservation ends or bounds forward 
 
 Keep implementation writes inside the settled plan's file list. Each task turns its acceptance criteria into attacks that must fail red for the right reason. Implementation continues until the attacks stop breaking the code. Tests and fixtures never get bent to reach green. Load only the spec sections and source files the current task needs.
 
-Decisions or scope changes update the spec first, then the code. Commit the spec alongside the code and reference the spec section each change implements. Without a written, saved, reviewed spec, the work is not done and implementation should never have started.
+Decisions or scope changes update the spec first, then the code. Commit the spec alongside the code and reference the spec section each change implements.

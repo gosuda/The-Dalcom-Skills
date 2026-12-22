@@ -11,7 +11,7 @@ This skill moves Spring Boot 4 code off the Boot 3 and Boot 4.0 forms that no lo
 
 ## Before you write
 
-Read the project pins and configuration first: `build.gradle.kts`, `build.gradle`, or `pom.xml`, the Boot version or `spring-boot-starter-parent`, `gradle/libs.versions.toml` or the BOM, `application.properties` or `application.yaml` with its per-profile files, and the files under `src/test`. The project version wins over this skill; never raise a pin unasked. Language tooling (format, static analysis, nullness, test libraries, and property tests) follows the project's language setup, as practice-java describes. Versions that the Boot BOM manages, such as Mockito, Jackson, JUnit, AssertJ, and Flyway, take the BOM's version when the project imports it, so never pin them over it. Grounded on 2026-12-12 against Spring Boot 4.2.0.
+Read the project pins and configuration first: `build.gradle.kts`, `build.gradle`, or `pom.xml`, the Boot version or `spring-boot-starter-parent`, `gradle/libs.versions.toml` or the BOM, `application.properties` or `application.yaml` with its per-profile files, and the files under `src/test`. The project version wins over this skill; never raise a pin unasked. Language tooling (format, static analysis, nullness, test libraries, and property tests) follows the project's language setup, as practice-java describes. Versions that the Boot BOM manages, such as Mockito, Jackson, JUnit, AssertJ, and Flyway, take the BOM's version when the project imports it, so never pin them over it. Grounded on 2026-12-22 against Spring Boot 4.2.1. Use 4.2.1 or later for new projects: the 4.2.0 BOM pins Tomcat 11.0.27, which CVE-2026-118028 (critical) affects.
 
 ## Picks for new code
 
@@ -67,7 +67,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 | Web | `ProblemDetail.instance` set by the framework to the request path | not set; set `instance` yourself | Framework 7.1 |
 | Web | unhandled exceptions rendered only by `ResponseEntityExceptionHandler` | `configurer.renderUnhandledExceptions(true)` in `WebMvcConfigurer` | Framework 7.1 |
 | Web | `HandlerMappingIntrospector` as a `CorsConfigurationSource` | removed, with no replacement | Framework 7.1 |
-| Web | unlimited nesting depth in property paths | a nesting depth limit of 100 for `DataBinder` and `WebDataBinder` by default; deeper request parameter paths return 400 Bad Request | Framework 7.1 |
+| Web | unlimited nesting depth in property paths | a default nesting depth limit of 5 for request parameter names through `WebDataBinder`, and 100 for a plain `DataBinder` and for constructor binding; deeper request parameter paths return 400 Bad Request | Framework 7.1; the web limit was 100 before 7.1.1 |
 | Web | duplicate or valueless MIME parameters accepted | rejected with `InvalidMediaTypeException` | Framework 7.1 |
 | Web | `spring.session.redis.*` | `spring.session.data.redis.*` | Boot 4.0 |
 | Web | `spring.dao.exceptiontranslation.enabled` | `spring.persistence.exceptiontranslation.enabled` | Boot 4.0 |
@@ -80,7 +80,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 | Config | `spring.config.import=classpath:file.properties` with the default encoding | `spring.config.import=classpath:file.properties[encoding=utf-8]` | Boot 4.1 |
 | Data | `JdbcTemplate.batchUpdate` | `JdbcClient` with `.batch().entry(...).update()` | Framework 7.1 |
 | Data | Derby as the embedded database | deprecated; the project is retired | Boot 4.1 |
-| Data | jOOQ 3.20 on Java 17 | jOOQ 3.20 or newer needs Java 21 or later (Boot 4.2.0 ships 3.21.9) | Boot 4.1, 4.2 |
+| Data | jOOQ 3.20 on Java 17 | jOOQ 3.20 or newer needs Java 21 or later (Boot 4.2.1 ships 3.21.10) | Boot 4.1, 4.2 |
 | Data | `spring.data.jpa.repositories.bootstrap-mode: deferred` without an executor | throws when no suitable executor bean exists | Boot 4.1 |
 | Data | eager pooled connection fetch | `spring.datasource.connection-fetch=lazy` takes a pooled connection only when a statement runs | Boot 4.1 |
 | Tasks | custom `ThreadPoolTaskExecutor` tuning | `spring.threads.virtual.enabled=true` on Java 21 or later | Boot 3.2 line; still current in 4.2 |

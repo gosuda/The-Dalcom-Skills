@@ -26,7 +26,7 @@ kotlin {
 ```
 
 - Sources live in `src/main/kotlin`. Never put `.java` files under `src/*/kotlin`, and never commit the `.kotlin` project-data directory.
-- The `kotlin("multiplatform")` plugin needs Gradle 8.14 or later. AGP 9.0 and later enable built-in Kotlin support, so new Android modules omit the `kotlin-android` plugin.
+- The `kotlin("multiplatform")` plugin needs Gradle 8.14 or later. Use 8.14.9, or 9.9.4 or later: 8.14 through 8.14.8 and 9.0.0 through 9.9.3 have critical code injection advisories. AGP 9.0 and later enable built-in Kotlin support, so new Android modules omit the `kotlin-android` plugin.
 - Maven pins the version as `<kotlin.version>` in `pom.xml`.
 
 ## Picks for new code

@@ -1,6 +1,6 @@
 # Scala versions and sources
 
-Grounded on 2026-12-12.
+Grounded on 2026-12-12. The Scala CLI entries were checked on 2026-12-22.
 
 ## Distribution lines
 
@@ -19,7 +19,7 @@ The `lts` tag in Scala CLI resolves to the 3.9 series. Use `3.3.lts` to stay on 
 |---|---|---|---|
 | sbt | 2.1.2 | 2026-11-30 | https://www.scala-sbt.org/download/ and https://repo1.maven.org/maven2/org/scala-sbt/sbt/ |
 | sbt 1.x | 1.13.2 | 2026-12-07 | https://repo1.maven.org/maven2/org/scala-sbt/sbt/ and https://github.com/sbt/sbt/releases |
-| Scala CLI | 1.19.0 | 2026-11-11 | https://github.com/VirtusLab/scala-cli/releases/tag/v1.19.0 |
+| Scala CLI | 1.20.0 | 2026-12-16 | https://github.com/VirtusLab/scala-cli/releases/tag/v1.20.0 |
 | scalafmt | 3.11.5 | 2026-07-27 | https://github.com/scalameta/scalafmt/releases and Maven Central |
 | sbt-scalafmt | 2.6.2 | 2026-07-17 | https://github.com/scalameta/sbt-scalafmt/releases and https://repo1.maven.org/maven2/org/scalameta/sbt-scalafmt_sbt2_3/ |
 | Scalafix | 0.14.10 | 2026-11-08 | https://github.com/scalacenter/scalafix/releases/tag/v0.14.10 |
@@ -52,7 +52,7 @@ Maven Central has no stable `doobie-core_3` 1.0.0 line: its 1.0.0 entries are re
 
 ## Scala CLI and tooling notes
 
-- Scala CLI 1.19.0 defaults to Scala 3.10.1, the version it is built with. It is built with JDK 25 and its JVM launcher needs Java 17 or newer (JDK version unconfirmed on 2026-12-12). The code it builds can still target older JVMs with `--jvm 11`.
+- Scala CLI 1.20.0 defaults to Scala 3.10.1, the version it is built with. It is built with JDK 25 and its JVM launcher needs Java 17 or newer (JDK version unconfirmed on 2026-12-12). The code it builds can still target older JVMs with `--jvm 11`.
 - Scala CLI downloads dependencies through Coursier and compiles through Bloop.
 - Scalafix is tested on Scala 2.12.21, 2.13.18, 3.9.0, and 3.10.1. The Scalafix page documents only the sbt 1 plugin line; Maven Central publishes `sbt-scalafix_sbt2_3` 0.14.10 and `sbt-scalafmt_sbt2_3` 2.6.2 for sbt 2, so read the plugin page before you change sbt 2 settings.
 - `scalafmtOnCompile` and `scalafixOnCompile` are off by default.
@@ -102,7 +102,7 @@ For each pick in SKILL.md, open its release page, confirm the repository is not 
 - https://www.scala-sbt.org/2.x/docs/en/
 - https://www.scala-sbt.org/1.x/docs/Cross-Build.html
 - https://github.com/sbt/sbt/releases
-- https://github.com/VirtusLab/scala-cli/releases/tag/v1.19.0
+- https://github.com/VirtusLab/scala-cli/releases/tag/v1.20.0
 - https://scala-cli.virtuslab.org/
 - https://scala-cli.virtuslab.org/docs/commands/fmt/
 - https://scala-cli.virtuslab.org/docs/commands/test/

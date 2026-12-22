@@ -1,6 +1,6 @@
 # Java versions and sources
 
-Grounded on 2026-12-12.
+Grounded on 2026-12-12. The Error Prone and OSV-Scanner entries were checked on 2026-12-22.
 
 ## Versions
 
@@ -18,7 +18,7 @@ Grounded on 2026-12-12.
 | JUnit, latest 5.x patch | 5.14.5 | not recorded | maintained | `junit-framework` releases |
 | Mockito | 5.25.0 | 2026-11-26 | maintained | `mockito` releases |
 | AssertJ | 3.27.7 | 2026-01-24 | maintained | `assertj` releases |
-| Error Prone | 2.53.0 | 2026-11-18 | maintained | `error-prone` releases |
+| Error Prone | 2.54.0 | 2026-12-14 | maintained | `error-prone` releases |
 | NullAway | 0.14.4 | 2026-11-16 | maintained | `apache/nullaway` releases |
 | JSpecify | 1.0.1 | 2026-07-29 | maintained | `jspecify` releases |
 | Spotless | 8.12.0 Gradle, 3.12.0 Maven | 2026-11-21 | maintained | `spotless` releases |
@@ -41,7 +41,7 @@ Grounded on 2026-12-12.
 - ph-unittest-property 12.9.1 is framework-independent, with shrinking, and needs Java 17 or newer.
 - Jackson 3.3.0 is the current branch. 2.23.0 is the current 2.x branch. 3.1 and 2.21 are the LTS lines for projects that pin older majors.
 - `java.net.http.HttpClient` gained HTTP/3 support in JDK 26 (JEP 517).
-- Dependency scanning: OSV-Scanner v2.7.1 (google/osv-scanner) is the latest release, and the repository is not archived, as of 2026-12-12.
+- Dependency scanning: OSV-Scanner v2.8.1 (google/osv-scanner) is the latest release, and the repository is not archived, as of 2026-12-22.
 
 ## Pick checks
 
@@ -82,4 +82,4 @@ For each pick in SKILL.md, open its release page, confirm the repository is not 
 - https://github.com/FasterXML/jackson/wiki/Jackson-Releases
 - https://repo1.maven.org/maven2/
 - https://www.oracle.com/java/technologies/java-se-support-roadmap.html
-- https://github.com/google/osv-scanner/releases/tag/v2.7.1
+- https://github.com/google/osv-scanner/releases/tag/v2.8.1

@@ -19,7 +19,7 @@ Read the project's own pins first: `build.sbt` for `scalaVersion` and `scalacOpt
 |---|---|---|---|
 | Scala version | Scala 3.9 LTS | Scala 3.10 Next | LTS patches until 2029-09 or later; 3.10 drops cross-compilation with Scala 2 |
 | Build tool | sbt 2.1.2 | sbt 1.13.2, Mill, Maven | the current sbt line; the scalafmt and Scalafix plugins are published for it |
-| Single module or script | Scala CLI 1.19.0 | hand-written packaging | no task system to set up; `scala-cli --power package` builds the artifact |
+| Single module or script | Scala CLI 1.20.0 | hand-written packaging | no task system to set up; `scala-cli --power package` builds the artifact |
 | Test runner | munit 1.3.6 | ScalaTest 3.2.20 | the current stable line; the next ScalaTest line is a snapshot |
 | JSON | circe 0.14.17 | zio-json, hand parsing | the latest stable line; 0.15.0-M1 is a milestone |
 | Library versions | the last stable release | the milestone or RC that Maven Central lists as `latest` | ScalaTest 3.3.0-SNAP4, circe 0.15.0-M1, http4s 1.0.0-M50, doobie 1.0.0-RC12, and skunk 2.0.0-RC3 are pre-releases |

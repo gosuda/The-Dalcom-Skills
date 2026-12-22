@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -14,6 +14,11 @@ export function loadCatalog(root = ROOT) {
   );
   if (catalog.schema !== "odin-plugin-catalog/v1")
     throw new Error(`unexpected catalog schema: ${catalog.schema}`);
+  if (
+    typeof catalog.releaseVersion !== "string" ||
+    !/^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}$/.test(catalog.releaseVersion)
+  )
+    throw new Error("catalog/plugins.json: releaseVersion must be a major.minor.patch string without leading zeros");
   const seen = new Set();
   catalog.entries.forEach((entry, i) => {
     if (entry.index !== i + 1)
@@ -29,6 +34,19 @@ export function loadCatalog(root = ROOT) {
     )
       throw new Error(`${entry.id}: invalid plugin name`);
   });
+  const plugins = join(root, "plugins");
+  const owners = new Map();
+  for (const file of readdirSync(plugins, { recursive: true, withFileTypes: true })) {
+    if (file.name !== "SKILL.md") continue;
+    const parts = relative(plugins, file.parentPath).split(sep);
+    const [id, folder, slug] = parts;
+    const path = `plugins/${parts.join("/")}/SKILL.md`;
+    if (!file.isFile() || parts.length !== 3 || !seen.has(id) || folder !== "skills")
+      throw new Error(`${path}: expected plugins/<plugin>/skills/<slug>/SKILL.md`);
+    if (owners.has(slug))
+      throw new Error(`duplicate skill ${slug}: ${owners.get(slug)} and ${path}`);
+    owners.set(slug, path);
+  }
   return catalog;
 }
 
@@ -198,21 +216,23 @@ from pathlib import Path
 from typing import Any
 
 
-def _scalar(raw):
-    value = raw.strip()
+def _scalar(raw: str) -> str:
+    value = raw.strip(" \\t")
     if len(value) >= 2 and value[0] == value[-1] == "'":
         return value[1:-1].replace("''", "'")
     if len(value) >= 2 and value[0] == value[-1] == '"':
-        return json.loads(value)
+        decoded: str = json.loads(value)
+        decoded.encode("utf-8")
+        return decoded
     return value
 
 
-def _description(skill_md):
+def _description(skill_md: Path) -> str:
     text = skill_md.read_text(encoding="utf-8")
     if not text.startswith("---\\n"):
         return ""
     end = text.find("\\n---", 4)
-    for line in text[4:end].splitlines():
+    for line in text[4:end].split("\\n"):
         key, separator, raw = line.partition(":")
         if separator and key == "description":
             return _scalar(raw)
@@ -355,19 +375,18 @@ export function renderOmpMarketplace(catalog) {
 }
 
 export function parseScalar(raw) {
-  const s = raw.trim();
-  if (s.startsWith("'")) {
-    const body = s.slice(1, s.lastIndexOf("'"));
-    return body.replace(/''/g, "'");
+  const value = raw.replace(/^[ \t]+|[ \t]+$/g, "");
+  if (value.startsWith("'")) {
+    if (!/^'(?:[^']|'')*'$/.test(value))
+      throw new SyntaxError("invalid single-quoted scalar");
+    return value.slice(1, -1).replace(/''/g, "'");
   }
-  if (s.startsWith('"')) {
-    const body = s.slice(1, s.lastIndexOf('"'));
-    return body
-      .replace(/\\n/g, "\n")
-      .replace(/\\"/g, '"')
-      .replace(/\\\\/g, "\\");
+  if (value.startsWith('"')) {
+    const decoded = JSON.parse(value);
+    if (!decoded.isWellFormed()) throw new SyntaxError("unpaired Unicode surrogate");
+    return decoded;
   }
-  return s;
+  return value;
 }
 
 export function parseFrontmatterRaw(text) {
@@ -460,6 +479,7 @@ const repoSlug = (catalog) =>
   catalog.repository.replace(/^https:\/\/github\.com\//, "");
 
 export function renderPluginReadme(catalog, entry, skills) {
+  const native = entry.id === "dstack-native";
   const lines = [
     `# ${entry.display_name}`,
     "",
@@ -486,7 +506,9 @@ export function renderPluginReadme(catalog, entry, skills) {
     `devin plugins install ${repoSlug(catalog)}#${entry.directory} --yes`,
     "",
     `# Hermes Agent`,
-    `hermes plugins install ${repoSlug(catalog)}/${entry.directory} --enable`,
+    native
+      ? "# Hermes blocks this plugin's teaching examples. Use gh skill install below for a supported agent."
+      : `hermes plugins install ${repoSlug(catalog)}/${entry.directory} --enable`,
     "",
     `# Antigravity`,
     `agy plugin install https://github.com/${repoSlug(catalog)}`,
@@ -502,11 +524,13 @@ export function renderPluginReadme(catalog, entry, skills) {
     "",
     "`<agent>` is `claude-code`, `codex`, `cursor`, `grok`, `kimi-cli`, or `antigravity`.",
     "",
-    "Cursor, Grok, Kimi, Devin, Hermes Agent, and Antigravity install from this same tree. The repository README gives each command.",
+    native
+      ? "See the [Hermes install proof](../../docs/specs/distribution-surfaces.md#hermes-agent-plugins) for the scanner limitation."
+      : "Cursor, Grok, Kimi, Devin, Hermes Agent, and Antigravity install from this same tree. The repository README gives each command.",
     "",
     "## Skills",
     "",
-    `Each row states when to reach for the skill. Invoke one as \`/${entry.id}:<name>\` in Claude Code or Devin, \`$<name>\` in Codex, \`/skill:<name>\` in omp, \`${entry.id}:<name>\` in Hermes Agent, or type \`/\` and pick it in Cursor.`,
+    `Each row states when to reach for the skill. Invoke one as \`/${entry.id}:<name>\` in Claude Code or Devin, \`$<name>\` in Codex, \`/skill:<name>\` in omp,${native ? "" : ` \`${entry.id}:<name>\` in Hermes Agent,`} or type \`/\` and pick it in Cursor.`,
     "",
     "| Skill | Trigger |",
     "|---|---|",

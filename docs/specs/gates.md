@@ -211,7 +211,7 @@ Historical passing output example (quoted): `plugin surfaces ok: 20 plugins, 330
 
 ### check-skill-routes.mjs
 
-Validates the metadata behind both install routes, `gh skill install <repo> plugins/<plugin>/skills/<slug>` and `plugin install <plugin>@dstack`. It checks that each `<dir>/SKILL.md` exists and that its frontmatter `name` equals the directory slug. It also checks quoting, description triggers, pointers, router mentions and generated display names. It does not execute either install, and it does not prove selection, complete router coverage, or user-only labels in the generated manifests.
+Validates metadata for both install routes, `gh skill install <repo> plugins/<plugin>/skills/<slug>` and `plugin install <plugin>@dstack`. The check also rejects nested skill files and checks guide coverage and user-only markers. It does not execute an install or prove that a host will select the intended skill.
 
 | Check | Rule |
 |---|---|
@@ -221,7 +221,7 @@ Validates the metadata behind both install routes, `gh skill install <repo> plug
 | Description | Present, at most 1024 characters (the Agent Skills limit), and stating a trigger unless `disable-model-invocation` is unquoted `true`, `True`, or `TRUE`; unquoted `false`, `False`, or `FALSE`, or absent, does not exempt it |
 | Display name | Unique across every generated `agents/openai.yaml`, so no two skills share a label in a harness picker |
 | Pointer | Every `Not for <x>: use <slug>` pointer names an existing skill, directly or through a slug glob such as `from-*-perspective`; an article after `use`, as in `use the mewt CLI`, is prose, not a pointer |
-| Router mentions | Every `` `/skill:<slug>` `` in the dstack-guide router and its references names an existing skill, so retiring or renaming a skill forces the router to follow in the same change; a skill absent from the router passes, so no route gate proves full guide coverage; add a new skill to the router in the same change |
+| Router mentions | Check guide references against the inventory in both directions. Keep the adjacent `(user only)` marker consistent with the invocation policy. |
 
 A trigger is one of these phrases, case-insensitive, with the trailing space load-bearing: `use when `,
 `use this `, `use for `, `use to `, `use after `, `use on `, `use during `, `runs /`, `invoked `,
@@ -254,10 +254,8 @@ The checker uses Python 3's standard-library runpy to read the vendored-path inv
 
 ### check-skill-frontmatter.py
 
-Proves each frontmatter parses under a strict YAML parser, using the standard library only. The
-manifest generator brackets single-quoted scalars with `lastIndexOf("'")`, so an unescaped
-apostrophe passes it silently and then fails `gh skill publish` with `yaml: did not find expected
-key`. This gate closes that hole.
+The Python checker and the JavaScript readers accept a common single-line scalar subset.
+Run the catalog fixtures to check that both readers accept and reject the same escapes.
 
 It does so without reimplementing YAML, because the frontmatter shape is closed: one flat mapping,
 keys from a fixed set, each value a plain or quoted scalar on one line. Anything outside that shape
@@ -269,7 +267,7 @@ rather than passing unnoticed.
 | Keys | Only `name`, `description`, `disable-model-invocation`, `argument-hint`, `allowed-tools`; `name` and `description` required; no duplicates |
 | Shape | No indented continuation lines; `key:value` without a space after the colon is one plain scalar, not an entry |
 | Single-quoted | `''` is one apostrophe; anything else after a lone `'` is content after the closing quote |
-| Double-quoted | Only the YAML 1.2 escapes; `\x`, `\u`, `\U` take exactly 2, 4, 8 hex digits |
+| Double-quoted | Require a JSON string with paired surrogate escapes. Reject raw control characters, isolated surrogates and YAML-only escapes such as `\x` and `\U`. |
 | Plain | May not start with an indicator character, contain `: ` or ` #`, or end with `:` |
 
 The `metadata` key the Agent Skills specification allows is rejected here, so a skill that needs it

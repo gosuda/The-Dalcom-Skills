@@ -3,7 +3,6 @@ from __future__ import annotations
 import ast
 import json
 import re
-import string
 import sys
 from collections.abc import Iterator
 from pathlib import Path
@@ -14,8 +13,6 @@ BOOLEAN_VALUES = {"true", "True", "TRUE", "false", "False", "FALSE"}
 REQUIRED_KEYS = ("name", "description")
 PLAIN_INDICATORS = "[]{}&*!|>%@`\"'#,"
 PLAIN_INDICATORS_BEFORE_SPACE = "-?:"
-DOUBLE_QUOTED_ESCAPES = set('0abtnvfre "/\\N_LP') | set("xuU")
-HEX_ESCAPES = {"x": 2, "u": 4, "U": 8}
 
 
 def scan_single_quoted(value: str) -> str | None:
@@ -36,32 +33,14 @@ def scan_single_quoted(value: str) -> str | None:
 
 
 def scan_double_quoted(value: str) -> str | None:
-    i = 1
-    while i < len(value):
-        c = value[i]
-        if c == "\\":
-            nxt = value[i + 1 : i + 2]
-            if not nxt:
-                return "double-quoted scalar ends on a backslash"
-            shown = "\\" + nxt
-            if nxt not in DOUBLE_QUOTED_ESCAPES:
-                return f"unknown escape {shown!r} in a double-quoted scalar"
-            if nxt in HEX_ESCAPES:
-                want = HEX_ESCAPES[nxt]
-                digits = value[i + 2 : i + 2 + want]
-                if len(digits) < want or any(d not in string.hexdigits for d in digits):
-                    return f"escape {shown!r} needs {want} hex digits, got {digits!r}"
-                i += 2 + want
-                continue
-            i += 2
-            continue
-        if c == '"':
-            rest = value[i + 1 :].strip()
-            if rest:
-                return f"content after the closing quote: {rest[:40]!r}"
-            return None
-        i += 1
-    return "double-quoted scalar never closes"
+    try:
+        decoded: str = json.loads(value)
+        decoded.encode("utf-8")
+    except json.JSONDecodeError as error:
+        return f"invalid JSON string at column {error.colno}: {error.msg}"
+    except UnicodeEncodeError:
+        return "unpaired Unicode surrogate in a double-quoted scalar"
+    return None
 
 
 def scan_plain(value: str) -> str | None:
@@ -114,7 +93,7 @@ def check_frontmatter(text: str) -> list[str]:
         seen.append(key)
         if key not in ALLOWED_KEYS:
             reasons.append(f"line {lineno}: unknown key {key!r}")
-        value = raw.strip()
+        value = raw.strip(" \t")
         if not value:
             reasons.append(f"line {lineno}: key {key!r} has an empty value")
             continue
@@ -198,8 +177,8 @@ CASES = [
      '---\nname: x\ndescription: "Use when \\x2 appears."\n---\n', False),
     ("a non-hex digit in a hex escape is caught",
      '---\nname: x\ndescription: "Use when \\xZZ appears."\n---\n', False),
-    ("a well-formed hex escape is clean",
-     '---\nname: x\ndescription: "Use when \\x41 appears."\n---\n', True),
+    ("a YAML-only hex escape is caught",
+     '---\nname: x\ndescription: "Use when \\x41 appears."\n---\n', False),
     ("an unknown double-quoted escape is caught",
      '---\nname: x\ndescription: "Use when \\q appears."\n---\n', False),
     ("a double-quoted scalar ending on a backslash is caught",
@@ -210,8 +189,8 @@ CASES = [
      '---\nname: x\ndescription: "Use when \\u041 appears."\n---\n', False),
     ("a four-digit \\u hex escape is clean",
      '---\nname: x\ndescription: "Use when \\u0041 appears."\n---\n', True),
-    ("an eight-digit \\U hex escape is clean",
-     '---\nname: x\ndescription: "Use when \\U00000041 appears."\n---\n', True),
+    ("a YAML-only eight-digit \\U hex escape is caught",
+     '---\nname: x\ndescription: "Use when \\U00000041 appears."\n---\n', False),
     ("a True disable flag is clean",
      "---\nname: x\ndescription: 'y'\ndisable-model-invocation: True\n---\n", True),
     ("a TRUE disable flag is clean",
@@ -347,14 +326,14 @@ RUNTIME_UNION_CASES = [
 ]
 
 DIAGNOSTIC_CASES = [
-    ("short \\x escape is diagnosed at line 3 key description while adjacent \\x41 is accepted",
-     '---\nname: x\ndescription: "Use when \\x4 appears."\nargument-hint: "Use when \\x41 appears."\n---\n',
+    ("short \\x escape is diagnosed at line 3 key description while adjacent \\u0041 is accepted",
+     '---\nname: x\ndescription: "Use when \\x4 appears."\nargument-hint: "Use when \\u0041 appears."\n---\n',
      "line 3", "key 'description'"),
-    ("invalid \\xZZ escape is diagnosed at line 3 key description while adjacent \\x41 is accepted",
-     '---\nname: x\ndescription: "Use when \\xZZ appears."\nargument-hint: "Use when \\x41 appears."\n---\n',
+    ("invalid \\xZZ escape is diagnosed at line 3 key description while adjacent \\u0041 is accepted",
+     '---\nname: x\ndescription: "Use when \\xZZ appears."\nargument-hint: "Use when \\u0041 appears."\n---\n',
      "line 3", "key 'description'"),
-    ("valid \\x41 escape has no diagnostic",
-     '---\nname: x\ndescription: "Use when \\x41 appears."\n---\n',
+    ("paired Unicode surrogates are accepted",
+     '---\nname: x\ndescription: "Use when \\ud83d\\ude00 appears."\n---\n',
      None, None),
     ("short \\u041 escape is diagnosed at line 3 key description while adjacent \\u0041 is accepted",
      '---\nname: x\ndescription: "Use when \\u041 appears."\nargument-hint: "Use when \\u0041 appears."\n---\n',
@@ -362,9 +341,9 @@ DIAGNOSTIC_CASES = [
     ("valid \\u0041 escape has no diagnostic",
      '---\nname: x\ndescription: "Use when \\u0041 appears."\n---\n',
      None, None),
-    ("valid \\U escape with eight digits has no diagnostic",
-     '---\nname: x\ndescription: "Use when \\U00000041 appears."\n---\n',
-     None, None),
+    ("an unpaired Unicode surrogate is caught",
+     '---\nname: x\ndescription: "Use when \\ud800 appears."\n---\n',
+     "line 3", "key 'description'"),
 ]
 
 
@@ -475,7 +454,7 @@ def self_test() -> None:
     sys.exit(0 if passed == total else 1)
 
 
-def main():
+def main() -> None:
     if "--self-test" in sys.argv:
         self_test()
     failures = []

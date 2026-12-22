@@ -115,6 +115,7 @@ function selfTest() {
     mkdirSync(join(root, "catalog"));
     writeFileSync(join(root, "catalog/plugins.json"), JSON.stringify({
       schema: "odin-plugin-catalog/v1",
+      releaseVersion: "1.0.0",
       entries: [{ index: 1, id: "dstack-fixture", directory }],
     }));
     const cases = [
@@ -203,14 +204,14 @@ if (onlyIdx !== -1) {
 
 const errors = [];
 const drifted = [];
-let written = 0;
+const pending = new Map();
 
 for (const slug of targets) {
   let manifest;
   try {
     manifest = renderManifest(slug);
   } catch (e) {
-    errors.push(e.message);
+    errors.push(`${slug}: ${e.message}`);
     continue;
   }
   if (manifest.short_description.length < 25) {
@@ -227,10 +228,7 @@ for (const slug of targets) {
       if (onDisk !== manifest.yaml) drifted.push(dest.slice(ROOT.length + 1));
     }
   } else {
-    mkdirSync(dirname(dest), { recursive: true });
-    writeFileSync(dest, manifest.yaml);
-    process.stdout.write(`${manifest.dir}/agents/openai.yaml\n`);
-    written += 1;
+    pending.set(dest, manifest);
   }
 }
 
@@ -243,5 +241,10 @@ if (check && drifted.length) {
   console.error(`render-skill-manifests: ${drifted.length} drifted manifest(s)`);
 }
 if (errors.length || (check && drifted.length)) process.exit(1);
-if (!check) process.stdout.write(`wrote ${written} manifest(s)\n`);
+for (const [dest, manifest] of pending) {
+  mkdirSync(dirname(dest), { recursive: true });
+  writeFileSync(dest, manifest.yaml);
+  process.stdout.write(`${manifest.dir}/agents/openai.yaml\n`);
+}
+if (!check) process.stdout.write(`wrote ${pending.size} manifest(s)\n`);
 else process.stdout.write(`manifests match (${targets.length})\n`);

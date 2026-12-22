@@ -49,7 +49,12 @@ function Install-DstackSkills {
             'omp' { Invoke-Agent omp @('plugin', 'install', '--force', "$Plugin@$marketplace") }
             'grok' { Install-GrokPlugin $Plugin }
             'agy' { Invoke-Agent agy @('plugin', 'install', "https://github.com/$repository/tree/main/plugins/$Plugin") }
-            'hermes' { Invoke-Agent hermes @('plugins', 'install', "$repository/plugins/$Plugin", '--enable', '--force') }
+            'hermes' {
+                if ($Plugin -eq 'dstack-native') {
+                    throw 'skipped: Hermes cannot install dstack-native as a plugin. Use gh skill install for individual skills.'
+                }
+                Invoke-Agent hermes @('plugins', 'install', "$repository/plugins/$Plugin", '--enable', '--force')
+            }
             'devin' { Invoke-Agent devin @('plugins', 'install', "$repository#plugins/$Plugin", '--yes') }
         }
     }

@@ -7,6 +7,18 @@ const catalog = loadCatalog();
 const errors = [];
 const ids = catalog.entries.map((entry) => entry.id);
 
+for (const path of ["README.md", "CONTRIBUTING.md"]) {
+  const text = readFileSync(join(ROOT, path), "utf8");
+  const matches = [...text.matchAll(/`releaseVersion`, currently (`?)([^\s,`]+)\1(?=,|\s|$)/g)];
+  if (!matches.length) errors.push(`${path}: missing releaseVersion statement`);
+  for (const match of matches) {
+    if (match[2] !== catalog.releaseVersion) {
+      const line = text.slice(0, match.index).split("\n").length;
+      errors.push(`${path}:${line}: expected releaseVersion ${catalog.releaseVersion}, found ${match[2]}`);
+    }
+  }
+}
+
 const RETIRED = [
   "catalog/packages.json",
   "catalog/provenance-rows.json",
@@ -88,6 +100,8 @@ for (const entry of catalog.entries) {
       continue;
     }
     manifests[dotdir] = JSON.parse(readFileSync(manifestPath, "utf8"));
+    if (manifests[dotdir].version !== catalog.releaseVersion)
+      errors.push(`${entry.id}: ${dotdir}/plugin.json version does not match releaseVersion`);
     if (manifests[dotdir].name !== entry.id)
       errors.push(
         `${entry.id}: ${dotdir}/plugin.json name is ${manifests[dotdir].name}, catalog id is ${entry.id}`,
@@ -100,8 +114,6 @@ for (const entry of catalog.entries) {
   const devin = manifests[".devin-plugin"];
   const mcpPath = join(ROOT, entry.directory, "mcp.json");
   if (devin) {
-    if (devin.version !== catalog.releaseVersion)
-      errors.push(`${entry.id}: .devin-plugin/plugin.json version does not match releaseVersion`);
     if (devin.description !== entry.description)
       errors.push(`${entry.id}: .devin-plugin/plugin.json description does not match the catalog`);
     if (existsSync(mcpPath)) {
@@ -123,7 +135,11 @@ for (const entry of catalog.entries) {
       errors.push(`${entry.id}: missing Hermes ${file}`);
   const hermesManifest = join(ROOT, entry.directory, "plugin.yaml");
   if (existsSync(hermesManifest)) {
-    const name = /^name: (.*)$/m.exec(readFileSync(hermesManifest, "utf8"));
+    const text = readFileSync(hermesManifest, "utf8");
+    const name = /^name: (.*)$/m.exec(text);
+    const versions = [...text.matchAll(/^version: (.*)$/gm)];
+    if (versions.length !== 1 || versions[0][1] !== JSON.stringify(catalog.releaseVersion))
+      errors.push(`${entry.id}: plugin.yaml version does not match releaseVersion`);
     if (!name || JSON.parse(name[1]) !== entry.id)
       errors.push(`${entry.id}: plugin.yaml name does not match the catalog id`);
   }
@@ -131,9 +147,6 @@ for (const entry of catalog.entries) {
     const skillDir = join(ROOT, entry.directory, "skills", slug);
     if (!existsSync(join(skillDir, "SKILL.md")))
       errors.push(`${entry.id}/${slug}: missing SKILL.md`);
-    for (const child of readdirSync(skillDir, { withFileTypes: true }))
-      if (child.isDirectory() && existsSync(join(skillDir, child.name, "SKILL.md")))
-        errors.push(`${entry.id}/${slug}: nested SKILL.md at ${child.name}/ never loads`);
   }
 }
 
@@ -154,10 +167,15 @@ for (const registry of [
   const parsed = JSON.parse(readFileSync(path, "utf8"));
   if (parsed.plugins.length !== ids.length)
     errors.push(`${registry}: ${parsed.plugins.length} plugins, catalog has ${ids.length}`);
+  if ([".cursor-plugin/marketplace.json", ".omp-plugin/marketplace.json"].includes(registry)
+      && parsed.metadata?.version !== catalog.releaseVersion)
+    errors.push(`${registry}: metadata version does not match releaseVersion`);
   const kimi = registry === ".kimi-plugin/marketplace.json";
   const prefix = kimi ? "../plugins/" : "./plugins/";
   for (const plugin of parsed.plugins) {
     const label = kimi ? plugin.id : plugin.name;
+    if (registry !== ".codex-plugin/marketplace.json" && plugin.version !== catalog.releaseVersion)
+      errors.push(`${registry}: ${label} version does not match releaseVersion`);
     const source = typeof plugin.source === "string" ? plugin.source : plugin.source?.path;
     if (!source?.startsWith(prefix))
       errors.push(`${registry}: ${label} source is not a repository path`);

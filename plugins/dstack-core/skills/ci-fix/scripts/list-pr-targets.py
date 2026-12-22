@@ -799,6 +799,41 @@ def _normalize_github_target(node: dict, state: str, reasons: list[str]) -> dict
     }
 
 
+def _check_request_ids(rows: list, key: str, seen_ids: set[int]) -> None:
+    for row in rows:
+        identity = row.get(key) if isinstance(row, dict) else None
+        if type(identity) is not int or identity <= 0:
+            raise HelperError("incomplete_fetch", f"request missing positive integer {key}")
+        if identity in seen_ids:
+            raise HelperError("incomplete_fetch", f"duplicate request {key} {identity}")
+        seen_ids.add(identity)
+
+
+def _github_pr_page(data: dict, seen_ids: set[int], seen_cursors: set[str]) -> tuple[list[dict], str | None]:
+    repo = data.get("repository")
+    prs = repo.get("pullRequests") if isinstance(repo, dict) else None
+    if not isinstance(prs, dict):
+        raise HelperError("malformed_payload", "missing repository.pullRequests")
+    nodes = prs.get("nodes")
+    if not isinstance(nodes, list):
+        raise HelperError("incomplete_fetch", "pullRequests.nodes is not a list")
+    _check_request_ids(nodes, "number", seen_ids)
+    page_info = prs.get("pageInfo")
+    if not isinstance(page_info, dict) or type(page_info.get("hasNextPage")) is not bool:
+        raise HelperError("incomplete_fetch", "pullRequests.pageInfo.hasNextPage missing or invalid")
+    if not page_info["hasNextPage"]:
+        return nodes, None
+    if not nodes:
+        raise HelperError("incomplete_fetch", "pullRequests empty page with hasNextPage")
+    cursor = page_info.get("endCursor")
+    if not isinstance(cursor, str) or not cursor:
+        raise HelperError("incomplete_fetch", "hasNextPage is true without endCursor")
+    if cursor in seen_cursors:
+        raise HelperError("incomplete_fetch", "repeated pullRequests pagination cursor")
+    seen_cursors.add(cursor)
+    return nodes, cursor
+
+
 def _fetch_github_open_followups(owner: str, repo_name: str, timeout_s: float) -> list[dict]:
     items: list[dict] = []
     cursor: str | None = None
@@ -811,38 +846,18 @@ def _fetch_github_open_followups(owner: str, repo_name: str, timeout_s: float) -
             timeout_s,
             "gh graphql OpenFollowups",
         )
-        repo_obj = data.get("repository")
-        if not isinstance(repo_obj, dict) or not isinstance(repo_obj.get("pullRequests"), dict):
-            raise HelperError("malformed_payload", "missing repository.pullRequests in OpenFollowups response")
-        prs = repo_obj["pullRequests"]
-        page_nodes = prs.get("nodes") or []
-        page_info = prs.get("pageInfo") or {}
-        if page_info.get("hasNextPage") is True and not page_nodes:
-            raise HelperError("incomplete_fetch", "OpenFollowups empty page with hasNextPage")
-        for node in page_nodes:
-            if isinstance(node, dict):
-                number = node["number"]
-                if type(number) is int:
-                    if number in seen_ids:
-                        raise HelperError("incomplete_fetch", f"duplicate open followup #{number} across pages")
-                    seen_ids.add(number)
-                items.append({
-                    "id": node["number"],
-                    "number": node["number"],
-                    "title": node.get("title") or "",
-                    "url": node.get("url") or "",
-                    "head_ref": node.get("headRefName") or "",
-                    "base_ref": node.get("baseRefName") or "",
-                })
-        if page_info.get("hasNextPage") is False:
+        nodes, cursor = _github_pr_page(data, seen_ids, seen_cursors)
+        for node in nodes:
+            items.append({
+                "id": node["number"],
+                "number": node["number"],
+                "title": node.get("title") or "",
+                "url": node.get("url") or "",
+                "head_ref": node.get("headRefName") or "",
+                "base_ref": node.get("baseRefName") or "",
+            })
+        if cursor is None:
             break
-        end_cursor = page_info.get("endCursor")
-        if page_info.get("hasNextPage") is not True or not isinstance(end_cursor, str) or not end_cursor:
-            raise HelperError("incomplete_fetch", "OpenFollowups pagination missing valid pageInfo")
-        if end_cursor == cursor or end_cursor in seen_cursors:
-            raise HelperError("incomplete_fetch", "OpenFollowups repeated pagination cursor")
-        seen_cursors.add(end_cursor)
-        cursor = end_cursor
     return items
 
 
@@ -903,26 +918,8 @@ def fetch_github_targets(
             timeout_s,
             f"gh graphql ListPRs({gh_state})",
         )
-        repo_obj = data.get("repository")
-        if not isinstance(repo_obj, dict) or not isinstance(repo_obj.get("pullRequests"), dict):
-            raise HelperError("malformed_payload", "missing repository.pullRequests in ListPRs response")
-        prs = repo_obj["pullRequests"]
-        nodes = prs.get("nodes")
-        if not isinstance(nodes, list):
-            raise HelperError("malformed_payload", "pullRequests.nodes is not a list")
-        page_info = prs.get("pageInfo") or {}
-        has_next = page_info.get("hasNextPage")
-        if has_next not in (True, False):
-            raise HelperError("incomplete_fetch", "pullRequests.pageInfo.hasNextPage missing")
-
-        if has_next is True and not nodes:
-            raise HelperError("incomplete_fetch", "pullRequests empty page with hasNextPage")
+        nodes, cursor = _github_pr_page(data, seen_ids, seen_cursors)
         for idx, node in enumerate(nodes):
-            if not isinstance(node, dict) or type(node.get("number")) is not int:
-                raise HelperError("malformed_payload", "pull request node missing integer number")
-            if node["number"] in seen_ids:
-                raise HelperError("incomplete_fetch", f"duplicate pull request #{node['number']} across pages")
-            seen_ids.add(node["number"])
             if since_dt is not None:
                 updated_raw = node.get("updatedAt")
                 if isinstance(updated_raw, str) and updated_raw.strip():
@@ -955,18 +952,11 @@ def fetch_github_targets(
 
             if limit > 0 and total_scanned >= limit:
                 has_more_on_page = idx + 1 < len(nodes)
-                truncated_by_limit = has_more_on_page or bool(has_next)
+                truncated_by_limit = has_more_on_page or cursor is not None
                 break
 
-        if stopped_by_since or (limit > 0 and total_scanned >= limit) or not has_next:
+        if stopped_by_since or (limit > 0 and total_scanned >= limit) or cursor is None:
             break
-        next_cursor = page_info.get("endCursor")
-        if not isinstance(next_cursor, str) or not next_cursor:
-            raise HelperError("incomplete_fetch", "hasNextPage is true without endCursor")
-        if next_cursor == cursor or next_cursor in seen_cursors:
-            raise HelperError("incomplete_fetch", "repeated pullRequests pagination cursor")
-        seen_cursors.add(next_cursor)
-        cursor = next_cursor
 
     if state == "merged":
         merged_items = actionable + skipped_clean + skipped_drafts
@@ -1609,19 +1599,16 @@ def _fetch_gitlab_open_followups(host: str, project: str, timeout_s: float) -> l
             {"state": "opened", "order_by": "updated_at", "sort": "desc", "per_page": GITLAB_PER_PAGE, "page": page},
             timeout_s,
         )
+        _check_request_ids(rows, "iid", seen_ids)
         for mr in rows:
-            if isinstance(mr, dict) and type(mr.get("iid")) is int:
-                if mr["iid"] in seen_ids:
-                    raise HelperError("incomplete_fetch", f"duplicate open followup !{mr['iid']} across pages")
-                seen_ids.add(mr["iid"])
-                items.append({
-                    "id": mr["iid"],
-                    "iid": mr["iid"],
-                    "title": mr.get("title") or "",
-                    "url": mr.get("web_url") or "",
-                    "head_ref": mr.get("source_branch") or "",
-                    "base_ref": mr.get("target_branch") or "",
-                })
+            items.append({
+                "id": mr["iid"],
+                "iid": mr["iid"],
+                "title": mr.get("title") or "",
+                "url": mr.get("web_url") or "",
+                "head_ref": mr.get("source_branch") or "",
+                "base_ref": mr.get("target_branch") or "",
+            })
         if len(rows) < GITLAB_PER_PAGE:
             break
         page += 1
@@ -1683,12 +1670,8 @@ def fetch_gitlab_targets(
         if not rows:
             break
 
+        _check_request_ids(rows, "iid", seen_ids)
         for idx, mr in enumerate(rows):
-            if not isinstance(mr, dict) or type(mr.get("iid")) is not int:
-                raise HelperError("malformed_payload", "merge request entry missing integer iid")
-            if mr["iid"] in seen_ids:
-                raise HelperError("incomplete_fetch", f"duplicate merge request !{mr['iid']} across pages")
-            seen_ids.add(mr["iid"])
             if since_dt is not None:
                 updated_raw = mr.get("updated_at")
                 if isinstance(updated_raw, str) and updated_raw.strip():
@@ -2389,7 +2372,7 @@ def run_self_check() -> int:
                 "    page_nodes, end_cursor, has_next = page_slice(nodes, variables.get('endCursor'), 50, fx.get('mode'))",
                 "    note({'tool': 'gh', 'kind': 'followups', 'cursor': variables.get('endCursor') or 'first'})",
                 "    out = {'nodes': page_nodes, 'pageInfo': {'hasNextPage': has_next, 'endCursor': end_cursor}}",
-                "    print(json.dumps({'data': {'repository': {'pullRequests': out}}}))",
+                "    print(json.dumps({'data': {'repository': {'pullRequests': fx.get('page', out)}}}))",
                 "    raise SystemExit(0)",
                 "if 'PullRequestStack' in query:",
                 "    note({'tool': 'gh', 'kind': 'stack_graphql', 'args': args, 'cursor': variables.get('endCursor'), 'id': variables.get('id')})",
@@ -2543,6 +2526,39 @@ def run_self_check() -> int:
 
         gh_repo_args = ("--provider", "github", "--repo", "acme/app")
         gl_args = ("--provider", "gitlab", "--host", "gitlab.example.com", "--project", "group/proj")
+
+        followup_dir = cli_root / "followups"
+        followup_dir.mkdir()
+        _write_cli_file(followup_dir, "gh_merged.json", json.dumps({"nodes": cli_gh_merged_nodes[:1]}))
+        _write_cli_file(followup_dir, "gl_merged.json", json.dumps(cli_gl_merged_rows[:1]))
+        for args, filename, identity, field, first_page, match in (
+            (gh_repo_args, "gh_followups.json", "number", "existing_followup_prs",
+             cli_gh_open_nodes[:50], {"number": 6000, "headRefName": "followup/pr-1001-review"}),
+            (gl_args, "gl_opened.json", "iid", "existing_followup_mrs",
+             cli_gl_open_rows[:100], {"iid": 6000, "source_branch": "followup/mr-3001-review"}),
+        ):
+            for rows, expected_ids in (([], []), ([*first_page, match], [6000])):
+                _write_cli_file(followup_dir, filename, json.dumps({"nodes": rows} if identity == "number" else rows))
+                result = run_cli_json(*args, "--state", "merged", fixture_dir=followup_dir)
+                assert result["coverage"]["complete"] is True
+                target, = result["actionable_targets"]
+                assert [item[identity] for item in target[field]] == expected_ids
+                checks_run += 1
+            for invalid in (None, {}, {identity: None}, {identity: True}, {identity: "9"},
+                            {identity: 0}, {identity: -1}, first_page[0]):
+                rows = [*first_page, match, invalid]
+                _write_cli_file(followup_dir, filename, json.dumps({"nodes": rows} if identity == "number" else rows))
+                proc = run_cli(*args, "--state", "merged", fixture_dir=followup_dir)
+                assert proc.returncode == 1 and not proc.stdout and json.loads(proc.stderr)["error"] == "incomplete_fetch", proc
+                checks_run += 1
+
+        terminal = {"pageInfo": {"hasNextPage": False}}
+        for page in (terminal, {**terminal, "nodes": None}, {**terminal, "nodes": {}},
+                     {"nodes": [], "pageInfo": []}, {"nodes": [], "pageInfo": {"hasNextPage": 0}}):
+            _write_cli_file(followup_dir, "gh_followups.json", json.dumps({"page": page}))
+            proc = run_cli(*gh_repo_args, "--state", "merged", fixture_dir=followup_dir)
+            assert proc.returncode == 1 and not proc.stdout and json.loads(proc.stderr)["error"] == "incomplete_fetch", proc
+            checks_run += 1
 
         gh_merged_cli = run_cli_json(*gh_repo_args, "--state", "merged")
         gh_merged_coverage = gh_merged_cli["coverage"]

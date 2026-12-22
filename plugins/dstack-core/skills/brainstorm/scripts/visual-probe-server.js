@@ -62,6 +62,7 @@ function parseArgs(argv) {
   options.root = path.resolve(options.root)
   options.screensDir = path.join(options.root, "screens")
   options.stateDir = path.join(options.root, "state")
+  options.claimDir = path.join(options.stateDir, "server-owner")
   options.pidFile = path.join(options.stateDir, "server.pid")
   options.infoFile = path.join(options.stateDir, "display-info.json")
   options.logFile = path.join(options.stateDir, "server.log")
@@ -85,15 +86,21 @@ function processAlive(pid) {
   if (!pid || !Number.isInteger(pid)) return false
   try {
     process.kill(pid, 0)
+    if (process.platform === "linux" && fs.existsSync("/proc/self/stat")) {
+      const stat = fs.readFileSync(`/proc/${pid}/stat`, "utf8")
+      return !["Z", "X"].includes(stat[stat.lastIndexOf(")") + 2])
+    }
     return true
   } catch (error) {
-    return error?.code === "EPERM"
+    if (error.code === "ESRCH" || error.code === "ENOENT") return false
+    if (error.code === "EPERM" || error.code === "EACCES") return true
+    throw error
   }
 }
 
 function processArgs(pid) {
   try {
-    return execFileSync("ps", ["-p", String(pid), "-o", "args="], {
+    return execFileSync("ps", ["-ww", "-p", String(pid), "-o", "args="], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
     }).trim()
@@ -102,12 +109,13 @@ function processArgs(pid) {
   }
 }
 
-function ownsServerProcess(options, pid) {
+function ownsServerProcess(options, pid, allowLauncher = false) {
+  const claimed = fs.existsSync(path.join(options.claimDir, String(pid)))
+  if (!claimed && fs.existsSync(options.claimDir)) return false
   const args = processArgs(pid)
-  // Process-command inspection is best-effort; when unavailable, fall back to
-  // PID-file behavior so stop still works on platforms without a compatible ps.
-  if (args === null) return true
-  return args.includes(scriptPath) && args.includes("serve") && args.includes(options.root)
+  if (args === null) return claimed
+  if (claimed && args.includes(`${path.basename(scriptPath)} start `) && (allowLauncher || args.includes("--foreground"))) return true
+  return args.includes(`${scriptPath} serve --root ${options.root} --host `)
 }
 
 function resolveOwnerPid() {
@@ -126,17 +134,32 @@ function resolveOwnerPid() {
 }
 
 function readPid(options) {
-  if (!fs.existsSync(options.pidFile)) return null
-  const pid = Number(fs.readFileSync(options.pidFile, "utf8").trim())
-  return Number.isInteger(pid) ? pid : null
+  try {
+    const pid = Number(fs.readFileSync(options.pidFile, "utf8").trim())
+    return Number.isInteger(pid) && pid > 1 && pid <= 2_147_483_647 ? pid : null
+  } catch (error) {
+    if (error.code === "ENOENT") return null
+    throw error
+  }
 }
 
 function getRunningInfo(options) {
   const pid = readPid(options)
   if (!processAlive(pid)) return null
   if (!ownsServerProcess(options, pid)) return null
-  if (!fs.existsSync(options.infoFile)) return null
-  return readJson(options.infoFile)
+  let info
+  try {
+    info = readJson(options.infoFile)
+  } catch (error) {
+    if (error.code === "ENOENT" || error instanceof SyntaxError) return null
+    throw error
+  }
+  if (info?.pid !== pid || info.root !== options.root || info.status !== "running" ||
+      info.state_dir !== options.stateDir || info.screen_dir !== options.screensDir ||
+      typeof info.host !== "string" || !info.host ||
+      !Number.isInteger(info.port) || info.port <= 0 || info.port > 65535 ||
+      info.url !== `http://${DEFAULT_URL_HOST}:${info.port}`) return null
+  return info
 }
 
 function newestScreen(options) {
@@ -255,10 +278,49 @@ function contentType(filePath) {
   return "application/octet-stream"
 }
 
+function publish(file, text) {
+  const pending = `${file}.${process.pid}.tmp`
+  fs.writeFileSync(pending, text)
+  fs.renameSync(pending, file)
+}
+
+async function claimServer(options) {
+  const candidate = fs.mkdtempSync(path.join(options.stateDir, "claim-"))
+  try {
+    fs.writeFileSync(path.join(candidate, String(process.pid)), "")
+    const deadline = Date.now() + 5000
+    while (Date.now() < deadline) {
+      const running = getRunningInfo(options)
+      if (running) return running
+      try {
+        fs.renameSync(candidate, options.claimDir)
+        return null
+      } catch (error) {
+        if (!["EEXIST", "ENOTEMPTY", "EPERM"].includes(error.code)) throw error
+      }
+      try {
+        const [marker] = fs.readdirSync(options.claimDir)
+        const pid = Number(marker)
+        if (!marker || (/^\d+$/.test(marker) && (!processAlive(pid) || !ownsServerProcess(options, pid, true)))) {
+          if (marker) fs.rmSync(path.join(options.claimDir, marker), { force: true })
+          fs.rmdirSync(options.claimDir)
+          continue
+        }
+      } catch (error) {
+        if (!["ENOENT", "ENOTEMPTY", "EEXIST"].includes(error.code)) throw error
+      }
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    }
+    throw new Error(`Timed out waiting for server owner in ${options.stateDir}`)
+  } finally {
+    fs.rmSync(candidate, { recursive: true, force: true })
+  }
+}
+
 async function start(options) {
   ensureDirs(options)
   options.ownerPid = options.ownerPid ?? resolveOwnerPid()
-  const running = getRunningInfo(options)
+  const running = await claimServer(options)
   if (running) {
     jsonOut({ ...running, status: "running" })
     return
@@ -292,6 +354,7 @@ async function start(options) {
 
   const started = await waitForInfo(options, child.pid)
   if (!started) {
+    child.kill()
     throw new Error(`Server failed to start. See ${options.logFile}`)
   }
   jsonOut({ ...started, status: "started" })
@@ -299,8 +362,9 @@ async function start(options) {
 
 async function waitForInfo(options, pid) {
   for (let i = 0; i < 100; i++) {
-    if (fs.existsSync(options.infoFile)) return readJson(options.infoFile)
-    if (pid && !processAlive(pid)) return null
+    if (!processAlive(pid)) return null
+    const info = getRunningInfo(options)
+    if (info?.pid === pid) return info
     await new Promise((resolve) => setTimeout(resolve, 50))
   }
   return null
@@ -308,6 +372,12 @@ async function waitForInfo(options, pid) {
 
 async function serve(options) {
   ensureDirs(options)
+  if (options.command === "serve") {
+    fs.renameSync(
+      path.join(options.claimDir, String(process.ppid)),
+      path.join(options.claimDir, String(process.pid)),
+    )
+  }
 
   let lastActivity = Date.now()
   const touch = () => {
@@ -353,8 +423,8 @@ async function serve(options) {
       pid: process.pid,
       owner_pid: options.ownerPid ?? null,
     }
-    fs.writeFileSync(options.pidFile, `${process.pid}\n`)
-    fs.writeFileSync(options.infoFile, `${JSON.stringify(info, null, 2)}\n`)
+    publish(options.pidFile, `${process.pid}\n`)
+    publish(options.infoFile, `${JSON.stringify(info, null, 2)}\n`)
     console.log(JSON.stringify(info))
   })
 

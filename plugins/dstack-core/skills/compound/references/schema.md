@@ -4,6 +4,8 @@ Sole authored owner: `compound`. The bundled `scripts/validate-record.py` implem
 
 Every canonical record is Markdown with YAML frontmatter between exact `---` lines (UTF-8, no BOM). JSON frontmatter is rejected. The validator proves parser safety and field validity; it does not prove that a learning was worth recording.
 
+Start keys in column one. Separate a key from its inline value with a colon and a space. Write strings on one line, quoting values that contain a colon followed by a space or a literal space followed by `#`. Double an apostrophe inside single quotes. Use a flow list of strings or indent every `- item` in a block list to the same column. In `origin_records`, put one space after the dash and align the other keys with the first key in that item.
+
 ## Common fields
 
 Every canonical record requires:

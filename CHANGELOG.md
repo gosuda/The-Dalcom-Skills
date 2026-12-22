@@ -5,6 +5,15 @@ All notable changes to The Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.4] - 2026-12-21
+
+### Fixed
+
+- Bind CI results and job logs to the requested revision. Report incomplete provider data and respect quota reset times.
+- Keep GitLab review paths exact and prevent multiple visual probe owners in one session.
+- Distinguish partial memory scans from complete audits and keep record fields intact across YAML readers.
+- Separate CPU trial exports from measured results and require the selected build and baseline before reporting results.
+
 ## [3.1.3] - 2026-12-21
 
 ### Fixed

@@ -2,6 +2,8 @@
 
 Every memory file must start with YAML frontmatter between `---` delimiters.
 
+Put each delimiter on its own line with no surrounding spaces. Use unique, unindented keys with a colon and a space before each single-line value. Give `name`, `description` and `type` nonempty strings. Use plain text, single quotes with doubled apostrophes, or double quotes with JSON escapes. A space followed by `#` starts a comment outside quotes. Quote a literal hash or a colon followed by a space. Lists and nested mappings are outside this format.
+
 ```yaml
 ---
 name: short human-readable title

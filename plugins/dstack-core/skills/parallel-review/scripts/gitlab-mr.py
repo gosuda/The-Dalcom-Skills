@@ -1047,17 +1047,16 @@ def check_new_line(raw):
     return line
 
 
-def check_new_path(raw):
-    path = (raw or "").strip()
+def check_new_path(raw: object) -> str:
     if (
-        not path
-        or path.startswith("/")
-        or any(part in ("", ".", "..") for part in path.split("/"))
+        not isinstance(raw, str)
+        or "\0" in raw
+        or any(part in ("", ".", "..") for part in raw.split("/"))
     ):
         raise HelperError(
             "usage", f"new_path must be a repository-relative file path: {raw!r}"
         )
-    return path
+    return raw
 
 
 _HUNK_HEADER_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?: .*)?$")
@@ -1097,9 +1096,9 @@ def _hunk_added_lines(diff, new_path):
         raise HelperError(
             "malformed_payload", f"diff for {new_path!r} carries no diff text"
         )
-    lines = rows.splitlines()
-    if not lines:
-        raise HelperError("malformed_payload", f"diff for {new_path!r} is empty")
+    lines = rows.split("\n")
+    if lines[-1] == "":
+        lines.pop()
     added = set()
     in_hunk = False
     old_left = new_left = old_seen = new_seen = new_line = 0
@@ -2249,6 +2248,7 @@ def _self_check() -> int:
     expect_error(lambda: check_new_path("/abs.py"), "usage")
     expect_error(lambda: check_new_path("a/../b"), "usage")
     expect_error(lambda: check_new_path("a//b"), "usage")
+    expect_error(lambda: check_new_path("a\0b"), "usage")
     assert check_new_path("src/b.py") == "src/b.py"
     checks += 1
 
@@ -2842,7 +2842,7 @@ def _self_check_cli(checks):
     assert code == 1 and "head_changed" in err
     checks += 1
 
-    def diff_argv(state, new_line="2"):
+    def diff_argv(state: _FakeTransport, new_line: str = "2", new_path: str = "renamed.js") -> list[str]:
         return base_argv + [
             "comment-diff",
             "--body-file",
@@ -2850,10 +2850,37 @@ def _self_check_cli(checks):
             "--expected-head",
             state.HEAD,
             "--new-path",
-            "renamed.js",
+            new_path,
             "--new-line",
             new_line,
         ]
+
+    names = ("renamed.js", " renamed.js", "renamed.js ")
+    for requested in names:
+        s = _FakeTransport()
+        s.diffs = [
+            {"old_path": f"before-{index}", "new_path": name, "diff": "@@ -0,0 +1,2 @@\n+one\n+two\n"}
+            for index, name in enumerate(names)
+        ]
+        code, out, err = _run_cli(s, diff_argv(s, new_path=requested))
+        assert code == 0, err
+        (_, _, submitted), = s.posts("/discussions")
+        confirmed = json.loads(out)["discussion"]["notes"][0]["position"]
+        assert submitted["position"]["new_path"] == confirmed["new_path"] == requested
+        checks += 1
+
+    s = _FakeTransport()
+    code, out, err = _run_cli(s, diff_argv(s, new_path=" renamed.js"))
+    assert code == 1 and json.loads(err)["error"] == "invalid_position"
+    assert not s.posts("/discussions")
+    checks += 1
+
+    for separator in ("\f", "\u2028"):
+        s = _FakeTransport()
+        s.diffs = [{"old_path": "old.js", "new_path": "renamed.js", "diff": f"@@ -0,0 +1 @@\n+one{separator}two\n"}]
+        code, out, err = _run_cli(s, diff_argv(s, new_line="1"))
+        assert code == 0 and json.loads(out)["position"]["new_line"] == 1, err
+        checks += 1
 
     def readback_discussion(discussion_id, note_id, note_body, position):
         return {

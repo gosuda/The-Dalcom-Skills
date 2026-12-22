@@ -14,13 +14,23 @@ The first trial measures both baseline and kernel. Later trials pass the cached
 baseline time with --baseline-us so only the kernel is timed.
 """
 
+from __future__ import annotations
+
 import argparse
+import hashlib
 import importlib
 import importlib.util
+import json
 import logging
+import math
+import re
+import statistics
+import time
 import sys
 from collections.abc import Callable
+from copy import deepcopy
 from pathlib import Path
+from zipfile import ZipFile
 from typing import Any
 
 # torch is imported at module load inside try/except so that --self-check can
@@ -39,17 +49,34 @@ def _load_module(filepath: Path, module_name: str):
     return module
 
 
-def _load_kernel_func(kernel_package: str, op_path: str):
-    """Resolve 'package.attr[.attr]' to the callable inside the installed package."""
-    parts = op_path.split(".")
-    if len(parts) < 2:
-        print("Error: --op should be package.function (e.g., my_kernel.forward)")
-        sys.exit(1)
-
-    func = importlib.import_module(parts[0])
-    for attr in parts[1:]:
+def _load_kernel_func(kernel_package: str, op_path: str) -> Callable[..., object]:
+    """Resolve only operations in the requested import package."""
+    package, *attributes = op_path.split(".")
+    if not attributes or not all(part.isidentifier() for part in (package, *attributes)):
+        raise ValueError("--op must be a dotted Python path like my_kernel.forward")
+    if kernel_package.replace("-", "_") != package:
+        raise ValueError(f"--kernel-package {kernel_package!r} does not match {op_path!r}")
+    func = importlib.import_module(package)
+    for attr in attributes:
         func = getattr(func, attr)
+    if not callable(func):
+        raise ValueError(f"{op_path} is not callable")
     return func
+
+
+def _verify_artifact(package: str, func: Callable[..., object], root: Path, wheel: Path) -> str:
+    """Both the imported package and the callable must come from this wheel."""
+    with ZipFile(wheel) as archive:
+        for name in (package, func.__module__):
+            module = sys.modules.get(name)
+            origin = getattr(module, "__file__", None)
+            if not origin:
+                raise ValueError(f"Cannot identify module {name}")
+            loaded = Path(origin).resolve(strict=True)
+            member = loaded.relative_to(root.resolve()).as_posix()
+            if member not in archive.namelist() or archive.read(member) != loaded.read_bytes():
+                raise ValueError(f"Loaded module {loaded} differs from {wheel}")
+    return member
 
 
 def _default_tolerances():
@@ -186,49 +213,44 @@ def run_correctness(inputs: tuple[object, ...], ref_output: object, kernel_func:
         return False
 
 
-def run_performance(inputs: tuple[object, ...], kernel_func: Callable[..., object], ref_func: Callable[..., object], baseline_us: float | None = None, warmup: int = 10, iters: int = 100) -> tuple[float, float, float]:
-    """Time baseline and kernel with torch.utils.benchmark; return (baseline_us, kernel_us, speedup)."""
+def run_performance(
+    inputs: tuple[object, ...],
+    kernel_func: Callable[..., object],
+    ref_func: Callable[..., object],
+    baseline_us: float | None = None,
+    *,
+    reset_inputs: bool = False,
+) -> tuple[float, float, float]:
+    """Measure both functions on independent, equivalent inputs."""
     from torch.utils.benchmark import Timer
 
-    print(f"\n  Performance Benchmark (warmup={warmup}, iters={iters})")
-
-
-    if baseline_us is not None:
-        # The baseline does not change between trials, so re-timing it only adds
-        # noise and wall time to the trial loop.
-        print(f"  Using cached baseline: {baseline_us:.2f} us")
-        bl_us = baseline_us
-    else:
-        # Autograd state is measurement overhead: no timed iteration builds a graph.
+    def measure(func: Callable[..., object], label: str) -> float:
         with torch.no_grad():
-            bl_timer = Timer(
-                stmt="ref_func(*inputs)",
-                globals={"ref_func": ref_func, "inputs": inputs},
-                label="Baseline",
-                description="PyTorch",
-                num_threads=torch.get_num_threads(),
+            if reset_inputs:
+                samples = []
+                for index in range(110):
+                    fresh = deepcopy(inputs)
+                    start = time.perf_counter_ns()
+                    result = func(*fresh)
+                    elapsed = time.perf_counter_ns() - start
+                    del result
+                    if index >= 10:
+                        samples.append(elapsed)
+                return statistics.median(samples) / 1000
+            timer = Timer(
+                stmt="func(*inputs)",
+                globals={"func": func, "inputs": deepcopy(inputs)},
+                label=label, description=label, num_threads=torch.get_num_threads(),
             )
-            bl_result = bl_timer.blocked_autorange(min_run_time=2.0)
-        bl_us = bl_result.median * 1e6
-        print(f"  Baseline: {bl_us:.2f} us (median)")
+            return timer.blocked_autorange(min_run_time=2.0).median * 1e6
 
-    with torch.no_grad():
-        kr_timer = Timer(
-            stmt="kernel_func(*inputs)",
-            globals={"kernel_func": kernel_func, "inputs": inputs},
-            label="Kernel",
-            description="CPU Kernel",
-            num_threads=torch.get_num_threads(),
-        )
-        kr_result = kr_timer.blocked_autorange(min_run_time=2.0)
-        kr_us = kr_result.median * 1e6
-    print(f"  Kernel:   {kr_us:.2f} us (median)")
-
-    speedup = bl_us / kr_us if kr_us > 0 else 0
-    marker = "+" if speedup >= 1.0 else "-"
-    print(f"  Speedup:  {speedup:.2f}x {marker}")
-
-    return bl_us, kr_us, speedup
+    if reset_inputs:
+        print("  In-place workload. Resetting inputs before every sample.")
+    bl_us = measure(ref_func, "Baseline") if baseline_us is None else baseline_us
+    kr_us = measure(kernel_func, "Kernel")
+    if not all(math.isfinite(t) and t > 0 for t in (bl_us, kr_us, bl_us / kr_us if kr_us else 0)):
+        raise ValueError("Measurements and speedup must be finite and positive")
+    return bl_us, kr_us, bl_us / kr_us
 
 
 def _legacy_first_element_float32_close(ref, out, atol=1e-2, rtol=1e-2):
@@ -266,6 +288,13 @@ def self_check() -> int:
     b = torch.randn(4, 8)
     expect("identical (bf16, fp32) tuple passes", compare_structured((a, b), (a.clone(), b.clone()), tolerances) == [])
     expect("identical dict of tensors passes", compare_structured({"y": a, "n": 3}, {"y": a.clone(), "n": 3}, tolerances) == [])
+
+    inputs = (a, a[:, 1:])
+    candidate = deepcopy(inputs)
+    expected = deepcopy({"nested": [inputs[1]]})
+    candidate[0].add_(1)
+    expect("input copy preserves tensor views", torch.equal(candidate[0][:, 1:], candidate[1]))
+    expect("mutating a view fails nested comparison", bool(compare_structured(expected, {"nested": [candidate[1]]}, tolerances)))
 
     print("Self-check: wrong second tuple element is caught")
     wrong_second = (a.clone(), b + 0.5)
@@ -324,6 +353,9 @@ def main():
     parser.add_argument("--atol", type=float, default=None, help="Override absolute tolerance for every floating dtype")
     parser.add_argument("--rtol", type=float, default=None, help="Override relative tolerance for every floating dtype")
     parser.add_argument("--self-check", action="store_true", help="Run the comparator self-check and exit")
+    parser.add_argument("--artifact-root", type=Path, help=argparse.SUPPRESS)
+    parser.add_argument("--wheel", type=Path, help=argparse.SUPPRESS)
+    parser.add_argument("--report", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
 
     if args.self_check:
@@ -338,8 +370,16 @@ def main():
         print(f"Error: Baseline file not found: {args.baseline_file}")
         sys.exit(1)
 
+    if args.baseline_us is not None and not (math.isfinite(args.baseline_us) and args.baseline_us > 0):
+        parser.error("--baseline-us must be finite and positive")
+    if any((args.artifact_root, args.wheel, args.report)):
+        if not all((args.artifact_root, args.wheel, args.report)) or args.baseline_us is not None:
+            parser.error("Final measurements require a wheel, an isolated install, a report and fresh timings")
+        sys.path.insert(0, str(args.artifact_root))
     tolerances = _default_tolerances()
     if args.atol is not None or args.rtol is not None:
+        if any(v is not None and (not math.isfinite(v) or v < 0) for v in (args.atol, args.rtol)):
+            parser.error("Tolerance overrides must be finite and nonnegative")
         tolerances = {
             dtype: (args.atol if args.atol is not None else atol, args.rtol if args.rtol is not None else rtol)
             for dtype, (atol, rtol) in tolerances.items()
@@ -353,14 +393,13 @@ def main():
     print(f"Op:             {args.op}")
     print(f"Threads:        {torch.get_num_threads()}")
 
-    baseline_mod = _load_module(args.baseline_file, "baseline")
-
     try:
         kernel_func = _load_kernel_func(args.kernel_package, args.op)
-    except (ImportError, AttributeError) as e:
-        print(f"\nError loading kernel: {e}")
-        print(f"Make sure '{args.kernel_package}' is installed: pip install dist/*.whl --force-reinstall")
-        sys.exit(1)
+        if args.report:
+            module_file = _verify_artifact(args.op.split(".")[0], kernel_func, args.artifact_root, args.wheel)
+    except (ImportError, AttributeError, ValueError, OSError) as error:
+        parser.error(f"Error loading kernel: {error}")
+    baseline_mod = _load_module(args.baseline_file, "baseline")
 
     print(f"\n{'=' * 70}")
     print("Correctness")
@@ -368,27 +407,42 @@ def main():
     if not hasattr(baseline_mod, "get_inputs"):
         print("Error: baseline must define get_inputs()")
         sys.exit(1)
-    inputs = baseline_mod.get_inputs()
-    ref_output, ref_func = _baseline_pair(baseline_mod, inputs)
-    correct = run_correctness(inputs, ref_output, kernel_func, tolerances)
-    print(f"\n  Result: {'PASSED' if correct else 'FAILED'}")
+    inputs = tuple(baseline_mod.get_inputs())
+    reference_inputs = deepcopy(inputs)
+    candidate_inputs = deepcopy(inputs)
+    with torch.no_grad():
+        ref_output, ref_func = _baseline_pair(baseline_mod, reference_inputs)
+        correct = run_correctness(candidate_inputs, deepcopy(ref_output), kernel_func, tolerances)
+    if not correct:
+        print("  Result: FAILED")
+        sys.exit(1)
 
-    print(f"\n{'=' * 70}")
-    print("Performance")
-    print(f"{'=' * 70}")
-    bl_us, kr_us, speedup = run_performance(inputs, kernel_func, ref_func, baseline_us=args.baseline_us)
-
-    print(f"\n{'=' * 70}")
-    print("Summary")
-    print(f"{'=' * 70}")
-    print(f"Correctness: {'PASSED' if correct else 'FAILED'}")
-    if speedup is not None:
-        print(f"Baseline:    {bl_us:.2f} us")
-        print(f"Kernel:      {kr_us:.2f} us")
-        print(f"Speedup:     {speedup:.2f}x")
-    print()
-    if correct and speedup is not None and speedup >= 1.0:
-        print("All checks passed!")
+    exact = {dtype: (0.0, 0.0) for dtype in tolerances}
+    mutated = any(compare_structured(inputs, used, exact) for used in (reference_inputs, candidate_inputs))
+    bl_us, kr_us, speedup = run_performance(
+        inputs, kernel_func, ref_func, baseline_us=args.baseline_us, reset_inputs=mutated,
+    )
+    print("Correctness: PASSED")
+    if args.report:
+        report = {
+            "module": module_file,
+            "baseline": str(args.baseline_file.resolve()),
+            "baseline_sha256": hashlib.sha256(args.baseline_file.read_bytes()).hexdigest(),
+            "operation": args.op, "package": args.kernel_package,
+            "atol": args.atol, "rtol": args.rtol,
+            "tolerances": {
+                str(dtype): {"atol": atol, "rtol": rtol}
+                for dtype, (atol, rtol) in tolerances.items()
+            },
+            "correctness": "pass", "baseline_us": bl_us, "kernel_us": kr_us, "speedup": speedup,
+        }
+        with args.report.open("x") as output:
+            json.dump(report, output, allow_nan=False)
+    print(f"Baseline:    {bl_us} us")
+    print(f"Kernel:      {kr_us} us")
+    print(f"Speedup:     {speedup:.2f}x")
+    if speedup >= 1.0 or args.report:
+        print("Measurement complete.")
         sys.exit(0)
     print("Some checks FAILED - see output above")
     sys.exit(1)

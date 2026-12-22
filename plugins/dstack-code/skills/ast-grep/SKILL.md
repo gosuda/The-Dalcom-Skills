@@ -9,7 +9,7 @@ Autonomy: Within the requested scope and this skill's authority, decide routine 
 
 Use this when the task is about code shape (a call, function, class, or import that looks a certain way) rather than about text. ast-grep matches syntax trees, not bytes: if you catch yourself reaching for regex syntax such as `.*`, `\w`, alternation, or a character class, the task is lexical and you want grep instead. If you need types, references, or callers resolved semantically, you want the language server or compiler instead. Only structural work belongs here.
 
-Everything here is local and reversible. Searching reads nothing but the tree; rewriting touches only version-controlled source files, so `git` is your rollback for committed content. The helper does not check that a target is tracked or clean, so check `git status` before you apply a rewrite. Pattern rewrites go only through the helper's dry-run-then-apply flow. YAML rules with a `fix` go through `ast-grep scan`, which previews the diff by default; read that diff before you pass `--update-all`. Nothing here mutates remotes, credentials, or published artifacts.
+Everything here is local. Searching reads nothing but the tree. A rewrite changes every file it matches, including an ignored file that you pass as a path, and `git` can restore only committed content. Neither the helper nor `ast-grep scan` checks that a target is tracked or clean. Before you apply a rewrite, run `git ls-files --error-unmatch -- <files>` and `git status --short -- <files>` on the files in the preview. If the first command fails or the second prints a line, first copy each untracked, ignored, or changed file to a folder outside the repository, and roll that file back from the copy. Pattern rewrites go only through the helper's dry-run-then-apply flow. YAML rules with a `fix` go through `ast-grep scan`, which previews the diff by default; read that diff before you pass `--update-all`. Nothing here mutates remotes, credentials, or published artifacts.
 
 ## What you need up front
 
@@ -44,7 +44,7 @@ Read the dry-run diff and the `N matches across M files` count. If the blast rad
 
 Before a structural migration, inventory the distinct syntactic roles carrying the changed contract: declarations, construction expressions, destructuring patterns, reconstruction paths, accessors. A pattern matching one role does not cover the others, so review an example from every affected role and record how each migrates. Match counts never prove semantic completeness.
 
-If the apply pass fails partway, whatever ast-grep wrote stays written: never report done. Revert the version-controlled targets and re-run the full dry-run/apply sequence.
+If the apply pass fails partway, whatever ast-grep wrote stays written: never report done. Restore each target from the copy you made, or from `git` when you made no copy, and re-run the full dry-run/apply sequence.
 
 ## For larger rule sets
 
@@ -59,4 +59,4 @@ Complex tasks graduate to YAML rule files (`sgconfig.yml`, `ast-grep new project
 
 ## What each command reports
 
-`validate` exits 0 for a clean pattern, 2 for a malformed one (with the pattern debug tree), plus advisory regex-smell hints on stderr. A dry-run `replace` prints a compact unified diff and an `N matches across M files` summary and modifies nothing. `replace --apply` updates the version-controlled files via `--update-all` and prints a confirmation line. A direct `ast-grep` search reports matched code locations.
+`validate` exits 0 for a clean pattern, 2 for a malformed one (with the pattern debug tree), plus advisory regex-smell hints on stderr. A dry-run `replace` prints a compact unified diff and an `N matches across M files` summary and modifies nothing. `replace --apply` updates the matched files via `--update-all` and prints a confirmation line. A direct `ast-grep` search reports matched code locations.

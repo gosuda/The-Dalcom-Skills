@@ -10,7 +10,7 @@ Two migrations live here. **Cross-language** (Python/Java/TS/Rust → Go): the t
 - `go fix` was rebuilt as Go's *modernizer* [1.26]: a push-button rewriter for current idioms/APIs, on the same analysis framework as `go vet`. It auto-migrates `interface{}`→`any`, `errors.As`→`AsType`, manual loops→`slices`/`maps`, and more. Run it after every toolchain bump.
 - The loop-variable change [1.22] is the one silent behavior break: per-iteration scoping for `for range` and 3-clause `for`. It *fixes* the classic goroutine-capture bug but can change programs that relied on the shared variable. Gated by the `go.mod` `go` line.
 - API replacements that are settled: `io/ioutil`→`io`/`os` [1.16], `interface{}`→`any` [1.18], `math/rand`→`math/rand/v2` [1.22], `strings.Title`→`golang.org/x/text/cases`. `grpc.Dial`→`grpc.NewClient`. **`errors.As`→`errors.AsType` [1.26] is preferred but NOT deprecated.**
-- `go mod init` now writes a *lower* `go` line [1.26] (`go 1.(N-1).0`) to favor compatibility: don't hand-bump it to the toolchain version without reason.
+- `go mod init` writes the running toolchain's version as the `go` line (only 1.26.0 wrote a lower line, `go 1.25.0`; 1.26.1 reverted it). Set a lower line with `go mod edit -go=...` when the module must support older toolchains.
 - Major-version modules need a `/vN` path (`example.com/lib/v2`): there is no other way to ship a breaking change under modules.
 
 ## Table of Contents
@@ -85,7 +85,7 @@ go fix ./...            # apply modernizers (below)
 go vet ./... && go test -race ./...   # catch behavior changes the bump introduced
 ```
 
-Discipline: bump the `go` line in a *dedicated commit* (so a regression bisects cleanly), after reading the release notes' compatibility section. Raising `go 1.x` is a behavior change, not just a feature unlock: loopvar semantics and dozens of GODEBUG defaults move with it; treat it like a dependency upgrade, with tests. **`go mod init` writes a *lower* `go` line [1.26]**: a `1.N.X` toolchain emits `go 1.(N-1).0` (1.26 writes `go 1.25.0`; RCs write `1.(N-2).0`) to favor compatibility; don't reflexively raise it to your local toolchain.
+Discipline: bump the `go` line in a *dedicated commit* (so a regression bisects cleanly), after reading the release notes' compatibility section. Raising `go 1.x` is a behavior change, not just a feature unlock: loopvar semantics and dozens of GODEBUG defaults move with it; treat it like a dependency upgrade, with tests. `go mod init` writes the running toolchain's version (only 1.26.0 wrote a lower line, `go 1.25.0`; 1.26.1 reverted it), so set a lower line explicitly when the module must support older toolchains.
 
 ---
 
@@ -471,7 +471,7 @@ Within Go: Bump → `go get go@1.x` + `go fix` + `go vet` + `go test -race`. `io
 | `toolchain` auto-download | `toolchain go1.x.y` line | **1.21** |
 | `errors.As` → `errors.AsType` | preferred, **not deprecated**; `go fix` | **1.26** |
 | `go fix` modernizers | push-button idiom/API migration | **1.26** |
-| `go mod init` lower `go` line | writes `go 1.(N-1).0` | **1.26** |
+| `go mod init` default `go` line | writes the running toolchain's version; only 1.26.0 wrote a lower line, `go 1.25.0` | reverted in **1.26.1** |
 | `ReverseProxy.Director` → `Rewrite` | safer header handling | **1.26** (Rewrite since 1.20) |
 | `fmt.Errorf("x")` ≈ `errors.New` | the "use New for plain strings" rule is stale | **1.26** |
 | generic methods | methods may declare type params; interface methods cannot declare type params or be implemented by generic methods | **1.27** |
@@ -494,7 +494,7 @@ Within Go: Bump → `go get go@1.x` + `go fix` + `go vet` + `go test -race`. `io
 10. Using `grpc.Dial`/`DialContext` + `WithBlock` + `WithInsecure()` in new code: use `grpc.NewClient` + `WithTransportCredentials(insecure.NewCredentials())`; no eager dial.
 11. Asserting on **`encoding/json` v1 error strings**: v2 changes the text and tightens defaults; centralize (un)marshal and don't match error substrings.
 12. Reflexively parameterizing everything with generics: concrete types read better and inline more reliably; generics are for type-uniform code.
-13. Raising the `go.mod` `go` line to the local toolchain after `go mod init`: [1.26] deliberately writes a *lower* line (`go 1.(N-1).0`) for compatibility.
+13. Assuming `go mod init` writes a lower `go` line: since 1.26.1 it writes the running toolchain's version, so set the line you need with `go mod edit -go=...`.
 14. Confusing the `go` directive (language/GODEBUG version) with `toolchain` (which binary to run): they're independent.
 15. Writing `interface{}` in new code: use `any` [1.18] (`go fix` rewrites it).
 
@@ -513,6 +513,6 @@ Within Go: Bump → `go get go@1.x` + `go fix` + `go vet` + `go test -race`. `io
 - go.dev/doc/go1compat (Go 1 compatibility promise); go.dev/doc/godebug (GODEBUG history, `go.mod` defaults)
 - go.dev/doc/go1.16, go1.18, go1.21, go1.22, go1.23, go1.26, and **go1.27** release notes
 - pkg.go.dev/{io/ioutil (deprecated 1.16/1.17), math/rand/v2, errors#AsType (added 1.26.0), strings#Title}
-- go.dev/doc/go1.26 §Tools: `go fix` modernizers + `//go:fix inline`; `go mod init` lower `go` line; `errors.AsType`; `fmt.Errorf` alloc parity
+- go.dev/doc/go1.26 §Tools: `go fix` modernizers + `//go:fix inline`; `go mod init` lower `go` line (1.26.0 only; reverted in 1.26.1, issue #77653, backport #77860); `errors.AsType`; `fmt.Errorf` alloc parity
 - go.dev/wiki: modules `/vN` semantic-import versioning; "From X to Go"; Effective Go; Go FAQ
 - grpc-go `Dial`/`DialContext` deprecation → `grpc.NewClient` (version `[verify]`); Go 1.27 final release notes and pkg.go.dev/encoding/json/v2 + pkg.go.dev/encoding/json/jsontext for the stable JSON v2 migration

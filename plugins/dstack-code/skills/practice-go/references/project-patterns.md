@@ -2,7 +2,7 @@
 
 Go rewards **starting flat and letting structure emerge**. The only structural rule the toolchain enforces is `internal/`; everything else (`cmd/`, `pkg/`, layer trees) is convention, and most of it is over-applied. Name packages by what they *provide*, define interfaces where they're *consumed*, accept interfaces and return structs, and wire dependencies with plain constructors in `main` until that genuinely hurts.
 
-> Verified against Go **1.26.4** (stable) + the final **Go 1.27** release notes (GA 2026-08-19; current stable pin 1.27.3 per SKILL.md), re-checked 2026-10 after 2026-06 RC research. Version tags `[1.N]` mark the release a claim applies to. Triangulated from two deep-research reports + go.dev / pkg.go.dev primary sources.
+> Verified against Go **1.26.4** (stable) + the final **Go 1.27** release notes (GA 2026-08-19), re-checked 2026-10. Version tags `[1.N]` mark the release a claim applies to. Triangulated from two deep-research reports + go.dev / pkg.go.dev primary sources.
 
 ## Start here: what is new
 
@@ -10,7 +10,7 @@ Go rewards **starting flat and letting structure emerge**. The only structural r
 - `pkg/` is an anti-pattern for most repos. It adds 4 chars to every import path and buys nothing `internal/` doesn't. The stdlib itself dropped `pkg/` in Go 1.4. Library code belongs at/near the root; app-private code belongs in `internal/`.
 - The `tools.go` blank-import hack is obsolete [1.24]. Track dev tools with the **`tool` directive** in `go.mod` (`go get -tool …`, run via `go tool <name>`). Recommending `//go:build tools` files is stale.
 - `google/wire` is archived/unmaintained (final v0.7.0, Aug 2025; pkg.go.dev: "no longer maintained"). For new code default to **manual constructor wiring**; among frameworks the maintained options are `uber-go/fx`, `uber-go/dig`, and the generics-based `samber/do/v2`. A maintained fork (`goforj/wire`) exists but has tiny adoption.
-- `go tool doc` removed [1.26]: use `go doc`. `go mod init` writes a `go` line two minors back [1.26].
+- `go tool doc` removed [1.26]: use `go doc`. `go mod init` writes the running toolchain's version; the lowered default of 1.26.0 was reverted in 1.26.1.
 - Clean Architecture / DDD ported wholesale from Java/C# fights Go. Group by *capability*, not by *layer*; don't pre-declare interfaces; skip the ceremony for CRUD.
 
 ## Contents
@@ -413,7 +413,7 @@ Known limitations: `go get -tool` adds tool deps to the **main** `go.mod`, mixin
 | **1.22** | range-over-int (cleaner wiring loops); `go vet` slog arg checks |
 | **1.24** | **`tool` directive** in `go.mod` + `go get -tool`/`go tool` (replaces `tools.go`); `go run`/`go tool` executables cached in build cache |
 | **1.25** | `go.mod` **`ignore` directive** (excludes dirs from `./...`; still zipped) |
-| **1.26** | `go tool doc`/`cmd/doc` **removed** (use `go doc`); `go mod init` defaults the `go` line two minors back; `go fix` becomes the modernizer home (`//go:fix inline`) |
+| **1.26** | `go tool doc`/`cmd/doc` **removed** (use `go doc`); `go mod init` lowered its default `go` line in 1.26.0 and reverted that in 1.26.1; `go fix` becomes the modernizer home (`//go:fix inline`) |
 | **1.27** | `go mod tidy` merges duplicate `require` blocks (≤ direct+indirect) for `go 1.27`+ modules; new `go fix` modernizers (`atomictypes`, `embedlit`, `slicesbackward`, `unsafefuncs`) and `fmtappendf` analyzer removed; `go fix`'s `waitgroup` analyzer renamed `waitgroupgo`; `stdversion` vet check runs under `go test` by default. GA 2026-08-19, confirmed against the final release notes. |
 
 ---

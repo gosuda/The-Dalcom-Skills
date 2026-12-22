@@ -4,7 +4,7 @@ Beyond table-driven tests: native fuzzing finds inputs you didn't imagine, prope
 
 Anchor on formal invariants and algebraic properties (verify pre- and post-conditions $\{P\} C \{Q\}$ rather than accidental execution traces) and empirical validation (run real dependencies in containers, replace flaky wall-clock sleeps with deterministic simulation, and test state transitions so tests survive refactorings). The meta-rule: **don't mock what you can run for real** (testcontainers), and don't run for real what a fake clock can simulate (`synctest`).
 
-> Verified against Go **1.26.4** (stable) + the final **Go 1.27** release notes (GA 2026-08-19; current stable pin 1.27.3 per SKILL.md), re-checked 2026-10 after 2026-06 RC research. Version tags `[1.N]` mark the release a claim applies to. This is the DELTA beyond [testing.md](testing.md): table-driven, subtests, `httptest`, basic `f.Add`/`f.Fuzz`, golden files, and `b.Loop` live there.
+> Verified against Go **1.26.4** (stable) + the final **Go 1.27** release notes (GA 2026-08-19), re-checked 2026-10. Version tags `[1.N]` mark the release a claim applies to. This is the DELTA beyond [testing.md](testing.md): table-driven, subtests, `httptest`, basic `f.Add`/`f.Fuzz`, golden files, and `b.Loop` live there.
 
 ## TL;DR: the modern deltas (read first)
 

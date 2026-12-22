@@ -19,11 +19,11 @@ The project root path, which is required. You may reuse a pre-existing `DIMENSIO
 
 ## Bounding scope and vocabulary
 
-First, confirm the project root and find every file doing numeric arithmetic with mixed units, precisions, scaling factors, rates, prices, shares, or conversions. Prioritize each as CRITICAL, HIGH, MEDIUM, or LOW, then write `DIMENSIONAL_SCOPE.json` to the project root with `project_root`, `in_scope_files` (all priorities), `discoverer_focus_files` (narrowed to CRITICAL/HIGH only when more than 50 arithmetic files turn up), `recommended_discovery_order`, and every in-scope file initialized to `step2: "PENDING"`, `step3: "PENDING"`, `step4: "PENDING"`. If no arithmetic files exist, write an empty manifest and skip to the final report with zero findings.
+First, confirm the project root and find every file doing numeric arithmetic with mixed units, precisions, scaling factors, rates, prices, shares, or conversions. Prioritize each as CRITICAL, HIGH, MEDIUM, or LOW, then write `DIMENSIONAL_SCOPE.json` to the project root with `project_root`, `in_scope_files` (all priorities), `discoverer_focus_files` (narrowed to CRITICAL/HIGH only when more than 50 arithmetic files turn up), `recommended_discovery_order`, and every in-scope file initialized to `step2: "PENDING"`, `step3: "PENDING"`, `step4: "PENDING"`. If no arithmetic files exist, write an empty manifest and continue to the vocabulary file below.
 
 Next, read that manifest as the source of truth and infer the vocabulary from naming, interfaces, constants, and decimal scaling: base units, derived units, precision prefixes. Write `DIMENSIONAL_UNITS.md` to the project root with `Base Units`, `Derived Units`, and `Precision Prefixes` sections (the same empty headings when nothing is in scope). If nothing is in scope after this step, skip to the final report with zero findings.
 
-If either artifact arrives stale or malformed, the phase that owns it reruns it (the scanner owns the scope manifest, the discoverer owns the vocabulary). Discard, do not patch.
+If either artifact arrives stale or malformed, discard it and regenerate it with its step above; do not patch it.
 
 ## Annotating anchors
 
@@ -41,8 +41,8 @@ With every file holding a non-pending `step3` status, set `step4 = "PENDING"`, p
 
 Deduplicate the findings as you go. Confirmed step 3 mismatches keep their original IDs and severities, refuted step 3 mismatches are noted as false positives and excluded from final counts, and genuinely new findings receive new `DIM-XXX` IDs.
 
-Then reconcile. Derive `coverage.unprocessed_files` from the terminal `BLOCKED` entries as `{ "path": "...", "blocked_step": "step2|step3|step4", "reason": "...", "retry_count": 1 }`. If the final report and `DIMENSIONAL_SCOPE.json` disagree, keep processing or reconcile the report until they match. Completion is decided by manifest coverage and final reported statuses, not by intent.
+Then reconcile. Derive `coverage.unprocessed_files` from the terminal `BLOCKED` entries as `{ "path": "...", "blocked_step": "step2|step3|step4", "reason": "...", "retry_count": 1 }`. If the final report and `DIMENSIONAL_SCOPE.json` disagree, keep processing or reconcile the report until they match.
 
 ## What the run produces
 
-A structured summary in the project root carrying mode, project_root, vocabulary (base_units, derived_units, precision_prefixes), annotations (total_added, by_file), findings (critical, high, medium, details), uncertainties_resolved, and coverage (in_scope_files, anchor/propagation/validation reviewed ratios, annotated functions and variables, unprocessed_files matching the terminal BLOCKED set), with confirmed and refuted mismatches separated and a list of modified files when edits occurred, ordered bound, discover, annotate, propagate, validate, reconcile.
+A structured summary in the project root carrying project_root, vocabulary (base_units, derived_units, precision_prefixes), annotations (total_added, by_file), findings (critical, high, medium, details), uncertainties_resolved, and coverage (in_scope_files, anchor/propagation/validation reviewed ratios, annotated functions and variables, unprocessed_files matching the terminal BLOCKED set), with confirmed and refuted mismatches separated and a list of modified files when edits occurred, ordered bound, discover, annotate, propagate, validate, reconcile.

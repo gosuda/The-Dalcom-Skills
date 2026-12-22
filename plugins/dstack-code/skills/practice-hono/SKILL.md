@@ -55,7 +55,7 @@ Each row gives the stale or wrong form, the current form, and the version where 
 | `app.mount('/sub', handler)` | `app.all('/sub/*', mount(handler))` from `hono/mount` | 5.0.0 |
 | `app.fire()` | `fire(app)` from `@hono/service-worker` | 5.0.0 |
 | `c.req.routePath`, `c.req.matchedRoutes` | `routePath(c)`, `matchedRoutes(c)` from `hono/route`; the old properties return `undefined` | 5.0.0 |
-| `createMiddleware()`, `factory.createHandlers()` | `defineMiddleware()` from `hono/handler`, `factory.defineMiddleware()`, `factory.defineHandler()` | 5.0.0 |
+| `createMiddleware()`, `factory.createHandlers()` | `defineMiddleware()` from `hono/handler`, `factory.defineMiddleware()`; `factory.defineHandler()` replaces `createHandlers()` but is Experimental, so use chained handlers in production | 5.0.0 |
 | `@hono/node-ws` | `upgradeWebSocket` and `serve({ fetch, websocket: { server: wss } })` from `@hono/node-server`, with `ws` | `@hono/node-server` 2.x |
 | a shutdown with no handle on the Node.js server | `@hono/node-server`'s `serve()` returns the underlying `node:http` or `node:http2` server, so a shutdown can call its `close()`; the signal wiring itself belongs to `nodejs-service-foundations` | `@hono/node-server` 2.x |
 | `c.jsonT()`, `c.stream()`, `c.streamText()`, `c.req.cookie()`, `app.showRoutes()`, `app.routerName`, `app.head()`, `hono/nextjs` | `c.json()`, `stream()` and `streamText()` from `hono/streaming`, `getCookie()` from `hono/cookie`, `showRoutes()` and `getRouterName()` from `hono/dev`, `app.get()`, `@hono/vercel` | 4.0.0 |

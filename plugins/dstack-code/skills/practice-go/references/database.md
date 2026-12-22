@@ -2,7 +2,7 @@
 
 `database/sql` is a *pool* with a thin conversion layer, not a driver: tune the pool, always pass `ctx`, and remember the conversion machinery (`Scan`, `driver.Valuer`/`Scanner`) is where NULLs and custom types bite. For PostgreSQL, **pgx v5** is the default, but pick its native, single-conn, or `database/sql`-adapter mode deliberately, because their semantics differ (notably ctx-cancel rollback). The library you pick matters less than pool discipline + transaction discipline.
 
-> Source horizon: verified against Go **1.26.4** (stable, GA 2026-02-10) + **1.27 RC** draft notes, 2026-06, before general availability. Go 1.27 has since gone GA (2026-08-19) and the 1.27 rows were checked against the final notes. Ecosystem pins (as of 2026-10): pgx **v5.11.0**, sqlc **v1.31.1**, lib/pq **v1.12.3**, golang-migrate **v4.20.1**, goose **v3.29.0**, Atlas CLI **v1.3.0**. Version tags `[1.N]` mark the Go release a claim applies to.
+> Source horizon: verified against Go **1.26.4**, 2026-06; the 1.27 rows were checked against the final 1.27 release notes (GA 2026-08-19). Ecosystem pins (as of 2026-10): pgx **v5.11.0**, sqlc **v1.31.1**, lib/pq **v1.12.3**, golang-migrate **v4.20.1**, goose **v3.29.0**, Atlas CLI **v1.3.0**. Version tags `[1.N]` mark the Go release a claim applies to.
 
 ## TL;DR: the modern deltas (read first)
 

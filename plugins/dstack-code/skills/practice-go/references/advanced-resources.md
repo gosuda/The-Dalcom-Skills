@@ -2,7 +2,7 @@
 
 Start here when you need the authoritative answer: the spec, the memory model, the style guides, the release notes, and the proposal record. This file collects the primary sources in one place and points to the deeper reference in this skill when one exists, so you check the source instead of a stale tutorial.
 
-> Source horizon: verified against Go **1.27.3** (current stable pin per SKILL.md, GA 2026-08-19, patch 2026-10-19; final Go 1.27 release notes; Go 1.26 still supported, with historical 1.26 research), rechecked 2026-10. Every URL below was checked against the live source or is a stable canonical `go.dev`/`pkg.go.dev` path. Items marked `[verify]` could not be fully confirmed at write time: check before citing.
+> Source horizon: verified against Go **1.27.3** (patch 2026-10-19; final Go 1.27 release notes; Go 1.26 still supported, with historical 1.26 research), rechecked 2026-10. Every URL below was checked against the live source or is a stable canonical `go.dev`/`pkg.go.dev` path. Items marked `[verify]` could not be fully confirmed at write time: check before citing.
 
 ## How to avoid citing stale Go
 
@@ -65,7 +65,7 @@ The core team announces and explains features on the blog; the release notes are
 | **Release notes hub** | https://go.dev/doc/devel/release | Links to every `go1.N` release note: the authoritative "what changed and when." Start every "is X available?" check here. |
 | **The Go Blog (all posts)** | https://go.dev/blog/all | Core-team posts; the place feature deep-dives and rationale appear first. |
 | **go1.26 release notes** | https://go.dev/blog/go1.26 | 1.26 (Feb 2026; still one of the two supported releases): Green Tea GC default, reduced cgo overhead, `simd` work, `errors.AsType`. |
-| **go1.27 release notes** | https://go.dev/doc/go1.27 | 1.27 (Aug 2026; current stable, pin 1.27.3): generic methods (no interface-method type params), generalized function type inference, field-selector struct-literal keys, `encoding/json/v2`/`jsontext` stable, `goroutineleak` GA, `stdversion` vet default. |
+| **go1.27 release notes** | https://go.dev/doc/go1.27 | 1.27 (Aug 2026; current stable): generic methods (no interface-method type params), generalized function type inference, field-selector struct-literal keys, `encoding/json/v2`/`jsontext` stable, `goroutineleak` GA, `stdversion` vet default. |
 | **2025 Go Developer Survey** | https://go.dev/blog/survey2025 | Real-world usage/sentiment data: useful for "what do Go teams actually do." |
 | **Go release policy** | https://go.dev/doc/devel/release#policy | Two stable releases supported at a time; security backports: frames how aggressively to adopt new versions. |
 

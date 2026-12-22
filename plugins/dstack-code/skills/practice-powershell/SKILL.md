@@ -11,7 +11,7 @@ This skill lists only the PowerShell 7.2 to 7.7, Windows PowerShell 5.1, PSScrip
 
 ## Before you write
 
-Read the project's pins first: the `#Requires -Version` and `#Requires -PSEdition` lines, the manifest's `PowerShellVersion` and `CompatiblePSEditions`, the CI image or workflow that sets `pwsh`, `PSScriptAnalyzerSettings.psd1`, and any Pester configuration file. The project's pinned version and existing tools win: never migrate a project to a pick unless asked, and never raise a version floor on your own.
+Read the project's pins first: the `#Requires -Version` and `#Requires -PSEdition` lines, the manifest's `PowerShellVersion` and `CompatiblePSEditions`, the CI image or workflow that sets `pwsh`, `PSScriptAnalyzerSettings.psd1`, and any Pester configuration file. The project's pinned version wins: never raise a version floor unasked.
 
 Grounded on 2026-12-12 against PowerShell 7.7.1 (stable) and 7.6.11 (LTS), PSScriptAnalyzer 1.25.0, Pester 6.3.0, and PSResourceGet 1.3.1.
 
@@ -46,7 +46,6 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 | Manifest versions and editions | `PowerShellVersion` and `CompatiblePSEditions` omitted | Set `PowerShellVersion` to a value that converts to `System.Version`, and `CompatiblePSEditions` to `Desktop`, `Core`, or both. Unset means the module imports on any version and edition | Current |
 | Manifest GUID | `GUID` omitted | Set one. Omitting it has no benefit and can cause name collisions | Current |
 | New-Guid | Random Version 4 GUIDs | Version 7, time-sortable GUIDs by default. Use `[guid]::NewGuid()` for random ones. The 7.7.0-preview.5 notes list this as breaking; the v7.7.0 source (`NewGuidCommand.cs`) calls `Guid.CreateVersion7()` | 7.7 |
-| Strict mode | `Set-StrictMode -Version Latest` | `Set-StrictMode -Version 3.0`. A number above 3 means Latest, and Latest changes meaning in newer releases | Current |
 | String split | `"1111p2222q3333".Split('pq')` splits at each `p` or `q`, the Windows PowerShell 5.1 result | PowerShell 7 treats `'pq'` as one separator and returns the whole string. Use `[char[]]'pq'` to split on characters | 7 (.NET Core) |
 | WMI cmdlets | `Get-WmiObject`, `Set-WmiInstance`, `Invoke-WmiMethod`, `Remove-WmiObject`, `Register-WmiEvent` | `Get-CimInstance` and the other CimCmdlets cmdlets, which do the same work | 7 (version not stated on the page) |
 | Removed cmdlets | `Get-EventLog` and the other `*-EventLog` cmdlets; `New-WebServiceProxy`; `Start-Transaction` and the other `*-Transaction` cmdlets; `ConvertFrom-String`; `Add-PSSnapin` | `Get-WinEvent` for event logs. The page names no replacement for SOAP proxies | 7 (version not stated on the page) |
@@ -62,7 +61,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 | Pester platforms | Pester 4 syntax assumed for PowerShell 3, 4, or 6 | Pester 6 supports Windows PowerShell 5.1 and PowerShell 7.4 and later | 6.0 |
 | Analyzer defaults | `Invoke-ScriptAnalyzer` with no settings assumed to check whitespace, casing, line length, and 5.1 compatibility | Those rules are disabled by default. Enable them in a settings file under the `PS` prefix, for example `PSUseCompatibleSyntax` with `TargetVersions` | Rules readme dated 2026-07-23 |
 | Analyzer settings | Command-line parameters assumed to win | A settings file overrides command-line parameters, and invalid values in it are ignored with no error, which can silently drop a rule | Current |
-| Analyzer exit | `Invoke-ScriptAnalyzer -EnableExit` assumed to return to the caller | `-EnableExit` exits the PowerShell session with a code equal to the number of error records | Current |
+| Analyzer exit | `Invoke-ScriptAnalyzer -EnableExit` assumed to return to the caller | `-EnableExit` exits the PowerShell session with a code equal to the number of reported violations of every severity, not only errors | Current |
 
 ## Check the work
 
@@ -95,7 +94,7 @@ if ($results -contains $false) { exit 1 }
 
 Run it with `timeout 1800 pwsh -NoProfile -File ./tools/check.ps1` on Linux and macOS. On a Windows runner, run `pwsh -NoProfile -File .\tools\check.ps1` under a job timeout of at least 30 minutes. Windows ships its own `timeout.exe`, which is not GNU `timeout`, so do not use it here.
 
-The canary is a file, `tests/lint/canary.ps1`, that calls `Invoke-Expression`, which the analyzer flags by default. The lint command must fail on it. A pass means the settings file did not load.
+The canary is a file, `tests/lint/canary.ps1`, that breaks only a rule the analyzer leaves off by default and the settings file enables, such as line length (`PSAvoidLongLines`). The lint command must fail on it. A pass means the settings did not take effect.
 
 The formatter check fails on any file whose formatted text differs from its source. If the formatter changes line endings, every file fails; whether it does is unconfirmed on 2026-12-12.
 

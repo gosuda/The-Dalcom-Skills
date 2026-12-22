@@ -50,7 +50,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 |---|---|---|
 | A shared dependency threaded through each signature by hand | `context(users: UserService) fun outputMessage(...)`, resolved by type at the call site | 2.4.0 |
 | Context receivers from the 1.6.20 prototype | context parameters with the `context` keyword; migrate with the IntelliJ assist | 2.4.0 |
-| `context(...)` wrapped around one call to disambiguate overloads | pass the argument explicitly: `sendNotification(emailSender = defaultEmailSender)` | 2.4.0 |
+| `context(...)` wrapped around one call to disambiguate overloads | keep `context(...)` unless the build enables `-Xexplicit-context-arguments`; with it, pass the argument explicitly: `sendNotification(emailSender = defaultEmailSender)` | experimental on 2026-12-12 |
 | Explicit context arguments and callable references | experimental behind `-Xexplicit-context-arguments` | experimental on 2026-12-12 |
 | Context parameters on a constructor, or on a property with a backing field, initializer, or delegate | not allowed; anonymous parameters use `_` and read back through `contextOf<T>()` | 2.4.0 |
 | `val (name, age) = person` assumed to match by name | positional by default (`only-syntax`); `(val name, val age) = person` binds by property name, and the explicit rename form `(val personName = name, var personAge = age)` is the migration target | 2.5.0 |

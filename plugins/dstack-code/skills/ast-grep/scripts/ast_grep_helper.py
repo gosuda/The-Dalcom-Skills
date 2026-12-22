@@ -23,8 +23,8 @@ Two subcommands enforce a safety discipline for an agent skill:
       via --update-all (the documented workaround for --json + --update-all
       not co-operating).
 
-The `ast-grep` binary is invoked UNCONDITIONALLY -- never `sg`, which
-collides with shadow-utils `setgroups` on Linux.
+The `ast-grep` binary is invoked UNCONDITIONALLY -- never `sg`, which on
+Linux is also a system command that runs a shell under another group.
 
 Exit codes: 0 ok, 2 validation/usage failure, other non-zero = ast-grep
 runtime error.

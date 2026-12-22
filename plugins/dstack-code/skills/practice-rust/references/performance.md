@@ -1,7 +1,7 @@
 # Performance engineering
 Grounded on 2026-12-12.
 
-Performance optimization requires empirical measurement. Speculative optimizations introduce architectural complexity without guaranteed latency or throughput gains. Profile before modifying code, and verify each change against reproducible baselines.
+Profile before modifying code, and verify each change against a reproducible baseline.
 
 ## Empirical measurement and profiling
 

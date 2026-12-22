@@ -2,7 +2,7 @@
 
 Post-1.22 progress here centers on GC-integrated primitives for building caches and canonical maps: `unique` interning [1.23], `weak.Pointer` + `runtime.AddCleanup` + `maphash.Comparable` [1.24], and the `sync.Map` HashTrieMap rewrite [1.24]. `container/list`/`ring`/`heap` stayed non-generic; new generic code mostly uses `slices`/`maps`/`iter`/`cmp` + plain `map`/`[]T`. Pick eviction by **admission policy**, not just recency.
 
-> Source horizon: verified against Go **1.26.4** (stable) + **1.27 RC** notes, 2026-06; library versions as of 2026-06, before general availability. Go 1.27 has since gone GA (2026-08-19) and the 1.27 row was checked against the final notes. Version tags `[1.N]` mark the release a claim applies to.
+> Source horizon: verified against Go **1.26.4**, 2026-06; library versions as of 2026-06; the 1.27 row was checked against the final 1.27 release notes (GA 2026-08-19). Version tags `[1.N]` mark the release a claim applies to.
 
 ## TL;DR: the modern deltas (read first)
 

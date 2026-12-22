@@ -54,7 +54,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 | A hand-rolled global for state commands need | `.manage(state)` and `State<T>`; write handlers generic over `R: Runtime` when tests swap in the mock runtime | unconfirmed on 2026-12-12 |
 | `tauri.conf.json` in JSON5 or TOML without features | The `config-json5` or `config-toml` feature on both `tauri` and `tauri-build`. Platform files `tauri.linux.conf.json`, `tauri.windows.conf.json`, `tauri.macos.conf.json`, `tauri.android.conf.json`, and `tauri.ios.conf.json` merge over the base config | 2.0 (unconfirmed on 2026-12-12) |
 | An app held together in `main.rs` | `#[cfg_attr(mobile, tauri::mobile_entry_point)] pub fn run()` in `lib.rs` with a thin `main.rs`; new scaffolds target edition 2024 | unconfirmed on 2026-12-12 |
-| Deny-first capabilities (every window allowed every command) | Grant each window only its `core:*` and plugin permissions, scope `windows`, `platforms`, and `remote.urls` narrowly, and prefer per-command permissions over `:default` sets; the hazards are in references/security.md | 2.0 |
+| Capabilities that allow every window every command | Deny first: grant each window only its `core:*` and plugin permissions, scope `windows`, `platforms`, and `remote.urls` narrowly, and prefer per-command permissions over `:default` sets; the hazards are in references/security.md | 2.0 |
 
 `tauri-specta` is unpicked: crates.io shows max stable 1.0.2 while the 2.x line ships release candidates only, so generated bindings stay out until the 2.x line stabilizes.
 

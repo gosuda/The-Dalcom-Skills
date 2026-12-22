@@ -1,15 +1,15 @@
 ---
 name: ast-grep
-description: 'Use when asked to run AST-based structural search, lint, or rewrite of code when regex is too fragile. Not for remote, credential, publish, deploy, or irreversible changes.'
+description: 'Use when asked to run AST-based structural search, lint, or rewrite of code when regex is too fragile. Not for plain text or regex search, which belongs to grep, or for resolving types, references, or callers, which needs the language server or compiler.'
 ---
 
 # Structural search and rewrite with ast-grep
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-Use this when the task is about code shape (a call, function, class, or import that looks a certain way) rather than about text. ast-grep matches syntax trees, not bytes: if you catch yourself reaching for `|`, `.*`, `\w`, or `[...]`, the task is lexical and you want grep instead. If you need types, references, or callers resolved semantically, you want the language server or compiler instead. Only structural work belongs here.
+Use this when the task is about code shape (a call, function, class, or import that looks a certain way) rather than about text. ast-grep matches syntax trees, not bytes: if you catch yourself reaching for regex syntax such as `.*`, `\w`, alternation, or a character class, the task is lexical and you want grep instead. If you need types, references, or callers resolved semantically, you want the language server or compiler instead. Only structural work belongs here.
 
-Everything here is local and reversible. Searching reads nothing but the tree; rewriting touches only version-controlled source files, and only through the helper's dry-run-then-apply flow, so `git` is always your rollback. Nothing here mutates remotes, credentials, or published artifacts.
+Everything here is local and reversible. Searching reads nothing but the tree; rewriting touches only version-controlled source files, so `git` is your rollback for committed content. The helper does not check that a target is tracked or clean, so check `git status` before you apply a rewrite. Pattern rewrites go only through the helper's dry-run-then-apply flow. YAML rules with a `fix` go through `ast-grep scan`, which previews the diff by default; read that diff before you pass `--update-all`. Nothing here mutates remotes, credentials, or published artifacts.
 
 ## What you need up front
 
@@ -17,7 +17,7 @@ A pattern, always single-quoted in the shell so `$VAR` reaches ast-grep unexpand
 
 Pattern syntax in brief: `$VAR` matches any single node, `$$$ARGS` matches zero or more nodes, `$_` matches any node without capturing. A pattern is code, not regex.
 
-One more naming rule, because it bites: invoke `ast-grep`, never `sg` (`sg` collides with the `setgroups` binary on many systems). For per-language search or rewrite patterns and AST gotchas, load `references/recipes.md`.
+Invoke `ast-grep`, never `sg`: on Linux, `sg` is also a system command, shipped by shadow-utils or util-linux, that runs a shell or command under another group.
 
 ## Validate, then search
 
@@ -48,7 +48,7 @@ If the apply pass fails partway, whatever ast-grep wrote stays written: never re
 
 ## For larger rule sets
 
-Complex tasks graduate to YAML rule files (`sgconfig.yml`, `ast-grep new project`) with `rule`, `fix`, `inside`, `any`, and `matches` fields; load `references/rule-config.md` for YAML rule anatomy, relational/composite rules, utility rules, and constraints, and drive them with `ast-grep scan` / `run` / `test` directly rather than the helper.
+Complex tasks graduate to YAML rule files (`sgconfig.yml`, `ast-grep new project`) with `rule`, `fix`, `inside`, `any`, and `matches` fields; load `references/rule-config.md` to author them. Drive them with `ast-grep scan` and `ast-grep test` directly rather than the helper.
 
 ## References
 

@@ -2,7 +2,7 @@
 
 Go modules are a **manifest-plus-build-list anchor**, not a lockfile: `go.mod` records *minimums*, MVS derives a deterministic build list from them, and `go.sum` is an integrity log, not a resolver output. The `go` line is now operational (a hard floor + feature gate + semantics selector), tools are first-class deps (`tool` directive), and cross-module dev belongs in `go.work`, not scattered `replace` lines.
 
-> Verified against Go **1.26.4** (stable, 2026-06) and the final **Go 1.27** release notes (GA 2026-08-19; current stable patch 1.27.3 per SKILL.md). Version tags `[1.N]` mark the release a claim applies to. Triangulated from two deep-research reports + primary sources (go.dev/ref/mod, release notes).
+> Verified against Go **1.26.4** (stable, 2026-06) and the final **Go 1.27** release notes (GA 2026-08-19). Version tags `[1.N]` mark the release a claim applies to. Triangulated from two deep-research reports + primary sources (go.dev/ref/mod, release notes).
 
 ## TL;DR: the modern deltas (read first)
 

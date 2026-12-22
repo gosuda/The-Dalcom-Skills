@@ -1,8 +1,6 @@
 # Memory management and thread safety
 Grounded on 2026-12-12.
 
-Rust replaces garbage collection and manual pointer arithmetic with compile-time ownership, explicit borrowing, and static concurrency guarantees. Choosing the appropriate pointer or synchronization primitive ensures both memory safety and minimal runtime indirection.
-
 ## Thread safety invariants: Send and Sync
 
 The Rust compiler tracks concurrency safety through two built-in marker traits:

@@ -19,7 +19,7 @@ Grounded on 2026-12-12 against Go 1.27.5.
 
 | Job | Pick | Replaces | Why |
 |---|---|---|---|
-| Linting | `gglint` | `golangci-lint` v2, or `staticcheck` alone | owner default: it runs its analyzers through `go vet -vettool`, reads `gglint.toml`, and exits `1` on findings, `2` on a config error, and `3` when a package fails to load |
+| Linting | `gglint` | `golangci-lint` v2, or `staticcheck` alone | owner default: it runs its analyzers through `go vet -vettool` and reads `gglint.toml` |
 | Property testing | `rapid` | `testing/quick` | typed generators with shrinking; `testing/quick` has neither |
 | JSON at a new boundary | `encoding/json/v2` | `encoding/json` v1 | v2 rejects invalid UTF-8 and duplicate object names by default |
 

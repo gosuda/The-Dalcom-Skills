@@ -1,7 +1,7 @@
 # Automated testing discipline: invariants, isolation, and oracles
 Grounded on 2026-12-12.
 
-Automated tests in Rust serve as executable specifications and regression guards. A test suite must prove behavioral invariants under deterministic conditions with refactor-resilient oracles, rather than asserting on brittle incidental strings, unexamined status flags, or mock echoes.
+Assert behavior under deterministic conditions, with checks that still pass after a refactor that preserves that behavior. Do not assert incidental strings, bare status flags, or values that a mock was told to return.
 
 ## Structure and naming by observable behavior
 
@@ -64,8 +64,6 @@ Documentation tests are executable examples embedded in doc comments (`///`) and
 
 ## Invariant assertions over incidental format pins
 
-An assertion is an executable contract stating preconditions, postconditions, and state invariants against real state.
-
 Reject weak test oracles:
 - Never assert bare boolean status: Calling `assert!(result.is_ok())` without validating the resulting state, or calling `assert!(result.is_err())` without classifying the exact error variant, leaves tests blind to functional regressions.
 - Reject string-matching oracles: Do not match formatted error strings (such as `err.to_string() == "invalid input"`) or check that an output buffer is non-empty (`assert!(!output.is_empty())`). Formatting is presentation, not semantics. Formatting assertions break on cosmetic wording updates while failing to verify structured error payloads or causal error chains.
@@ -74,7 +72,7 @@ Reject weak test oracles:
 
 ### Reference invariant testing pattern
 
-Rather than duplicating production code or inventing artificial token parsers with blanket mutation claims, refer within the bundle to the self-contained `divide` and `DivisionError` example in [Error modeling and resilience](./errors-and-resilience.md). That example demonstrates:
+See the self-contained `divide` and `DivisionError` example in [Error modeling and resilience](./errors-and-resilience.md). It demonstrates:
 
 - Independent invariant selection: Invariants are evaluated against external mathematical identities (such as the algebraic inverse relation between multiplication and division) rather than mirroring internal implementation logic or hardcoding expected return literals.
 - Adversarial input selection: Input vectors systematically cover boundary cases, including positive and negative zero divisors (`0.0`, `-0.0`), extreme numerator magnitudes, and diverse divisor signs, probing fault-prone transition edges rather than arbitrary values.

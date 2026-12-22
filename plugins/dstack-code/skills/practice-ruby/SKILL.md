@@ -143,8 +143,6 @@ When the grounding date is over 90 days old or a command fails as written, open 
 
 ## Reach for more only when
 
-No reference file is read by default. Open one only when the task is the kind named here.
-
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

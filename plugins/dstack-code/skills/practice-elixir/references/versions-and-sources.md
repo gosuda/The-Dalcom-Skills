@@ -19,7 +19,7 @@ Elixir `1.20` requires Erlang/OTP `27` or later and is compatible with OTP `29`.
 
 | Package | Version | Released | Role and pick note | Advisories at pin |
 |---|---|---|---|---|
-| `phoenix` with `phoenix_live_view` | `1.8.18` with `1.2.16` | 2026-12-10 with 2026-12-09 | Web framework and realtime UI; scopes and `mix phx.gen.auth` | none in OSV |
+| `phoenix` with `phoenix_live_view` | `1.8.19` with `1.2.18` (LiveView `1.2.17` is the security floor) | 2026-12-14 with 2026-12-15 | Web framework and realtime UI; scopes and `mix phx.gen.auth` | none in OSV |
 | `bandit` | `1.16.0` | 2026-12-11 | Plug HTTP server with HTTP/2; `mix phx.new` default over `Cowboy` | none in OSV |
 | `ecto` with `ecto_sql` | `3.15.0` | 2026-11-30 | Data mapping, changesets, migrations, `DataCase` sandbox | none in OSV |
 | `oban` | `2.24.2` | 2026-10-14 | Database-backed background jobs | none in OSV |
@@ -32,7 +32,7 @@ Elixir `1.20` requires Erlang/OTP `27` or later and is compatible with OTP `29`.
 | `ex_doc` | `0.40.5` | 2026-11-20 | Package documentation; doctests run via `ExUnit.DocTest` | none in OSV |
 | `jason` | `1.4.5` | 2026-05-05 | JSON only for projects already pinned to it | none in OSV |
 
-Checked on 2026-12-12 against Hex release records: none retired, none with a security advisory at the pinned version, and none a pre-release. Rival status checked the same day: `ESpec` was last updated 2025-06-02.
+Checked on 2026-12-12 against Hex release records: none retired, none with a security advisory at the pinned version, and none a pre-release. The `phoenix` and `phoenix_live_view` row was updated on 2026-12-22, because CVE-2026-134907 (high) affects `phoenix_live_view` from `0.15.0`. The fixed versions are `1.0.22`, `1.1.36`, and `1.2.17`. Rival status checked the same day: `ESpec` was last updated 2025-06-02.
 
 ## Sources
 

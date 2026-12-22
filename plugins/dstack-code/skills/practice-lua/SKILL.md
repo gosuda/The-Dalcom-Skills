@@ -11,7 +11,7 @@ This skill lists the Lua 5.5 changes an agent would miss, marked by version, and
 
 ## Before you write
 
-Grounded on 2026-12-12 against Lua 5.5.1, StyLua 2.6.0, selene 0.33.0, lua-language-server 3.19.2, busted 2.3.0, and Teal 0.24.8.
+Grounded on 2026-12-12 against Lua 5.5.1, StyLua 2.7.0 (checked on 2026-12-22), selene 0.33.0, lua-language-server 3.19.2, busted 2.3.0, and Teal 0.24.8.
 
 Read the required Lua version in `*.rockspec` and the install docs, `runtime.version` in `.luarc.json`, and `stylua.toml`, `selene.toml`, `.busted`, and `luarocks.lock` when they exist. The project pin wins: never raise an interpreter, tool, or rock version unasked, and never emit syntax newer than the pinned interpreter accepts. You change only the `.lua` files and project files the task names, and you touch no remote system. Done means the gates pass or each failure is reported with its output.
 

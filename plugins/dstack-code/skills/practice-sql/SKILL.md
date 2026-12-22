@@ -15,7 +15,7 @@ Find the engine and its version before you write any statement. Read, in this or
 
 The project's engine, version, and tools win. When the server predates a form, use the older form and say which version the newer form needs. Never raise a pin unasked. Edit only the SQL, migration, and configuration files the task names. Nothing here authorizes a write to a server the user did not name.
 
-Grounded on 2026-12-12 against sqlfluff 4.6.0 and Atlas CLI 1.4.0. Engine versions are grounded in each engine file.
+Grounded on 2026-12-12 against Atlas CLI 1.4.0, and on 2026-12-22 against sqlfluff 4.6.1, the first release where `--library-path none` overrides a `library_path` set in the project's `.sqlfluff`. Engine versions are grounded in each engine file.
 
 ## Safeguards
 
@@ -73,7 +73,7 @@ timeout 120 sqlfluff parse --dialect <label> <file.sql>
 timeout 300 atlas migrate lint --dir file://<migrations-dir> --dev-url <scratch-url>
 ```
 
-Dialect labels: `postgres`, `mysql`, `mariadb`, `sqlite`, and `tsql` for SQL Server. `sqlfluff lint` exits `1` on a rule violation or a file it cannot parse, and `2` on a configuration or internal error; both fail the check.
+Dialect labels: `postgres`, `mysql`, `mariadb`, `sqlite`, and `tsql` for SQL Server. `sqlfluff lint` exits `1` on a rule violation or a file it cannot parse, and `2` on a configuration or internal error; both fail the check. On an untrusted checkout, use sqlfluff 4.6.1 or newer and add `--library-path none` to both `sqlfluff` commands: a project's `.sqlfluff` can otherwise load Python code through `library_path`.
 
 `atlas migrate lint` exits non-zero when a check that the project config sets as an error fails, for example `lint { non_linear { error = true } }` in `atlas.hcl`.
 

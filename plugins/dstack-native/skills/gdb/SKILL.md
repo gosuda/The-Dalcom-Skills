@@ -126,9 +126,12 @@ To list the instructions that led to the failure, start a new session and turn o
 (gdb) break main
 (gdb) run
 (gdb) record btrace                 # hardware branch trace (Intel PT or BTS)
-(gdb) continue                      # run forward to the failure
+(gdb) break failing_path            # or: catch syscall exit exit_group on Linux
+(gdb) continue                      # run forward while the inferior stays live
 (gdb) record instruction-history    # list the last recorded instructions
 ```
+
+Set a breakpoint on the failure path before continuing. When the failure is known only by its exit status, use a pre-exit catchpoint appropriate to the target, such as `catch syscall exit exit_group` on Linux. Read the history while the program is still stopped: GDB stops recording when the inferior exits, so an exited process has no live branch trace to inspect.
 
 Use reverse debugging when the bug is easier to catch going backward. Stop when the execution history reaches the state before the bug.
 

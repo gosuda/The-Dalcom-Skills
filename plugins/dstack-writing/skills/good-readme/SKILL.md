@@ -11,8 +11,8 @@ A README decides in seconds whether a stranger keeps reading. This skill writes 
 
 ## Scope and safety
 
-- Writes: only `README.md` in the local working copy. Create it if it does not exist. Version control or editor history is the rollback.
-- Reads: any project file, plus read-only HTTP GET or HEAD requests to check external links and badge URLs.
+- Writes: only `README.md` in the local working copy, plus disposable previews and screenshots kept outside the working copy. Create `README.md` if it does not exist. Version control or editor history is the rollback.
+- Reads: any project file, read-only HTTP GET or HEAD requests to check external links and badge URLs, and read-only views of the project's GitHub page and repository metadata.
 - Never: push, publish, deploy, touch credentials, or mutate anything remote.
 - Commands from the README run only locally. A command that would need credentials, a network write, or a system-wide change is not run; its gate result is blocked with the reason.
 
@@ -97,7 +97,7 @@ Then run the five gates. Each gets pass, fail, or blocked, with a concrete findi
 4. Versions: no hardcoded package version, stale minimum, or "coming soon" for a shipped feature contradicts the manifest.
 5. Order: the sections follow the fixed order, with nothing before Install or after License.
 
-Claiming done while any gate fails or stays blocked is rejected. Report partial passes as partial passes.
+Claiming done while any gate fails or stays blocked is rejected. When only some gates pass, report which passed and which did not.
 
 ## What you hand back
 

@@ -1,6 +1,6 @@
 # Shipped-feature launch promotion
 
-Turn a shipped feature or release into short launch copy shaped for each channel. Draft in chat only; the human ships. Never post, publish, schedule, commit, or open a PR. Founder-story posts, long-form deep-dives, and journalist pitch packages are out of scope when supplied material (story, voice, newsroom angle) is missing; ask for the missing material rather than inventing it. Durable landing, UI, or voice-chart copy belongs to `copywriting`.
+Turn a shipped feature or release into short launch copy shaped for each channel. Draft in chat only; the human ships. Never post, publish, schedule, commit, or open a PR. Personal founder narratives are out of scope, so say so instead of drafting them. Long-form deep-dives and journalist pitch packages are out of scope when supplied material (voice, newsroom angle) is missing; ask for the missing material rather than inventing it. Durable landing, UI, or voice-chart copy belongs to `copywriting`.
 
 ## Figuring out what shipped
 

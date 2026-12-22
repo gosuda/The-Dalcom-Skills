@@ -31,9 +31,9 @@ If the source is unavailable or unconfigured, stop before any mutation, name the
 
 Call the adapter with the selected identifiers and cursor pagination until cursor exhaustion, with no gap between pages. Do this for this week, then repeat for the prior week. There is no default cap.
 
-If the user-supplied limit is reached before exhaustion, the run ends here as incomplete. A capped fetch is never aggregated or scored as a weekly result. Delete any draft file, remove any branch created, and report the limit reached and the cursor position. Otherwise move on once both weeks are fetched to exhaustion with no gap between pages.
+If the user-supplied limit is reached before exhaustion, the run ends here as incomplete. A capped fetch is never aggregated or scored as a weekly result. Report the limit reached and the cursor position. Otherwise move on once both weeks are fetched to exhaustion with no gap between pages.
 
-If any other fetch or pagination step fails so totals cannot be proven, the run is equally incomplete, never published, and never estimated. Delete the draft file if one was written, remove any branch created, and report the failed step.
+If any other fetch or pagination step fails so totals cannot be proven, the run is equally incomplete, never published, and never estimated. Report the failed step.
 
 ## Filtering, counting, and scoring
 
@@ -84,9 +84,9 @@ Only read and compute work happens up to this point. Writing this file is the fi
 
 ## Publishing only on a yes
 
-Preview before publishing: show the human the report, the branch name (`weekly-sentiment/<end_date>`), and the proposed PR title. On edits or decline, change only the local file and show the preview again. Move on only on an explicit yes. A decline is a valid terminal state, not a failure: no PR is opened, the local report stays for edits, and the decline is recorded.
+Preview before publishing: show the human the report, the branch name (`weekly-sentiment/<end_date>`), and the proposed PR title. On edits, change only the local file and show the preview again. Move on only on an explicit yes. A decline is a valid terminal state, not a failure: no PR is opened, the local report stays for edits, and the decline is recorded.
 
-On yes, create the branch, commit only the report file, push, and open one PR whose body contains the report. Return the PR URL. Exactly one branch, one commit holding the report file, and one PR is the complete result. If branch creation, push, or PR opening fails, do not force-push and do not commit directly to the default branch. Remove the branch locally and on the remote if it was pushed, keep the report file uncommitted, and report the exact failing step. Before any push, deleting the report file fully reverts the run. After a push, recovery is closing the PR and deleting the branch, done only when the human asks.
+On yes, create the branch, commit only the report file, push, and open one PR whose body contains the report. Return the PR URL. Exactly one branch, one commit holding the report file, and one PR is the complete result. If branch creation, push, or PR opening fails, do not force-push and do not commit directly to the default branch. Remove the branch locally and on the remote if it was pushed, keep the report file uncommitted, and report the exact failing step. Before any push, deleting the report file fully reverts the run. Once the PR is open, recovery is closing the PR and deleting the branch, done only when the human asks.
 
 ## Returning
 

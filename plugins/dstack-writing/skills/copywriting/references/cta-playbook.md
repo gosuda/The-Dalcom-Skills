@@ -14,8 +14,6 @@ Ask in this order, one question at a time, and skip any input the user already g
 | 4. Funnel stage | TOFU (discovery, no buying intent); MOFU (evaluating, comparing); BOFU (ready to act); not applicable |
 | 5. Mechanism preference | None or value-only; curiosity gap; reciprocity (free asset first); discount or offer; urgency (real deadline); scarcity or FOMO; social proof |
 
-Ask the mechanism question only when a mechanism could legitimately help. For skeptical or repeat-reader audiences, use none or value-only without asking.
-
 ## Archetype decision tree
 
 ```

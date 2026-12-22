@@ -23,7 +23,7 @@ For each, name 1-2 taste anchors and rate the probability you would have generat
 Rank by probability descending. The highest-probability direction is the centroid; drop it. The lowest-probability survivor is often the most useful.
 ```
 
-The sampling rule above resolves a question reviewers raise: "rank descending" plus "lowest is most useful" sounds contradictory if read as "drop the bottom of the ranked list." It is not. Drop the **top** (the centroid), keep everything below it, and within the survivors the bottom often holds the strongest direction. High probability == high suspicion. The verbalized probability is not calibrated, but the *ordering* is informative, that is what the technique exploits.
+The verbalized probability is not calibrated, but the *ordering* is informative, that is what the technique exploits.
 
 Operating notes:
 
@@ -89,7 +89,7 @@ Avoid rotating through the same persona list across sessions; the personas above
 - **Direction-setting pass: temperature 1.2.** The pass that produces the candidate directions runs hotter than default. Higher temperature explores away from centroid, but only AFTER VS structure has surfaced the centroid as an explicit, named candidate. Without VS, temperature 1.2 just produces louder slop.
 - **Execution pass: temperature 0.7.** The pass that derives tokens, types, and code from the picked direction runs cooler than default. Tighter execution prevents drift away from the committed direction; the direction is fixed, so the artifacts must stay consistent with it.
 
-Two-pass temperature is the inverse of "temperature 1.0 throughout" (which under-diversifies the direction pass and over-rigidifies the execution pass). The two passes have opposite goals, exploration vs. fidelity, and should not share a temperature. If the runtime exposes only a single temperature, prefer 0.9 as a compromise but expect both passes to underperform their two-pass equivalents.
+Two-pass temperature is the inverse of "temperature 1.0 throughout" (which under-diversifies the direction pass and over-rigidifies the execution pass). The two passes have opposite goals, exploration vs. fidelity, and should not share a temperature. These numbers apply only where the runtime lets you set the sampling temperature. Where it does not, keep the two passes separate and skip the numbers. If the runtime exposes only a single temperature, prefer 0.9 as a compromise but expect both passes to underperform their two-pass equivalents.
 
 Temperature is a coarse lever; VS and persona injection do most of the work. Treat the two-pass setting as a multiplier on the structural techniques.
 

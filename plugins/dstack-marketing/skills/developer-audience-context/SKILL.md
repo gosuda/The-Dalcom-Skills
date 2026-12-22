@@ -13,8 +13,6 @@ Ground developer marketing in what you can observe about the audience: who they 
 
 This applies when the user asks to define, update, or apply a developer audience profile for marketing work. The work is read-only: chat output only, with optional reads of public sources. No file writes, no canonical store, no credentials, no outreach, no publication.
 
-There is no canonical audience store, and this skill never creates one. Every other marketing skill accepts supplied sources directly and must never require anything produced here.
-
 Voice discipline matters: this skill records only observed audience evidence (how the audience speaks). How the brand should speak is prescribed by the `copywriting` voice work, not here. `TONE.md` or `VOICE.md` may be read as completed input, but never written.
 
 ## What you need before starting

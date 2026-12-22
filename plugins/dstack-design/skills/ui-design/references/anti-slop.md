@@ -1,6 +1,6 @@
 # anti-slop.md, taste anchors and ban-lists
 
-Depth for the anti-slop charter inlined in `design/SKILL.md` (the "Anti-slop charter used by the audit" section).
+Depth for the anti-slop charter inlined in `ui-design/SKILL.md` (the "Anti-slop charter used by the audit" section).
 
 **Grounded: 2026-08-31**
 

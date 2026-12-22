@@ -34,4 +34,4 @@ Label any shipped example, runnable source, command, illustrative output, or pse
 
 ## What you hand over
 
-Factual release notes using the six sections, breaking-change impacts with migration actions, a source link per claim, and a short verification note stating what was checked and what remains unknown.
+Factual release notes using whichever of the six sections have items, breaking-change impacts with migration actions, a source link per claim, and a short verification note stating what was checked and what remains unknown.

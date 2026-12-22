@@ -78,7 +78,7 @@ The project's own style guide wins over every default below. Where it says nothi
 - [ ] Concrete names (real files, commands, APIs, paths) instead of vague nouns.
 - [ ] Precise verbs (`configure` over `set up`, `verify` over `check`) and verbs over nominalizations.
 - [ ] Active voice unless the actor is unknown.
-- [ ] No placeholders and no invented symbols or values.
+- [ ] No invented symbols or values, and no placeholders except the marked gaps and the pending-screenshot comment allowed above.
 - [ ] Jargon is defined on first use; requirement words (must, should) appear only where obligation is meant.
 - [ ] No anthropomorphizing software.
 

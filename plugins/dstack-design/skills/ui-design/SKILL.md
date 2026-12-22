@@ -25,7 +25,7 @@ First, frame the surface by identifying its register: brand (marketing, landing,
 
 Then capture the surface, primary user, density target, and motion budget in milliseconds, and write one sentence of physical scene (who, where, ambient light, mood) that forces the dark or light decision. Category names alone never force that answer.
 
-The charter below is the whole audit; load a reference file only when the surface needs depth. Per-locale files do not backlink; always re-enter through this list:
+The charter below is the whole audit; load a reference file only when the surface needs depth. Choose files from this table:
 
 | File | Load when |
 |---|---|
@@ -42,7 +42,7 @@ The charter below is the whole audit; load a reference file only when the surfac
 
 ## Diverge, then converge on one direction
 
-Dispatch one exploration per direction, three to four directions in parallel, each with a constraint that forces contrast (post-minimalism versus neo-brutalism versus Material 3 versus Fluent, or named taste anchors pulling in opposite directions). Useful diversity techniques include verbalized sampling, actor-critic per candidate, persona injection, temperature shifts, most-unlikely reframing, and an anti-pattern catalog. When two directions read alike, the field is too thin to pick from. Re-dispatch with sharpened, opposing constraints until contrast is real. A direction set is ready when no two directions read alike under a headline-swap test.
+Dispatch one exploration per direction, three to four directions in parallel, each with a constraint that forces contrast (post-minimalism versus neo-brutalism versus Material 3 versus Fluent, or named taste anchors pulling in opposite directions). Useful diversity techniques include verbalized sampling, actor-critic per candidate, persona injection, temperature shifts where the runtime lets you set them, most-unlikely reframing, and an anti-pattern catalog. When two directions read alike, the field is too thin to pick from. Re-dispatch with sharpened, opposing constraints until contrast is real. A direction set is ready when no two directions read alike under a headline-swap test.
 
 Give every direction the same fixed shape:
 
@@ -68,7 +68,7 @@ Derive tokens from the picked direction. Cover color, type, space, radius, shado
 | Full palette | Three or four named roles, each deliberate | Brand campaigns, product data visualization |
 | Drenched | The surface is the color | Brand heroes, campaign pages |
 
-The 10 percent accent cap belongs to Restrained only. Express tokens in the runtime native system: CSS custom properties for web, theme or design-token objects for React, style structs for TUI and desktop, palette constants for CLI. Component code references tokens, and tokens always precede component code. A new spacing value, a third type family, or a hardcoded color appearing mid-build signals drift. Revert to the committed set instead of patching around it.
+The 10 percent accent cap belongs to Restrained only. Express tokens in the runtime native system: CSS custom properties for web, theme or design-token objects for React, style structs for TUI and desktop, palette constants for CLI. Component code references tokens, and tokens always precede component code. A hardcoded color, or a spacing value or type family outside the committed set, signals drift when it appears mid-build. Revert to the committed set instead of patching around it.
 
 ## Build it or persist it
 

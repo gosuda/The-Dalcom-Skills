@@ -14,7 +14,7 @@ Design an advocate, champion, insider, or ambassador program that people want to
 
 Every behavioral claim in the design traces to evidence, and every public use of a person (name, quote, or likeness) has a recorded permission behind it. No testimonial is ever invented. The following are refused outright, no matter how the request is phrased: unsolicited contact, mandatory advocacy, content quotas, commission or MLM framing, forced referrals, automatic swag, and any identity use without consent.
 
-Public advocacy appearances themselves belong to `developer-advocacy`; this skill owns the program structure and its consent contract, which take different inputs and produce a different output.
+Public advocacy appearances themselves belong to `developer-advocacy`; this skill owns the program structure and its consent contract.
 
 ## What you need before starting
 
@@ -28,9 +28,9 @@ Work through these in order:
 
 1. Define qualification signals from observed behavior only, with sources. Anything not yet observed is labeled proposed-not-observed.
 2. Set benefits proportional to contribution and capacity (access, recognition, learning, influence on roadmap input). Each benefit names its cost and its owner.
-3. Set expectations without quotas: what champions may do, never must do. Mandatory advocacy and content quotas are refused explicitly, and the final design contains neither.
+3. Set expectations without quotas: what champions may do, never must do.
 4. Write recognition rules: public use of a name, quote, or likeness requires recorded permission, and opt-out is immediate and complete.
-5. Draw referral boundaries: invited, never extracted. No misleading commission framing, no forced referrals. Invitation-only and honest.
+5. Draw referral boundaries: referrals are by invitation only and described honestly, with no commission or MLM framing and no forced referrals.
 6. Open the opt-in ledger: who may enroll, how consent is recorded, and how withdrawal works. All three must be specified.
 
 ## When the ground is shaky

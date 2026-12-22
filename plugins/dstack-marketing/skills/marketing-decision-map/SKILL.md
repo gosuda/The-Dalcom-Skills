@@ -14,7 +14,7 @@ This skill is read-only by default. It writes a map file only when the user expl
 ## What you need
 
 - `initiative` (required): the unclear marketing effort to chart.
-- `destination` (required): the observable outcome the map points at. Without one, stop and ask for it. Motion is not progress, so do not chart without it.
+- `destination` (required): the observable outcome the map points at. Without one, stop and ask for it.
 - `context` (optional): current user instructions and explicitly selected project material. Supplied material only, never inferred into a file. On a material conflict in the supplied context, stop, name the conflict, and do not resolve it by assumption.
 - `output_path` (optional): a writable path for the map. Chat-only when omitted.
 
@@ -28,11 +28,11 @@ Fix the destination in observable terms and record standing constraints and note
 - Fog (unknown and currently unknowable)
 - Out of scope (the boundary of this map)
 
-Apply only materially relevant lenses from this set: outcome, market, audience, problem, value, position, journey, channel, expression, economics, measurement, risk. Skip lenses with no bearing and say why. Name every lens used and every lens skipped with its reason.
+Apply only materially relevant lenses from this set: outcome, market, audience, problem, value, position, journey, channel, expression, economics, measurement, risk. Name every lens used, and every lens skipped with its reason.
 
 ## Chart mode or continue mode
 
-In chart mode, stop before resolving the first consequential decision and present the map with its frontier untouched. In continue mode, resolve exactly one frontier decision: state the options, the evidence, and the recommendation, then ask for confirmation and record it as a decision only on explicit confirmation. At most one consequential decision is resolved per continuation, and no recommendation is ever recorded as a decision without user confirmation.
+In chart mode, stop before resolving the first consequential decision and present the map with its frontier untouched. In continue mode, resolve exactly one frontier decision: state the options, the evidence, and the recommendation, then ask for confirmation and record it as a decision only on explicit confirmation.
 
 Never convert the map into a task tracker or production plan: no tasks, owners, or dates beyond decision sequencing. On a partial result, present the charted portion and mark the uncharted remainder as fog.
 

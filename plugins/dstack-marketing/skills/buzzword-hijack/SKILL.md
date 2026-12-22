@@ -34,7 +34,3 @@ This is not trend analysis. If the user wants to understand a domain's jargon we
 - No factual claims were supplied and none can be grounded: stop and report the blocker rather than inventing claims.
 - The trend truth check fails on some claims after drafting: keep the passing claims, report the failing ones, and do not write the final artifact until every claim is re-grounded or removed.
 - Work here is reversible and local only. The only artifact is the named file, rolled back by deleting or reverting it. There is no publication, posting, outreach, campaign execution, or remote mutation, so nothing external ever needs rolling back.
-
-## What you get
-
-A local positioning artifact (copy, landing, or messaging) that rides the named wave, plus a report naming the file path, target format, jargon terms, the boundary where the jargon stops, and the factual claims verified to stand without the jargon.

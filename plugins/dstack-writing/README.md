@@ -56,7 +56,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-writing:<nam
 | humanizer-ste | Use when rewriting technical English or Korean procedures, runbooks, manuals, or operating guides (절차서, 운영 지침, 매뉴얼, 장애 대응 문서) toward ASD-STE100 Simplified Technical English or controlled Korean: short sentences, one instruction per step, conditions before actions, unified terms, and warnings before risky steps. |
 | proof | Use when asked to publish, read, comment on, suggest to, or pull a Proof collaborative markdown document. |
 | reorder | Use when asked to reorder a drifted listing under one stated principle, moving items only and rewording nothing. |
-| rewrite-clean-v0 | Use when a document or file has been edited piecemeal and reads as sediment. |
+| rewrite-clean-v0 | Use when a document or file has been edited piecemeal and needs rewriting as a clean first version, without leftover scaffolding, stale changes, or duplicate notes. |
 | rhythmic-taste | Use when the user says "give this rhythm", "vary the structure", or "the sections all read the same". |
 
 ## Workflows

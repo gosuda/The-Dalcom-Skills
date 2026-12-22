@@ -45,7 +45,7 @@ The matrix is a starting point. Read it against the surface goal and the audienc
 
 ## Post-minimalism
 
-When to use. Default direction per the SKILL.md `<design>` charter. Tools, dashboards, dev-platform surfaces, B2B SaaS where the user is paying a per-pixel attention tax across a long workday. The mood is competent, fast, and unceremonious: restraint with one accent doing the load-bearing signal work. Fits users who came to get something done.
+When to use. This is the default direction. Tools, dashboards, dev-platform surfaces, B2B SaaS where the user is paying a per-pixel attention tax across a long workday. The mood is competent, fast, and unceremonious: restraint with one accent doing the load-bearing signal work. Fits users who came to get something done.
 
 Failure mode. Naive minimalism: restraint without intent reads as unfinished. A grey-on-grey grid with a thin sans body and no accent amounts to abdication and falls outside this paradigm. The discipline requires conviction (one defended accent, one type-pair commitment, one density tier), without conviction the surface looks like a `create-next-app` default that nobody touched.
 

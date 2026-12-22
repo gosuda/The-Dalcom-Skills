@@ -18,26 +18,28 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CANONICAL = REPO_ROOT / "system-prompt-baseline.md"
 STYLES_DIR = REPO_ROOT / "plugins" / "dstack-core" / "output-styles"
-ROLE_LINE = "<role>"
+ROLE_LINE = b"<role>"
 
 
 class CascadeError(Exception):
     pass
 
 
-def split_preamble(path: Path) -> str:
-    lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
-    role_indices = [i for i, line in enumerate(lines) if line.rstrip("\r\n") == ROLE_LINE]
-    if len(role_indices) < 2:
+def read_utf8(path: Path) -> bytes:
+    data = path.read_bytes()
+    data.decode("utf-8")
+    return data
+
+
+def split_preamble(path: Path, data: bytes) -> bytes:
+    lines = data.splitlines(keepends=True)
+    roles = [i for i, line in enumerate(lines) if line.rstrip(b"\r\n") == ROLE_LINE]
+    if len(roles) < 2:
         raise CascadeError(
-            f"{path.relative_to(REPO_ROOT)}: found {len(role_indices)} '{ROLE_LINE}' line(s), "
+            f"{path.relative_to(REPO_ROOT)}: found {len(roles)} '<role>' line(s), "
             "need at least 2 (persona voice, then canonical charter)"
         )
-    return "".join(lines[: role_indices[1]])
-
-
-def render(path: Path, canonical: str) -> str:
-    return split_preamble(path) + canonical
+    return b"".join(lines[: roles[1]])
 
 
 def main() -> int:
@@ -55,33 +57,27 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    if not CANONICAL.is_file():
-        print(f"error: canonical baseline missing at {CANONICAL}", file=sys.stderr)
-        return 2
+    drifted: dict[Path, bytes] = {}
     try:
-        canonical = CANONICAL.read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError) as err:
+        canonical = read_utf8(CANONICAL)
+        if not canonical or canonical.splitlines()[0] != ROLE_LINE:
+            raise CascadeError(f"{CANONICAL}: expected an opening <role> line")
+        for target in args.files or sorted(STYLES_DIR.glob("*.md")):
+            path = target.resolve()
+            if path.parent != STYLES_DIR:
+                continue
+            current = read_utf8(path)
+            expected = split_preamble(path, current) + canonical
+            if current != expected:
+                drifted[path] = expected
+
+        if not args.check:
+            for path, expected in drifted.items():
+                path.write_bytes(expected)
+                print(f"synced {path.relative_to(REPO_ROOT)}")
+    except (CascadeError, OSError, UnicodeDecodeError, RuntimeError) as err:
         print(f"error: {err}", file=sys.stderr)
         return 2
-
-    targets = args.files or sorted(STYLES_DIR.glob("*.md"))
-    targets = [p for p in targets if p.resolve().parent == STYLES_DIR]
-    if not targets:
-        return 0
-
-    drifted: list[str] = []
-    for path in targets:
-        try:
-            expected = render(path, canonical)
-            drifted_now = path.read_text(encoding="utf-8") != expected
-            if drifted_now and not args.check:
-                path.write_text(expected, encoding="utf-8")
-                print(f"synced {path.relative_to(REPO_ROOT)}")
-        except (CascadeError, OSError, UnicodeDecodeError) as err:
-            print(f"error: {err}", file=sys.stderr)
-            return 2
-        if drifted_now:
-            drifted.append(str(path.relative_to(REPO_ROOT)))
 
     if not drifted:
         return 0
@@ -90,10 +86,9 @@ def main() -> int:
             "error: output-style cascade drifted from system-prompt-baseline.md:",
             file=sys.stderr,
         )
-        for rel in drifted:
-            print(f"  {rel}", file=sys.stderr)
+        for path in drifted:
+            print(f"  {path.relative_to(REPO_ROOT)}", file=sys.stderr)
         print("run scripts/sync-baseline.py to fix", file=sys.stderr)
-        return 1
     return 1
 
 

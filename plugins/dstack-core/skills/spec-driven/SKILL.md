@@ -44,7 +44,7 @@ Before relying on a spec or plan for implementation (or when asked to review one
 4. Re-zoom-out on review additions: re-check everything added while resolving stages 1 through 3 so review fixes do not bloat the design.
 5. Implementation readiness: verify referenced paths, symbols, signatures, and test seams against real code so no design choice stays open for the implementer; once settled, the plan's file list becomes the write boundary for implementation.
 
-Run stages 1 through 4 on specs (plus stage 5 when the document includes an implementation plan). For a standalone plan, run stage 5, and run stages 1 through 4 on any new design choices not already covered by an approved spec. Resolve valid findings.
+Run stages 1 through 4 on specs (plus stage 5 when the document includes an implementation plan). For a standalone plan, run stage 5, and run stages 1 through 4 on any new design choices not already covered by an approved spec. A request that asks only for a review ends here: return the findings, or `not run`, with the review isolation and status, leave the document and the code unchanged, and skip the gates and build below. Otherwise resolve valid findings.
 
 ## Settle each gate in order
 

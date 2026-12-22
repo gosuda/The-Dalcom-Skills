@@ -44,7 +44,7 @@ A validation failure is fixed in place and does not count as a trial.
 
 ```bash
 kernel-builder build --release
-pip install dist/*.whl --force-reinstall
+pip install dist/*.whl --force-reinstall --no-deps
 ```
 
 ### d. Save the trial
@@ -152,7 +152,7 @@ Read the referenced file and apply the pattern in the next trial.
 
 ```
 cpu-kernel-authoring/
-├── SKILL.md                            # Contract, procedure, failure table
+├── SKILL.md                            # Contract, inputs, procedure, hand-back
 ├── references/                         # Knowledge base
 │   ├── implementation_reference.md     # C++ templates, Unroll<N>, tinygemm
 │   ├── optimization_strategies.md      # Levels, decision tree, checklist

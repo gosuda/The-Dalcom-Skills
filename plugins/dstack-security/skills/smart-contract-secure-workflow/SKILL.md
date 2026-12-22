@@ -1,6 +1,6 @@
 ---
 name: smart-contract-secure-workflow
-description: 'Use when a smart-contract team invokes this before check-in or deployment. Not for audit prep. Not for guidelines: use smart-contract-guidelines-advisor.'
+description: 'Use when smart-contract source needs a combined property, test, manual-review, fuzzing, and deployment-readiness pass before check-in or deployment. Not for audit prep. Not for guidelines: use smart-contract-guidelines-advisor.'
 ---
 
 # Smart contract secure workflow
@@ -35,7 +35,7 @@ For every Stage 1 property, generate a runnable test asserting it holds. Build o
 
 ## Stage 3: review by hand
 
-Run Stage 3 in the isolated manual-review pass above. Work through the code looking for reentrancy entry points, unchecked external calls, integer overflow and underflow in arithmetic, access-control gaps, front-running vectors, and oracle manipulation surfaces. For each finding record the severity (critical, high, medium, low, informational), the affected function, and a recommended fix. A review area that genuinely does not apply to the codebase is marked `not-applicable` with its justification.
+Run Stage 3 in the isolated manual-review pass above. Work through the manual-review checklist in Reviewer inputs. For each finding record the severity (critical, high, medium, low, informational), the affected function, and a recommended fix. A review area that genuinely does not apply to the codebase is marked `not-applicable` with its justification.
 
 ## Stage 4: fuzz the properties
 

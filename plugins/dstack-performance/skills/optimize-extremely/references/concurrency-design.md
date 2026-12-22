@@ -51,7 +51,7 @@ Any lock-free or atomic-sharing decision needs a memory-ordering argument: name 
 
 ## Measure and gate the change
 
-- Compare before and after wall time, CPU use, lock wait or contention, and peak memory under the invoking skill's protocol on the same machine and inputs. A concurrency change inside measurement noise is reverted.
+- Compare before and after wall time, CPU use, lock wait or contention, and peak memory under the invoking skill's protocol on the same machine and inputs. Revert a concurrency change inside measurement noise, unless the invoking skill's win rule keeps it.
 - Run the race detector, the stress or deterministic concurrency tests for the changed invariant, and the repository-native test suite. Record each result; a failing race or nondeterministic output discards the candidate.
 - Concurrency always carries readability cost; score it honestly and state the structural invariant in the change summary. A single parallel loop swap is the only case that may cost less.
 - Revert on data races, lock-order cycles, deadlocks, lost wakeups, unbounded queuing, non-deterministic output, or a race detector that cannot be run for the changed sharing (record `not run`, do not call the candidate verified).

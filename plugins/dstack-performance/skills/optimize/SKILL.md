@@ -14,7 +14,7 @@ Discover facts from the tree before asking the user for missing information. You
 ## Settle the target and the yardstick
 
 1. Resolve the target, the measurement method, and the exact write surface before editing. Record existing user changes on the target so this run never discards them. Move on once the target, the method, and the write surface are stated and user changes are preserved.
-2. Establish a measured baseline: the metric, its units, the tool, the input, the conditions, the result, and the available noise evidence, record run count, limiter, and predeclared noise floor alongside baseline spread (max minus min over repeated runs under identical conditions). A symptom is not proof of its cause. Move on once all baseline facts are recorded, or stop as blocked.
+2. Establish a measured baseline: the metric, its units, the tool, the input, the conditions, the result, the run count, the limiter, the predeclared noise floor, and the baseline spread (max minus min over repeated runs under identical conditions). A symptom is not proof of its cause. Move on once all baseline facts are recorded, or stop as blocked.
 3. Name the specific bottleneck from relevant evidence: a query plan, CPU trace, heap profile, bundle analysis, or frontend measurement. Move on once the bottleneck is named with the evidence that selects it.
 
 When the full workload or the full validation run is too big or heavy to repeat for each measurement, measure on a small set: a scaled-down input or a subset that still exercises the named bottleneck. Use the same small set for the baseline and the re-measurement, label every number from it `small-set`, and say what it leaves unproven, such as behavior at full size. Run the full case once at the end as a separate check, when it can run inside the budget; otherwise record that it did not run. That one run proves no full-size speedup and replaces no required repository check.
@@ -42,13 +42,13 @@ A reference supplies principles and failure modes. The one-change rule, the same
 
 ## What this pass never does
 
-This owner does not use five candidates, floor arithmetic, a 5 percent hotspot threshold, a universal 1.05x win rule, cold-list grading, or atomic campaign commits. Those belong to the campaign. Applying work-removing, complexity-neutral changes without a benchmark campaign belongs to `fastopt`, and a full measured-floor campaign is `optimize-extremely`. Naming a peer never executes its procedure.
+Do not use the campaign rules of `optimize-extremely` here: five candidates, floor arithmetic, a 5 percent hotspot threshold, a universal 1.05x win rule, cold-list grading, or atomic campaign commits. Applying work-removing, complexity-neutral changes without a benchmark campaign belongs to `fastopt`. Naming a peer never executes its procedure.
 
 ## If it stalls
 
 - Baseline unavailable: measurement tools or the codebase cannot produce the metric. The result is blocked. Never proceed without baseline evidence.
 - No bottleneck found: profiling shows no measurable code-level cause. Report the uncertainty and whether environmental or statistical noise is suspected.
-- Fix inside noise: claim a speedup only when the median gain exceeds `max(baseline spread, candidate spread, predeclared noise floor)`, where each spread is max minus min over repeated runs under identical conditions; smaller or equal gain is inconclusive. Revert neutral and inconclusive changes; rule out skipped, cached, or failed work before comparing.
+- Fix inside noise: the gain does not clear the threshold in step 6. Report it as inconclusive and revert the change.
 - Correctness regression: tests fail or behavior changes. Revert immediately.
 - Beyond authority: the fix needs unavailable credentials, remote mutation, deployment, paid services, or infrastructure changes. Document the requirement and stop without widening authority.
 

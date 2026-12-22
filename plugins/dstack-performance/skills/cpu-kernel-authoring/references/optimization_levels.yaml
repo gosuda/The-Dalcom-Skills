@@ -35,10 +35,10 @@ levels:
 
   - id: level_3_avx512_basic
     name: "Level 3: AVX512 Basic"
-    phase: 2
+    phase: 1
     description: |
-      Add 512-bit SIMD with AVX512 Foundation. This is the entry point
-      to Phase 2: performance optimization starts here.
+      Add 512-bit SIMD with AVX512 Foundation. This is the last tier of
+      Phase 1: it must pass correctness before performance work starts.
     checklist:
       - Use _mm512_* intrinsics
       - Use vector type abstractions (FP32Vec16, BF16Vec32) from cpu_types_avx512.hpp
@@ -86,7 +86,7 @@ levels:
       - Pre-dequantize weights to bf16 before brgemm (for quantized kernels)
       - Use parallel_2d for 2D thread decomposition over tiles
       - Call brgemm_release() after parallel region
-      - No AMX flags needed in build.toml: oneDNN dispatches internally
+      - "Add -mamx-tile -mamx-bf16 -mamx-int8 to cxx-flags in the kernel's AVX512 section of build.toml (see build_system.md)"
     note: |
       Direct AMX intrinsics (_tile_loadconfig, _tile_dpbf16ps, etc.) are NOT used
       by any existing HF kernel. They are listed here for reference only:

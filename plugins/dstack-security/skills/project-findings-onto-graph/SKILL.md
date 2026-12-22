@@ -17,7 +17,7 @@ Reads cover the supplied source, graph, refs, snapshots, and finding exports. De
 * `findings`: a program graph already built for the target repository plus at least one graph importable finding export. SARIF 2.1.0 is the standard format; reviewer annotations and other tool exports count when an importer or file and line anchors exist. Optional preanalysis evidence and extra source exports may ride along.
 * `build-program-graph`: a target source directory, an optional explicit language list, an existing declared links file for cross boundary edges, and an optional external binary analysis graph export when supported. The installed graph analyzer is required.
 * `trailmark-structural`: a target directory plus `summary` or `full` mode (default `full`). Trailmark must already be available; summary returns languages, entry points, and dependencies, while full returns the version gated structural payload.
-* `entry-point-analyzer`: a smart contract codebase, an optional directory filter, and an optional project name. Supported inputs are Solidity, Vyper, Solana/Rust, Move Sui, Move Aptos, TON, and CosmWasm. The human invoked `entry-points` command may supply the directory path.
+* `entry-point-analyzer`: a smart contract codebase, an optional directory filter, and an optional project name. Supported inputs are Solidity, Vyper, Solana/Rust, Move Sui, Move Aptos, TON, and CosmWasm.
 * `graph-evolution`: `before_ref` and `after_ref`, each a git ref or an existing directory path; an optional language (`auto`, one language, or a comma separated list); and installed Trailmark. Refs create temporary worktrees, directory inputs get used directly.
 * `variant-hunt`: a confirmed root cause statement, the original bug location or vulnerable snippet, and the reachable project codebase. Optional inputs select ripgrep, Semgrep, or CodeQL; `pattern-search` or `graph-seeding`; a graph seed node; ranking weights; and an exclusion scope.
 
@@ -47,7 +47,7 @@ Emit an augmentation report ordered by source path and format: matched and unmat
 
 ## Build program graph mode: build and query the full graph
 
-Verify the installed graph analyzer sits on PATH and imports from scripts. Record its version. When unavailable, report the installation gap and stop without installing or manually replacing the analysis.
+Verify that Trailmark, the graph analyzer, is on PATH (`trailmark --help`) and imports from scripts (`import trailmark`). Record its version. When unavailable, report the installation gap and stop without installing or manually replacing the analysis.
 
 Ask the installed build which languages it supports and detect which languages exist under the target. Treat documentation as non authoritative; the installed build answers. Stop when nothing parses.
 
@@ -79,7 +79,7 @@ Verify and return the complete summary or full payload, including the version wh
 
 ## Entry point analyzer mode: map state changing entry points
 
-Resolve the codebase or `entry-points` command directory to an absolute readable path. Detect languages from extensions and manifests: Solidity; Vyper; Solana/Rust with `solana-program` or an equivalent program entrypoint; Move Sui with `Move.toml` Sui or edition metadata; Move Aptos with `Move.toml` Aptos metadata; TON (`.fc`, `.func`, `.tact`); CosmWasm with `cosmwasm-std`. On no supported language, report the unsupported codebase and stop.
+Resolve the codebase directory to an absolute readable path. Detect languages from extensions and manifests: Solidity; Vyper; Solana/Rust with `solana-program` or an equivalent program entrypoint; Move Sui with `Move.toml` Sui or edition metadata; Move Aptos with `Move.toml` Aptos metadata; TON (`.fc`, `.func`, `.tact`); CosmWasm with `cosmwasm-std`. On no supported language, report the unsupported codebase and stop.
 
 Apply the optional directory filter and locate every contract or module file in scope. Never sample the tree. Record generated, inherited, vendored, and unreadable paths separately.
 
@@ -115,7 +115,7 @@ Build a Trailmark graph and run preanalysis for each snapshot, export both JSON 
 
 Run `trailmark diff --json --language {language}` with the same explicit language used to build the graphs. Never accept the default `python`. Distinguish a healthy empty diff from a language missed near empty graph using the summaries.
 
-Compute membership changes for `tainted`, `high_blast_radius`, `privilege_boundary`, and related subgraphs from the exports, using `graph_diff.py` when available or direct set differences otherwise.
+Compute membership changes for `tainted`, `high_blast_radius`, `privilege_boundary`, and related subgraphs from the exports, using direct set differences.
 
 Classify every change in priority order: new tainted paths; privilege boundary changes; attack surface growth, especially `untrusted_external`; high blast radius additions; cyclomatic complexity increases greater than 3 on tainted or entry point reachable nodes; structural additions; structural removals checked for replacement rather than silent deletion.
 
@@ -141,7 +141,7 @@ Generalize one element at a time. For each axis: change exactly one name, litera
 
 In graph seeding mode, load an existing graph and resolve the seed. With no graph artifact, return `blocked: missing-graph-artifact` and direct the invoker to `build-program-graph`. Malformed or missing nodes return `blocked: invalid node object` or `blocked: node-not-found`. Compute at most three hops, exclude the seed, confirmed vulnerabilities, out of scope nodes, and nodes without textual or symbol content. Bound the candidate set to 50 and rank by at least three of degree centrality, clustering coefficient, path length, and structural similarity. Record weights, truncation, and the fact that every result is only a review target.
 
-Triage every pattern or graph candidate. Read the surrounding function, relevant callers and callees, types, guards, sanitizers, validation, ownership, and entry point reachability. Assign exactly one status: `confirmed-variant` (same root cause present); `safe-look-alike` (shape resembles the seed but an actual guard, sanitizer, type constraint, or different sink prevents the defect); `unreachable-unprotected` (protection absent but current reachability not established; retain at lower confidence and state what would make it reachable); `unreadable` (required source or callee evidence unreadable); `out-of-scope` (match outside declared scope). A candidate is not safe merely for having no callers, and not confirmed merely for resembling the seed. Record severity and confidence separately. For every ruled out candidate record why it was safe. For every confirmed candidate quote the code and identify the violated invariant or source to sink path.
+Triage every pattern or graph candidate, up to the first 200; document the remainder. Read the surrounding function, relevant callers and callees, types, guards, sanitizers, validation, ownership, and entry point reachability. Assign exactly one status: `confirmed-variant` (same root cause present); `safe-look-alike` (shape resembles the seed but an actual guard, sanitizer, type constraint, or different sink prevents the defect); `unreachable-unprotected` (protection absent but current reachability not established; retain at lower confidence and state what would make it reachable); `unreadable` (required source or callee evidence unreadable); `out-of-scope` (match outside declared scope). A candidate is not safe merely for having no callers, and not confirmed merely for resembling the seed. Record severity and confidence separately. For every ruled out candidate record why it was safe. For every confirmed candidate quote the code and identify the violated invariant or source to sink path.
 
 Write the variant report with root cause; original location; analyzed scope and coverage; methodology table; exact and generalized patterns; confirmed findings with quoted code; grouped safe look alikes; unreachable, unreadable, and out of scope candidates; graph seed, hop bound, ranking dimensions, weights, and truncation when graph seeding applied; a CI ready regression rule recommendation from the strongest pattern. End the report with an explicit conclusion: `variants found: N` or `no confirmed variants found in the analyzed scope`. A per candidate not a variant list without an overall conclusion is incomplete. A negative conclusion names the analyzed scope and any unreadable remainder. State that graph reachability is not data flow proof. Variant hunt is read, search, and report work only: it edits no source, tests, CI, or graph data to make a candidate pass, and its CI ready rule is a recommendation only.
 
@@ -162,4 +162,4 @@ Write the variant report with root cause; original location; analyzed scope and 
 * `trailmark-structural`: the requested Trailmark summary with language, `Entrypoints:`, `Dependencies:`, and version, or the full JSON payload ordered as languages, summary, preanalysis, attack surface, hotspots, proxy nodes, subgraphs, and optional type reference samples.
 * `entry-point-analyzer`: the scoped markdown entry point report with summary and per category tables, file accounting, restriction evidence, callbacks, and warnings.
 * `graph-evolution`: `GRAPH_EVOLUTION_{project}_{before_ref}_{after_ref}.md` with metrics, all structural and security relevant changes, severity, source context, and cleanup methodology.
-* `variant-hunt`: a local variant report with root cause, original location, analyzed scope and coverage, methodology table, exact and generalized patterns, confirmed findings with quoted code, grouped safe look alikes, unreachable, unreadable, and out of scope candidates, graph seeding details when selected, an explicit `variants found: N` or `no confirmed variants found in the analyzed scope` conclusion naming scope and unreadable remainder, and a CI ready regression rule recommendation; states that reachability is not data flow proof.
+* `variant-hunt`: the local variant report with the contents and conclusion line that Variant hunt mode lists.

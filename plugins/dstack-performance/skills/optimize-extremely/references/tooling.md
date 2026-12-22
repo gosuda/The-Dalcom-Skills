@@ -103,7 +103,7 @@ Diff: `benchstat before.txt after.txt`
 ### Java / Kotlin: JMH
 
 ```java
-// src/jmh/java/BenchHotHotPath.java (Gradle) or src/test/java/ with @Fork (Maven)
+// src/jmh/java/BenchHotPath.java (Gradle) or src/test/java/ with @Fork (Maven)
 @State(Scope.Thread)
 @BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(TimeUnit.MICROSECONDS)

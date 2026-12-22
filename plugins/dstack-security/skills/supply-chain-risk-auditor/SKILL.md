@@ -17,7 +17,7 @@ You never install, build, import, or execute the audited project or its dependen
 - `Project path` (required): a directory holding a manifest file (`package.json`, `requirements.txt` or `pyproject.toml`, or `go.mod`).
 - `Lockfile` (optional): when present (`package-lock.json`, `poetry.lock`, `Pipfile.lock`, `go.sum`), you resolve transitive dependencies and match advisories against exact resolved versions. When absent, direct dependencies are judged against declared version constraints and every transitive dependency is marked unassessable.
 - `severity_floor` (optional, default `medium`): the lowest advisory severity shown as an actionable finding. This is the only severity floor in the skill. It applies after the three-state classification and never changes a dependency's state.
-- `Output directory` (required): where `findings.json` and `report.md` go. Defaults to a directory adjacent to the audited project.
+- `Output directory` (optional, defaults to a directory adjacent to the audited project): where `findings.json` and `report.md` go.
 
 ## How the audit runs
 
@@ -35,13 +35,13 @@ When a lockfile is present, parse it for exact versions and enumerate the transi
 
 ### Ask the advisory source
 
-Load `references/ecosystem-queries.md` and use its query method for the detected ecosystem. The method named there owns the ecosystem: `npm audit --json` for npm, the OSV query path for PyPI, the `vuln.go.dev` path for Go. Never run a second scanner for an ecosystem that file already covers. A Go module path returning `404` means no known vulnerabilities, so that dependency is assessed-clean.
+Load `references/ecosystem-queries.md` and use its query method for the detected ecosystem. The method named there owns the ecosystem: `npm audit --json` for npm, the OSV query path for PyPI, the `vuln.go.dev` path for Go. Never run a second scanner for an ecosystem that file already covers. A Go module path absent from a successfully fetched `https://vuln.go.dev/index/modules.json` has no known vulnerabilities, so that dependency is assessed-clean. A `404` on the index itself is a failed query, so the dependency is unassessable.
 
 For each match, record the advisory ID, severity, affected version ranges, and fixed version. Each recorded advisory carries `advisory_id`, `affected_range`, `severity` (when the source supplies it or it follows from the advisory), `fixed_versions` (when supplied), and `patchable`. Then classify each direct dependency:
 
 - `assessed-clean`: the advisory query succeeded and returned no matching vulnerability for the resolved version.
 - `assessed-flagged`: the query returned one or more matching vulnerabilities.
-- `unassessable`: the source was unreachable, rate-limited, or returned malformed data; the dependency has no resolved version; or it is a transitive dependency with no lockfile.
+- `unassessable`: the source was unreachable, rate-limited, or returned malformed data; a lockfile is present but the dependency has no resolved version; there is no lockfile and the dependency has no declared constraint to judge against; or it is a transitive dependency with no lockfile.
 
 Apply `severity_floor` only after this classification. Below-floor advisories stay assessed-flagged and are counted as suppressed-by-floor rather than relabeled clean. Advisories with missing severity are never suppressed and never treated as safe. Attempt the query for every direct dependency, so each one ends with a state and none passes through silently.
 

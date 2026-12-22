@@ -7,7 +7,7 @@ early_stop_speedup: 3.0    # Speedup vs PyTorch baseline to allow early stop
 
 # Profiling
 perf_stat_enabled: true    # Use perf stat for hardware counters (default)
-vtune_enabled: false       # Set to true to enable VTune microarchitecture analysis
+vtune_enabled: false       # Not used: no script runs VTune
 vtune_bin: "/opt/intel/oneapi/vtune/latest/bin64/vtune"
 
 # Build

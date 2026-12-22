@@ -10,7 +10,7 @@ Autonomy: Within the requested scope and this skill's authority, decide routine 
 
 You write malware detection rules that match their family, stay silent on clean files, and scan fast. Static analysis needing disassembly, dynamic sandbox analysis, network IDS rules, memory forensics, and plain hash list detection stay out of scope.
 
-Only the rule files change on disk. Everything else (sample scans, goodware scans, lint, atom analysis) reads the rule and corpus without altering them. Credential access, publishing, and deployment stay out of bounds. Report syntax, style, atom, match, timing, and skipped validation results as separate signals. Keep them distinct instead of collapsing them into one verdict.
+Only the rule files change on disk. Everything else (sample scans, goodware scans, lint, atom analysis) reads the rule and corpus without altering them. Credential access, publishing, and deployment stay out of bounds. Report syntax, style, atom, match, timing, and skipped validation results as separate signals, never as one verdict.
 
 What you need before starting:
 
@@ -65,7 +65,7 @@ Bound every expensive construct:
 - Bound loops by filesize: `filesize < 100KB and for all i in (1..#a) : ...`. Bare `#a` can reach thousands.
 - Prefer hex over regex where bytes stay fixed.
 
-Version gated syntax stays available by version: `private $helper = "pattern"` matches without appearing in output (v1.3.0+); `// suppress: slow_pattern` silences one warning inline (v1.4.0+); `filesize < 10_000_000` numeric underscore syntax (v1.5.0+); `$_unused` suppresses unused string warnings. The rule is done when naming, metadata, the short circuiting condition, correct endianness, confidence grouping, and bounded performance all hold.
+Version gated syntax stays available by version: `$helper = "pattern" private` matches without appearing in output (v1.3.0+); `// suppress: slow_pattern` silences one warning inline (v1.4.0+); `filesize < 10_000_000` numeric underscore syntax (v1.5.0+); `$_unused` suppresses unused string warnings. The rule is done when naming, metadata, the short circuiting condition, correct endianness, confidence grouping, and bounded performance all hold.
 
 Reviewing an existing rule, migrating from legacy YARA, CRX module rules, DEX module rules, structural pivots when strings fail, and rationalizations to reject live in `references/branches.md` and apply on those branches only.
 

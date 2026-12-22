@@ -140,8 +140,8 @@ computation or I/O by introducing a transparent result cache, lazy initializer, 
 - Apply the change, run the harness using the supplied `BENCH_CMD` (`hyperfine '<BENCH_CMD>'
   --warmup 3 --min-runs 10 --export-json after.json`), read after.json, populate the JSON result.
 - Run the repo-native test suite after applying; populate `test_result`.
-- Unbounded caches in long-running processes are memory leaks; bound everything or justify infinite
-  cardinality (small closed key space, etc.). A performance lens never authorizes unbounded retention.
+- Unbounded caches in long-running processes are memory leaks; bound every cache, or show
+  that a small closed key space already bounds it. A performance lens never authorizes unbounded retention.
 
 ---
 

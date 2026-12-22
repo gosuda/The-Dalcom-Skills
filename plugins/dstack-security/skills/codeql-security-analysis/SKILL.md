@@ -13,19 +13,19 @@ What you need before starting: the target project root, plus either the primary 
 
 ## Keep every artifact in one dedicated directory
 
-Create the output directory first (for example `<project-root>/.codeql-out`) and write nothing anywhere else. Database, log, extension, suite, and SARIF files all land there. Deleting this directory is the complete rollback, and target source stays unmodified.
+Create the output directory first (for example `<project-root>/.codeql-out`) and write nothing anywhere else. Database, log, extension, suite, and SARIF files all land there.
 
 ## Resolve or build the database
 
-When a reusable database path was supplied, resolve it with `codeql database resolve` and confirm it targets the requested language. Otherwise build with `codeql database create`, using the real build command for compiled languages or source only `--overwrite` extraction for interpreted ones. Record the exact build command and its exit status as build evidence in the output directory. A database that cannot resolve or build stops here with its build evidence recorded.
+When a reusable database path was supplied, resolve it with `codeql resolve database <database>` and confirm it targets the requested language. Otherwise build with `codeql database create`, using the real build command for compiled languages or source-only extraction with no build command for interpreted ones (add `--overwrite` only to replace an existing database in the output directory). Record the exact build command and its exit status as build evidence in the output directory. A database that cannot resolve or build stops here with its build evidence recorded.
 
 ## Pass the quality gate before analyzing
 
-Inspect extraction warnings and source file coverage with `codeql database resolve` and source location inspection. When the database fails the gate (missing source files, zero extracted files, build errors, unresolved language), stop and report the failure class. A failed database never gets analyzed.
+Inspect extraction warnings and source file coverage with `codeql resolve database <database>` and source location inspection. When the database fails the gate (missing source files, zero extracted files, build errors, unresolved language), stop and report the failure class. A failed database never gets analyzed.
 
 ## Resolve an explicit query suite with nonzero queries
 
-Select an explicit suite or ruleset and resolve it with `codeql resolve queries --queries=<suite>`. Confirm the resolved query count is nonzero. A suite that resolves to zero queries stops the run; report the suite path instead of analyzing with nothing.
+Select an explicit suite or ruleset and resolve it with `codeql resolve queries <suite>`. Confirm the resolved query count is nonzero. A suite that resolves to zero queries stops the run; report the suite path instead of analyzing with nothing.
 
 ## Model project specific sources and sinks when asked
 

@@ -32,7 +32,7 @@ When extraction returns only API names and generic paths, work through structura
 
 ## Rationalizations to reject
 
-When these appear in the agent's own thinking, stop and reconsider:
+Do not write or accept a rule on any of these grounds. Follow the response instead:
 
 | Rationalization | Response |
 |---|---|

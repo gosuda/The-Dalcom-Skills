@@ -42,7 +42,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
 }
 ```
 
-Return `0` for uninteresting input instead of exiting, and never call `abort` or `exit`. Never read or write outside `[data, data + size)`. Keep no state between calls. Stay fast, since the fuzzer calls the harness millions of times. Feed converted input directly to the target with no filtering, normalization, or early return. Seed random sources, disable clocks and timeouts on the harness path, and isolate global state so repeated runs reproduce. Move on when the harness passes review against each of these rules. Harness templates and the full flag tables live in `references/targets.md`.
+Return `0` for uninteresting input instead of exiting, and never call `abort` or `exit`. Never read or write outside `[data, data + size)`. Keep no state between calls. Stay fast, since the fuzzer calls the harness millions of times. Feed converted input directly to the target with no filtering or normalization; the only early return is `return 0` for input shorter than the target can accept. Seed random sources, disable clocks and timeouts on the harness path, and isolate global state so repeated runs reproduce. Move on when the harness passes review against each of these rules. Harness templates and the full flag tables live in `references/targets.md`.
 
 ## Build, seed, and run
 
@@ -172,9 +172,8 @@ Each language boundary gets its own target or a recorded decision not to fuzz it
 | Fuzzer finds no coverage growth | The harness or sanitizer set blocks depth. Check that `-fsanitize=fuzzer` is in the build and seeds are real inputs. |
 | Crash does not reproduce | The bug depends on corpus state or is flaky. Re-run the single input ten times; check for uninitialized reads (initcheck) or a race. |
 | OOM artifacts flood the run | Lower `-rss_limit_mb`, cap `-max_len`, or bound allocations inside the harness. |
-| AFL++ target dies at startup | Memory limit too low for the target. Raise `-m` or add `-t` for slow inputs. |
+| AFL++ target dies at startup | Memory limit too low for the target. Raise `-m`, or remove it in an ASan build, and add `-t` for slow inputs. |
 | CI run too slow | Shrink `-max_total_time`, run `-workers=$(nproc)`, and cache the corpus between runs. |
 | Fuzzer slows to a crawl mid-run | The target leaks or retains state between calls. Audit the harness against the rules in "Write a harness the fuzzer can trust". |
-| Harness fault versus target crash | Fix the harness, never the target, for harness faults; preserve each target crash with its input, stack trace, and environment verbatim and report it without suppressing or repairing it in the harness. |
 
 What you leave behind is the built targets, the seeded and minimized corpora, any dictionary or fuzz-guarded obstacle patches with risk ratings, the crash reproduction commands, and the CI configuration, with every finding carrying its minimized artifact and the sanitizer report that explains it.

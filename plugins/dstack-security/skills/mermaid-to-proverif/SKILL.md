@@ -18,7 +18,7 @@ You turn a cryptographic Mermaid sequence diagram into a ProVerif model that che
 
 ## Parse the diagram
 
-Parse the Mermaid `sequenceDiagram` into an abstract syntax tree. Extract every named participant and every directed message (`A->>B: label`). Record message order. Identify cryptographic operation keywords in each label: `encrypt`, `sign`, `hash`, `sharedkey`, `dh`, `pk`, `sk`. A label with no recognized keyword is a plaintext transfer over the channel type indicated by the arrow style (solid for public, dotted for private).
+Parse the Mermaid `sequenceDiagram` into an abstract syntax tree. Extract every named participant and every directed message (`A->>B: label`). Record message order. Identify cryptographic operation keywords in each label: `encrypt`, `sign`, `hash`, `sharedkey`, `dh`, `pk`, `sk`. A label with no recognized keyword is a plaintext transfer. Its channel follows the diagram annotations, as described under the channel rules below; arrow style alone does not make a channel private.
 
 ## Declare primitives, channels, and the attacker
 
@@ -92,11 +92,11 @@ Write the verification report to `<output>_report.txt` containing type check sta
 
 * Type check failure: ProVerif reports a syntax or type error. Report the error verbatim and stop. Trust no query result and produce no partial model.
 * Participant mismatch: sender or receiver counts do not match the diagram participants. Report the mismatch and stop; the model is not trustworthy.
-* Security query passing without a prior reachability proof: treat the result as indeterminate (`RESULT i: noninterference_interpreted_as_secrecy_not_proved` or equivalent). Never report it as proved.
+* Security query passing without a prior reachability proof: treat the result as indeterminate and report that reachability was not proved. Never report it as proved.
 * Reachability failure: a required event is unreachable. Report which query cannot be evaluated because its precondition is unreachable. Do not claim the property holds.
 * Unsupported construct: stop and report it without inventing constructors, destructors, or event semantics.
 * Partial output (crash, timeout, unparsable result): report `verification_inconclusive` with the concrete reason. Claim no success.
-* Rollback: when the model file was created and verification failed, delete the uncommitted file before reporting.
+* Rollback: when one of the failures above occurs after the model file was created, delete the uncommitted file before reporting. A security query that ProVerif reports as false is a result, not a failure, so keep the model file with its report.
 
 ## What you hand back
 

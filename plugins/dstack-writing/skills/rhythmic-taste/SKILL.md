@@ -1,6 +1,6 @@
 ---
 name: rhythmic-taste
-description: 'Use when the user says "give this rhythm", "vary the structure", or "the sections all read the same". Not for judging an artifact''s overall taste: use taste.'
+description: 'Use when the user says "give this rhythm", "vary the structure", or "the sections all read the same". Not for judging an artifact''s overall taste: use taste-audit.'
 disable-model-invocation: true
 ---
 
@@ -10,7 +10,7 @@ Autonomy: Within the requested scope and this skill's authority, decide routine 
 
 Rhythm is the pattern of length, density, pacing, and nesting across a document's sections, plus the deliberate breaks that keep attention awake. Sections that all share one length, shape, and cadence flatten a document however good each one is alone. This skill diagnoses that pattern and returns a rhythm constraint: per-section instructions for varying it.
 
-Use it when the user asks to give a document rhythm, vary its structure, or vary section or layer rhythm. It does not judge an artifact's overall taste; use `taste` for that.
+Use it when the user asks to give a document rhythm, vary its structure, or vary section or layer rhythm. It does not judge an artifact's overall taste; use `taste-audit` for that.
 
 The skill is read-only: no file, VCS, credential, paid, published, deployed, or remote change. The constraint is returned in chat and is a creative scaffold for shaping sections, never a factual authority on anything it names.
 

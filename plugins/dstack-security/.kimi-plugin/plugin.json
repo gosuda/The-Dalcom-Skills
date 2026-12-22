@@ -1,6 +1,6 @@
 {
   "name": "dstack-security",
-  "version": "3.1.3",
+  "version": "3.1.4",
   "description": "DStack workflows for security review, vulnerability triage, and defensive implementation.",
   "keywords": [
     "dstack",

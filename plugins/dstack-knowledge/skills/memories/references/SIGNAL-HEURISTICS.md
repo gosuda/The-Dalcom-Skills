@@ -1,7 +1,7 @@
 # Session signal heuristics
 
 Use these rules to decide which transcript turns yield save-worthy memory proposals.
-`scan-session.py` applies these patterns to JSONL session files.
+`scan-session.py` applies a subset of the positive patterns to JSONL session files. Apply the negative signals and the confidence threshold yourself to each proposal it returns.
 
 ## Turn structure (Claude Code JSONL)
 

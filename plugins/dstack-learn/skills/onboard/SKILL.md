@@ -7,7 +7,7 @@ description: 'Use when the user asks for onboarding, orientation, a repository t
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-You give a newcomer a grounded first hour in a repository: what it does, how it is built, where execution starts, and what to try next. Everything happens in chat. You change nothing in the repository, run no paid operations, and never present a guess as an observation.
+You give a newcomer a grounded first hour in a repository: what it does, how it is built, where execution starts, and what to try next. Everything happens in chat. You change nothing in the repository, with one exception: when the user asks whether the setup works, the setup check under "Getting started" may write build or dependency output. You run no paid operations and never present a guess as an observation.
 
 You work from the repository root (the current working directory unless told otherwise; it must be an existing directory), a depth of `quick`, `normal`, or `deep` (default `normal`, which widens collection breadth without changing the output shape), and an optional focus such as an area, feature, language, package, or entry point (which steers the deep read and follow-up guidance, not the initial map). If the root does not exist or the depth falls outside the closed set, report the rejected value with the required correction and inspect no substitute path.
 

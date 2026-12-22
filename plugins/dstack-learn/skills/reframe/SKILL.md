@@ -53,8 +53,6 @@ If network access or web-read tools are unavailable, say so explicitly, include 
 
 This step is done when every included URL is opened and confirmed (with any unconfirmable link dropped and its reference marked unverified), or when offline status is stated with zero URLs and all references marked unverified.
 
-## Stop conditions
+## What to hand back
 
-- Missing target: neither a description nor files were supplied; ask once and stop.
-- Unverifiable citation: drop the unconfirmed link instead of shipping an unchecked reference.
-- Complete run: hand back the ambiguity split (when needed), 8 to 12 ranked terms with confirmed citations (or unconfirmable references explicitly marked unverified, or an explicit offline note with zero invented URLs), 2 to 3 neighboring fields with carryover and breakdown, omitted concerns, and the rewritten description.
+Hand back the ambiguity split (when needed), 8 to 12 ranked terms with confirmed citations (or unconfirmable references explicitly marked unverified, or an explicit offline note with zero invented URLs), 2 to 3 neighboring fields with carryover and breakdown, omitted concerns, and the rewritten description.

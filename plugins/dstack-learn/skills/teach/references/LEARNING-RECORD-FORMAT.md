@@ -24,7 +24,7 @@ Most records need none of these. Add one only when it carries genuine weight.
 
 ## Naming a record
 
-Name each new record with a concise semantic slug that identifies the insight or established understanding (for example, `mechanical-tension-drives-hypertrophy.md` or `prior-js-promises.md`). Do not increment counters or prefix filenames with sequential numbers like `0001-` or `LR-NNNN`. Pick a name descriptive enough that scanning `./learning-records/` reveals the learner's current operational state without opening the files. If two records touch the same concept, qualify the specific insight or context rather than adding an arbitrary number. Existing stored records retain their historical filenames and IDs without migration.
+Name each new record with a concise semantic slug that identifies the insight or established understanding (for example, `mechanical-tension-drives-hypertrophy.md` or `prior-js-promises.md`). Do not increment counters or prefix filenames with sequential numbers like `0001-` or `LR-NNNN`. Pick a name descriptive enough that scanning `./learning-records/` reveals the learner's current operational state without opening the files. If two records touch the same concept, qualify the specific insight or context rather than adding an arbitrary number.
 
 ## Earning a record: when to write one
 

@@ -182,7 +182,7 @@ def scan_credentials(mem_files: list[Path]) -> list[dict]:
     for mf in mem_files:
         text = mf.read_text(encoding="utf-8", errors="replace")
         if RE_SECRETS.search(text):
-            entries.append({"file": mf.name, "issue": "suspected credential — run memory-sanitize", "severity": "critical"})
+            entries.append({"file": mf.name, "issue": "suspected credential — report it; make no redaction", "severity": "critical"})
     return entries
 
 

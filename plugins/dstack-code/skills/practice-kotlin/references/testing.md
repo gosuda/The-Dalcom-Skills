@@ -6,7 +6,7 @@ Load this file when writing or repairing tests.
 
 ## Tools and commands
 
-- Unit and spec runner (Kotest `6.2.7`): configure `tasks.withType<Test>().configureEach { useJUnitPlatform() }` with `io.kotest:kotest-runner-junit5` on JVM <https://kotest.io/docs/framework/project-setup.html>.
+- Unit and spec runner (Kotest `6.3.0`): configure `tasks.withType<Test>().configureEach { useJUnitPlatform() }` with `io.kotest:kotest-runner-junit5` on JVM <https://kotest.io/docs/framework/project-setup.html>.
 
 ```sh
 ./gradlew test
@@ -17,7 +17,7 @@ Load this file when writing or repairing tests.
 - Coroutine tests (`org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0`): run suspending tests in `runTest` (skips `delay`, enforces a 60-second timeout, fails on uncaught child exceptions). In Kotest specs, enable `coroutineTestScope = true` and control virtual time through `testCoroutineScheduler` <https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-test/README.md> <https://kotest.io/docs/framework/coroutines/test-coroutine-dispatcher.html>.
 - Flow assertions (`app.cash.turbine:turbine:1.2.1`): collect and assert emissions, completion, and errors with `.test { awaitItem(); awaitComplete() }` or `.testIn(backgroundScope)` <https://github.com/cashapp/turbine/blob/trunk/README.md>.
 - Concurrency interleaving tests (Lincheck, JVM only): explore thread schedules with `Lincheck.runConcurrentTest { ... }` using model checking or stress testing <https://kotlinlang.org/docs/lincheck-guide.html>.
-- Race reproduction (Kotest `runInParallel`): order two threads with `ParallelRunner.await()` to replay deadlocks and check-then-act races deterministically <https://kotest.io/docs/framework/race_conditions.html>.
+- Race reproduction (Kotest `runInParallel`): order two threads with `ParallelRunner.await()` to replay deadlocks and check-then-act races deterministically <https://kotest.io/docs/framework/race_conditions.html>. Use Kotest 6.3.0 or later: before it, an exception or failed assertion inside a task was printed and swallowed, so the test passed <https://github.com/kotest/kotest/releases/tag/v6.3.0>.
 - Coverage-guided fuzzing on JVM (Jazzer, `com.code-intelligence:jazzer-junit`): annotate methods with `@FuzzTest`. Default runs execute regression mode against saved inputs; enable fuzzing mode with `JAZZER_FUZZ=1` and mark `.cifuzz-corpus/**` and `src/test/resources/**` as `binary` in `.gitattributes` <https://github.com/CodeIntelligenceTesting/jazzer/blob/main/README.md>.
 
 ```sh
@@ -58,7 +58,7 @@ class PriceFeedSpec : FunSpec({
 
 ## Sources
 
-- https://kotest.io/docs/framework/project-setup.html (Kotest 6.2 setup, `useJUnitPlatform()`)
+- https://kotest.io/docs/framework/project-setup.html (Kotest 6.3 setup, `useJUnitPlatform()`)
 - https://kotest.io/docs/proptest/property-based-testing.html (`kotest-property` dependency)
 - https://kotest.io/docs/proptest/property-test-functions.html (`checkAll`, `forAll`, `Arb`, default 1000 iterations)
 - https://kotest.io/docs/framework/coroutines/test-coroutine-dispatcher.html (`coroutineTestScope`, `testCoroutineScheduler`)

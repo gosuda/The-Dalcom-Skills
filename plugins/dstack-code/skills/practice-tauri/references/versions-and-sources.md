@@ -23,7 +23,7 @@ Rust toolchain rows live in `practice-rust`; Node.js, TypeScript, Biome, Vitest,
 | `tauri-plugin-process` | 2.4.0 | 2026-09-26 | none published | crates.io API |
 | `tauri-plugin-notification` | 2.8.1 | 2026-11-10 | none published | crates.io API |
 | `tauri-plugin-clipboard-manager` | 2.5.0 | 2026-10-14 | none published | crates.io API |
-| `@wdio/tauri-service` | 1.5.1 | 2026-10-24 | unconfirmed on 2026-12-12 | npm registry |
+| `@wdio/tauri-service` | 2.0.0; needs `webdriverio` 9.33 or later 9.x, or 10.2 or later 10.x, and Node.js 22.23.4, 24.22.1, or 26.12.1 or later in each line (run 22.24.0, 24.24.0, or 26.15.1 or later for the Node.js security fixes) | 2026-12-19 | none published | npm registry, `https://github.com/webdriverio/desktop-mobile/releases` |
 | `tauri-driver` (rival) | 2.2.0 | 2026-11-28 | unconfirmed on 2026-12-12 | crates.io API |
 | `tauri-specta` (unpicked) | 1.0.2 stable; 2.0.0-rc.30 latest RC | 2026-12-09 (rc.30) | unconfirmed on 2026-12-12 | crates.io API |
 
@@ -31,7 +31,7 @@ The updater serves signed updates from static JSON or a dynamic server with `{{c
 
 ## Maintenance check
 
-Checked 2026-12-12 against crates.io and npm: core, CLI, and `@tauri-apps/api` are 2.13.0; each plugin and `@wdio/tauri-service` row carries its latest stable release date. `tauri-specta` 2.x stays unpicked until it leaves release candidates.
+Checked 2026-12-12 against crates.io and npm: core, CLI, and `@tauri-apps/api` are 2.13.0; each plugin row carries its latest stable release date. The `@wdio/tauri-service` row was rechecked on 2026-12-22. `tauri-specta` 2.x stays unpicked until it leaves release candidates.
 
 ## Sources
 

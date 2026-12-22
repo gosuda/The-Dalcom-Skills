@@ -23,7 +23,7 @@ Scaffold with `create-tauri-app` (`pnpm create tauri-app`, or `forge install cre
 | WebdriverIO with `@wdio/tauri-service` | hand-driven `tauri-driver` | the service runs on Windows, Linux, and macOS and exposes Tauri APIs through `browser.tauri.execute()`, per the official guide |
 | `tauri-plugin-opener`, `tauri-plugin-store`, `tauri-plugin-updater` (pins in references/versions-and-sources.md) | `shell.open`, custom download scripts | opener owns file and URL opening; the updater verifies signatures that cannot be disabled |
 | A `thiserror` 2.0.21 enum with a manual `Serialize` impl | untyped errors, `anyhow` | `invoke` accepts only errors that serialize. This is the typed boundary `practice-rust` names, so its `anyhow` pick does not reach the command |
-| `tokio` 1.54.2 (`tokio::fs`) in commands | blocking std IO | the official streaming example reads files with `tokio::fs`, so large transfers do not stall the main thread |
+| `tokio` 1.55.0 (`tokio::fs`) in commands | blocking std IO | the official streaming example reads files with `tokio::fs`, so large transfers do not stall the main thread |
 | `serde` 1.0.230 derive, `tauri::ipc::Response` for bytes | manual JSON parsing, blobs inside JSON | `Response` skips JSON overhead |
 
 Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.

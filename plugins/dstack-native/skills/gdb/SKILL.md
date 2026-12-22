@@ -117,9 +117,17 @@ Know each thread state before naming a cause. Deadlock cycle analysis across mut
 (gdb) continue                      # run forward to the failure
 (gdb) reverse-continue              # back to the last event
 (gdb) reverse-next / reverse-step / reverse-finish
-(gdb) record stop                   # end the software record before switching method
+(gdb) record stop                   # deletes the recorded log; run it only when you are done
+```
+
+To list the instructions that led to the failure, start a new session and turn on the hardware branch trace before the failure happens:
+
+```gdb
+(gdb) break main
+(gdb) run
 (gdb) record btrace                 # hardware branch trace (Intel PT or BTS)
-(gdb) record instruction-history    # list recorded instructions (btrace)
+(gdb) continue                      # run forward to the failure
+(gdb) record instruction-history    # list the last recorded instructions
 ```
 
 Use reverse debugging when the bug is easier to catch going backward. Stop when the execution history reaches the state before the bug.

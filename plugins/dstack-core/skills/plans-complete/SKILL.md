@@ -41,7 +41,7 @@ Every `DONE`, `CHANGED`, `PARTIAL`, and `NOT DONE` item must carry an address po
 - command receipt: the command, its exit status, and its output as present in the caller's evidence, for obligations proven by running something;
 - external receipt: the system, the owner, and the observed state (or the exact evidence that would prove it), for obligations depending on another repository, a deployed system, a credentialed service, or a human action.
 
-A file name alone is not evidence. A related implementation is not evidence for an unimplemented deliverable. If an item cannot carry an address in any of these forms, classify it as `UNVERIFIABLE` or `NOT DONE`. Never upgrade it to `DONE`.
+A file name alone is not evidence. A related implementation is not evidence for an unimplemented deliverable. For a `NOT DONE` item whose evidence is absence, the address is the path or search you checked and its empty result. If an item cannot carry any address, classify it as `UNVERIFIABLE`. Never upgrade it to `DONE`.
 
 Then compare the plan's stated scope with the actual change set (`git diff --name-status <base>` when a base is bound, otherwise the current tree, stated as such). Record each drift item with all five fields:
 
@@ -104,8 +104,6 @@ Return a `PLAN COMPLETION REPORT` covering the plan, project, binding, base evid
 ## Gate result
 STATUS:
 ```
-
-The report implements, edits, publishes, and commits nothing, and it never declares an unrun check green.
 
 ## How failures read
 

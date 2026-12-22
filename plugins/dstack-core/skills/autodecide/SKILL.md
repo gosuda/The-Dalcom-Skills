@@ -32,7 +32,7 @@ This step is done when at least one readable directive has its one line. If the 
 6. When the votes tie or split with no majority, you intervene: weigh the reasons, prefer the option that is easier to undo, decide, and record which directives you overruled and why. Never return a split vote to the user.
 7. Apply the decision at once, verify it the way the work defines, and record the row in the ledger.
 
-This step is done when the chosen option is applied, verified, and written in the ledger. Decide with care, not with speed: a decision made without step 1 or step 4 is a guess, and the ledger shows it.
+This step is done when the chosen option is applied, verified, and written in the ledger.
 
 ## Decisions that need the user
 

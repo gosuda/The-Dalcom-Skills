@@ -156,7 +156,7 @@ Placeholders:
 - `[DIFF_FILE]`: REQUIRED: the path `scripts/review-package BASE HEAD` printed;
   the package never enters the controller's context.
 
-Reviewer returns: Spec Compliance verdict (PASS, FAIL, or WARN), Code Quality verdict
-(PASS or FAIL), Strengths, Issues (Critical/Important/Minor), Task quality verdict.
+Reviewer returns: Spec Compliance verdict (compliant or issues found, plus any cannot-verify items), Code Quality verdict
+(well-built or issues found), Strengths, Issues (Critical/Important/Minor), Task quality verdict.
 
 A fix dispatch can address spec gaps and quality findings together; re-review after fixes covers both verdicts using a new read-only reviewer subagent (never fork or resume the prior reviewer, and never pass fix rationales, prior verdicts, or debate history). A missing field, unverified turn separation, bias, or unknown influence invalidates the pass. For an invalid, failed, empty, or timed-out pass, retry once with a new read-only reviewer and the same neutral input. If the retry fails or no reviewer can run, record `not run`, retain partial evidence, and block the verdict and dependent task. Never count missing coverage as a pass or zero findings. Never retry a disagreement. Resolve it against the cited evidence.

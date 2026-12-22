@@ -49,12 +49,6 @@ For a call between options, give every option the work weighed, each with what i
 
 This step is done when the reply alone lets the user act on every item, with nothing essential living only behind a link and no fact repeated across text and pictures.
 
-## Stop conditions
-
-- Nothing happened and nothing waits on the user: say so and stop.
-- A fact a call needs is unknown: write "unknown", never a guess.
-- A picture would repeat the text or show an unobserved screen: leave it out.
-
 ## What you hand back
 
 The reply in chat: one opening sentence, what happened with pictures first, summary bullets, remaining self-doable work in one line, and action items each decidable from the reply alone.

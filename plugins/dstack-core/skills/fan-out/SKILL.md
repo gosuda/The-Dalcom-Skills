@@ -27,9 +27,9 @@ First classify each task by its coupling:
 
 Apply the inline shortcut only after classifying coupling and only to independent work: when a request is classified as independent and has fewer than two independent concerns, is a quick lookup, or is a single edit, work inline instead of splitting, without creating any `.outline/fan-out/` ledger file. Single-topic adversarial role panels (such as advocate and critic roles challenging one decision from identical evidence) and ordered or isolated-perspective handoffs stay eligible for subagent dispatch.
 
-Only after selecting a subagent dispatch route, and before spawning the first worker, resume this run's evidence ledger or create a fresh `.outline/fan-out/<run name>.md` in the repository with a readable run name (never reuse another run ledger; if the repository is not writable, keep the ledger in session notes and say that a standing wave plan will not survive compaction). Inline runs create no orchestration ledger.
+Only after selecting a subagent dispatch route, and before spawning the first worker, resume this run's evidence ledger or create a fresh `.outline/fan-out/<run name>.md` in the repository with a readable run name (never reuse another run ledger; if the repository is not writable, keep the ledger in session notes and say that a standing wave plan will not survive compaction).
 
-Separate before serializing shared state. When concurrent actors might write the same file, branch, key, or state object, first ask whether they need one shared object or are publishing independent facts. Default to giving each actor its own file, key, branch, or state directory, and merge only where the state is read. Two workers writing their own field into one `state.json` is still shared mutation and cannot run concurrently. Two writers to separate fields of the same file still conflict. Only when one shared write target is a real invariant, serialize access structurally (a lockfile, a single writer, sequential phases, compare-and-swap). Instructions are not concurrency control.
+Separate before serializing shared state. When concurrent actors might write the same file, branch, key, or state object, first ask whether they need one shared object or are publishing independent facts. Default to giving each actor its own file, key, branch, or state directory, and merge only where the state is read. Two workers writing their own field into one `state.json` is still shared mutation and cannot run concurrently. Only when one shared write target is a real invariant, serialize access structurally (a lockfile, a single writer, sequential phases, compare-and-swap). Instructions are not concurrency control.
 
 Then apply the first matching row. The mechanism is the complete move executed by the parent, not a pointer to another skill.
 
@@ -38,7 +38,7 @@ Then apply the first matching row. The mechanism is the complete move executed b
 | Several independent tasks produce mergeable results | Spawn one subagent per task in the same orchestrator turn, require a named artifact from each, then inspect and reconcile all artifacts. |
 | Tasks are ordered | Spawn only the first ready task. Inspect its artifact, extract the exact input the next task needs, then spawn that next task. Stop at any failed handoff. |
 | Independent tasks each consume a large input but return a small digest | Give each subagent only its assigned source slice and a fixed digest schema; keep source text out of the orchestrator context, then reconcile the returned digests. |
-| One task needs one perspective and one artifact | Spawn one subagent with that goal, inspect its artifact, and use it directly after verification. |
+| One task needs a perspective isolated from this conversation, and one artifact | Spawn one subagent with that goal, inspect its artifact, and use it directly after verification. |
 | The same independent role must process several units | Spawn one isolated subagent per unit in the same turn; require the same output schema from all units and reconcile only after every unit verifies. |
 | Roles must challenge one another | Spawn independent advocate and critic roles from identical evidence in one turn; require claim-evidence-objection records, then resolve each objection against the cited evidence yourself. |
 
@@ -101,7 +101,7 @@ For final integration, merge non-conflicting results, reconcile overlaps against
 - Conflicting results or failed review: never claim completion; return `non-converged` with failed criteria, usable partial results, and targeted follow-up.
 - Unauthorized or partial mutation: stop dispatching. Copy any partial results from the affected lanes result files to the run evidence ledger. Before any undo, confirm exact target ownership and unchanged bytes since inspection; restore from captured prior content or exact undo without overwriting concurrent changes. If restoration is uncertain, hold it for explicit permission rather than treating the backup as approval. Report restoration status.
 - Unit fails (it loops, returns no artifact, exceeds its bounded assignment, or fails verification): stop dependent work, name the failed unit and the failed criterion, and do not write a synthesis. When some units verify and some do not, report both sets and preserve the verified artifacts as evidence, but never present a partial synthesis as complete.
-- Two assignments target the same mutable artifact: cancel the colliding parallel plan before accepting either write, restore the named local target to its pre-run state, then rerun the units one at a time with separate artifacts.
+- Two assignments target the same mutable artifact: cancel the colliding parallel plan before accepting either write, undo the writes under the unauthorized-mutation rule above, then rerun the units one at a time with separate artifacts.
 - Artifacts conflict and citations do not resolve it: return the conflicting claims and the missing evidence; do not invent a deciding fact.
 - Verified artifacts will not fit reconciliation: replace each unstarted large-input unit with the bounded digest mechanism above; if already-returned artifacts still cannot be reconciled, stop without synthesis and report the unprocessed set.
 
@@ -117,4 +117,4 @@ One reviewed composition (or per-phase workflow closure report) mapping each con
 
 | File | Load when |
 |---|---|
-| `references/host-materialization.md` | Running a phased workflow DAG or `workflowz` wave, or widening a running wave, and selecting Claude Code, oh-my-pi, or generic subagent fan-out |
+| `references/host-materialization.md` | Running a phased workflow DAG or `workflowz` wave, or widening a running wave. It covers how to test whether the active host can start isolated workers, how to report isolation, and what to do when a capability is missing. |

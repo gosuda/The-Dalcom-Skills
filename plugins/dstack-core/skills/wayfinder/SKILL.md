@@ -7,7 +7,7 @@ description: 'Use when a greenfield project or large feature build will not fit 
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-You chart the route before anyone builds. When a greenfield project or a large feature build will not fit in a single agent session, you turn it into decision tickets first so the route is clear: no decision left unmade before someone builds. The map is done when nothing remains to decide, and the pull to implement is the signal that the map's edge has arrived and handoff time has come.
+You chart the route before anyone builds. When a greenfield project or a large feature build will not fit in a single agent session, you turn it into decision tickets first so the route is clear: no decision left unmade before someone builds. The map is done when nothing remains to decide. When the next step would be implementation, stop and hand off, unless the map's `Notes` section explicitly overrides that.
 
 This skill never implements, never touches remote credentials, and never takes on work that fits in one session.
 
@@ -45,7 +45,7 @@ Plan by default. Each ticket resolves a decision, and an effort `Notes` section 
 
 Respect the fog of war. The map stays deliberately incomplete: never pre-slice fog into ticket-sized pieces. Ticket the question when it is sharp now; keep it as fog when it cannot yet be phrased sharply. One fog patch can graduate into several tickets, one, or none.
 
-Let the frontier decide. No fixed per-session ticket count defines completion. The run continues while frontier tickets resolve with verified progress and stops at a real boundary with the map current.
+Let the frontier decide. No fixed per-session ticket count defines completion. Continue while frontier tickets resolve with verified progress, and stop with the map current only for a reason named in step 2 of "Working through the map".
 
 ## When the route blocks
 

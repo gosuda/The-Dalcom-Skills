@@ -21,7 +21,7 @@ Update all three artifacts before continuing whenever a decision lands, a discov
 
 Endings get marked, not implied. On interruption or ordinary exit, set the death point to `interrupted` with the last completed action, the exact next action, active blockers, and a timestamp. On goal completion, append the achieved result and residual work to the notes, resolve or classify every open graph node, and set the death point to `completed`. A later session always starts fresh after a `completed` marker.
 
-If the prior state is unusable, preserve it, name the reason (`corrupt`, `stale`, `incomplete`, `completed`, or `wrong project`), and start fresh. A lone valid minimal `death-point.md` is an emergency recovery marker: start fresh from its goal and timestamp, then rebuild notes and graph from current evidence. Any other partial set is not a resumable point, so keep every complete artifact and report which file failed.
+If the prior state fails the conditions in `references/resume.md`, preserve it, name the reason (`corrupt`, `stale`, `incomplete`, `completed`, or `wrong project`), and start fresh. When only a valid minimal `death-point.md` exists, follow the recovery path in that file. For any other partial set, keep every complete artifact and report which file failed.
 
 ## Package only when asked, in the requested mode
 

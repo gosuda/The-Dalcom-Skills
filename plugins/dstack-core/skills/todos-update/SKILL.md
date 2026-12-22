@@ -21,19 +21,17 @@ Follow this order, because the recovery rule depends on it:
 
 1. Parse the text after the first `TODO ADD:` as one requirement. Reject an empty requirement as `Refused`; it writes nothing and names the rule. A message without the prefix is also `Refused` on this branch.
 2. Compare it semantically with the current durable source and the native todo list.
-3. If it is already present in both, return `Duplicate: no change` and stop. Both sides matching means no write.
+3. If it is already present in both, return `Duplicate` and stop. Both sides matching means no write.
 4. If it conflicts with an existing requirement, write nothing. Ask one question that presents the two incompatible forms and wait. Return `Conflict`.
 5. Assign the todo phase by the work owning module or domain, not by wording or chronology.
 6. Before appending a native item, check for verified partial-failure replay: look for a verified native-only item carrying the `requirement-source-write-failed` marker whose native ID, owner, and normalized requirement all match the incoming requirement. When all three match, skip step 7 and repair only the missing durable record with permission, keeping the failure marker until both sides verify.
-7. Append the native todo first, with a backlink or stable reference to the requirement source. Call the todo tool with op append, phase set to the phase name, and items holding the single requirement.
+7. Append the native todo first, with a backlink or stable reference to the requirement source. Use the host's todo tool to add one item holding the single requirement, under the phase from step 5 when the tool supports phases.
 8. Update the durable requirement source with the same normalized requirement and the native todo identifier.
 9. Verify both sides resolve to the same text and ownership.
 
-Refusals that hold for the whole flow: no empty requirement, no durable-source write when native todo creation failed, no silent removal of a retained todo on partial failure, and no write while a conflict is unresolved.
-
 Handle partial failure honestly. If native todo creation fails, do not touch the durable source. If the durable-source write fails after native todo creation, retain the native todo, mark it `requirement-source-write-failed`, and warn with the exact failed path and the recovery action. Do not claim success. Never silently remove the retained todo. Return `Partial failure`.
 
-Replay handling. When a successful native append followed by a failed durable write left a verified native-only item marked `requirement-source-write-failed`, branch at step 6 before appending a native todo: bind its native ID, owner, and normalized requirement, and when all three match the incoming requirement, skip the native append and repair only the missing durable record with permission, retaining the failure marker until both sides verify. If native creation itself failed and neither record exists, take the ordinary add path. If both sides match, write nothing. A durable-only record, an unmarked native-only item, or any disagreement stops for reconciliation and never appends a second item.
+Replay handling. Step 6 covers a verified native-only item marked `requirement-source-write-failed`. If native creation itself failed and neither record exists, take the ordinary add path. If both sides match, write nothing. A durable-only record, an unmarked native-only item, or any disagreement stops for reconciliation and never appends a second item.
 
 Return exactly one of `Added`, `Duplicate`, `Conflict`, `Partial failure`, or `Refused`, plus the requirement-source path and native todo identifier when they exist. Adding a requirement records it and never executes it.
 
@@ -41,7 +39,7 @@ Return exactly one of `Added`, `Duplicate`, `Conflict`, `Partial failure`, or `R
 
 Use this branch when the user asks to sophisticate the todos, says the tasks are too vague, or the list reads as headings rather than executable work. The full current task list must be present in context; without it, stop and say a task list is required.
 
-You rewrite a coarse task list so every item names one behavior, sits where its dependencies are met, and carries a checkable finish line. Nothing leaves this session as a file, version control, or remote change. When a live todo tracker holds the list, rewrite pending items only. Completed and in-progress items stay as they are; report a compound or vague one among them instead of rewriting it, and never infer completion there. Write back with the tool patch operations. An append lands at the end of a phase, so in each phase find the first pending item that changes, append every pending item from that point to the end of the phase in final order, then remove their originals. Append a new phase after the existing ones. When the rewrite needs a different order of existing phases, leave the tracker unchanged and present the ordered rewrite. Replace the whole list, with op init and a list whose entries each carry a phase and items, only when the tool has no patch operation or no item is completed or in progress. With no live tracker, present the rewritten list in the reply and report that the tracker was left unchanged.
+You rewrite a coarse task list so every item names one behavior, sits where its dependencies are met, and carries a checkable finish line. Nothing leaves this session as a file, version control, or remote change. When a live todo tracker holds the list, rewrite pending items only. Completed and in-progress items stay as they are; report a compound or vague one among them instead of rewriting it, and never infer completion there. Write back with the tool patch operations. An append lands at the end of a phase, so in each phase find the first pending item that changes, append every pending item from that point to the end of the phase in final order, then remove their originals. Append a new phase after the existing ones. When the rewrite needs a different order of existing phases, leave the tracker unchanged and present the ordered rewrite. Replace the whole list, keeping each item in its phase, only when the tool has no patch operation or no item is completed or in progress. With no live tracker, present the rewritten list in the reply and report that the tracker was left unchanged.
 
 Classify each pending item into exactly one bucket:
 

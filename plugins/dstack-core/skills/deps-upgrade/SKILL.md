@@ -15,7 +15,7 @@ You are done when the selected upgrades are locked, tested at the required depth
 
 You need a working repository with history, toolchains for each in-scope ecosystem, and operator directives stating which ecosystems and paths are in scope, the highest tier allowed (patch, minor, or major), and any package allowlist or blocklist. Optional extras: pinned targets for specific majors, a scanner choice (otherwise the per-family canonical scanner below), a vulnerability report or advisory feed, a cadence schedule, freeze-window or deadline constraints that cap the tier ceiling.
 
-Before the first mutation, confirm each required tool exists (`command -v`) and run the full suite on the clean tree as the baseline. Missing tools or a red baseline stop the run before anything changes, because upgrade results on a red tree are not attributable.
+Before the first mutation, confirm each required tool exists (`command -v`) and run the full suite on the clean tree as the baseline. A missing required tool, such as a toolchain or a CVE scanner, or a red baseline stops the run before anything changes, because upgrade results on a red tree are not attributable and the done state requires the final scan. The one exception is a missing outdated-scan tool: it only removes its family from scope, and the report says so.
 
 Refuse to start, without changing anything, when any of these holds: an active feature branch with high churn, a pre-release freeze window, a mid-incident window, a task that is really an API-break-driven refactor rather than a dependency upgrade, or a bug report that names no dependency change. Report which gate tripped.
 
@@ -33,7 +33,7 @@ Scan outdated dependencies with the per-family commands and capture each report 
 
 | Family | Outdated scan | Upgrade command | Lockfile |
 |---|---|---|---|
-| Rust | `forge outdated`, `forge audit` | `forge update`, `forge upgrade` | `Cargo.lock` |
+| Rust | `forge outdated`, `forge audit` | `forge update`; for a new version requirement, edit it in its existing `Cargo.toml` table, then `forge update -p <pkg>` | `Cargo.lock` |
 | Python (Poetry) | `poetry show --outdated` | `poetry update`, `poetry add <pkg>@latest` | `poetry.lock` |
 | Python (pip-tools) | `pip list --outdated`, `pip-audit` | `pip-compile --upgrade`, `pip-sync` | `requirements.txt` |
 | JS/TS (pnpm) | `pnpm outdated`, `pnpm audit` | `pnpm update`, `pnpm up --latest` | `pnpm-lock.yaml` |
@@ -41,7 +41,7 @@ Scan outdated dependencies with the per-family commands and capture each report 
 | Go | `go list -u -m all`, `govulncheck` | `go get -u <pkg>@latest`, `go mod tidy` | `go.sum` |
 | Java/Kotlin (Gradle) | `gradle dependencyUpdates` | edit `libs.versions.toml`, `gradle dependencies --refresh-dependencies` | `gradle.lockfile` |
 | Java/Kotlin (Maven) | `mvn versions:display-dependency-updates` | `mvn versions:use-latest-releases` | `pom.xml` |
-| OCaml | `opam list --upgradable` | `opam upgrade <pkg>`, `opam pin <pkg>.<ver>` | `*.opam.locked` |
+| OCaml | `opam upgrade --show-actions` | `opam upgrade <pkg>`, `opam pin <pkg>.<ver>` | `*.opam.locked` |
 
 A family whose scan tool is missing leaves scope and gets reported. A missing CVE scanner is different: it blocks the run, because the done state requires the final scan, so the run ends blocked, never done with the scan skipped.
 
@@ -55,7 +55,7 @@ A major whose migration would propagate API breaks across the codebase beyond co
 
 ## Audit, re-scan, and the final report
 
-Compare the pre- and post-campaign snapshots with a structural diff (for example `difft`; lockfiles are machine-generated and coarser line diffs misread them). Watch the transitive churn: a surface can look clean while a transitive bump carries the CVE fix, or a new transitive CVE. Then run the CVE scanner again per family (`forge audit`, `pip-audit`, `pnpm audit` / `npm audit`, `govulncheck`), read the output, and record it. Auto-fix flags that bypass reading (`npm audit fix --force`) are forbidden. New CVEs the re-scan surfaces are recorded, not remediated, inside this campaign. For a cadence-driven or vulnerability-triggered sweep, every update gets one disposition in the sweep report: classified, verified, or deferred with a reason.
+Compare the pre- and post-campaign snapshots with a structural diff (for example `difft`; lockfiles are machine-generated and coarser line diffs misread them). Watch the transitive churn: a surface can look clean while a transitive bump carries the CVE fix, or a new transitive CVE. Then run the CVE scanner again per family (`forge audit`, `pip-audit`, `pnpm audit` / `npm audit`, `govulncheck`), read the output, and record it. Auto-fix flags that bypass reading (`npm audit fix --force`) are forbidden. New CVEs the re-scan surfaces are recorded, not remediated, inside this campaign. For a cadence-driven or vulnerability-triggered sweep, every update gets one disposition in the sweep report: verified, or deferred with a reason.
 
 When a patch or minor batch fails its tests, restore the last green state (`git revert` the batch commit if committed, otherwise `git restore` the touched paths), then re-run the batch one package at a time to isolate the offender, or drop that package and record it. Never leave a partial bin failing or uncommitted. A failed major is reverted and recorded with its migration blockers; a missing migration guide or a failing codemod gets the same treatment (revert and record, never improvise an unreviewed migration). A major without explicit approval is deferred with a recorded reason, not applied. If the test suite cannot run at all, every unverified update is deferred as non-converged with a recorded reason; the done state is not claimed. Every committed bin is a green, self-consistent state, so recovery always lands on a bin boundary, and operator work outside campaign commits is never discarded. A blocked result reports the failing gate, the SHA reverted to, and the remaining unprocessed candidates.
 

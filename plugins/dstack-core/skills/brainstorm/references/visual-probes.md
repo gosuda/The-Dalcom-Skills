@@ -27,7 +27,7 @@ Use this wording:
 
 > This decision may be easier to judge visually. I can either sketch rough options in a local browser so you can react to the shape, or keep it in chat and describe the options textually, which is faster but lower-fidelity. Which do you prefer?
 
-The text path must be credible. If you cannot explain the decision clearly in text, you do not understand it well enough to sketch it.
+The text path must be credible: describe each option concretely enough that the user can choose without a sketch. If you cannot do that, clarify the decision before you sketch it.
 
 If the user chooses text, continue in chat and do not re-offer for the same decision. If they choose visual, proceed below.
 

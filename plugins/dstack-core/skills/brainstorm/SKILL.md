@@ -7,7 +7,7 @@ description: 'Use when capturing or refining notes, a transcript, a brain dump, 
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-Thoughts go in recognizable and come out sharper: the supplied material stays recognizable, prior evidence (or its honest absence) is reported, tensions and gaps are explicit, and one reasoned direction is offered. Saving or handing to planning needs the origin file first. This skill never implements the direction; planning and execution stay separate requests.
+Keep the supplied material recognizable, report prior evidence or its absence, make tensions and gaps explicit, and offer one reasoned direction. Saving or handing to planning needs the origin file first. This skill never implements the direction; planning and execution stay separate requests.
 
 Research here is read-only. On save or planning handoff, the single permitted write is `plans/brainstorm-{descriptive-name}.md` (or `plans/brainstorm-{descriptive-name}.html` when an HTML artifact is chosen). Visual work may also create disposable probe files or a fresh project-local companion session and run its bundled server. No implementation, VCS, credential, paid, published, deployed, or remote mutation happens.
 
@@ -15,7 +15,7 @@ Research here is read-only. On save or planning handoff, the single permitted wr
 
 Set `mode` to select the job. `dump` (the default) accepts a transcript, voice-to-text output, bullets, a document link or path, or loose narration. With no material supplied, ask for it. Never invent a dump. `refine` accepts an existing idea or brainstorm plus the aspect to sharpen. When the aspect is unstated, derive it from the supplied material before asking. `visual` accepts a mockup, layout, diagram, state comparison, behavior comparison, or spatial question. Ask for browser approval once for that decision, not for the entire session.
 
-Requests to invent divergent candidates from an open subject belong to `ideate-multiple-agents`. Neither retain an `ideate` mode nor run a single-agent substitute here. Refining an existing thought stays here even when refinement exposes alternatives. Generating an independent candidate pool is a separate job; never open a generation pool here.
+Requests to invent divergent candidates from an open subject belong to `ideate-multiple-agents`. Do not generate an independent candidate pool here, whether with one agent or several. Refining an existing thought stays here even when refinement exposes alternatives.
 
 ## Capture what is there
 
@@ -41,7 +41,7 @@ Resolve only load-bearing intent questions: scope, audience, priority, timeline,
 
 The parent keeps `dump` and `refine`; only this one check leaves it. Before a final recommendation or a save, ask one new read-only reviewer to look for omissions and unsupported claims. Send a neutral brief, criteria and referenced paths only: the captured material, extracted elements, prior findings, themes, tensions, and gaps; strip author rationale and preferred answers from the packet so the check stays blind to your recommendation. Never fork or resume an earlier reviewer, and never self-review. Record two-axis isolation: `parent-turn: verified` or `parent-turn: unverified`, and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. If the reviewer fails, times out, or returns empty, retry once with a new read-only reviewer; if the retry fails or no worker can run, record `not run`, keep partial results, and withhold the final recommendation or save.
 
-Run the check once per direction, not on every turn or on an unchanged save whose content was already checked. Skip quick visual-only probes and report the skip in one line. The check is not a candidate generator: never open a generation pool here, and route requests for divergent candidates to `ideate-multiple-agents`.
+Run the check once per direction, not on every turn or on an unchanged save whose content was already checked. Skip quick visual-only probes and report the skip in one line.
 
 ## Recommend, then offer the next step
 

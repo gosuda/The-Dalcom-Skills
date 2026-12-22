@@ -99,7 +99,7 @@ botched rebases, deleted branches, hidden commits, and amended commits.
 
 What `git undo` cannot recover:
 
-- Untracked files that were never committed and never snapshotted.
+- Changes to untracked files, which snapshots never include.
 - The middle of an in-progress merge conflict: abort the merge first.
 
 If `branchless.undo.createSnapshots=false` was set, working-copy state is

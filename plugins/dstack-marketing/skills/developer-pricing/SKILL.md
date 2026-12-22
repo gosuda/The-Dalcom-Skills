@@ -45,7 +45,7 @@ Set free limits in the zone that lets a developer evaluate thoroughly, ship a re
 
 Keep table-stakes developer capabilities free: core APIs and SDKs, standard authentication, basic logs and monitoring, CI/CD integration, custom domains, and dev/test environments. Gate team collaboration (multi-seat roles, audit logs), higher throughput and dedicated infrastructure, and enterprise governance (SSO/SAML, SLAs, compliance certifications, priority support).
 
-Prevent "free tier tax" resentment: never throttle free performance secretly, never gate core evaluation behind a credit card, and never move existing free features behind a paywall without grandfathering active users. For open-core products, publish an explicit boundary between the permissive open-source core (self-hosted, community support) and commercial tiers (managed cloud, enterprise security, SLAs), avoiding sudden relicensing or commercializing community-contributed features.
+Free-tier users resent hidden penalties, so never throttle free performance secretly, never gate core evaluation behind a credit card, and never move existing free features behind a paywall without grandfathering active users. For open-core products, publish an explicit boundary between the permissive open-source core (self-hosted, community support) and commercial tiers (managed cloud, enterprise security, SLAs), avoiding sudden relicensing or commercializing community-contributed features.
 
 ## Guarantee cost predictability and non-intrusive upgrades
 
@@ -54,7 +54,7 @@ Give developers clear ways to forecast and cap spend before committing:
 - Real-time visibility: current-period usage per resource, projected month-end spend, and a usage API alongside dashboard views.
 - Threshold alerts: configurable warnings (such as 70%, 85%, 95%, and daily spike alerts) before hitting a quota or budget cap.
 - Spending caps: hard stop (best for dev/sandbox), soft stop with alert and approval (best for production), or bounded burst allowance for temporary spikes.
-- Story-telling invoices: itemize unit quantities, unit rates, base platform fees, and applied credits rather than opaque lump-sum totals.
+- Itemized invoices: list unit quantities, unit rates, base platform fees, and applied credits rather than opaque lump-sum totals.
 
 Design upgrade triggers around natural growth or maturity events (approaching quota, inviting an additional teammate, requiring a production SLA). Warn ahead of limits, explain why the trigger fired, offer non-punitive options (wait for reset, upgrade, or temporary launch burst), never block an in-flight workflow abruptly, and respect dismissed prompts.
 

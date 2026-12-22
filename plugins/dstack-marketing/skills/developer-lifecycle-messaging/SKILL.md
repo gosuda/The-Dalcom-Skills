@@ -22,8 +22,6 @@ You need three facts before any draft:
 
 State suppression (who must not receive it) and stop on activation conditions alongside the segment. The setup is complete when segment, consent basis, suppression, and stop conditions are written down. If the consent basis is missing, stop and name it. Do not draft around it. If the promised outcome lacks evidence, narrow the promise or name the missing proof.
 
-No draft targets a segment without stated consent.
-
 ## Write one message with one next step
 
 Draft subject and body in plain developer language. Each draft carries a single message, outcome first, with the exact next step (path or command). A draft is complete when it holds one message and one next step.

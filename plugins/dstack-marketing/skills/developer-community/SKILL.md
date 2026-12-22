@@ -9,7 +9,7 @@ Autonomy: Within the requested scope and this skill's authority, decide routine 
 
 Design a developer community that volunteers can run: the right platform, a clear channel map, a walkable path from first visit to first contribution, and moderation the team can sustain. The result is an operating brief in chat. No servers are created, nobody is invited, and no community state changes.
 
-Platform notes here may compare Discord, Slack, GitHub Discussions, and Discourse (they are options, not separate skills). Running the community, moderating members, or contacting anyone stays human; this skill designs the brief.
+Platform notes here may compare Discord, Slack, GitHub Discussions, and Discourse. Running the community, moderating members, or contacting anyone stays human; this skill designs the brief.
 
 ## What you need before starting
 
@@ -27,7 +27,7 @@ Work through these in order:
 4. Set the code of conduct, the moderation matrix pairing each violation class with its response, and the escalation path from moderator to maintainer to legal where relevant. Every violation class ends at an escalation endpoint.
 5. Define health metrics from behavior the team can already observe (response times already measurable, repeat contributors, resolved-question rate). Each metric names its existing measurement source, and none may need a new credential.
 
-Throughout, purge automation: bots, scheduled prompts, and outreach sequences may appear only as explicitly human-approved future options, never as embedded steps. No server creation, invites, bot setup, member pinging, or automated outreach belongs in the brief.
+Throughout, purge automation: bots, scheduled prompts, and outreach sequences may appear only as explicitly human-approved future options, never as embedded steps. No step in the brief creates a server, sends invites, sets up a bot, pings members, or runs automated outreach.
 
 ## When the plan outruns its keepers
 

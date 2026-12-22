@@ -28,7 +28,7 @@ Goal: establish what the product is and who it is for. Pick the highest-value se
 
 ### Landing page
 
-Goal: drive one action, with a message that matches what brought the reader. The headline mirrors the ad or email promise. Use PAS for problem-aware traffic and AIDA for cold traffic. One CTA only; strip navigation and footer links.
+Goal: drive one action, with a message that matches what brought the reader. The headline mirrors the ad or email promise. Use PAS for problem-aware traffic. For cold traffic, lead with Why/How/What and use AIDA to order the page. One CTA only; strip navigation and footer links.
 
 ### Pricing page
 

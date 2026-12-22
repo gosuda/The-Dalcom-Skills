@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-Work with one collaborative markdown document on the hosted Proof service through its HTTP API from the shell. The local file stays canonical; a Proof link is a share, never a second knowledge store. The durable learning bundle stays the YAML `docs/solutions/` records owned by `compound`.
+Work with one collaborative markdown document on the hosted Proof service through its HTTP API from the shell. The local file stays canonical; a Proof link is a share, never a second knowledge store. The durable learning bundle stays the `docs/solutions/` records owned by `compound`.
 
 ## Provenance
 
@@ -144,8 +144,6 @@ A pull overwrites the named local file. When the pull is a side effect rather th
 
 ## Title and deletion
 
-Set the title only when asked. Delete only when the user asks or when finishing an explicitly ephemeral scratch doc.
-
 Deletion needs `ownerSecret` while the doc is unclaimed, or the owner session after claim; viewer, commenter, and editor tokens cannot delete. `403 DOCUMENT_DELETE_FORBIDDEN/CREDENTIAL_NOT_OWNER`, or `401` on the creation secret, means the secret was revoked: stop using it rather than retrying. `DOCUMENT_HAS_NO_OWNER` means only the original secret can delete. Emptying the markdown does not scrub comment marks, so a content wipe is not a privacy cleanup.
 
 ```bash
@@ -167,4 +165,4 @@ Stop, report the exact code and slug, and leave the doc and local files unchange
 
 ## Output
 
-The tokenized URL or the pulled local path, the confirmed revision or `ok` state, and a short summary of what changed. Review docs linger; deletion happens only on explicit cleanup.
+The tokenized URL or the pulled local path, the confirmed revision or `ok` state, and a short summary of what changed. Review docs stay in place unless the `delete` operation was approved.

@@ -1,6 +1,6 @@
 ---
 name: rewrite-clean-v0
-description: 'Use when a document or file has been edited piecemeal and reads as sediment. Not for re-deriving a code subsystem contract: use breaking-driven.'
+description: 'Use when a document or file has been edited piecemeal and needs rewriting as a clean first version, without leftover scaffolding, stale changes, or duplicate notes. Not for re-deriving a code subsystem contract: use breaking-driven.'
 ---
 
 # Rewriting a sedimented document as a clean first version
@@ -35,7 +35,7 @@ Source formatting follows the content. Put each paragraph and each list item on 
 
 ## Verify before writing
 
-The rewrite passes only when it reads as a clean v0 with no patch traces, changelog scars, or source noise, introduces no claim, structure, or scope the original lacked, every mapped obligation survives exactly once in the rewrite, and every unapproved anchor still resolves. The author performs this examination alone. On any drift, discard the rewrite, restore from the snapshot, and report what drifted. A rewrite that fails the map is discarded like other drift. A failed verification means no write. A pass that finds nothing genuinely worth improving changes nothing.
+The rewrite passes only when it reads as a clean v0 with no patch traces, changelog scars, or source noise, introduces no claim, structure, or scope the original lacked, every mapped obligation survives exactly once in the rewrite, and every unapproved anchor still resolves. The author performs this examination alone. On any failure, including a mapped obligation that is missing or repeated, do not write the rewrite: discard it and report what drifted. If any part of the file has already changed, restore it from the snapshot. A pass that finds nothing genuinely worth improving changes nothing.
 
 An interruption leaves the file in whatever state the last completed step produced; version-control history is the way back.
 

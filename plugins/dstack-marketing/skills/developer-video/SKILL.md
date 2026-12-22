@@ -7,7 +7,7 @@ description: 'Use when preparing a developer video script, storyboard, demo runb
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-Prepare everything a human needs to record a technical video: script or storyboard, chapter plan, demo runbook, accessibility checklist, and title brief. You prepare in chat only. Nothing gets recorded, uploaded, promoted, or managed here, and the plan never depends on a paid vendor. This stays separate from text-post skills because video artifacts and their constraints genuinely differ.
+Prepare everything a human needs to record a technical video: script or storyboard, chapter plan, demo runbook, accessibility checklist, and title brief. You prepare in chat only. Nothing gets recorded, uploaded, promoted, or managed here, and the plan never depends on a paid vendor.
 
 ## What you need before you start
 

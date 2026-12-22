@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-This skill finishes an artifact that already works: its composition, texture, and feel. It never repairs broken behavior and never substitutes for hygiene cleanup. The human asks for it by name, and only the human fires it, which is why model invocation stays disabled.
+This skill finishes an artifact that already works: its composition, texture, and feel. It never repairs broken behavior and never substitutes for hygiene cleanup.
 
 Everything here is local and reversible. Only the named artifact is written, and rollback runs through version control. Nothing touches VCS state, remote systems, credentials, or paid resources. The work is done when the artifact sits at the named path with visible polish applied and its original functionality confirmed intact.
 

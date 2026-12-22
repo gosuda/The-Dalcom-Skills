@@ -14,7 +14,7 @@ The opposite failure also happens. A surface so afraid of decoration that it shi
 
 ## 1.5 Balance, conviction without maximalism
 
-This skill asks for conviction, not volume. The phrase "don't hold back" can mean either, and the model's RLHF training blurs the two.
+This skill asks for conviction, not volume.
 
 Two failure modes recur in AI-generated UI:
 

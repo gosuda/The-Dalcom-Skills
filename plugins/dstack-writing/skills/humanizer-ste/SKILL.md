@@ -88,10 +88,9 @@ These rules override every rule above:
 
 ## Output and stop conditions
 
-Hand back the chosen mode in one line, the complete rewritten text in chat, open ambiguities and word-choice departures (if any), and the `rule_table` markdown table when enabled. If already compliant, say so and return unchanged.
+Hand back the chosen mode in one line, the complete rewritten text in chat, open ambiguities and word-choice departures (if any), and the `rule_table` markdown table when enabled. If the text already follows these rules, say that no change was needed and return it unchanged.
 
 - No source text: return `No source text provided.`
 - Creative or persuasive copy: state STE is not a fit and stop.
-- Korean technical procedure: load `references/korean-ste.md` and `references/terminology-and-patterns.md`.
 - Long text only partly rewritable: return rewritten parts, mark remaining sections, and name the reason.
 - Done when no structural rule is broken, every word-choice departure is named, and every survival-list item remains present.

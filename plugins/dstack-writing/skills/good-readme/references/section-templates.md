@@ -2,15 +2,6 @@
 
 Every README follows the fixed order from the skill: title block, Install, Quick start, core sections, Development, License. The archetype decides only the core sections. Adapt them to what the project actually does, and fill each one from project files rather than guesses.
 
-## Fixed frame
-
-1. Title block: name, tagline, optional badge row, opening paragraph, facts list, 4 to 10 line example with output
-2. Install
-3. Quick start
-4. Core sections: Features, Usage, then the archetype sections below
-5. Development: setup, test, build, and a Contributing subsection
-6. License
-
 ## Core sections by archetype
 
 Features and Usage open the core sections for every archetype. The table lists what each archetype adds to Usage and what follows it.

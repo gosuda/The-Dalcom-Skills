@@ -73,7 +73,7 @@ Match the detected platform and style, keep accurate content, and update diagram
 
 ## Protect the changelog
 
-Leave CHANGELOG alone unless the kept changes need an entry. Before editing, read the whole file. Score each affected entry from 0 to 3, one point each for a changed fact, user impact, and a usage command, flag, or link. Reword entries scoring below 2 toward user impact, and split out contributor-only detail when the existing structure allows it.
+Leave CHANGELOG alone unless the kept changes need an entry. Before editing, read the whole file. When an affected entry lacks at least two of the changed fact, the effect on the user, and a usage command, flag, or link, reword it toward user impact and split out contributor-only detail when the existing structure allows it.
 
 Keep every existing entry and its order. Use narrow exact-match edits; never regenerate or overwrite the file. If an edit risks clobbering entries, drop that edit. Ask when an entry looks wrong or incomplete.
 

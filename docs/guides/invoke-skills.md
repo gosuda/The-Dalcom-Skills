@@ -25,7 +25,7 @@ Several invocations in one message compound left to right in the order you wrote
 
 A matching description makes a model-invoked skill eligible. Eligibility is not selection and grants no authority. A trigger phrase such as `Use when` may prompt selection, but the route checker only looks for such a phrase in descriptions the model can use; it cannot guarantee the model selects the skill. Name the skill yourself when you need a specific procedure.
 
-The exception is a user-only skill whose frontmatter sets `disable-model-invocation: true`, for example `commit-push-current` and `gate-and-merge`: it requires explicit invocation by name. Neither a match nor an invocation alone grants publication authority.
+The exception is a user-only skill whose frontmatter sets `disable-model-invocation: true`, for example `commit-push-current-branch` and `gate-and-merge`: it requires explicit invocation by name. Neither a match nor an invocation alone grants publication authority.
 
 State the result you want. "Open a PR" includes a verified push to a feature branch on the canonical repository or an existing writable fork. "Resolve the feedback on this PR" includes the necessary repair push, replies and resolution of addressed threads. The agent checks the live revision and reads each result back without asking again. "Summarize the feedback" changes nothing. These steps run automatically, even in a batch. Say "preview only" to stop before publication. A merge or force-push requires a separate human decision on the exact revision. A project ban still applies.
 

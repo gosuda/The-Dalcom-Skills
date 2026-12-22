@@ -80,11 +80,11 @@ function routeFrontmatter(text) {
 }
 
 if (process.argv.includes("--self-test")) {
-  const slugs = new Set(["design", "from-moat-perspective", "from-skeptic-perspective"]);
+  const slugs = new Set(["ui-design", "from-moat-perspective", "from-skeptic-perspective"]);
   const planted = new Map([
-    ["p/skills/a", "Use when x. Not for picking: use design."],
+    ["p/skills/a", "Use when x. Not for picking: use ui-design."],
     ["p/skills/b", "Use when y. Not for a seat take: use from-*-perspective seats."],
-    ["p/skills/c", "Use when z (use design). Not for running it: use the mewt CLI."],
+    ["p/skills/c", "Use when z (use ui-design). Not for running it: use the mewt CLI."],
     ["p/skills/e", "Use when v. Not for seats: use nothing-*-here."],
     ["p/skills/d", "Use when w. Not for review: use no-such-skill."],
     ["p/skills/f", "Use when u. Not for review: use no-such-skill."],
@@ -98,7 +98,7 @@ if (process.argv.includes("--self-test")) {
     '["p/skills/f","no-such-skill"]',
   ];
   const mentions = danglingMentions(
-    new Map([["p/router.md", "Run `/skill:design`, then `/skill:no-such-skill` and `/skill:no-such-skill`."]]),
+    new Map([["p/router.md", "Run `/skill:ui-design`, then `/skill:no-such-skill` and `/skill:no-such-skill`."]]),
     slugs,
   );
   const wantMentions = [

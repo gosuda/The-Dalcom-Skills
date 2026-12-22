@@ -5,6 +5,26 @@ All notable changes to The Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.4] - 2026-12-22
+
+### Changed
+- Breaking: Renamed 13 skills for taxonomy consistency. The retired `ui-design` slug is explicitly reinstated while active `design` is retired in the same transaction. Old exact invocations have no aliases:
+  - `plan-review` -> `plans-review`
+  - `parallel-review` -> `parallel-reviews`
+  - `from-first-principle` -> `from-first-principles`
+  - `exhaustive` -> `exhaustive-coverage`
+  - `node-internals-diagnosis` -> `nodejs-internals-diagnosis`
+  - `practice-next` -> `practice-nextjs`
+  - `automatic-freeform-graphs-design` -> `freeform-graph-design`
+  - `design` -> `ui-design`
+  - `taste` -> `taste-audit`
+  - `frame` -> `frame-product-idea`
+  - `commit-push-current` -> `commit-push-current-branch`
+  - `atomic-issues-prs` -> `atomic-issues-and-prs`
+  - `chain-vulnerability-scanner` -> `blockchain-vulnerability-scanner`
+- Corrected generated display casing for technology names: `Node.js`, `Next.js`, `NestJS`, `FastAPI`, and `TypeScript`.
+- Durable receipt and review-comment formats stay byte-compatible: `.outline/plan-reviews`, `producer: "plan-review"`, and the `dstack-parallel-review:v1` comment marker remain stored-data and wire literals, not invocation aliases.
+
 ## [3.1.3] - 2026-12-21
 
 ### Fixed

@@ -26,7 +26,7 @@ Commands you run and commands you write into new scripts follow this default. An
 
 | Pick | Replaces | Why |
 |---|---|---|
-| Error handling | `anyhow` everywhere in a binary | `thiserror` in libraries, a typed error at each framework boundary, `anyhow` elsewhere in binaries; the boundary type is what `IntoResponse` (Axum) and `Serialize` (Tauri) require; `practice-axum` and `practice-tauri` own the boundary rows |
+| `thiserror` in libraries, a typed error at each framework boundary, and `anyhow` elsewhere in binaries | `anyhow` everywhere in a binary | the boundary type is what `IntoResponse` (Axum) and `Serialize` (Tauri) require; `practice-axum` and `practice-tauri` own the boundary rows |
 | `jiff` 1.1.1 for date and time | `chrono` 0.4 | `chrono` has no 1.x line; `jiff` is the maintained stable 1.x line |
 | `forge nextest run` plus `forge test --doc` | `forge test` alone | per-test processes with timeout tracking; `nextest` does not run doc tests |
 | `serde` derive with `sonic-rs` | `serde_json`, hand-rolled parsers | owner default: `sonic-rs` keeps the `serde` derive types and the `from_str`, `to_string`, and `json!` shapes, so write `sonic_rs::` paths and never `serde_json::` in new code |
@@ -70,15 +70,13 @@ Give each checkout and independent control its own `CARGO_TARGET_DIR` and `CARGO
 
 On an implausibly fast pass or a repeated old failure, save both output streams to a fresh log, capture the producer's status before filtering, and compare copied bytes and source mtime with the matching profile's `.fingerprint/<crate>-<hash>/invoked.timestamp` and test executable. Avoid `cp -p` for staged repairs; refresh only the owned copy with `touch -c` or start with fresh private outputs. Require `Compiling <crate>` in the test build and the `Running` path of the intended executable; Clippy and `cargo check` cannot refresh a test executable. For a behavioral change compare its digest with the control, then check the actual assertion and exit status, bind any spawned helper explicitly to its rebuilt path, mark stale runs superseded, and keep the filter, timeout, fixture and features constant.
 
-For a changed return type, error, enum or moved method, enumerate references across the workspace including tests and gated consumers, migrate callers together, recheck trait bounds such as `Send` and `Serialize`, preserve required wire bytes and layout with round trips or size assertions, and run the workspace type check with the relevant configurations. Run the required checks on the final candidate in repository order, including separate `cargo test --doc` where required because nextest omits doctests. For an unexpected failure, inspect nearby edits, changed backend versions in the lockfile, fixture availability, symlinks crossing the permitted root and scratch permissions, then run the exact failing case on an isolated unchanged base with matched conditions; a matching failure establishes a baseline symptom, not its cause, and a test that fails in parallel but passes in isolation may still be a race. Report the tree, effective tools, options, executable, selected and skipped tests, statuses and logs per check, and keep evidence outside volatile scratch.
+For a changed return type, error, enum or moved method, enumerate references across the workspace including tests and gated consumers, migrate callers together, recheck trait bounds such as `Send` and `Serialize`, preserve required wire bytes and layout with round trips or size assertions, and run the workspace type check with the relevant configurations. Run the required checks on the final candidate in repository order, including separate `forge test --doc` where required. For an unexpected failure, inspect nearby edits, changed backend versions in the lockfile, fixture availability, symlinks crossing the permitted root and scratch permissions, then run the exact failing case on an isolated unchanged base with matched conditions; a matching failure establishes a baseline symptom, not its cause, and a test that fails in parallel but passes in isolation may still be a race. Report the tree, effective tools, options, executable, selected and skipped tests, statuses and logs per check, and keep evidence outside volatile scratch.
 
 ## Keep this skill current
 
 When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
-
-No chapter is read by default. Open one only when the task is the kind named here.
 
 | File | Load when the task is |
 |---|---|

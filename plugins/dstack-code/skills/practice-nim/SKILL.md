@@ -65,7 +65,7 @@ Run the project's scripts first when they exist. Otherwise run these under `time
 - `timeout 300 nim c --styleCheck:error --warningAsError:Deprecated:on src/main.nim`
 - `timeout 300 nim c -r tests/tmain.nim`
 
-Never use `-d:danger` in a gate: it disables every runtime check. Update dependencies only with `timeout 120 nimble lock`, then review the lock file.
+Never use `-d:danger` in a gate: it disables every runtime check. After changing the requirements in `.nimble`, run `timeout 120 nimble lock`. To move existing pins to newer releases, run `timeout 120 nimble lock --refresh`. Update dependencies in no other way, and review the lock file after either command.
 
 ## Keep this skill current
 

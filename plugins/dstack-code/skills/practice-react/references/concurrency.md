@@ -2,7 +2,7 @@
 
 Grounded on 2026-12-12.
 
-Read this when the task adds threads, async tasks, shared state, locks, channels, or cancellation.
+Read this when the task adds Transitions, async Actions, an external store, timer or subscription updates, or layout effects.
 
 React renders concurrently: urgent updates such as typing commit at once, Transitions and deferred values render in the background and can be interrupted, and Suspense reveals fallbacks while data loads. External stores sit outside this model, so reads need a subscribed snapshot, and Effects are the only place that synchronizes with systems outside React <https://react.dev/reference/react/useTransition> <https://react.dev/reference/react/useSyncExternalStore> <https://react.dev/learn/synchronizing-with-effects>.
 

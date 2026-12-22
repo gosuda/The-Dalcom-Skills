@@ -2,9 +2,9 @@
 
 Go's `testing` package + `go test` covers ~95% of real needs without a framework. What matters are the deltas: subtests that `t.Parallel` correctly, `t.Cleanup`/`t.Setenv`/`t.Chdir` semantics (and which can't run in parallel), `B.Loop` over `b.N`, `testing/synctest` for time-dependent code, and the coverage flags most people never reach for. Reach for testify when assertions get verbose; never reach for a *framework*.
 
-The testing philosophy centers on state invariants (correctness is proven through state invariants, preconditions, and postconditions $\{P\} C \{Q\}$, never incidental execution traces) and empirical validation (test real systems end-to-end and use deterministic simulation over fragile mock echoes; tests must be resilient to internal refactoring while strictly asserting system behavior).
+Assert state invariants, preconditions and postconditions through observable results, not execution traces, so a test survives an internal refactor. Test real systems end to end, or use deterministic simulation, rather than mocks that only echo the implementation.
 
-> Source horizon: verified against Go **1.26.x** (stable) plus the **1.27** final release notes (GA 2026-08-19; stable patch 1.27.3 pinned in SKILL.md) for the `[1.27]` claims; an earlier pass (2026-06) used the RC notes. Version tags `[1.N]` mark the release a claim applies to. Written from primary sources (pkg.go.dev, release notes, Go blog).
+> Source horizon: verified against Go **1.26.x** (stable) plus the **1.27** final release notes (GA 2026-08-19) for the `[1.27]` claims. Version tags `[1.N]` mark the release a claim applies to. Written from primary sources (pkg.go.dev, release notes, Go blog).
 
 ## TL;DR: the modern deltas (read first)
 

@@ -81,7 +81,7 @@ Alias `c`.
 
 ## C++
 
-Aliases `cpp`/`cc`/`cxx`/`c++`.
+Aliases `cpp`/`cxx`/`c++`.
 
 | Pattern (-p) | Rewrite (-r) | Catches / Does | Gotcha |
 | --- | --- | --- | --- |
@@ -96,4 +96,4 @@ ast-grep ships no built-in OCaml grammar (OCaml is absent from https://ast-grep.
 
 ---
 
-Cross-cutting: single-quote patterns in the shell so `$VAR` is not expanded by the shell; prefer the `ast-grep` binary over the `sg` alias (`sg` collides with shadow-utils' `sg`, the setgroups/newgrp "log in to a new group" binary, on Linux); always dry-run (default) before passing `-U`/`--update-all` to write changes.
+Cross-cutting: single-quote patterns in the shell so `$VAR` is not expanded by the shell; prefer the `ast-grep` binary over the `sg` alias (on Linux, `sg` is also a system command, shipped by shadow-utils or util-linux, that runs a shell or command under another group); always dry-run (default) before passing `-U`/`--update-all` to write changes.

@@ -2,7 +2,7 @@
 
 Idiomatic Go is no longer a timeless checklist: since 1.22 it is **version-sensitive**, and "idiomatic" now means *current stdlib surface + toolchain-assisted modernization* (`gofmt` → `go vet` → `go fix` modernizers → `golangci-lint`). Mechanical style is enforced by tools; spend reasoning only on the judgment calls (when to wrap, interface-or-concrete, whether an interface should exist, named returns).
 
-> Verified against Go **1.27.3** (current stable, GA 2026-08-19, patch 2026-10-19; final 1.27 release notes per SKILL.md) + historical Go 1.26 research (1.26.4 still supported), re-checked 2026-10 after 2026-06 RC research. Style sources fetched 2026-06-26. Version tags `[1.N]` mark the release a claim applies to. Synthesized from multi-source research + primary docs.
+> Verified against Go **1.27.3** (patch 2026-10-19; final 1.27 release notes) + historical Go 1.26 research (1.26.4 still supported), re-checked 2026-10 after 2026-06 RC research. Style sources fetched 2026-06-26. Version tags `[1.N]` mark the release a claim applies to. Synthesized from multi-source research + primary docs.
 
 ## Start here: what is new
 

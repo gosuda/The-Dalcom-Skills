@@ -1,8 +1,6 @@
 # Error modeling, classification, and resilience
 Grounded on 2026-12-12.
 
-Rust treats fallibility as a domain state expressed through the type system. Rather than relying on out-of-band sentinel values, global errno flags, or implicit runtime unwinds, functions communicate potential failure by returning `Result<T, E>`. How errors are modeled, classified, and tested determines whether a codebase remains resilient and composable or becomes brittle and difficult to debug.
-
 ## Model fallibility with Result instead of panics
 
 When an operation can fail during normal execution due to invalid input, network disconnection, or external system state, return `Result<T, E>`. Reserve `panic!` strictly for unrecoverable programmer bugs, internal invariant violations that indicate corrupted memory or impossible logic states, and test assertions.
@@ -30,7 +28,7 @@ Use `unreachable!` only for a state that an established invariant excludes. It p
 
 Use `expect` when earlier logic establishes the invariant and failure means a defect. State that invariant in the assertion message, not an implementation comment. Tests still need an independent postcondition or fault oracle after setup succeeds. Return contextual errors for recoverable input, I/O, and startup failures.
 
-Replace `unwrap` and `expect` with structured control flow:
+For recoverable failures, replace `unwrap` and `expect` with structured control flow:
 
 * `let-else` with an early return:
 ```rust
@@ -114,7 +112,7 @@ if let Some(db_err) = err.source().and_then(|s| s.downcast_ref::<DatabaseError>(
 }
 ```
 
-## Restrict anyhow to application entry points
+## Restrict anyhow to applications and tests
 
 The `anyhow` crate provides a dynamically typed error container (`anyhow::Error`) optimized for applications, CLI binaries, daemon entry points, and test harnesses. It enables attaching diagnostic context via `.context(...)` or `.with_context(...)` without defining custom error enums:
 
@@ -131,8 +129,8 @@ fn run_worker(config_path: &str) -> Result<()> {
 }
 ```
 
-Reserve `anyhow` strictly for:
-* Binary entry points (`main.rs`) and CLI dispatch.
+Use `anyhow` only for:
+* Binary code outside a framework boundary, including `main.rs` and CLI dispatch.
 * Top-level async daemon dispatch where errors are logged or rendered for humans.
 * Integration and end-to-end tests where precise variant matching is unnecessary.
 

@@ -2,7 +2,7 @@
 
 Go's `(value, error)` convention is a design philosophy. Wrap with `%w` to expose. Wrap with `%v` to hide. Pick sentinel, typed, or opaque deliberately. Put retry, circuit-breaker, and timeout resilience at **boundaries**, not deep in the stack. Handle each error **once**.
 
-> Source horizon: verified against Go **1.26.4** (stable) + **1.27 RC** notes, 2026-06, before general availability. Go 1.27 has since gone GA (2026-08-19) and the 1.27 row was checked against the final notes. Version tags `[1.N]` mark the release a claim applies to.
+> Source horizon: verified against Go **1.26.4**, 2026-06; the 1.27 row was checked against the final 1.27 release notes (GA 2026-08-19). Version tags `[1.N]` mark the release a claim applies to.
 
 ## TL;DR: the modern deltas (read first)
 

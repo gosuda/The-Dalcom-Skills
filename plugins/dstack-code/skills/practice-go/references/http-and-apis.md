@@ -2,7 +2,7 @@
 
 Go 1.22 made third-party routers optional for most APIs: `net/http.ServeMux` now does method + `{wildcard}` + `{$}` routing with precedence and `PathValue`. The whole game is **set every server timeout** (zero = infinite = Slowloris), **propagate `ctx`**, **reach for `ResponseController` not type assertions**, and **reuse one `*http.Client`/`Transport`**. Frameworks earn their keep only past the stdlib's feature line.
 
-> Source horizon: verified against Go **1.26.x** (stable) + **1.27** draft release notes, 2026-06, before general availability. Go 1.27 has since gone GA (2026-08-19, current pin in SKILL.md) and the 1.27 row was checked against the final notes. Version tags `[1.N]` mark the release a claim applies to. Triangulated from two deep-research reports + primary go.dev/pkg.go.dev.
+> Source horizon: verified against Go **1.26.x** and the **1.27** draft release notes, 2026-06; the 1.27 row was checked against the final 1.27 release notes (GA 2026-08-19). Version tags `[1.N]` mark the release a claim applies to. Triangulated from two deep-research reports + primary go.dev/pkg.go.dev.
 
 ## TL;DR: the modern deltas (read first)
 

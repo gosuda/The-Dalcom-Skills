@@ -11,7 +11,7 @@ This skill changes how you write React 19: the compiler owns memoization, `ref` 
 
 ## Before you write
 
-Read `package.json`, the lockfile, and the Vite or framework config before the first edit. The project's pinned React version and existing tools win; never migrate a project to a pick below unless the task asks. Language tooling (TypeScript, formatter, test runner) follows the project's language setup; see practice-typescript.
+Read `package.json`, the lockfile, and the Vite or framework config before the first edit. The project's pinned React version wins. Language tooling (TypeScript, formatter, test runner) follows the project's language setup; see practice-typescript.
 
 Grounded on 2026-12-12 against React 19.3.1 and React Compiler 1.0.0.
 
@@ -91,7 +91,7 @@ When the grounding date is over 90 days old or a command fails as written, open 
 | `references/practices.md` | the task reviews existing code or designs a public API |
 | `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
 | `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
-| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
+| `references/concurrency.md` | the task adds Transitions, async Actions, an external store, timer or subscription updates, or layout effects |
 | `references/performance.md` | the task optimizes a measured hot path |
 | `references/testing.md` | the task writes or repairs tests |
 | `references/versions-and-sources.md` | refreshing this skill or checking where a fact came from |

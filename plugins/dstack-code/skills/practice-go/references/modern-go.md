@@ -287,9 +287,9 @@ Replaces the `tools.go` blank-import hack. `go get -tool golang.org/x/tools/cmd/
 
 `go fix` was completely revamped onto the `go vet` analysis framework: dozens of fixers that mechanically modernize code (and a source inliner driven by `//go:fix inline` for your own API migrations). Run `go fix ./...` after upgrading; preview with `go fix -diff ./...`. **Trap:** the historical `go fix` (Go 1→2 era rewrites) is gone; this is a different tool.
 
-### `go mod init` lowers the default `go` line [1.26]
+### `go mod init` writes the running toolchain version [1.26.1]
 
-`go mod init` with toolchain `1.N.X` now writes `go 1.(N-1).0` (a release-candidate writes `1.(N-2).0`) to encourage cross-version-compatible modules. Bump deliberately with `go get go@1.N`.
+`go mod init` writes the running toolchain's version as the `go` line. Only 1.26.0 wrote a lower line (`go 1.25.0`), and 1.26.1 reverted it. Set the line you need with `go mod edit -go=...`.
 
 ---
 

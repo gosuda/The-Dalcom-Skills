@@ -23,9 +23,7 @@ Where actual repository lint policies (such as `clippy::undocumented_unsafe_bloc
 
 ## Elimination of ordinary implementation comments
 
-Ordinary implementation comments that narrate logic, explain why, justify workarounds, provide rationale, or track TODOs add noise and drift out of synchronization with code changes. There is no exemption for architectural context (`// CONTEXT:`) or issue tracking (`// TODO:`).
-
-Ordinary implementation comments are prohibited in production code, keeping only the minimum required `// SAFETY:` justifications where actual repository lints require them, and necessary compiler directives. When code feels complex enough to demand narrative commentary, refactor the semantic structure instead:
+Ordinary implementation comments add noise and drift out of step with the code. When code feels complex enough to need one, refactor the structure instead:
 
 - Extract self-contained logic into small, descriptive helper functions.
 - Replace raw primitive flags, magic numbers, and loose tuples with domain-specific structs and enums.
@@ -55,7 +53,7 @@ Rust provides module and crate doc comments (`//!`) placed at the root of `lib.r
 
 ## Alignment with repository lint policies
 
-Do not impose blanket new documentation mandates or automatic per-item section boilerplate across items that do not require them. Honor real repository lint requirements, such as enabling `#![deny(missing_docs)]` on library crates where required by crate policy.
+Honor real repository lint requirements, such as enabling `#![deny(missing_docs)]` on library crates where required by crate policy.
 
 Ensure documentation enforcement focuses on genuine soundness and contract requirements:
 

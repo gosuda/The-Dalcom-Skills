@@ -47,8 +47,8 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 | `StructuredTaskScope` in shipped code | seventh preview in 27; do not ship, the API still changes | 27 (JEP 533) |
 | Primitive types in patterns | fifth preview in 27; do not ship, it needs preview flags | 27 (JEP 532) |
 | Vector API | twelfth incubator in 27; do not ship | 27 (JEP 537) |
-| `SecurityManager` checks | disabled; delete on sight | 24 (JEP 486) |
-| `java.applet` references | removed; delete on sight | 26 (JEP 504) |
+| `SecurityManager` checks | disabled; delete them in code the task covers | 24 (JEP 486) |
+| `java.applet` references | removed; delete them in code the task covers | 26 (JEP 504) |
 | 32-bit x86 assumptions | removed; drop them | 25 (JEP 503) |
 | `Field.set` on `final` fields after `setAccessible` | JDK 26 warns and a later release throws; run the tests once with `--illegal-final-field-mutation=deny` to find offenders | 26 (JEP 500) |
 | ASM for reading or generating class files | the first-party Class-File API, which tracks the class file version for you | 24 (JEP 484) |

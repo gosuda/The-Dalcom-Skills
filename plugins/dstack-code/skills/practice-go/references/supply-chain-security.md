@@ -2,7 +2,7 @@
 
 Go's supply-chain story is unusually strong by default: the `go` command verifies every dependency against `go.sum` and a public **transparency log** (`sum.golang.org`) before a single byte compiles. The delta you own is the rest: proving reachability of vulns (`govulncheck`, not version-matching), keeping `go.sum` honest in CI, generating an SBOM (no first-party tool exists), and signing and attesting your own artifacts. This file is the supply-chain layer; module mechanics live in [modules-and-dependencies.md](modules-and-dependencies.md), app-level crypto/auth in [security.md](security.md).
 
-> Verified against Go **1.27.3** (current stable pin per SKILL.md, GA 2026-08-19, patch 2026-10-19; final Go 1.27 release notes) + historical Go 1.26 research (1.26 still supported), re-checked 2026-10 after 2026-06 RC research. Tool versions: `govulncheck` **v1.9.0**, `cosign` v3.1.4, `syft` v1.55.0. Version tags `[1.N]` mark the Go release a claim applies to. No research corpus; written from expert knowledge, verified against primary sources; `[verify]` marks anything you should re-check before relying on it.
+> Verified against Go **1.27.3** (patch 2026-10-19; final Go 1.27 release notes) + historical Go 1.26 research (1.26 still supported), re-checked 2026-10 after 2026-06 RC research. Tool versions: `govulncheck` **v1.9.0**, `cosign` v3.1.4, `syft` v1.55.0. Version tags `[1.N]` mark the Go release a claim applies to. No research corpus; written from expert knowledge, verified against primary sources; `[verify]` marks anything you should re-check before relying on it.
 
 ## TL;DR: the modern deltas (read first)
 

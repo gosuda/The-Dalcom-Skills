@@ -369,7 +369,7 @@ For pre-normalized vectors (most embedding APIs return these), cosine = **dot pr
 | Item | Maturity (2026-06) | Notes |
 |---|---|---|
 | **Go 1.26** | Stable (supported) | cgo overhead −~30%; Green Tea GC default; `goroutineleak` pprof (exp); `simd/archsimd` (exp, amd64) |
-| **Go 1.27** | Stable (GA 2026-08-19, pin 1.27.3) | `goroutineleak` GA (experiment deleted); `encoding/json/v2` + `encoding/json/jsontext` stable (stricter defaults, error text differs: affects JSON-heavy ML APIs); size-specialized malloc (<80B up to 30% cheaper); new experimental portable `simd` package; `simd/archsimd` still experimental (`GOEXPERIMENT=simd`); macOS 13+ |
+| **Go 1.27** | Stable (GA 2026-08-19) | `goroutineleak` GA (experiment deleted); `encoding/json/v2` + `encoding/json/jsontext` stable (stricter defaults, error text differs: affects JSON-heavy ML APIs); size-specialized malloc (<80B up to 30% cheaper); new experimental portable `simd` package; `simd/archsimd` still experimental (`GOEXPERIMENT=simd`); macOS 13+ |
 | onnxruntime_go | v1.38.0 binding / **ORT 1.31.0** target (upstream latest 1.31.1) | Pin shared lib to conservative 1.31.0 target (README "probably only work"); `NewAdvancedSession` only |
 | gonum | v0.17.0 (pre-v1) | No SemVer stability promise; supports 2 latest Go |
 | hugot | v0.8.3 | Pure-Go backend = convenience, not throughput |

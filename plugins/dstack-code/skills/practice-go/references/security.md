@@ -2,7 +2,7 @@
 
 Go's stdlib is increasingly *secure by default*: post-quantum TLS, traversal-resistant file APIs, token-less CSRF, and a native FIPS module now ship in the box, capabilities that used to require third-party deps. The job is to **use the modern primitive instead of the legacy hand-roll**, and to stop emitting patterns that were already wrong in 2020. Most AI-generated Go security code is stale, not insecure-by-malice: it reaches for `filepath.Clean`+`HasPrefix`, `math/rand`, `gorilla/csrf`, and `InsecureSkipVerify`. This file is the delta.
 
-> Source horizon: verified against Go **1.26.x** (stable, Feb 2026); Go 1.27 claims re-verified against the final release notes (GA 2026-08-19; current stable pin 1.27.3 per SKILL.md), re-checked 2026-10 after 2026-06 RC research. Version tags `[1.N]` mark the release a claim landed in. Triangulated from multi-source research and primary sources (go.dev release notes, pkg.go.dev, go.dev/security).
+> Source horizon: verified against Go **1.26.x** (stable, Feb 2026); Go 1.27 claims re-verified against the final release notes (GA 2026-08-19), re-checked 2026-10. Version tags `[1.N]` mark the release a claim landed in. Triangulated from multi-source research and primary sources (go.dev release notes, pkg.go.dev, go.dev/security).
 
 ## Start here: what is new
 

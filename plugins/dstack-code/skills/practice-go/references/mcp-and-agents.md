@@ -2,7 +2,7 @@
 
 The Go MCP world has **two real SDKs with incompatible APIs**: the **official `modelcontextprotocol/go-sdk`** (Google + Anthropic, v1, API-frozen until v2; the default for new code) and the community **`mark3labs/mcp-go`** (v1.4.0, fast-moving, batteries-included). Default to the official SDK for protocol infrastructure; reach for mcp-go for app-framework ergonomics. For Go *coding* agents, don't reinvent code intelligence; `gopls` ships an MCP server.
 
-> Verified against Go **1.27.3** (current stable pin per SKILL.md, GA 2026-08-19, patch 2026-10-19; final Go 1.27 release notes; Go 1.26 still supported, with historical 1.26 research); `modelcontextprotocol/go-sdk` **v1.8.0** (stable); `mark3labs/mcp-go` **v1.4.0**; `gopls` MCP **v0.24.0**; **MCP spec 2025-11-25** (current) / **2026-07-28** (RC). This is a **fast-moving, young ecosystem**: verify SDK API shapes and exact patch versions against the upstream repo before pinning.
+> Verified against Go **1.27.3** (patch 2026-10-19; final Go 1.27 release notes; Go 1.26 still supported, with historical 1.26 research); `modelcontextprotocol/go-sdk` **v1.8.0** (stable); `mark3labs/mcp-go` **v1.4.0**; `gopls` MCP **v0.24.0**; **MCP spec 2025-11-25** (current) / **2026-07-28** (RC). This is a **fast-moving, young ecosystem**: verify SDK API shapes and exact patch versions against the upstream repo before pinning.
 
 ## TL;DR: the deltas models miss (read first)
 

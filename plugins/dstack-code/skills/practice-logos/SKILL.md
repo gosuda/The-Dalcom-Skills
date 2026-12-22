@@ -104,11 +104,9 @@ Each row is a form an agent writes from Go or older LoGOs memory, the form to wr
 | a concurrency bug found only at run time | run `logos conc run` or `logos conc test`; they report lock-order inversions, stalled group children, goroutine leaks, long lock holds, and unbounded groups | current |
 | `if err != nil` dropped silently, or `fmt.Errorf("%v", err)` | `slop::discarded_error` denies a dropped `error`; `slop::err_chain_reset` denies `%v` and a wrapped `err.Error()`; write `fmt.Errorf("open %s: %w", path, err)` | current |
 | generated `.go` files inside a LoGOs package | `correctness::mixed_package` fails it, and a module holding both kinds fails with `correctness::mixed_module`; put generated Go in a package the LoGOs code imports | current |
-| a function past the complexity budget | nesting 3, parameters 4, function lines 60, cognitive 15; the `complexity` group is `deny`, so the build fails | current |
 | `logos fmt` or a formatter for `.lgo` | hand-format `.lgo`; `gofmt` covers the `.go` files | SPEC Sec 1.3 |
 | `go build` or `go test` on a LoGOs module | `logos build` and `logos test` | M0 |
 | a Go caller reading a LoGOs union, option, or property as plain Go | a Go importer sees a closed union as its methods-only interface, `*T?` as a bare pointer, a non-nil `*T` as `*T`, a property as its `Logos_GetF` and `Logos_SetF` accessors, and a const view as its plain type | current |
-| a Go struct literal expected to get LoGOs field defaults | it gets zero values only | current |
 | a Go write through a const view, or a Go store of a non-member into a closed union, expected to be checked | neither is checked; the Go side has no nil check on a call through a function value, an interface, or a nil receiver | current |
 | a union used both as a type constraint and as a value type | no Go form exists for this import | current |
 
@@ -142,7 +140,7 @@ logos version
 timeout 3600 ./run.bash --no-rebuild
 ```
 
-`./make.bash` installs `bin/go` and `bin/logos`. When `command -v go` already finds a LoGOs build, the bootstrap line above points `GOROOT_BOOTSTRAP` at the upstream Go. A cached `go test` result is not evidence; run a single script test with `go test -count=1 cmd/go -run 'Script/^logos_<name>$'`, a compiler run with `go test -count=1 cmd/internal/testdir -run 'Test/logos/'`, and one package with `go test -count=1 -short <pkg>`.
+`./make.bash` installs `bin/go` and `bin/logos`. When `command -v go` finds a LoGOs build, set `upstream_go` to the path of an upstream Go binary instead, because the bootstrap line uses the GOROOT of whichever `go` it is given. A cached `go test` result is not evidence; run a single script test with `go test -count=1 cmd/go -run 'Script/^logos_<name>$'`, a compiler run with `go test -count=1 cmd/internal/testdir -run 'Test/logos/'`, and one package with `go test -count=1 -short <pkg>`.
 
 ## Keep this skill current
 

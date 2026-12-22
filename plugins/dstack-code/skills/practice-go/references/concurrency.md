@@ -2,7 +2,7 @@
 
 Go makes concurrency cheap to start and hard to get right. The signal is in lifecycle, not syntax: every goroutine needs a reachable exit on *every* caller path (early return, error, cancellation). A goroutine blocked forever on a channel/lock the program can no longer reach is a leak: the runtime counts it as alive, so it's never collected. Modern stdlib has absorbed most hand-rolled patterns (`WaitGroup.Go` [1.25], `OnceValue` [1.21], typed atomics [1.19], `testing/synctest` [1.25], a `goroutineleak` profile [1.26]); reach for `golang.org/x/sync` only when stdlib runs out.
 
-> Source horizon: verified against Go **1.26.x** (stable) + **1.27 RC** notes, 2026-06, before general availability. Go 1.27 has since gone GA (2026-08-19) and the 1.27 row was checked against the final notes. Version tags `[1.N]` mark the release a claim applies to.
+> Source horizon: verified against Go **1.26.x**, 2026-06; the 1.27 row was checked against the final 1.27 release notes (GA 2026-08-19). Version tags `[1.N]` mark the release a claim applies to.
 
 ## TL;DR: the modern deltas (read first)
 

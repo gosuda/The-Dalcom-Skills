@@ -2,7 +2,7 @@
 
 Generics-era Go: constraints you'd actually design, the iterator ecosystem (`iter.Seq`/`Pull`), compile-time guards, and the patterns the language *resists* (Result/Option). The throughline: **reach for these only when a concrete type or interface won't do.** Most "advanced" generic code is overengineering: the bar is "two or more types with identical logic," not "this could be generic."
 
-> Verified against the **final** Go 1.27 release notes (GA 2026-08-19; stable pin 1.27.3) plus Go 1.26.4 sources, rechecked 2026-10. Version tags `[1.N]` mark the release a claim applies to. Features are gated by the module's `go` line: current stable is Go 1.27, and a feature newer than the module's ceiling must not be emitted.
+> Verified against the **final** Go 1.27 release notes (GA 2026-08-19) plus Go 1.26.4 sources, rechecked 2026-10. Version tags `[1.N]` mark the release a claim applies to. Features are gated by the module's `go` line: current stable is Go 1.27, and a feature newer than the module's ceiling must not be emitted.
 
 ## TL;DR: the deltas that matter (read first)
 

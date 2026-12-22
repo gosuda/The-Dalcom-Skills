@@ -73,7 +73,6 @@ Use synthetic input and save stdout, stderr and the producer's exit status separ
 
 - No target CLI path, command tree, or specification named: ask which CLI to design or review instead of inventing one.
 - Breaking change to existing published flags, exit codes, or machine-readable output: stop, show an exact preview of the old and new contract, and obtain explicit user approval before modifying the public interface.
-- Build or execution unavailable during verification: report which checks did not run rather than claiming the CLI output was verified.
 
 ## What you hand back
 

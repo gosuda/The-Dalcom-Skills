@@ -56,7 +56,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 | `cabal-install` older than `3.18` with GHC `9.14.2` `-jsem` | `cabal-install` `3.18` or later (`semaphore-compat` version `2`; older Cabal falls back to sequential builds) | GHC `9.14.2` and `cabal-install` `3.18` |
 
 - Cabal project invocation: pass `all` or `all:tests` (`cabal build all`, `cabal test all:tests`). Bare `cabal test` fails with `Cabal-7134` at a project root that has no `.cabal` file (unconfirmed on 2026-12-12). `cabal test` runs from the package directory while `cabal run` runs from the current directory, so tests reading relative paths work under `cabal test` only.
-- GHC `9.14.2` fixes miscompilations in CorePrep, demand analysis, the specialiser, and strict fields; do not debug a wrong result on an older `9.14` patch before moving to `9.14.2`.
+- GHC `9.14.2` fixes miscompilations in CorePrep, demand analysis, the specialiser, and strict fields; when an older `9.14` patch gives a wrong result, reproduce it under `9.14.2` before debugging the code, and change the project's pin only when asked.
 - Fourmolu outputs LF line endings, fails `--mode check` on CRLF input, and exits `100` on unformatted files; CPP support is experimental.
 
 ## Check the work

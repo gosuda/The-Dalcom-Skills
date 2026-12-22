@@ -496,7 +496,10 @@ def _discard_staging(staging: Path) -> None:
         for parent, directories, _ in os.walk(staging):
             for name in directories:
                 directory = Path(parent, name)
-                if not directory.is_symlink():
+                if directory.is_symlink():
+                    continue
+                accessible = os.access(directory, os.R_OK | os.W_OK | os.X_OK, effective_ids=True)
+                if not accessible:
                     directory.chmod(directory.stat().st_mode | 0o700)
         shutil.rmtree(staging)
     except OSError as error:

@@ -24,7 +24,7 @@ Several invocations in one message compound left to right in the order you wrote
 
 ## Match by trigger
 
-A matching description makes a model-invoked skill eligible. Eligibility is not selection and grants no authority. A trigger phrase such as `Use when` may prompt selection, but the route checker only looks for such a phrase in descriptions the model can use; it cannot guarantee the model selects the skill. Name the skill yourself when you need a specific procedure.
+A matching description makes a model-invoked skill eligible. Eligibility is not selection and grants no authority. Codex CLI shows the model skill names without descriptions by default, so there only the name can match until you [restore the descriptions](../../README.md#codex). Claude Code drops the descriptions of rarely used skills when its skill list is too long, until you [raise the limit](../../README.md#claude-code). A trigger phrase such as `Use when` may prompt selection, but the route checker only looks for such a phrase in descriptions the model can use; it cannot guarantee the model selects the skill. Name the skill yourself when you need a specific procedure.
 
 The exception is a user-only skill whose frontmatter sets `disable-model-invocation: true`, for example `commit-push-current-branch` and `gate-and-merge`: it requires explicit invocation by name. Neither a match nor an invocation alone grants publication authority.
 

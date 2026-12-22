@@ -1,12 +1,12 @@
 # NestJS versions and sources
 
-Grounded on 2026-12-12.
+Grounded on 2026-12-12. The NestJS row and the safe Node.js releases were checked again on 2026-12-22.
 
 ## Versions
 
 | Item | Version | Released | Supported until | Source |
 |---|---|---|---|---|
-| NestJS (`@nestjs/core`, `@nestjs/platform-node`, `@nestjs/testing`) | 12.6.3 | 2026-11-26 | no published EOL, maintained | `https://endoflife.date/api/v1/products/nestjs/` |
+| NestJS (`@nestjs/core`, `@nestjs/platform-node`, `@nestjs/testing`) | 12.7.4 | 2026-12-21 | no published EOL, maintained | `https://endoflife.date/api/v1/products/nestjs/` |
 | `@nestjs/cli` | 12.0.15 | 2026-11-20 | follows Nest 12 | `https://registry.npmjs.org/@nestjs/cli/latest` |
 | `@nestjs/config` | 12.1.1 | 2026-11-06 | follows Nest 12 | `https://registry.npmjs.org/@nestjs/config/latest` |
 | `@nestjs/drizzle` with `drizzle-orm` | 0.0.2 with 0.45.4 | 2026-10-12 | none published | `https://registry.npmjs.org/@nestjs/drizzle/latest` |
@@ -20,6 +20,7 @@ Runtime floors:
 
 - Nest 12 runs on Node.js 20.19 or later, or 22.12 or later on the 22.x line.
 - CLI generators need Node.js 22.22.3 or later, 24.15 or later, or 26 or later.
+- The two lines above are compatibility floors, not safe versions. Run 22.24.0, 24.24.0, or 26.15.1, or a later release of the same line: earlier ones have high or critical advisories.
 - Nest 11 stays maintained, with active support ended 2026-08-27. Nest 10 and older are end of life.
 
 ## Maintenance checks
@@ -59,6 +60,8 @@ Runtime floors:
 - `https://github.com/nestjs/nest/releases/tag/v12.4.0`
 - `https://github.com/nestjs/nest/releases/tag/v12.5.0`
 - `https://github.com/nestjs/nest/releases/tag/v12.6.0`
+- `https://github.com/nestjs/nest/releases/tag/v12.7.0`
+- `https://github.com/nestjs/nest/releases/tag/v12.7.4`
 - `https://registry.npmjs.org/@nestjs/core/latest`
 - `https://registry.npmjs.org/@nestjs/cli/latest`
 - `https://registry.npmjs.org/@nestjs/testing/latest`

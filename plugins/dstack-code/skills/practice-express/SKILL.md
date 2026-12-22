@@ -60,7 +60,7 @@ Each row gives the stale or wrong form, the current form, and the version where 
 | callback API error (such as `fs.readFile`) left to throw | pass it to `next(err)` yourself | Always |
 | error middleware with fewer than four args | four args `(err, req, res, next)`, registered last | Always |
 | error middleware that sends after `res.headersSent` | `if (res.headersSent) return next(err)` to delegate to the default handler | Always |
-| upstream work keeps running after client disconnect | cancel on `req.signal`; return without rethrowing when `req.signal.aborted` is true | Node.js 24.20.0 or newer on the 24 line, or 26.7.0 or newer on the 26 line |
+| upstream work keeps running after client disconnect | cancel on `req.signal`; return without rethrowing when `req.signal.aborted` is true | Node.js 24.20.0 on the 24 line, or 26.7.0 on the 26 line; run 24.24.0 or newer, or 26.15.1 or newer, because earlier releases have high or critical advisories |
 | `app.set('trust proxy', true)` | `'loopback'` or explicit subnets, unless the last proxy strips `X-Forwarded-For`, `X-Forwarded-Host`, and `X-Forwarded-Proto` | Always |
 | `res.redirect(userInput)` | check the target against an allowlist first; open redirects send users to hostile hosts | Always |
 | `express.static` serving dotfiles | dotfiles are ignored by default | 5.0.0 |

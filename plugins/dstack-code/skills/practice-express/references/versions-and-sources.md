@@ -1,6 +1,6 @@
 # Express versions and sources
 
-Grounded on 2026-12-12.
+Grounded on 2026-12-12. The `rate-limiter-flexible` row was checked again on 2026-12-22.
 
 ## Versions
 
@@ -12,7 +12,7 @@ Grounded on 2026-12-12.
 | `helmet` | 9.0.0 | 2026-12-08 | none announced | `https://raw.githubusercontent.com/helmetjs/helmet/main/CHANGELOG.md` |
 | `cors` | 2.8.6 | 2026-01-22 | none announced | `https://github.com/expressjs/cors/releases.atom` |
 | `express-rate-limit` | 8.7.6 | 2026-12-10 | none announced | `https://github.com/express-rate-limit/express-rate-limit/releases/tag/v8.7.6` |
-| `rate-limiter-flexible` (cited, unpicked) | 11.7.1 | 2026-12-05 | none announced | `https://registry.npmjs.org/rate-limiter-flexible` |
+| `rate-limiter-flexible` (cited, unpicked) | 11.9.0 | 2026-12-20 | none announced | `https://registry.npmjs.org/rate-limiter-flexible` |
 | `pino` | 10.4.0 | 2026-10-02 | none announced | `https://github.com/pinojs/pino/releases/tag/v10.4.0` |
 | `pino-http` | 11.0.0 | 2025-10-04 | none announced | `https://github.com/pinojs/pino-http/releases.atom` |
 | `http-errors` | 2.0.1 | 2025-11-20 | none announced | `https://github.com/jshttp/http-errors/releases.atom` |
@@ -25,7 +25,7 @@ Grounded on 2026-12-12.
 
 Notes:
 
-- `router` 2.3.0 pins `path-to-regexp ^8.0.0`; do not adopt the standalone `9.0.1` line for Express routes.
+- `router` 2.3.0 pins `path-to-regexp ^8.0.0`; keep the lockfile at 8.4.0 or later, because 8.0.0 through 8.3.0 have a high denial of service advisory (GHSA-j3q9-mxjg-w52f). Do not adopt the standalone `9.0.1` line for Express routes.
 - `body-parser`: set an explicit `limit`; invalid limits fail open on old lines and throw on current ones.
 - `multer`: set explicit `limits` for `fileSize` and `files`; stay at 2.5.0 or later for the denial of service fix.
 - `helmet` 9.0.0 needs Node.js 22 or newer.

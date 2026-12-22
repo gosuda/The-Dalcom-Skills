@@ -13,7 +13,7 @@ This framework skill changes how you write NestJS modules, controllers, provider
 
 Language tooling (package manager, formatter, linter, type checker, test runner) follows the project's language setup, as `practice-typescript` says. Read `package.json`, `nest-cli.json`, `tsconfig.json`, the `.env` files, and the `ConfigModule` setup first. The project's `@nestjs/*` pins win; never raise them unasked.
 
-Grounded on 2026-12-12 against NestJS 12.6.3.
+Grounded on 2026-12-12 against NestJS 12.6.3; the 12.7.0 through 12.7.4 release notes were checked on 2026-12-22. On the 12.7 line use 12.7.4 or later: 12.7.0 through 12.7.3 use about 25 to 30% more CPU per request on a plain JSON route.
 
 ## Picks for new code
 
@@ -27,7 +27,7 @@ Grounded on 2026-12-12 against NestJS 12.6.3.
 | CSRF | `app.enableCsrfProtection()` | `csurf`, `csrf-csrf` | built in since 12.1 |
 | Security headers | `app.useSecurityHeaders()` | the Helmet package | built in since 12.1 |
 | HTTP adapter | `NodeAdapter` from `@nestjs/platform-node`, passed explicitly | the implicit Express default | recommended since 12.3; v13 makes it the default, so pass it to `NestFactory.create()` and to `createNestApplication()` in e2e tests now. Use `FastifyAdapter` when the code needs Fastify plugins or route constraints |
-| Test runner in CommonJS projects | Jest on Node.js 24.9 or later | Vitest | CommonJS projects load ESM-only v12 packages through Jest only from Node.js 24.9 (older versions fail with `ERR_REQUIRE_ASYNC_MODULE`) |
+| Test runner in CommonJS projects | Jest on Node.js 24.24.0 or later, or 26.15.1 or later | Vitest | CommonJS projects load ESM-only v12 packages through Jest only from Node.js 24.9 (older versions fail with `ERR_REQUIRE_ASYNC_MODULE`); releases before 24.24.0 and 26.15.1 have high or critical advisories |
 | E2E driver | `supertest` on `app.getHttpServer()`, or `app.inject()` on the Fastify and Node adapters | a listening port | no server binds, so the test stays in process |
 
 Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
@@ -55,6 +55,8 @@ Each row gives the stale or wrong form, the current form, and the version where 
 | unbounded validation error messages (class-validator) | `maxErrorMessagesLength`, default `1000000`, shared by both validation pipes | 12.2 |
 | `FileTypeValidator` with a string `font/woff` expected to match `font/woff2` | a `RegExp` for a prefix; a string matches to the end of the name | 12.2 |
 | an array or primitive body for a validated class | rejected with 400 | 12.2 |
+| upload field names nested deeper than 5 levels (`a[b][c]` has 2) | rejected with 400 by default (the limit was 32); raise `limits.fieldNestingDepth` for the route that needs it | 12.7 |
+| `FileTypeValidator` without a `fileType` | rejects every file (it accepted every file before); always pass `fileType` | 12.7 |
 | plain objects from a handler behind `ClassSerializerInterceptor` | return entity instances, or `@SerializeOptions({ type: UserEntity })`; plain objects skip `@Exclude()`. Add `excludeExtraneousValues: true` and `@Expose()` when the type class must be the full allowlist | Always |
 | `StandardSchemaSerializerInterceptor` expected to serialize streams | one item schema applies per array element and per streamed line; `null`, `undefined`, primitives, and `StreamableFile` pass through; neither interceptor serializes `StreamableFile` | 12 |
 | clients that branch on message text | `throw new BadRequestException('Password is too weak', { errorCode: 'WEAK_PASSWORD' })` | 12 |

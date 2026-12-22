@@ -1,6 +1,6 @@
 # React versions and sources
 
-Grounded on 2026-12-12.
+Grounded on 2026-12-22.
 
 ## Versions
 
@@ -8,17 +8,17 @@ Grounded on 2026-12-12.
 |---|---|---|---|---|
 | React and React DOM | 19.3.1 | 2026-10-14 | not tracked; endoflife.date lists no EOL | npm: react, react-dom |
 | React Compiler (`babel-plugin-react-compiler`, `react-compiler-runtime`) | 1.0.0 | 2025-10-07 | n/a | npm |
-| `@vitejs/plugin-react` | 6.3.1 | 2026-12-02 | n/a | npm; peer vite 8; Node 20.19 or newer, or 22.12 or newer |
-| Vite | 8.4.2 | 2026-12-08 | n/a | npm: vite |
+| `@vitejs/plugin-react` | 6.4.0 | 2026-12-22 | n/a | npm; peer vite 8; Node 20.19 or newer, or 22.12 or newer |
+| Vite | 8.4.5 | 2026-12-21 | n/a | npm: vite |
 | `@rolldown/plugin-babel` | 0.3.2 | 2026-11-27 | n/a | npm |
 | ESLint | 10.17.0 | 2026-12-11 | n/a | npm: eslint |
 | `eslint-plugin-react-hooks` | 7.1.1 | 2026-04-17 | n/a | npm; peer `eslint ^10.0.0` |
-| oxlint (checked for react-hooks parity) | 1.97.0 | 2026-12-07 | n/a | GitHub release oxlint_v1.97.0 |
+| oxlint (checked for react-hooks parity) | 1.99.0 | 2026-12-21 | n/a | npm: oxlint; PRs 29832 and 30954 shipped in GitHub release oxlint_v1.98.0 |
 | `@testing-library/react` | 16.3.3 | 2026-08-27 | n/a | npm |
 | `@testing-library/user-event` | 14.6.15 | 2026-12-10 | n/a | npm |
 | `@testing-library/jest-dom` | 8.0.0 | 2026-11-19 | n/a | npm; Vitest entry supports Vitest 5 |
-| `@tanstack/react-query` | 5.108.7 | 2026-12-08 | n/a | npm |
-| React Router | 8.5.4 | 2026-12-09 | n/a | npm; requires Node >=22.22 and React >=19.2.7; `@react-router/dev` takes Vite ^7 or ^8; ESM only |
+| `@tanstack/react-query` | 5.108.9 | 2026-12-18 | n/a | npm |
+| React Router | 8.5.5 | 2026-12-16 | n/a | npm; requires Node >=22.22 and React >=19.2.7; `@react-router/dev` takes Vite ^7 or ^8; ESM only |
 | `react-error-boundary` | 6.1.7 | 2026-12-07 | n/a | npm |
 
 Node.js and TypeScript versions belong to practice-typescript.
@@ -63,7 +63,7 @@ Node.js and TypeScript versions belong to practice-typescript.
 - https://github.com/oxc-project/oxc/issues/29823
 - https://github.com/oxc-project/oxc/pull/29832
 - https://github.com/oxc-project/oxc/pull/30954
-- https://github.com/oxc-project/oxc/releases/tag/oxlint_v1.97.0
+- https://github.com/oxc-project/oxc/releases/tag/oxlint_v1.98.0
 - https://react.dev/blog/2025/02/14/sunsetting-create-react-app
 - https://vitest.dev/config/environment
 - https://registry.npmjs.org/@react-router/dev

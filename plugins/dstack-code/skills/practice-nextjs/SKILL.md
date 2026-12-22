@@ -13,7 +13,7 @@ This skill changes how you write Next.js 16 App Router code: `proxy.ts` replaces
 
 Read `package.json`, the lockfile, `next.config.ts`, `tsconfig.json`, the ESLint config, and the test configs before the first edit. The project's `next` version wins; never raise a pin unasked. Language tooling follows the project's language setup (practice-typescript), and lint follows practice-react.
 
-Grounded on 2026-12-12 against Next.js 16.5.1 (Active LTS line 16).
+Grounded on 2026-12-22 against Next.js 16.5.3 (Active LTS line 16). Use 16.5.2 or later, or 15.5.31 or later on line 15: older releases have published high-severity advisories.
 
 ## Picks for new code
 
@@ -21,7 +21,7 @@ Grounded on 2026-12-12 against Next.js 16.5.1 (Active LTS line 16).
 |---|---|---|---|
 | Lint | ESLint, as practice-react picks | `oxlint` | Follow practice-react's lint pick and its rule-coverage notes. `next lint` is removed in 16. |
 | End-to-end tests | Playwright 1.66 | Cypress | The official guide covers async Server Components and App Router navigation, which Vitest cannot run. |
-| ORM | Drizzle ORM 0.45 | Prisma | Stable 0.45.4 is on `latest`; Prisma's `latest` tag points at 8.0.0-rc.43 on 2026-12-12. |
+| ORM | Drizzle ORM 0.45 | Prisma | Stable 0.45.4 is on `latest`; Prisma's `latest` tag points at 8.0.0-rc.45 on 2026-12-22. |
 | Error boundary | `catchError` from `next/error` | hand-written React error boundary | Passes `notFound` and `redirect` through, which a React boundary catches; offers `retry()`. |
 
 Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
@@ -99,7 +99,7 @@ A hand-written boundary catches the errors that `notFound()` and `redirect()` th
 | `serverRuntimeConfig`, `publicRuntimeConfig` | Environment variables | 16 (removed) |
 | `useAmp`, `export const config = { amp: true }` | Removed; no replacement | 16 |
 | Manual `useMemo` and `useCallback` in a Next app | `reactCompiler: true` in the Next config with `babel-plugin-react-compiler` installed as a dev dependency; keep existing manual memo unless its removal is tested, since an effect that depends on a memoized value can start firing on unrelated renders | current |
-| `eslint-config-next` with TypeScript 7 | Its `typescript` peer range on 16.5.1 is `>=4.8.4 <6.1.0`, which excludes TypeScript 7.0.2; expect a peer warning. Whether its rules run on TypeScript 7 is unconfirmed on 2026-12-12 | current |
+| `eslint-config-next` with TypeScript 7 | Its `typescript` peer range on 16.5.3 is `>=4.8.4 <6.1.0`, which excludes TypeScript 7; expect a peer warning. Whether its rules run on TypeScript 7 is unconfirmed on 2026-12-12 | current |
 
 ### Routes and images
 

@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import os
 import re
+import signal
 import struct
 import subprocess
 import sys
@@ -91,6 +93,28 @@ def offline_checks() -> list[Command]:
     return checks
 
 
+def stop_suite(child: subprocess.Popen[str]) -> None:
+    if os.name != "posix":
+        child.kill()
+        child.wait()
+        return
+    try:
+        os.killpg(child.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        child.wait()
+        return
+    try:
+        child.communicate(timeout=5)
+    except subprocess.TimeoutExpired:
+        pass
+    finally:
+        try:
+            os.killpg(child.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        child.wait()
+
+
 def run_checks(
     commands: list[Command], label: str, timeout: int, *, optional: Command | None = None
 ) -> int:
@@ -101,15 +125,12 @@ def run_checks(
         try:
             with subprocess.Popen(
                 command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                start_new_session=os.name == "posix",
             ) as child:
                 try:
                     output, _ = child.communicate(timeout=timeout)
-                except subprocess.TimeoutExpired:
-                    child.terminate()
-                    try:
-                        child.wait(timeout=5)
-                    except subprocess.TimeoutExpired:
-                        child.kill()
+                except (subprocess.TimeoutExpired, KeyboardInterrupt):
+                    stop_suite(child)
                     raise
         except subprocess.TimeoutExpired:
             print(f"FAIL: {name} timed out after {timeout}s")

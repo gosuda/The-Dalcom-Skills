@@ -1089,6 +1089,7 @@ function makeFixture(root) {
   mkdirSync(join(root, "catalog"), { recursive: true });
   writeFileSync(join(root, "catalog/plugins.json"), JSON.stringify({
     schema: "odin-plugin-catalog/v1",
+    releaseVersion: "1.0.0",
     entries: plugins.map((id, index) => ({ index: index + 1, id, directory: `plugins/${id}` })),
   }));
   for (const key of REGISTERED) {

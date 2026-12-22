@@ -44,7 +44,7 @@ The build counts when `file` reports the target's executable format.
 - `-mcpu cortex_m4+vfp4`
 - `-mcpu neoverse_n1`, `-mcpu apple_m1`
 
-CPU and feature names are listed per architecture under `.cpus` in `zig targets`; the choice counts only if it appears there. If Zig prints `is not a recognized feature`, that is distribution noise (Zig built against a different LLVM), not failure: the build still completes, so report it and move on.
+CPU and feature names are listed per architecture under `.cpus` in `zig targets`; a CPU or feature name counts only if it appears there (`native` and `baseline` are keywords that Zig accepts for every architecture). If Zig prints `is not a recognized feature`, that is distribution noise (Zig built against a different LLVM), not failure: the build still completes, so report it and move on.
 
 ## Cross-compile C with `zig cc`
 

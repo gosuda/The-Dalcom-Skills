@@ -13,7 +13,7 @@ What you need before starting: the Cargo project path or dependency list, and wh
 
 ## Auditing dependencies with forge audit
 
-Run `forge audit`, the built-in Forge check of `Cargo.lock` against the RustSec advisory database; it needs no install. For CI use `forge audit --deny-warnings`; to check another lockfile use `forge audit --lockfile <path>`; for machine-readable output use `forge audit --json`. SARIF output exists only in `cargo-audit`: when the job needs it, install `cargo-audit 0.22.2` with `forge install cargo-audit --locked` and run plain `cargo audit --format sarif`. The step is done when the output either lists advisories or reports none. A reported vulnerability is resolved by upgrading, replacing the dependency, or ignoring it with a written rationale (never a bare ignore).
+Run `forge audit`, the built-in Forge check of `Cargo.lock` against the RustSec advisory database; it needs no install. For CI use `forge audit --deny-warnings`; to check another lockfile use `forge audit --lockfile <path>`; for machine-readable output use `forge audit --json`. `forge audit` has no SARIF output: when the job needs it, install `cargo-audit 0.23.0` with `forge install cargo-audit@0.23.0 --locked` and run plain `cargo audit --format sarif`. `cargo-deny` can also write SARIF with `forge deny --format sarif check`, with the flag before `check`, but its changelog calls that format experimental. The step is done when the output either lists advisories or reports none. A reported vulnerability is resolved by upgrading, replacing the dependency, or ignoring it with a written rationale (never a bare ignore).
 
 ## Enforcing policy with cargo-deny
 

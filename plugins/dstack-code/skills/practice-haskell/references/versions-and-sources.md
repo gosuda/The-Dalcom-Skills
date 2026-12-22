@@ -1,13 +1,13 @@
 # Haskell versions and sources
 
-Grounded on 2026-12-12.
+Grounded on 2026-12-22.
 
 ## Versions
 
 | Item | Version | Released | Supported until | Source |
 |---|---|---|---|---|
 | GHC `9.14` (LTS line) | `9.14.2` | 2026-12-01 | At least 2027-12. The LTS policy promises at least two years from `9.14.1` (2025-12-19), with no fixed end date | https://www.haskell.org/ghc/blog/20261201-ghc-9.14.2-released.html |
-| GHC `9.12` | `9.12.4` | 2026-03-27 | See endoflife.date | https://www.haskell.org/ghc/blog/20260327-ghc-9.12.4-released.html |
+| GHC `9.12` | `9.12.5` | 2026-12-13 | See endoflife.date | https://www.haskell.org/ghc/blog/20261213-ghc-9.12.5-released.html |
 | GHC `9.10` | `9.10.3` | 2025-09-10 | See endoflife.date | https://www.haskell.org/ghc/blog/20250910-ghc-9.10.3-released.html |
 | `cabal-install` | `3.18.2.0` | 2026-09-30 | Current release | https://github.com/haskell/cabal/releases/tag/cabal-install-v3.18.2.0 |
 | HLS | `2.15.0.0` | 2026-09-03 | Current release | https://github.com/haskell/haskell-language-server/releases/tag/2.15.0.0 |
@@ -41,7 +41,7 @@ GHCup installs GHC, `cabal-install`, and HLS. The HLS 2.15.0.0 release names GHC
 ## Sources
 
 - https://www.haskell.org/ghc/blog/20261201-ghc-9.14.2-released.html
-- https://www.haskell.org/ghc/blog/20260327-ghc-9.12.4-released.html
+- https://www.haskell.org/ghc/blog/20261213-ghc-9.12.5-released.html
 - https://www.haskell.org/ghc/blog/20250910-ghc-9.10.3-released.html
 - https://www.haskell.org/ghc/blog/20250702-ghc-release-schedules.html
 - https://endoflife.date/api/v1/products/ghc/

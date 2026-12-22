@@ -148,7 +148,7 @@ session, _ := ort.NewAdvancedSession("model.onnx", in, out, ins, outs, opts)
 
 Introspection: `ort.GetInputOutputInfo("model.onnx")` returns names/shapes/dtypes: use it instead of hard-coding I/O names. **Training is not supported:** `IsTrainingSupported()` always returns `false`; the ORT training API was deprecated in ORT 1.20 and the wrappers are stubs that return errors. Train in Python.
 
-Higher-level path: `github.com/knights-analytics/hugot` (v0.8.3, 2026-06-05) runs Hugging Face pipelines (feature-extraction, NER, classification, cross-encoders, image classification) from ONNX, giving Python-identical predictions. Backends are build-tag selected: `-tags ORT` (fastest CPU), `-tags XLA` (TPU + the only fine-tuning path), or a **pure-Go backend** (`NewGoSession()`) for cgo-free environments. The docs are blunt that pure-Go is "for simpler workloads… smaller models such as all-MiniLM-L6-v2… best with small batches of roughly 32 inputs per call" and to "move to a C backend such as XLA or ORT" for performance: exactly the nuance summaries miss. **Computer vision:** `gocv.io/x/gocv` (v0.43.1 on Go module proxy, targeting OpenCV 4.13) does `ReadNetFromONNX` with CUDA/OpenVINO: use only if you already need OpenCV; it's a heavy CGO dependency.
+Higher-level path: `github.com/knights-analytics/hugot` (v0.8.3, 2026-06-05) runs Hugging Face pipelines (feature-extraction, NER, classification, cross-encoders, image classification) from ONNX, giving Python-identical predictions. Backends are build-tag selected: `-tags ORT` (fastest CPU), `-tags XLA` (TPU + the only fine-tuning path), or a **pure-Go backend** (`NewGoSession()`) for cgo-free environments. The docs are blunt that pure-Go is "for simpler workloads… smaller models such as all-MiniLM-L6-v2… best with small batches of roughly 32 inputs per call" and to "move to a C backend such as XLA or ORT" for performance: exactly the nuance summaries miss. **Computer vision:** `gocv.io/x/gocv` (v0.43.0 on Go module proxy, targeting OpenCV 4.13) does `ReadNetFromONNX` with CUDA/OpenVINO: use only if you already need OpenCV; it's a heavy CGO dependency.
 
 ---
 
@@ -345,7 +345,7 @@ For pre-normalized vectors (most embedding APIs return these), cosine = **dot pr
 |---|---|---|---|---|
 | onnxruntime_go | `github.com/yalue/onnxruntime_go` | **Current** (v1.38.0; ORT C API 1.31.0 target; upstream ORT 1.31.1) | dlopen (no cgo at compile; ships `.so`) | Default neural-net inference |
 | hugot | `github.com/knights-analytics/hugot` | **Current** (v0.8.3) | ORT/XLA backends cgo; pure-Go backend opt | HF pipelines from ONNX |
-| gocv | `gocv.io/x/gocv` | **Current** (v0.43.1; OpenCV 4.13) | **Yes, heavy** | CV/DNN if already on OpenCV (proxy v0.43.1 valid release) |
+| gocv | `gocv.io/x/gocv` | **Current** (v0.43.0; OpenCV 4.13) | **Yes, heavy** | CV/DNN if already on OpenCV |
 | gonum | `gonum.org/v1/gonum` | **Current/stable** (v0.17.0, pre-v1) | No (pure Go default) | Linear algebra, stats, optimize |
 | gonum netlib | `gonum.org/v1/netlib` | Current | **Yes** | cgo BLAS/LAPACK for large dense |
 | GoMLX | `github.com/gomlx/gomlx` | **Current, niche** (v0.28.18) | XLA via gopjrt | Pure-Go/XLA training in-process |
@@ -436,7 +436,7 @@ For pre-normalized vectors (most embedding APIs return these), cosine = **dot pr
 
 ## Sources {#sources}
 
-- pkg.go.dev: `yalue/onnxruntime_go` (v1.38.0; ORT C API 1.31.0; deprecated `NewSession`; `IsTrainingSupported`), `gocv.io/x/gocv` (v0.43.1; OpenCV 4.13), `knights-analytics/hugot` (v0.8.3; pure-Go backend caveat), `philippgille/chromem-go` (v0.7.0; "zero third-party dependencies"), `unum-cloud/usearch/golang` (untagged, CGO), `gonum.org/v1/gonum` (v0.17.0)
+- pkg.go.dev: `yalue/onnxruntime_go` (v1.38.0; ORT C API 1.31.0; deprecated `NewSession`; `IsTrainingSupported`), `gocv.io/x/gocv` (v0.43.0; OpenCV 4.13), `knights-analytics/hugot` (v0.8.3; pure-Go backend caveat), `philippgille/chromem-go` (v0.7.0; "zero third-party dependencies"), `unum-cloud/usearch/golang` (untagged, CGO), `gonum.org/v1/gonum` (v0.17.0)
 - Repos/docs: yalue/onnxruntime_go README (conservative shared-lib 1.31.0 target vs upstream ORT 1.31.1; training-API stubs), Qdrant Go client + Query API docs, Weaviate v5/v6 docs, milvus-io/milvus client/v2 docs, pgvector-go, daulet/tokenizers, james-bowman/sparse
 - go.dev/doc/go1.23 to go1.27 release notes (cgo −~30% [1.26]; iterators [1.23]; `tool` directives [1.24]; `testing/synctest` [1.25]; `encoding/json/v2` stable, `goroutineleak` GA, `simd` still experimental [1.27, final])
 - Official deprecation notices: `tensorflow/go` ("no longer supported by the TensorFlow team"), `milvus-sdk-go` (archived 2025-03-21)

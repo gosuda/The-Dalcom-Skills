@@ -9,11 +9,11 @@ Autonomy: Within the requested scope and this skill's authority, decide routine 
 
 The running kernel explains its own behavior through counters, sysctls, and `/proc` files. Reach for this skill for scheduler latency, allocation failures, VFS and page cache behavior, memory pressure, or the OOM killer choice, and for reading source under `kernel/sched/`, `mm/`, or `fs/`. This skill is read only. Analysis and measurements stay in chat, nothing is written, and no remote machine is mutated.
 
-Tell me the question or symptom: latency, allocation failure, cache behavior, memory pressure, or OOM victim. I can read `/proc`, `/sys`, and `perf` on the running machine when you give access. When no version is stated I assume mainline 7.3 or LTS 6.18.
+Tell me the question or symptom: latency, allocation failure, cache behavior, memory pressure, or OOM victim. I can read `/proc`, `/sys`, and `perf` on the running machine when you give access. When no version is stated I assume mainline 7.4 or LTS 6.18.
 
 ## Pin the kernel and its scheduler first
 
-Run `uname -r` before reasoning about anything. EEVDF (Earliest Eligible Virtual Deadline First) replaced CFS: it became the fair-class pick logic in 6.6 and the transition completed in 6.12, so mainline 7.3 and LTS 6.18 run EEVDF. Kernels from 6.6 on have no switch back to CFS, so apply CFS reasoning only to kernels before 6.6. Each CPU carries a runqueue with three classes:
+Run `uname -r` before reasoning about anything. EEVDF (Earliest Eligible Virtual Deadline First) replaced CFS: it became the fair-class pick logic in 6.6 and the transition completed in 6.12, so mainline 7.4 and LTS 6.18 run EEVDF. Kernels from 6.6 on have no switch back to CFS, so apply CFS reasoning only to kernels before 6.6. Each CPU carries a runqueue with three classes:
 
 ```
 Per-CPU runqueue (struct rq)

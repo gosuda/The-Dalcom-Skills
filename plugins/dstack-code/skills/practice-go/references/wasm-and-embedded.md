@@ -2,7 +2,7 @@
 
 Go has **two unrelated wasm ports**: `GOOS=js GOARCH=wasm` (browser/Node, `syscall/js`, since 1.11) and `GOOS=wasip1 GOARCH=wasm` (any WASI runtime, since 1.21). They share `GOARCH=wasm` (single-threaded, no parallelism, no cgo) but nothing else: `syscall/js` exists only on `js`; `//go:wasmimport`/`//go:wasmexport` are meaningful only on `wasip1`. Standard Go can **export functions and build reactor libraries** since 1.24: the "wasm is command-only / must use `js.Global().Set`" belief is stale. TinyGo is a *size/embedded/Component-Model* choice, not a WASI prerequisite. Embed wasm in a Go host with **wazero** (pure-Go, no cgo).
 
-> Verified against Go **1.27.3** (stable) and TinyGo **v0.44.0** (released 2026-10-28). Version tags `[1.N]` mark the release a claim applies to. Deepened from deep-research + primary-source verification.
+> Verified against Go **1.27.3** (stable) and TinyGo **v0.44.0** (released 2026-10-28; releases re-checked 2026-12-22 at **v0.45.0**). Version tags `[1.N]` mark the release a claim applies to. Deepened from deep-research + primary-source verification.
 
 ## TL;DR: the modern deltas (read first)
 
@@ -247,7 +247,7 @@ Mixing the two is the classic error: `syscall/js` cannot run under wasip1, and `
 ## WASI Preview 1 vs Preview 2 / Component Model {#wasi-p2}
 
 - Standard Go's Go 1.27.3 toolchain remains Preview 1 only. `GOOS=wasip2` is tracked by the still-open issue #65333, not a shipped standard-Go port; a `wasip3` effort (#77141) targets async `wasi:http` and needs a patched runtime. Don't claim std Go "supports WASI P2."
-- TinyGo v0.44.0 compiles to P2 components: `tinygo build -target=wasip2`. WASI Preview 2 support was added historically in v0.33.0. Toolchain: `wit-bindgen-go` (go.bytecodealliance.org), `wkg` (WIT deps), and `wasm-tools`. In the v0.44.0 tagged source, `targets/wasip2.json` sets the default WIT world to `wasi:cli/command`; do not date that current source setting as "As of 0.41."
+- TinyGo v0.45.0 compiles to P2 components: `tinygo build -target=wasip2`. WASI Preview 2 support was added historically in v0.33.0. Toolchain: `wit-bindgen-go` (go.bytecodealliance.org), `wkg` (WIT deps), and `wasm-tools`. In the v0.44.0 tagged source, `targets/wasip2.json` sets the default WIT world to `wasi:cli/command`; do not date that current source setting as "As of 0.41."
 - Preview 1 vs Preview 2: P1 exposes only ints/floats + linear memory; P2's **Component Model** adds WIT interfaces and lifting/lowering of high-level types (strings, records, resources) and cross-language linking.
 
 Generate the WIT bindings first, then build the component:
@@ -294,7 +294,7 @@ if _, err := r.InstantiateWithConfig(ctx, wasmBytes, cfg); err != nil {
 
 ## TinyGo for WASM {#tinygo-wasm}
 
-TinyGo's LLVM backend omits most of the Go runtime, producing far smaller wasm. Current: **v0.44.0** (documented compatibility with Go 1.25–1.27). Go 1.26 support was a historical v0.41.0 milestone, and Go 1.27 support was a historical v0.42.0 milestone. TinyGo's Go-version compatibility is **strict and lags upstream**: pin a TinyGo release that matches your Go toolchain (e.g. an older TinyGo will reject a newer Go).
+TinyGo's LLVM backend omits most of the Go runtime, producing far smaller wasm. Current: **v0.45.0** (requires Go 1.26 or 1.27). For a Go 1.25 toolchain, stay on v0.44.0 (documented compatibility with Go 1.25–1.27). Go 1.26 support was a historical v0.41.0 milestone, and Go 1.27 support was a historical v0.42.0 milestone. TinyGo's Go-version compatibility is **strict and lags upstream**: pin a TinyGo release that matches your Go toolchain (e.g. an older TinyGo will reject a newer Go).
 
 ```bash
 GOOS=js GOARCH=wasm tinygo build -o out.wasm --no-debug ./main.go
@@ -397,7 +397,7 @@ Rule of thumb: Standard Go for full language/stdlib fidelity and server/edge WAS
 | **wazero** (`tetratelabs/wazero`) | **Default host runtime** (v1.12.0), pure-Go/no-cgo | embedding wasm in Go without cgo; repo at `wazero/wazero` with module path retained |
 | wasmtime-go | Active, cgo | need P2 / Component Model on the host |
 | wasmer-go | Active, cgo | alternative cgo host |
-| TinyGo | Active; **v0.44.0** (Go 1.25–1.27) | size, microcontrollers, WASI P2 |
+| TinyGo | Active; **v0.45.0** (Go 1.26–1.27) | size, microcontrollers, WASI P2 |
 | `tinygo.org/x/drivers` | Active | over 155 different hardware drivers |
 | `dispatchrun/net` | Active (was `stealthrocket/net`) | wasip1 sockets on extended hosts |
 | `wit-bindgen-go` (go.bytecodealliance.org) | Active | WIT→Go bindings for components |
@@ -465,10 +465,10 @@ Rule of thumb: Standard Go for full language/stdlib fidelity and server/edge WAS
 - [modern-go.md](modern-go.md#quick-ref): version feature matrix (1.21-1.26)
 
 ## Sources {#sources}
-- go.dev/dl/?mode=json (go1.27.3 stable); go.dev/doc/go1.24, go1.26 release notes (WebAssembly sections); go.dev/doc/go1.25 (no wasm changes); go.dev/doc/go1.27 final (experimental `simd` supports 128-bit vectors on wasm)
+- go.dev/dl/?mode=json (go1.27.5 stable); go.dev/doc/go1.24, go1.26 release notes (WebAssembly sections); go.dev/doc/go1.25 (no wasm changes); go.dev/doc/go1.27 final (experimental `simd` supports 128-bit vectors on wasm)
 - pkg.go.dev/cmd/compile (WebAssembly Directives: type table, pointer rules, `string` parameter-only); `go help buildmode` (c-shared on wasip1)
 - go.dev/blog/wasi; go.dev/blog/wasmexport; go.dev/wiki/WebAssembly
 - wazero.io, github.com/wazero/wazero, and pkg.go.dev/github.com/tetratelabs/wazero (v1.12.0; repo transferred to wazero org with tetratelabs module path retained; pure-Go, no-cgo, Core 1.0+2.0, interpreter on any GOARCH)
-- tinygo.org/docs/guides/webassembly/{wasm,wasi}; github.com/tinygo-org/tinygo/releases/tag/v0.44.0 (current release); tinygo.org/blog/2026/tinygo-0-41-the-big-release/ (historical Go 1.26); tinygo.org/blog/2026/tinygo-0.42-recover-is-real/ (historical Go 1.27); tinygo-org/tinygo #4843 (wasip2 world)
+- tinygo.org/docs/guides/webassembly/{wasm,wasi}; github.com/tinygo-org/tinygo/releases/tag/v0.45.0 (current release); github.com/tinygo-org/tinygo/releases/tag/v0.44.0 (last release for Go 1.25); tinygo.org/blog/2026/tinygo-0-41-the-big-release/ (historical Go 1.26); tinygo.org/blog/2026/tinygo-0.42-recover-is-real/ (historical Go 1.27); tinygo-org/tinygo #4843 (wasip2 world)
 - Proposals/issues: #65333 (`GOOS=wasip2`, open), #56305 (`GOWASM=threads`, not landed), #59061 (wasm memory), #32591 (`syscall/js` ~10× slower), #59149 (wasmimport package restriction lifted)
 - github.com/dispatchrun/net (formerly stealthrocket/net); go.bytecodealliance.org (wit-bindgen-go)

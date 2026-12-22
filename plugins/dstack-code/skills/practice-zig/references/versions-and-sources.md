@@ -20,8 +20,8 @@ The 0.17.0 toolchain bundles LLVM 22.1.8, musl 1.2.5, glibc 2.44, Linux 7.2 head
 ## Maintenance checks for picks
 
 - ZLS: the 0.17.0 release is dated 2026-10-19 and matches Zig 0.17.0. The default branch targets 0.18.0-dev, so pin the release.
-- `zlint` (`DonIsaac/zlint`): latest release `v0.10.0`, published 2026-09-17, sets `.minimum_zig_version = "0.16.0"`. Its `main` branch sets `"0.17.0"`. The release predates Zig 0.17.0, so it is not a gate yet.
-- `baskingspot/ziglint`: latest release `v0.9.0`, published 2026-11-24, sets `.minimum_zig_version = "0.16.0"` at its tag (https://raw.githubusercontent.com/baskingspot/ziglint/v0.9.0/build.zig.zon); `main` sets `"0.17.0"`.
+- `zlint` (`DonIsaac/zlint`): latest release `v0.11.0`, published 2026-12-21, sets `.minimum_zig_version = "0.17.0"` at its tag and supports Zig 0.17.x (read on 2026-12-22). It is a third-party option for 0.17 projects; the compiler diagnostics stay the pick.
+- `baskingspot/ziglint`: latest release `v0.13.0`, published 2026-12-22, sets `.minimum_zig_version = "0.17.0"` at its tag (https://raw.githubusercontent.com/baskingspot/ziglint/v0.13.0/build.zig.zon; read on 2026-12-22).
 - `kmoneil/zigvet`: latest release `v0.57.0`, published 2026-12-10, sets `.minimum_zig_version = "0.17.1"` at its tag (https://raw.githubusercontent.com/kmoneil/zigvet/v0.57.0/build.zig.zon); `main` sets `"0.17.1"`.
 - `ikskuh/zig-args` (formerly `MasterQ32/zig-args`): `master` sets `.minimum_zig_version = "0.17.0-dev.704+b8cb78023"`. Its last push date and release state are `unconfirmed on 2026-12-12`.
 - `karlseguin/http.zig`: no GitHub releases. Its activity is `unconfirmed on 2026-12-12`. `karlseguin/log.zig`: `unconfirmed on 2026-12-12`.
@@ -58,11 +58,11 @@ The 0.17.0 toolchain bundles LLVM 22.1.8, musl 1.2.5, glibc 2.44, Linux 7.2 head
 - https://github.com/Hejsil/zig-clap/security/advisories
 - https://raw.githubusercontent.com/Hejsil/zig-clap/0.13.0/build.zig.zon
 - https://github.com/DonIsaac/zlint/releases
-- https://raw.githubusercontent.com/DonIsaac/zlint/v0.10.0/build.zig.zon
+- https://raw.githubusercontent.com/DonIsaac/zlint/v0.11.0/build.zig.zon
 - https://raw.githubusercontent.com/DonIsaac/zlint/main/build.zig.zon
 - https://github.com/baskingspot/ziglint/releases
 - https://raw.githubusercontent.com/baskingspot/ziglint/main/build.zig.zon
-- https://raw.githubusercontent.com/baskingspot/ziglint/v0.9.0/build.zig.zon
+- https://raw.githubusercontent.com/baskingspot/ziglint/v0.13.0/build.zig.zon
 - https://github.com/kmoneil/zigvet/releases
 - https://raw.githubusercontent.com/kmoneil/zigvet/main/build.zig.zon
 - https://raw.githubusercontent.com/kmoneil/zigvet/v0.57.0/build.zig.zon

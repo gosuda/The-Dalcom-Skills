@@ -35,7 +35,7 @@ Grounded on 2026-12-12.
 ## Maintenance checks on 2026-12-12
 
 - Each version was checked against the opam repository, and each project repository reported `archived=false`.
-- No opam advisory feed was found, so no advisory check is claimed.
+- The OCaml security team publishes OSEC advisories for opam packages at https://github.com/ocaml/security-advisories, and OSV serves them. On 2026-12-22 no published advisory covered the versions listed above. OCaml `5.5.2` fixes OSEC-2026-21 to OSEC-2026-26; OSEC-2026-24 (high) is a command-quoting flaw on Windows.
 - `Base` and `Core` package metadata was read from the opam repository; the `Base` and `Core` READMEs are the source for the `Stdlib` replacement claims.
 - The String (includes, replace_first, split_first) and List (split_map) additions in the What changed table were confirmed against the OCaml 5.5 manual pages on 2026-12-12; each carries a Since 5.5 tag.
 

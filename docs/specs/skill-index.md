@@ -198,7 +198,7 @@
 | practice-lean | dstack-code | Coding | Use when writing, reviewing, or refactoring Lean 4 definitions, proofs, tactics, and Lake packages. |
 | practice-logos | dstack-code | Coding | Use when writing, reviewing, or refactoring LoGOs code in .lgo files, when a logos.toml sits beside go.mod, or when a Go module is migrated to LoGOs or ejected back to Go. |
 | practice-lua | dstack-code | Coding | Use when writing, reviewing, or refactoring Lua code, tests, or rockspecs. |
-| practice-mojo | dstack-code | Coding | Use when writing, reviewing, or refactoring Mojo code, including GPU kernels, standard library calls, and Python interop, against the Mojo 1.2 toolchain. |
+| practice-mojo | dstack-code | Coding | Use when writing, reviewing, or refactoring Mojo code, including GPU kernels, standard library calls, and Python interop, against the Mojo 1.3 toolchain. |
 | practice-nestjs | dstack-code | Coding | Use when writing, reviewing, or refactoring NestJS backends built from modules, controllers, and providers. |
 | practice-nextjs | dstack-code | Coding | Use when writing, reviewing, or refactoring Next.js 16 App Router code: routes, caching, Server Actions, proxy.ts, config, error boundaries, images, or tests. |
 | practice-nim | dstack-code | Coding | Use when writing, reviewing, or refactoring Nim code and toolchain setup. |

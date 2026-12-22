@@ -409,7 +409,7 @@ if err := features.HaveMapType(ebpf.RingBuf); errors.Is(err, ebpf.ErrNotSupporte
 | `cmd/bpf2go` | Ships with library | Use `go tool bpf2go` + a `tool` directive [Go 1.24]. `-cc`/`-cflags` → `BPF2GO_*` env. |
 | `aquasecurity/libbpfgo` | Maintained alternative | cgo wrapper of libbpf: use only if you need libbpf semantics/features; loses the static-binary benefit. |
 | `iovisor/gobpf` | **Unmaintained** | Avoid in new code. |
-| Go | **1.27.3** stable (GA 2026-08-19; 1.26 still supported) | Library min is 1.24; nothing in 1.27 changes eBPF usage materially. |
+| Go | **1.27.5** stable (GA 2026-08-19; 1.26 still supported) | Library min is 1.24; nothing in 1.27 changes eBPF usage materially. |
 | LLVM/clang | 14 / 17 / 20 | Codegen only. LLVM 11 dropped [v0.19]. |
 | `bpftool` | For `vmlinux.h` + inspection | `bpftool btf dump file /sys/kernel/btf/vmlinux format c`. |
 

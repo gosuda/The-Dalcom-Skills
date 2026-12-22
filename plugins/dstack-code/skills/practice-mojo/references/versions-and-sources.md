@@ -1,18 +1,18 @@
 # Mojo versions and sources
 
-Grounded on 2026-12-12.
+Grounded on 2026-12-22.
 
 ## Versions
 
 | Item | Version | Released | Supported until | Source |
 |---|---|---|---|---|
-| Mojo language and standard library | `1.2.0` | 2026-10-22 | No LTS line and no end-of-life record found | https://mojolang.org/releases/v1.2.0/ |
-| MAX (ships with Mojo, numbered separately) | `26.7.0` | 2026-10-22 | No LTS line and no end-of-life record found | https://api.github.com/repos/modular/modular/releases |
-| PyPI `mojo` | `1.2.0` | 2026-10-22 | No LTS line found | https://pypi.org/pypi/mojo/json |
-| PyPI `modular` (MAX) | `26.7.0` | 2026-10-22 | No LTS line found | https://pypi.org/pypi/modular/json |
-| `mojo format` (PyPI `mblack`, forked from `black`) | `26.7.0` | 2026-10-22 | No LTS line found | https://pypi.org/pypi/mblack/json |
-| `pixi` | `0.86.0` | 2026-12-03 | Rolling release | https://api.github.com/repos/prefix-dev/pixi/releases/latest |
-| `rattler-build` | `0.81.0` | 2026-11-20 | Rolling release | https://api.github.com/repos/prefix-dev/rattler-build/releases/latest |
+| Mojo language and standard library | `1.3.0` | 2026-12-17 | No LTS line and no end-of-life record found | https://mojolang.org/releases/v1.3.0/ |
+| MAX (ships with Mojo, numbered separately) | `26.8.0` | 2026-12-17 | No LTS line and no end-of-life record found | https://api.github.com/repos/modular/modular/releases |
+| PyPI `mojo` | `1.3.0` | 2026-12-17 | No LTS line found | https://pypi.org/pypi/mojo/json |
+| PyPI `modular` (MAX) | `26.8.0` | 2026-12-17 | No LTS line found | https://pypi.org/pypi/modular/json |
+| `mojo format` (PyPI `mblack`, forked from `black`) | `26.8.0` | 2026-12-17 | No LTS line found | https://pypi.org/pypi/mblack/json |
+| `pixi` | `0.87.0` | 2026-12-14 | Rolling release | https://api.github.com/repos/prefix-dev/pixi/releases/latest |
+| `rattler-build` | `0.82.0` | 2026-12-21 | Rolling release | https://api.github.com/repos/prefix-dev/rattler-build/releases/latest |
 
 `endoflife.date` has no Mojo product record (404 on 2026-12-12), and neither release notes nor the stability page set an end-of-support date. The stability page states semantic versioning for stable language features and library APIs; the Mojo ABI is not stable. The PyPI `mojo` package pulls matching `mojo-compiler`, `mblack`, and `mojo-lldb-libs`.
 
@@ -27,7 +27,8 @@ Grounded on 2026-12-12.
 
 ## Sources
 
-- https://mojolang.org/releases/v1.2.0/
+- https://mojolang.org/releases/v1.3.0/
+- https://mojolang.org/releases/v1.3.0.md
 - https://mojolang.org/releases/v1.2.0.md
 - https://mojolang.org/releases/v1.1.0.md
 - https://mojolang.org/releases/v1.0.0.md
@@ -42,13 +43,13 @@ Grounded on 2026-12-12.
 - https://mojolang.org/docs/tools/testing.md
 - https://mojolang.org/docs/tools/packaging.md
 - https://mojolang.org/docs/tools/skills.md
-- https://mojolang.org/docs/manual/packages.md
+- https://mojolang.org/docs/tools/packages.md
 - https://mojolang.org/docs/std.md
 - https://mojolang.org/docs/std/random.md
 - https://mojolang.org/docs/std/benchmark.md
 - https://mojolang.org/docs/api-docs/stability.md
 - https://mojolang.org/llms.txt
-- https://docs.modular.com/api/mojo/
+- https://max.modular.com/api/mojo/
 - https://api.github.com/repos/modular/modular/releases
 - https://pypi.org/pypi/mojo/json
 - https://pypi.org/pypi/modular/json

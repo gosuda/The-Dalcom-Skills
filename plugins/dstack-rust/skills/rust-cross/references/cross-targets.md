@@ -85,9 +85,10 @@ docker pull ghcr.io/cross-rs/aarch64-unknown-linux-gnu:main
 OpenSSL is the most common pain point in cross-compilation:
 
 ```bash
-# Option 1: use rustls instead (no C dependency)
+# Option 1: use rustls instead (no OpenSSL; the default aws-lc-rs provider
+# still needs a C compiler for the target)
 # In Cargo.toml:
-# reqwest = { version = "0.11", default-features = false, features = ["rustls-tls"] }
+# reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
 
 # Option 2: cross with pre-built OpenSSL
 # Cross.toml:
@@ -133,8 +134,8 @@ rustflags = [
 [dependencies]
 cortex-m = { version = "0.7", features = ["critical-section-single-core"] }
 cortex-m-rt = "0.7"
-stm32f4xx-hal = { version = "0.20", features = ["stm32f411"] }
-panic-probe = { version = "0.3", features = ["print-defmt"] }
-defmt = "0.3"
-defmt-rtt = "0.4"
+stm32f4xx-hal = { version = "0.23", features = ["stm32f411"] }
+panic-probe = { version = "1.0", features = ["print-defmt"] }
+defmt = "1.0"
+defmt-rtt = "1.0"
 ```

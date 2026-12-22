@@ -11,7 +11,7 @@ This is a judgment register for telling slop from overkill. Slop is centroid AI 
 
 ## Two ways to use this
 
-Detect the mode from the user's phrasing. An explicit `/taste audit` or `/taste anchor` always wins over the guess.
+Detect the mode from the user's phrasing. An explicit `audit` or `anchor` argument always wins over the guess.
 
 - Wording like `overkill?`, `elegant?`, `taste audit`, `audit this for taste`, `taste-test this`, or `judge this` means audit mode: judge one artifact now.
 - Wording like `taste anchor`, `taste mode`, `taste register`, or an upcoming stretch of fresh work means anchor mode: hold the register across responses.
@@ -25,7 +25,7 @@ If the artifact is too short or ambiguous to judge, return "insufficient surface
 
 ## Lending the register
 
-Anchor mode needs no input beyond the invocation. Hold the charter and anchors as imperatives for subsequent responses. Persistence is best effort: the register lasts until the user signals "stop taste" or "normal mode", or context is compacted, whichever comes first. If you notice drift after compaction, re-invoke `/taste anchor` instead of assuming the register survived.
+Anchor mode needs no input beyond the invocation. Hold the charter and anchors as imperatives for subsequent responses. Persistence is best effort: the register lasts until the user signals "stop taste" or "normal mode", or context is compacted, whichever comes first. If you notice drift after compaction, invoke this skill again with `anchor` instead of assuming the register survived.
 
 ## When judgment pauses itself
 

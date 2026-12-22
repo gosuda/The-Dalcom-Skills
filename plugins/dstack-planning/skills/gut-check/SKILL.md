@@ -13,7 +13,7 @@ By default you change nothing. When the user explicitly requests an output file,
 
 ## What you refuse
 
-Numeric confidence scores have no place here. If the evidence is thin, say the confidence is lacking in words; do not dress a gap up as likely or probably resolvable to dodge a pause or a blocked verdict. Do not assess anything outside the user's stated question.
+If the evidence is thin, say in words that confidence is lacking. Do not call a gap likely or probably resolvable to avoid a pause or a blocked verdict.
 
 ## Reading the situation
 

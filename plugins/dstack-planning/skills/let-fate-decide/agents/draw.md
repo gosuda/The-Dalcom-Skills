@@ -41,6 +41,6 @@ If the input is a portent question (no options), return 3 concise bullets:
 
 ## Keep the draw in its place
 
-- Do NOT output card file contents; return only the verdict or the concise reading.
+- Return only the verdict or the concise reading, without card file contents.
 - The reading informs direction only. It never overrides user requirements and never decides safety, security, production, release, or incident-response questions; those need evidence from review, tests, reproduction, or formal reasoning.
 - One draw per decision point. Do not redraw to chase a preferred outcome.

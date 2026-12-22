@@ -21,7 +21,7 @@ This step is done when identifier, window with timezone, and expected service pa
 
 ## 2. Collect the recorded evidence
 
-Gather the spans, logs, and events inside the window for that identifier. Read local exports with file reads, `rg`, or `jq`; query a hosted backend through its configured CLI or API only after explicit approval of an exact preview with load cost. Keep the exact query or filter, source (backend name or local path), and export path beside each set. Prefer the smallest set that still covers the full path. Mark each service on the expected path (or each discovered service when the expected path is unknown) as covered or as an explicit gap with its source named. Never invent a missing span.
+Gather the spans, logs, and events inside the window for that identifier. Read local exports with file reads, `rg`, or `jq`; query a hosted backend through its configured CLI or API only after you show the exact preview required in "Authority and scope" and receive explicit approval in the current turn. Keep the exact query or filter, source (backend name or local path), and export path beside each set. Prefer the smallest set that still covers the full path. Mark each service on the expected path (or each discovered service when the expected path is unknown) as covered or as an explicit gap with its source named. Never invent a missing span.
 
 This step is done when every expected service (or every discovered service, noting the expected path is unknown) is marked covered or gap, with query or filter, source, and export path recorded for each set.
 
@@ -39,7 +39,7 @@ This step is done when the first divergence is named with timestamp, IDs, expect
 
 ## 5. Validate the boundary against code or a fresh trace
 
-Read local source at the claimed boundary (handler, client call, propagation, timeout, retry, or queue hop). Tie the divergence to file, symbol, and line, or to a user-supplied fresh trace export that reproduces it. If capturing a fresh trace requires sending a request (via `curl` or the repository's documented test command), show an exact preview (target, command, side effects, and load cost) and wait for explicit approval first; if unapproved or unavailable, stop at the code boundary or report it as unverified. When code contradicts the claim, revise the claim instead of keeping it.
+Read local source at the claimed boundary (handler, client call, propagation, timeout, retry, or queue hop). Tie the divergence to file, symbol, and line, or to a user-supplied fresh trace export that reproduces it. If capturing a fresh trace requires sending a request (via `curl` or the repository's documented test command), first show the exact preview required in "Authority and scope" and wait for explicit approval in the current turn; if unapproved or unavailable, stop at the code boundary or report it as unverified. When code contradicts the claim, revise the claim instead of keeping it.
 
 This step is done when the claimed boundary carries a file plus symbol plus line or a fresh trace reference, or is reported as unverified with the missing evidence named.
 

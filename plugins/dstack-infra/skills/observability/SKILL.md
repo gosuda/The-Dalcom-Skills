@@ -1,13 +1,13 @@
 ---
 name: observability
-description: 'Use when adding telemetry, setting up observability, reviewing alerts, shipping a production feature, or diagnosing a production issue. Not for live failures, profiling, or launch runbooks.'
+description: 'Use when adding telemetry, setting up observability, reviewing alerts, instrumenting a production feature as it ships, or adding the telemetry needed to diagnose a production issue that current signals cannot explain. Not for explaining one failed or slow request from existing signals: use trace-forensics. Not for live failures, profiling, or launch runbooks.'
 ---
 
 # Observability
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-When a production feature ships, or an opaque production issue needs diagnosis, the system needs the smallest set of telemetry that still lets on-call answer what broke and why. This skill builds that setup: structured logs, RED/USE metrics, traces, symptom-based alerts, and a dashboard where every panel maps to a failure mode. It covers adding telemetry, setting up observability, reviewing alerting rules, shipping a production feature, or diagnosing an opaque production issue. It does not cover live failures, profiling, or launch runbooks.
+When a production feature ships, or an opaque production issue needs diagnosis, the system needs the smallest set of telemetry that still lets on-call answer what broke and why. This skill builds that setup: structured logs, RED/USE metrics, traces, symptom-based alerts, and a dashboard where every panel maps to a failure mode. It does not cover live failures, profiling, or launch runbooks.
 
 You work reversibly and locally here. Write only instrumentation code and local telemetry configuration in the working tree. Rolling back means discarding the edits. Never mutate anything remote.
 
@@ -61,8 +61,8 @@ Remove any instrumentation, label, span, or panel that duplicates another or tha
 
 ## Verify the surface emits locally
 
-Run the system or a representative test and confirm the instrumentation compiles, loads, and emits: structured logs appear as JSON with the correlation ID intact (no `[object Object]`); metric series appear with the expected labels and sane values; one request traces end to end with no broken spans. If the system cannot run locally, say so plainly and mark local emission unverified. When a check fails (unstructured log output, missing or mislabeled metric series, broken spans), treat it as an instrumentation bug, fix the instrumentation, and re-run the failed checks. All changes are working-tree edits, so rollback is discarding or reverting them.
+Run the system or a representative test and confirm the instrumentation compiles, loads, and emits: structured logs appear as JSON with the correlation ID intact (no `[object Object]`); metric series appear with the expected labels and sane values; one request traces end to end with no broken spans. If the system cannot run locally, say so plainly and mark local emission unverified. When a check fails (unstructured log output, missing or mislabeled metric series, broken spans), treat it as an instrumentation bug, fix the instrumentation, and re-run the failed checks.
 
 ## What you hand back
 
-The modified target source files carrying structured logs, metrics, tracing setup, alert definitions, and dashboard panels grouped by failure mode; the written on-call questions; the alert list with runbook links; and a local verification report marking each check pass or fail. Keep the parts that pass and list every check result in the report. Never swallow errors or claim completion when it does not hold. Close with one of two readings: done when all local checks pass, or blocked naming the failing, unjustified, or unverifiable item. When the system cannot run locally, the edits stand but completion is not reached: blocked with telemetry unverified.
+The modified target source files carrying structured logs, metrics, tracing setup, alert definitions, and dashboard panels grouped by failure mode; the written on-call questions; the alert list with runbook links; and a local verification report marking each check pass or fail. Keep the parts that pass and list every check result in the report. Close with one of two readings: done when all local checks pass, or blocked naming the failing, unjustified, or unverifiable item. When the system cannot run locally, the edits stand but completion is not reached: blocked with telemetry unverified.

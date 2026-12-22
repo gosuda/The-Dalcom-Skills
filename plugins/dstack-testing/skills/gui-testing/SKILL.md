@@ -59,7 +59,7 @@ Check the effect through state the application itself produces: a persisted file
 
 ## Exercise every requested scenario
 
-There is no separate cap on scenario count. Exercise every scenario in the request within the repository time budget, and when the budget is spent, stop and report what was covered and what was not. Do not drop scenarios to fit a count. Report each scenario as pass, fail or not run with its evidence; missing accessibility or input support is not a pass.
+Exercise every scenario in the request within the repository time budget, and when the budget is spent, stop and report what was covered and what was not. Report each scenario as pass, fail or not run with its evidence; missing accessibility or input support is not a pass.
 
 ## Clean up the process group
 

@@ -1,6 +1,6 @@
 ---
 name: let-fate-decide
-description: 'Use when the user says let fate decide, YOLO, dealer choice, surprise me, whatever, or delegates a vague choice in a casual or playful tone, or when you are about to pick arbitrarily between valid options. Not when instructions are precise, one approach is clearly correct, or the call governs safety, security sign-off, production release, or incident response.'
+description: 'Use when the user invokes /let-fate-decide to break a tie between valid options with a Tarot draw. Not when instructions are precise, one approach is clearly correct, or the call governs safety, security sign-off, production release, or incident response.'
 disable-model-invocation: true
 allowed-tools: Bash Read
 ---
@@ -9,7 +9,7 @@ allowed-tools: Bash Read
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-When several valid options tie and the user invites fate to break it (let fate decide, feeling lucky, dealer choice, surprise me, YOLO, heart of the cards, whatever, your call, up to you, idk, wing it, or a shrug that fully delegates), you draw a 12-house Tarot spread with real entropy and let the reading suggest which option to explore first. No approval is needed to draw and interpret. Cards suggest where to look next. Evidence decides what is true. The reading never authorizes anything on its own: the interpretation is always delivered alongside the tool call that acts on the chosen option, never as a text-only turn. A redraw request when nothing in the system changed draws one new spread once; it never re-runs the same approach to chase a preferred card.
+When several valid options tie and the user invites fate to break it, you draw a 12-house Tarot spread with real entropy and let the reading suggest which option to explore first. No approval is needed to draw and interpret. Cards suggest where to look next. Evidence decides what is true. The reading never authorizes anything on its own: the interpretation is always delivered alongside the tool call that acts on the chosen option, never as a text-only turn.
 
 For the meaning of each house and card, see [the interpretation guide](references/INTERPRETATION_GUIDE.md), with the matching lens from [technical context lenses](references/TECHNICAL_CONTEXT_LENSES.md) for specialized work. Major Arcana sets each house theme and carries more weight; Minor Arcana supplies detail (Wands for action and drive, Cups for collaboration and feel, Swords for analysis and hard truths, Pentacles for craft and reliability).
 
@@ -17,7 +17,7 @@ For the meaning of each house and card, see [the interpretation guide](reference
 
 | The situation | What you do instead |
 |---|---|
-| Precise instructions, a single obviously correct approach, or a precision-seeking tone | Reject the draw and ask clarifying questions. |
+| Precise instructions, a single obviously correct approach, or a precision-seeking tone | Skip the draw and do the work as instructed. Ask only about a material point that you cannot infer. |
 | A safety, security sign-off, production, release, or incident-response decision, or any correctness verdict | Reject the draw as a decision method. A reading may prioritize where to investigate, and must then be followed by source review, tests, proofs, traces, or reproduction. |
 | An explicit "do not use Tarot" | Reject the draw. Do not draw. |
 | Drawn text contradicting a requirement or a concrete risk | Requirements and evidence win. Record the conflict and proceed on evidence. |
@@ -53,7 +53,7 @@ Then read every house file and every drawn card's file, honoring each card's ori
 
 Weave a single reading across beginning stance, resources, communication, foundations, creativity, practice, partnership, transformation, principle, delivery, community, and blind spot. When time is short, prioritize House 1 for stance, House 6 for execution quality, House 8 for risk, House 10 for delivery, and House 12 for blind spots. State which approach the reading supports, which cards moved the choice, and what to watch. For security, audit, or correctness work the decision is only where to investigate next; evidence from review, testing, reproduction, or formal reasoning still decides whether a risk is real. The reading names a direction with its card reasons and caveats, delivered alongside the tool call that implements the chosen option.
 
-Stop after one draw per decision point. A "try again" with no system change means drawing a new spread once, not re-running the same approach.
+Stop after one draw per decision point. The one exception is an explicit user request to try again: draw one new spread, once, and accept it.
 
 ## Fail closed, never invent
 
@@ -61,7 +61,7 @@ When the script exits nonzero, reports missing assets, or the entropy source fai
 
 ## What you hand back
 
-The chosen direction with its card reasons and caveats, attached to the tool call that acts on it. For the compact helper form, give `Verdict: {option}` plus one sentence of card reason, or 3 bullets (dominant theme, main risk or blind spot, recommended next action).
+The chosen direction with its card reasons and caveats, attached to the tool call that acts on it. When a caller wants only the verdict, or when you run as the helper in `agents/draw.md`, give `Verdict: {option}` plus one sentence of card reason, or 3 bullets (dominant theme, main risk or blind spot, recommended next action).
 
 ## Spread reference
 

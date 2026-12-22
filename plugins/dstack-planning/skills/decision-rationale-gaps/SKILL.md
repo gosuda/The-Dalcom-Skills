@@ -15,7 +15,7 @@ You need the decision text itself: the statement of what was decided, not the re
 
 Start a new read-only reviewer for the critic. Send a neutral brief, criteria and referenced paths only: the bare decision and the rubric. Do not include surrounding context or other sources. When sending it, strip author rationale and earlier verdicts unless the assignment audits a verdict. Never fork or resume a reviewer. Report `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`; if leaked, name the injected carrier. If the reviewer fails, times out, returns an empty response, or yields unverified separation, retry once with a new worker; if the retry fails or no reviewer is available, record `not run` and keep the dependent decision blocked. Never substitute self-review.
 
-Do not run this from inside a subagent: spawning the critic needs a main session, and nested spawning is blocked. If you find yourself nested, surface that to the user and let the main session handle it.
+Do not run this from inside a subagent: the press needs the user's own answers, and a subagent may have no tool to question the user or to start the critic. If you find yourself nested, surface that to the user and let the main session handle it.
 
 ## One gap at a time
 

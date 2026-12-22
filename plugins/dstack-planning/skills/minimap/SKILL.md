@@ -9,7 +9,7 @@ Autonomy: Within the requested scope and this skill's authority, decide routine 
 
 This skill gives you one compact view of where current work stands. It joins what Git says, what the last recorded test result says, and what the project graph says, then sorts every claim into conquered, disputed, or fog. Use it when someone explicitly asks for a current work view, including at a phase boundary.
 
-It is read-only and runs no tests. It never writes, stages, commits, or changes any file, branch, credential, payment, publication, deployment, or remote state. It emits one view and writes nothing.
+It is read-only and runs no tests. It never writes, stages, commits, or changes any file, branch, credential, payment, publication, deployment, or remote state. It emits one view.
 
 ## What it needs in hand
 
@@ -24,7 +24,7 @@ It resolves one repository root and reads the Git evidence (commit SHA, tree ide
 
 The recorded result is accepted only when it names its checks and outcomes and carries a commit identifier or tree digest. That binding is compared against the current commit or tree. A matching binding is current. A well formed but nonmatching binding is stale, and stays in the picture as contradiction evidence rather than current proof. A malformed result is rejected with the reason recorded.
 
-Read `references/graph-schema.md` first. If `graph.yaml` exists at the root, read it without modification and check it against schema `odin.graph/v1` with a non-empty revision, unique non-empty node IDs, non-empty labels, and edges whose endpoints exist. Only these types are accepted.
+If `graph.yaml` exists at the root, read `references/graph-schema.md` first, then read the graph without modification and check it against schema `odin.graph/v1` with a non-empty revision, unique non-empty node IDs, non-empty labels, and edges whose endpoints exist. Only these types are accepted.
 
 | Kind | Accepted values |
 |---|---|

@@ -32,7 +32,7 @@ When a reduction floor is in play, keep the arithmetic honest. Record the exact 
 
 ## Second independent family map
 
-Before presenting the ledger to the human, map the tree's families a second time in a new read-only worker that never sees the first map. Give the worker the artifact, rubric and sources only: the tree enumeration, the attribution file, and the three evidence sets; strip author rationale along with the parent's proposed families, survivor choices, and prior reasoning. Reconcile the second map into the ledger before the approval gate and record in the ledger header every family the second map adds, splits, or rejects; disagreements stay visible. Record two-axis isolation (`parent-turn`: `verified` or `unverified`; `host-instructions`: `excluded` or `leaked (<carrier>)`). If the worker fails, times out, or returns nothing, retry once with a new read-only worker; a second failure records the second map as `not run` in the ledger header and at the gate, and blocks the approval gate until the human explicitly accepts the gap. Never build the second map by self-recollection or self-review; never self-review, never fork or resume a reviewer, and never claim it ran.
+Before presenting the ledger to the human, map the tree's families a second time in a new read-only worker that never sees the first map. Give the worker the artifact, rubric and sources only: the tree enumeration, the attribution file, and the three evidence sets; strip author rationale along with the parent's proposed families, survivor choices, and prior reasoning. Reconcile the second map into the ledger before the approval gate and record in the ledger header every family the second map adds, splits, or rejects; disagreements stay visible. Record two-axis isolation (`parent-turn`: `verified` or `unverified`; `host-instructions`: `excluded` or `leaked (<carrier>)`). If the worker fails, times out, or returns nothing, retry once with a new read-only worker; a second failure records the second map as `not run` in the ledger header and at the gate, and blocks the approval gate until the human explicitly accepts the gap. Never build the second map from recollection, never self-review, never fork or resume a reviewer, and never claim a pass that did not run.
 
 ## Asking the human, one family at a time
 
@@ -44,7 +44,7 @@ Before each approved fold, re-read the survivor, the members, and the live inbou
 
 For each approved family in ledger order: rewrite the survivor so its description names the absorbed seats or modes inside the description cap and its procedure carries the absorbed steps as inputs or modes; delete every member directory; rewrite every pointer the ledger listed; drop retired names from the attribution lists and add the source of any absorbed licensed text to the survivor's entry; add the retired slug and survivor to the changelog's retired-skill table; re-render generated surfaces; run the tree's checks; commit as `Fold <members> into <survivor>`.
 
-Then measure: count skill directories, compute the percent removed against the step-1 count, and confirm the checker reports no dangling pointer.
+Then measure: count skill directories, compute the percent removed against the baseline count from the first enumeration, and confirm the checker reports no dangling pointer.
 
 ## When the fold cannot proceed as planned
 

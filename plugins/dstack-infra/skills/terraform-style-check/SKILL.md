@@ -27,8 +27,8 @@ You work reversibly and locally: write only the named local HCL files, with roll
 
 ## Working through the module
 
-1. Define the target scope. Enumerate the `.tf` files under the target directory and record the file set. Do not read or modify files outside this set.
-2. Fix file organization. Each resource type lives in its conventionally named file: `main.tf` for provider and terraform blocks, `<resource_type>.tf` for resources, `variables.tf` for variable declarations, `outputs.tf` for outputs, `versions.tf` for required_providers and required_version. Move misplaced blocks into their conventional file, creating it when it does not exist yet.
+1. Define the target scope. Enumerate the `.tf` files under the target directory and record the file set. Outside this set, read only `.terraform.lock.hcl` (step 4) and create or modify only the destination files that step 2 allows.
+2. Fix file organization. Each resource type lives in its conventionally named file: `main.tf` for provider blocks and for `terraform` block settings other than `required_providers` and `required_version`, such as the backend, `<resource_type>.tf` for resources, `variables.tf` for variable declarations, `outputs.tf` for outputs, `versions.tf` for required_providers and required_version. Move misplaced blocks into their conventional file, creating it when it does not exist yet.
 3. Fix naming. Use snake_case for all resource, variable, output, and local names. Give each resource a descriptive suffix matching its type (`aws_instance.web_server`, not `aws_instance.this`). Give each variable a descriptive noun (`vpc_cidr_block`, not `cidr`).
 4. Pin versions. Every provider in `required_providers` needs an exact version constraint (`= X.Y.Z` or `~> X.Y.Z` with the minor pinned). Every registry `module` source needs a `version` constraint and every Git `module` source pins `?ref=`; record local-path modules as manual-review since they accept no version constraint. Fill missing provider pins from the currently resolved version in `.terraform.lock.hcl` when available; for modules use the registry version or `?ref=`, or flag for manual review. Flagging a missing pin for manual review is a non-blocking partial success: the step counts as done for that provider or module, and the flag goes into the compliance report.
 5. Apply security defaults. S3 buckets need `server_side_encryption_configuration`, public access blocks (`block_public_acls`, `block_public_policy`, `restrict_public_buckets`, `ignore_public_acls`, all `true`), and `versioning` enabled. Security groups default to deny-all ingress. RDS instances need `storage_encrypted = true` and `publicly_accessible = false`. EC2 instances need `metadata_options.http_tokens = "required"`. Apply the defaults where missing, unless the file carries an explicit `# tfsec:ignore` or `# checkov:skip` annotation for that resource.
@@ -39,9 +39,9 @@ You work reversibly and locally: write only the named local HCL files, with roll
 
 ## When something goes wrong
 
-- Syntax or validation error: report the exact terraform validate diagnostic. Do not suppress, comment out, or work around the error. The HCL is not valid until the diagnostic resolves.
+- Syntax or validation error: report the exact terraform validate diagnostic.
 - Scope expansion: stop immediately. Report which files were created or modified outside the original target set and the conventionally named destination files step 2 allows. Revert the out-of-scope changes with `git checkout` or manual deletion.
-- Missing terraform CLI: report that `terraform` is not available on PATH and stop. Do not attempt installation. The check cannot proceed.
+- Missing terraform CLI: report that `terraform` is not available on PATH and stop.
 - Partial result (steps 1 through 5 pass, step 6 or 7 fails): intermediate HCL changes stay on disk. The failure report names the step that failed and the files already modified. The user decides whether to keep or revert.
 
 ## What you hand back

@@ -36,9 +36,9 @@ Mechanical checks (manifest presence and fields, syntactic validity, path-escape
 
 A chat message carrying the complete sectioned report:
 
-- Summary: one line naming every failing gate, with the overall recommendation (`APPROVE`, `APPROVE WITH WARNINGS`, or `REJECT`)
-- Gate results: per named gate, its status (`PASS` or `FAIL`) with a one-line evidence summary
+- Summary: one line naming every failing gate and every gate that is `not run`, with the overall recommendation (`APPROVE`, `APPROVE WITH WARNINGS`, or `REJECT`) or a statement that the recommendation is withheld
+- Gate results: per named gate, its status (`PASS`, `FAIL`, or `not run`) with a one-line evidence summary
 - Warnings: per allowlisted violation, the file path and the matched allowlist entry
-- Recommendation: `APPROVE` when all gates pass, `APPROVE WITH WARNINGS` when all gates pass with allowlist triggers, or `REJECT` when one or more gates fail
+- Recommendation: `APPROVE` when all gates pass, `APPROVE WITH WARNINGS` when all gates pass with allowlist triggers, or `REJECT` when one or more gates fail. When no gate fails but at least one is `not run`, withhold the recommendation and name the gates to recheck.
 
-A report containing a FAIL gate is a valid terminal output. Fabricating a passing result is never acceptable. Non-mutation holds throughout: no file write, no version control change, no credential use, no remote call beyond the reads the audit needs.
+A report containing a FAIL gate is a valid terminal output. Fabricating a passing result is never acceptable.

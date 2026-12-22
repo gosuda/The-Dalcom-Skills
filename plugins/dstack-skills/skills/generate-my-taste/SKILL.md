@@ -30,9 +30,9 @@ From the scan, pull three signal kinds: influences, slop signals (Side A), and o
 
 ## Keeping only anchors the evidence earns
 
-Load `references/influence-catalogue.md` for the inclusion criteria and candidate influence pool when mapping evidence signals to taste anchors. An influence becomes an anchor only when it has all five of these: a portable principle across at least two domains; recognizable Side A and Side B failure modes; a concrete exemplar; contrast value against neighboring candidates; and a non-random operational framing. An influence from outside the catalogue is included only when it clears the same five; otherwise map the signal to the nearest qualifying influence in `references/influence-catalogue.md` and cite the mapping.
+Load `references/influence-catalogue.md` for the inclusion criteria and candidate influence pool when mapping evidence signals to taste anchors. An influence becomes an anchor only when it has all five of these: a portable principle across at least two domains; recognizable Side A and Side B failure modes; a concrete exemplar; contrast value against neighboring candidates; and a non-fandom operational framing: a usable discipline, not admiration alone. An influence from outside the catalogue is included only when it clears the same five; otherwise map the signal to the nearest qualifying influence in `references/influence-catalogue.md` and cite the mapping.
 
-Confirm 5 anchors, or confirm fewer and report the gap. When fewer than 5 qualifying anchors can be derived, stop and report the missing evidence and the blocked anchor count. Partial results are never written, and no slot markers or fabricated anchors are ever emitted. Slot markers may appear in `assets/`, never in generated output.
+Confirm exactly 5 anchors. When fewer than 5 qualifying anchors can be derived, stop and report the missing evidence and the blocked anchor count. Partial results are never written, and no slot markers or fabricated anchors are ever emitted. Slot markers may appear in `assets/`, never in generated output.
 
 ## Confirming the open forks
 

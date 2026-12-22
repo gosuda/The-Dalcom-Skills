@@ -21,10 +21,10 @@ It pulls out the shared premises and the axes where the interpretations vary, tr
 
 ## How it writes the paragraph
 
-The whole output is one prose paragraph, atomic and complete. Partial paragraphs are never emitted. The paragraph follows these constraints:
+The whole output is one complete prose paragraph. The paragraph follows these constraints:
 
 - It presents the worlds neutrally, not as failure-only scenarios, and claims no exhaustiveness.
 - It is written at a five-year-old abstraction level, using familiar objects, simple actions, and direct cause and effect, with plain words and no jargon or framework names.
 - It ends with exactly one non-binding recommendation about which disputed premise or piece of evidence to examine next. The recommendation leaves the design unselected and the dispute open. If no single recommendation follows from the dispute, the skill stops and reports that no one recommendation follows instead of forcing a selection.
 
-The paragraph is returned only after confirming it holds at least two live worlds, one final recommendation, no decision record, and no authorization to change anything.
+The paragraph is returned only after confirming it holds one final recommendation, no decision record, and no authorization to change anything. On the full path it must also hold at least two live worlds; a quick recommendation is exempt from that check.

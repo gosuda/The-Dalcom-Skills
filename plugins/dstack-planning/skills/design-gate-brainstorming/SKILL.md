@@ -9,7 +9,7 @@ Autonomy: Within the requested scope and this skill's authority, decide routine 
 
 Creative work waits for an approved design. When a feature, component, or behavior change arrives with no approved design in context, stop before implementing and work the design first. If an approved design is already present, stand down, as this skill does not route.
 
-Everything here is local and reversible. The idea path saves a design document. The architectural path writes a spec document and may dispatch a spec-reviewer subagent. The bounded path keeps the design in chat. The spike path produces a recommendation only, and any code it sketches is labeled throwaway. Opening a URL is a read, so never mutate a remote resource. Roll back by deleting the files this run wrote.
+Everything here is local and reversible. The idea path saves a design document. The architectural path writes a spec document and dispatches a read-only reviewer for it. The bounded path keeps the design in chat. The spike path produces a recommendation only, and any code it sketches is labeled throwaway. Opening a URL is a read, so never mutate a remote resource. Roll back by deleting the files this run wrote.
 
 ## Pick exactly one path
 
@@ -32,7 +32,7 @@ Save the redaction-checked design to a local file. If the idea or repository is 
 
 ## Work the architectural path
 
-Dispatch a new read-only reviewer to judge the spec against its own acceptance criteria. Send a neutral brief, criteria and referenced paths only: the spec, its acceptance criteria, and its cited sources; strip author rationale and earlier verdicts unless the assignment audits a verdict. Never fork or resume a reviewer. Never self-review. Report `parent-turn: verified` or `parent-turn: unverified` separately from `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. If the reviewer fails, times out, or returns empty, retry once with a new worker; if the retry fails or no worker can run, record `not run`, block the dependent verdict, and note the missing review in the handoff. Revise the spec against supported findings and dispatch a new reviewer for each revision; a spec that cannot reach a clean verdict is never handed off. Stop and report what blocks it instead.
+Dispatch a new read-only reviewer to judge the spec against its own acceptance criteria. Send a neutral brief, criteria and referenced paths only: the spec, its acceptance criteria, and its cited sources; strip author rationale and earlier verdicts unless the assignment audits a verdict. Never fork or resume a reviewer. Never self-review. Report `parent-turn: verified` or `parent-turn: unverified` separately from `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. If the reviewer fails, times out, or returns empty, retry once with a new worker; if the retry fails or no worker can run, record `not run`, block the dependent verdict, and report the missing review to the user instead of handing off the spec. Revise the spec against supported findings and dispatch a new reviewer for each revision; a spec that cannot reach a clean verdict is never handed off. Stop and report what blocks it instead.
 
 ## Close every path with approval
 

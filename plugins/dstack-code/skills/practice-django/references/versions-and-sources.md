@@ -1,6 +1,6 @@
 # Django versions and sources
 
-Grounded on 2026-12-12.
+Grounded on 2026-12-12; the `django-ninja` and `granian` advisories and the `uvicorn` version were rechecked on 2026-12-22.
 
 ## Release lines
 
@@ -26,11 +26,11 @@ Each pick was checked on 2026-12-12 against PyPI release metadata, GitHub archiv
 | `django-stubs` | `6.1.3` | 2026-12-05 | `django-types` | Supports Django `5.2`, `6.0`, `6.1`; required by `ty`. |
 | `pytest` + `pytest-django` | `9.2.0` / `4.14.0` | 2026-10-27 / 2026-08-10 | `manage.py test` | 0 advisories on both. |
 | `hypothesis` | `6.173.2` | 2026-12-11 | Ad hoc edge fixtures | 0 advisories. |
-| `django-ninja` | `1.8.0` | 2026-11-08 | `djangorestframework` (`3.18.3`) | Supports Django `6.1` (PyPI classifier); no advisories in OSV or the GitHub advisory database for any version. |
+| `django-ninja` | `1.8.0` | 2026-11-08 | `djangorestframework` (`3.18.3`) | Supports Django `6.1` (PyPI classifier); two advisories on the repository security page, neither yet in OSV or the GitHub advisory database: GHSA-8824-xgqv-rgm4 (critical, authentication lost on a shared nested `Router`, fixed in `1.6.4` and `1.7.2`) and GHSA-3xhw-3fh7-p6fv (medium, fixed in `1.6.5` and `1.7.3`); none affects `1.8.0`. |
 | `pydantic-settings` | `2.16.4` | 2026-12-03 | `django-environ` (`0.14.0`), `python-dotenv` | One advisory, GHSA-4xgf-cpjx-pc3j (affects `2.12.0` to `2.14.2`, fixed in `2.14.2`); none at `2.16.4`. |
 | `psycopg` + `psycopg-pool` | `3.3.10` / `3.3.4` | 2026-12-08 | `psycopg2` (`2.9.13`) | Django's recommended driver. |
 | `argon2-cffi` | `25.1.0` | 2025-06-03 | Default PBKDF2, `bcrypt` | Installed via `django[argon2]`. |
-| `granian` | `2.8.10` | 2026-12-03 | `gunicorn` (`27.0.1`), `uvicorn` (`0.56.0`, Beta), `daphne`, `uwsgi` | Two advisories, GHSA-f5p7-9fr5-8jmj and GHSA-vrg7-482j-p6f6 (OSV also lists PYSEC-2026-2502 and PYSEC-2026-2503), all fixed in `2.7.4`; none at `2.8.10`. |
+| `granian` | `2.8.10` | 2026-12-03 | `gunicorn` (`27.0.1`), `uvicorn` (`0.58.0`, Beta), `daphne`, `uwsgi` | Four advisories: GHSA-f5p7-9fr5-8jmj and GHSA-vrg7-482j-p6f6 (OSV also lists PYSEC-2026-2502 and PYSEC-2026-2503), fixed in `2.7.4`; GHSA-vxg4-47v8-5phf, fixed in `2.8.5`; and GHSA-58xq-375p-x9cm (high), fixed in `2.8.6`. None affects `2.8.10`. |
 | `django.tasks` + `huey` | `3.5.5` | 2026-12-11 | `celery` (`5.7.0`) | `HueyBackend` for Django `6.0+` `TASKS`; `django-tasks-db` `0.13.0` and `django-tasks-rq` `0.12.0` remain PyPI Beta. |
 | `whitenoise` | `6.12.0` | 2026-02-27 | Unhashed static serving | Integrates with `STORAGES`. |
 | `django-storages` | `1.14.6` | 2025-04-02 | Custom S3 / GCS wrappers | |

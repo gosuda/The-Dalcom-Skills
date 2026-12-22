@@ -126,7 +126,7 @@ timeout 60 sh -c 'test -z "$(gofmt -l .)"'
 d=$(mktemp -d) && timeout 600 logos eject -o "$d/out" && (cd "$d/out" && timeout 600 go build ./...)
 ```
 
-`logos version` prints `logos version go1.27.5`. `logos lint` is the cheap gate before `logos build`. `logos eject -o DIR` needs a directory that does not exist or is empty; the ejected copy must build with upstream Go 1.27.2 or newer, not with the LoGOs binary. No command formats a `.lgo` file, so match the surrounding layout by hand. Run `timeout 600 logos test -race ./...` for data races. For code that uses `go group` or `Locked`, add `timeout 600 logos conc test ./...`.
+`logos version` prints `logos version go1.27.5`. `logos lint` is the cheap gate before `logos build`. `logos eject -o DIR` needs a directory that does not exist or is empty; the ejected copy must build with upstream Go 1.27.2 or newer, not with the LoGOs binary. Go 1.27.2 is only the compatibility floor: build anything you ship with Go 1.27.5 or newer, which fixes high-severity denial-of-service holes in `net/http`, `mime/multipart`, and `encoding/json`. No command formats a `.lgo` file, so match the surrounding layout by hand. Run `timeout 600 logos test -race ./...` for data races. For code that uses `go group` or `Locked`, add `timeout 600 logos conc test ./...`.
 
 Toolchain repository only, where `src/` holds the fork. Rebuild after every compiler, runtime, or `cmd/go` change, because tests use the installed binaries:
 

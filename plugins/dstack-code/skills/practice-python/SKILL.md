@@ -21,7 +21,7 @@ Project settings that are easy to get wrong:
 - New project sets `requires-python = ">=3.14"` in `pyproject.toml`; framework skills defer to this floor.
 - `ruff` lint rules are selected under `[tool.ruff.lint]` with `select`. The documented default enables rules from `E`, `F`, `UP`, `B`, and `RUF`, as well as many more; consult the default-rules list instead of copying these categories into `select`.
 
-Grounded on 2026-12-12 against Python 3.15.3, `uv` 0.13.14, `ruff` 0.17.7, `ty` 1.4.0.
+Grounded on 2026-12-22 against Python 3.15.3, `uv` 0.14.0, `ruff` 0.17.8, `ty` 1.5.0.
 
 ## Picks for new code
 

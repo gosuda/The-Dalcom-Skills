@@ -1,6 +1,6 @@
 # SQL Server
 
-Grounded on 2026-12-12.
+Grounded on 2026-12-12; the SQLFluff version was rechecked on 2026-12-22.
 
 Scope: SQL Server 2019 (15.x), 2022 (16.x), and 2025 (17.x) on Windows and Linux, with Azure SQL Database differences in the last part of `## Safeguards on this engine`. Statements target SQL Server 2025 unless a row says otherwise. Edition gates are shown per edition.
 
@@ -289,7 +289,7 @@ GRANT SELECT ON SCHEMA::rpt TO report_reader;
 
 ## Tools and checks
 
-- Lint: SQLFluff 4.6.0 (the cross-engine pick). Command: `timeout 300 sqlfluff lint --dialect tsql migrations/`. Exit status: 0 means no issues, 1 means issues found, 2 means SQLFluff could not complete. A gate fails on 1 and on 2.
+- Lint: SQLFluff 4.6.1 (the cross-engine pick). Command: `timeout 300 sqlfluff lint --dialect tsql migrations/`. Exit status: 0 means no issues, 1 means issues found, 2 means SQLFluff could not complete. A gate fails on 1 and on 2.
 - Migration lint: Atlas CLI 1.4.0 (the cross-engine pick from `SKILL.md`). Command: `timeout 120 atlas migrate lint --dir file://migrations --dev-url "docker://sqlserver/2022-latest/dev"`. Exits non-zero when a check configured as an error fails.
 - Run a migration: `timeout 900 sqlcmd -S <server> -d AppDb -b -V 16 -l 15 -t 600 -i migrations/0042.sql`. `-b` exits when an error occurs, and `-V 16` sets ERRORLEVEL for errors of severity 16 and above. `-l` is the login timeout in seconds. `-t` is the query timeout in seconds, 1 to 65534. `-b` ends the run at the first error. Keep `SET XACT_ABORT ON` in the script so the open transaction rolls back at that error.
 - Tests: tSQLt, the open-source database unit test framework for SQL Server (tsqlt.org). Command: `timeout 900 sqlcmd -S <server> -d AppDb_test -b -V 16 -t 600 -Q "EXEC tSQLt.RunAll;"`. `tSQLt.RunAll` raises `Msg 50000, Level 16` when any test fails or errors, and `sqlcmd -b` exits `1` on severity > 10.
@@ -324,7 +324,7 @@ GRANT SELECT ON SCHEMA::rpt TO report_reader;
 - https://learn.microsoft.com/en-us/sql/t-sql/statements/alter-database-transact-sql-set-options
 - https://learn.microsoft.com/en-us/sql/t-sql/statements/alter-database-scoped-configuration-transact-sql
 - https://learn.microsoft.com/en-us/sql/t-sql/statements/create-database-transact-sql
-- https://learn.microsoft.com/en-us/sql/t-sql/statements/throw-transact-sql
+- https://learn.microsoft.com/en-us/sql/t-sql/language-elements/throw-transact-sql
 - https://learn.microsoft.com/en-us/sql/t-sql/statements/backup-transact-sql
 - https://learn.microsoft.com/en-us/sql/t-sql/statements/restore-statements-verifyonly-transact-sql
 - https://learn.microsoft.com/en-us/sql/t-sql/statements/grant-schema-permissions-transact-sql

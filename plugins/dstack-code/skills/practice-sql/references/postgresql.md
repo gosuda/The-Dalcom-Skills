@@ -1,6 +1,6 @@
 # PostgreSQL
 
-Grounded on 2026-12-12.
+Grounded on 2026-12-12; the `sqlfluff` version was rechecked on 2026-12-22.
 
 ## Versions and support
 
@@ -236,7 +236,7 @@ Run each check under `timeout`, preferring the repository's `Makefile` or `Justf
 
 | Role | Tool and version | Command | Exit status |
 |---|---|---|---|
-| SQL formatter and linter | `sqlfluff` 4.6.0 (`--dialect postgres`) | `timeout 120 sqlfluff lint --dialect postgres .` | `0` clean; `1` lint violations or parse errors; `2` config or tool error |
+| SQL formatter and linter | `sqlfluff` 4.6.1 (`--dialect postgres`) | `timeout 120 sqlfluff lint --dialect postgres .` | `0` clean; `1` lint violations or parse errors; `2` config or tool error |
 | Migration linter | `squawk` 2.75.0 (2026-12-07, Apache-2.0 OR MIT) | `timeout 60 squawk --pg-version 19.0 migrations/*.sql` | No numeric exit map is published. Unmatched path patterns exit with an error unless `--no-error-on-unmatched-pattern` is set. Output style follows `--reporter` (`tty`, `gcc`, `json`, `gitlab`). |
 | Schema diff and migration linter | Atlas CLI 1.4.0 (`atlas schema diff`, `atlas migrate lint`) | `timeout 120 atlas migrate lint --dir file://migrations --dev-url "docker://postgres/19/dev"` | non-zero exit when a check configured as an error fails (set `error = true` in project config; `--dev-url` must point at an empty scratch database) |
 | Database invariant tests | `pgTAP` 1.3.4 (2025-10-04) with `pg_prove` | `timeout 300 pg_prove -d "$DATABASE_URL" --ext .sql t/*.sql` | `0` all TAP assertions passed; non-zero on failed assertions, plan/`finish()` mismatch, or `psql` error (never pass `--ignore-exit`) |

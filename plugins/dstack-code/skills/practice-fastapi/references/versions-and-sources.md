@@ -1,17 +1,17 @@
 # FastAPI versions and sources
 
-Grounded on 2026-12-12.
+Grounded on 2026-12-22.
 
 ## Core versions
 
 | Package | Version | Released | Note |
 | --- | --- | --- | --- |
-| FastAPI | 0.168.0 | 2026-12-11 | 0.x minors can break while patch releases stay fix-only |
-| Starlette | 1.10.0 | 2026-10-24 | Each FastAPI release selects its Starlette; 0.168.0 declares `starlette>=1.6.0` |
-| `fastapi[standard]` | 0.168.0 | 2026-12-11 | Pulls `uvicorn`, `httpx`, `httpx2`, `jinja2`, `python-multipart`, `email-validator`, and OpenTelemetry |
-| `fastapi-cli` | 0.0.34 | 2026-11-13 | Serves `fastapi dev` |
-| Pydantic | 2.14.4 | 2026-11-19 | 0.168.0 declares `pydantic>=2.9.0` |
-| `uvicorn` | 0.56.0 | 2026-12-07 | ASGI server for deployment |
+| FastAPI | 0.168.4 | 2026-12-21 | 0.x minors can break while patch releases stay fix-only |
+| Starlette | 1.11.2 | 2026-12-19 | Each FastAPI release selects its Starlette; 0.168.4 declares `starlette>=1.6.0` |
+| `fastapi[standard]` | 0.168.4 | 2026-12-21 | Pulls `uvicorn`, `httpx`, `httpx2`, `jinja2`, `python-multipart`, `email-validator`, and OpenTelemetry |
+| `fastapi-cli` | 0.0.35 | 2026-12-21 | Serves `fastapi dev` |
+| Pydantic | 2.14.4 | 2026-11-19 | 0.168.4 declares `pydantic>=2.9.0` |
+| `uvicorn` | 0.58.0 | 2026-12-16 | ASGI server for deployment |
 | `anyio` | 4.16.0 | 2026-11-01 | Carries the `pytest.mark.anyio` plugin; 0.162.4 required AnyIO 4.1.0 or newer |
 
 ## Pick versions
@@ -19,23 +19,23 @@ Grounded on 2026-12-12.
 | Package | Version | Released | Note |
 | --- | --- | --- | --- |
 | `httpx2` | 2.18.1 | 2026-12-07 | Used in current docs |
-| `SQLModel` | 0.0.50 | 2026-11-13 | Built on SQLAlchemy 2.1 |
-| SQLAlchemy | 2.1.10 | 2026-12-04 | Engine under SQLModel 0.0.50 |
+| `SQLModel` | 0.0.51 | 2026-12-16 | Built on SQLAlchemy 2.1 |
+| SQLAlchemy | 2.1.10 | 2026-12-04 | Engine under SQLModel 0.0.51 |
 | `asyncpg` | 0.32.0 | 2026-10-06 | Asyncio Postgres driver for async paths |
 | PyJWT | 2.15.1 | 2026-09-28 | `jwt.encode` and allowlist `jwt.decode` |
 | `pwdlib` | 0.4.2 | 2026-11-15 | `PasswordHash.recommended()` |
 | `pydantic-settings` | 2.16.4 | 2026-12-03 | `BaseSettings` with `.env` support |
 | `structlog` | 26.1.0 | | Structured application logs |
-| `opentelemetry-sdk` | 1.46.1 | 2026-12-04 | Shipped by `fastapi[standard]` |
+| `opentelemetry-sdk` | 1.46.2 | 2026-12-17 | Shipped by `fastapi[standard]` |
 
 The Python tool versions (`uv`, `ruff`, `ty`, `pytest`, `hypothesis`) live in `practice-python/references/versions-and-sources.md`.
 
 ## Maintenance checks
 
-- Pin policy: FastAPI 0.x minors can carry breaking changes, so new projects pin `fastapi` exactly and leave `starlette` unpinned; a pinned Starlette fights the resolver. `uv.lock` records the rest.
+- Pin policy: FastAPI 0.x minors can carry breaking changes, so new projects pin `fastapi` exactly and leave `starlette` without an exact pin, because a pinned Starlette fights the resolver; add only the security floor `starlette>=1.11.2`. `uv.lock` records the rest.
 - The `endoflife.date` products API has no FastAPI record, so FastAPI has no LTS line and no published end-of-support date.
 - On 2026-12-12 these repositories were not archived and had pushed in December 2026: `fastapi/fastapi`, `pydantic/pydantic`, `pydantic/httpx2`, `fastapi/sqlmodel`, `astral-sh/ty`, `astral-sh/uv`, `astral-sh/ruff`.
-- Sampled OSV records for `fastapi`, `pydantic`, `pyjwt`, `httpx`, `httpx2`, `starlette`, `sqlalchemy`, and `uvicorn` showed fixes older than the pinned versions, including all ten `httpx2` records fixed at or before 2.12.0 against 2.18.1. Resample on every refresh.
+- Sampled OSV records for `fastapi`, `pydantic`, `pyjwt`, `httpx`, `httpx2`, `starlette`, `sqlalchemy`, and `uvicorn` showed no record that affects the listed versions on 2026-12-22. That sample is not complete. On that date an OSV query for the PyPI package returned nothing for the Starlette advisory GHSA-g2cf-gvmv-xqv6 (high, fixed in 1.11.0) or for the three `httpx2` advisories fixed in 2.18.0, which OSV lists only as CVE records with Git ranges. Read each repository's security advisories page as well, and resample on every refresh.
 - Layout the docs use: one `FastAPI` app, one router per domain with a `prefix`, one session dependency, tests beside the code (`app/main.py`, `app/test_main.py`), settings in `config.py`. Run locally with `uv run fastapi dev`.
 
 ## Sources

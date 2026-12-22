@@ -1,12 +1,12 @@
 # PHP versions and sources
 
-Grounded on 2026-12-12.
+Grounded on 2026-12-12. Rows with a later release date were checked on 2026-12-22.
 
 ## Versions
 
 | Item | Version | Released | Supported until | Source |
 |---|---|---|---|---|
-| PHP | 8.6.0 | 2026-11-19 | security to 2030-12-31; active to 2028-12-31 | https://www.php.net/supported-versions.php, https://www.php.net/releases/8.6/en.php, https://endoflife.date/api/v1/products/php/ |
+| PHP | 8.6.1 (security release; 8.6.0 shipped 2026-11-19 and has critical advisories) | 2026-12-17 | security to 2030-12-31; active to 2028-12-31 | https://www.php.net/supported-versions.php, https://www.php.net/releases/8.6/en.php, https://endoflife.date/api/v1/products/php/ |
 | Composer | 2.11.4 | 2026-12-09 | rolling | https://repo.packagist.org/p2/composer/composer.json, https://getcomposer.org/doc/03-cli.md |
 | PHPUnit | 13.5.2 | 2026-12-08 | rolling | https://repo.packagist.org/p2/phpunit/phpunit.json, https://docs.phpunit.de/en/13.5/textui.html |
 | PHPStan | 2.4.0 | 2026-12-04 | rolling | https://repo.packagist.org/p2/phpstan/phpstan.json, https://phpstan.org/user-guide/getting-started |
@@ -17,15 +17,15 @@ Grounded on 2026-12-12.
 | `innmind/black-box` | 7.0.1 | 2026-07-03 | rolling | https://repo.packagist.org/p2/innmind/black-box.json |
 | Pest | 5.4.0 (requires PHPUnit `^13.4.7`) | 2026-12-06 | rolling | https://repo.packagist.org/p2/pestphp/pest.json |
 | Rector | 2.9.4 | 2026-12-07 | rolling | https://repo.packagist.org/p2/rector/rector.json, https://github.com/rectorphp/rector/blob/2.9.4/README.md |
-| Monolog | 3.13.0 | 2026-11-16 | rolling | https://repo.packagist.org/p2/monolog/monolog.json |
-| Guzzle | 8.7.0 | 2026-12-10 | rolling | https://repo.packagist.org/p2/guzzlehttp/guzzle.json |
+| Monolog | 3.14.0 | 2026-12-15 | rolling | https://repo.packagist.org/p2/monolog/monolog.json |
+| Guzzle | 8.8.1 | 2026-12-17 | rolling | https://repo.packagist.org/p2/guzzlehttp/guzzle.json |
 | `symfony/monolog-bundle` | 4.1.0 | 2026-09-10 | rolling | https://repo.packagist.org/p2/symfony/monolog-bundle.json |
 
 ## Maintenance checks for picks
 
 - On 2026-12-12 each pick had a non-prerelease release on packagist.
 - The packagist security advisory feed (https://packagist.org/api/security-advisories/) had no 2026 advisory for `phpstan/phpstan`, `friendsofphp/php-cs-fixer`, `giorgiosironi/eris`, `monolog/monolog`, `rector/rector`, or `pestphp/pest`.
-- The newest affected ranges ended below the pinned versions: `composer/composer` below 2.11.4, `phpunit/phpunit` 13.x below 13.4.4, `guzzlehttp/guzzle` below 8.6.4, and `squizlabs/php_codesniffer` below 4.0.2.
+- The newest affected ranges ended below the pinned versions: `composer/composer` below 2.11.4, `phpunit/phpunit` 13.x below 13.4.4, `guzzlehttp/guzzle` 8.x below 8.8.1 (GHSA-jxpx-53gf-mvvw, high, published 2026-12-17), and `squizlabs/php_codesniffer` below 4.0.2.
 - None of the pick repositories was archived on GitHub.
 - Adoption evidence: packagist monthly download statistics as cited in the picks table.
 

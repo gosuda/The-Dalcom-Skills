@@ -11,7 +11,7 @@ This skill makes you write PHP 8.6 code and avoid the forms that PHP 8.3 and 8.4
 
 ## Before you write
 
-Grounded on 2026-12-12 against PHP 8.6.0.
+Grounded on 2026-12-12 against PHP 8.6. Use 8.6.1 or later: 8.6.0 has critical security holes, including a shell escaping bypass and a MySQL string escaping bypass, that 8.6.1 fixed on 2026-12-17. The same holes affect older lines and are fixed in 8.5.14, 8.4.29, 8.3.38, and 8.2.37. When an existing project pins an older patch, report it and raise the pin only when asked.
 
 Read `composer.json` and `composer.lock` first, then `phpunit.xml`, `phpstan.neon`, and `.php-cs-fixer.dist.php` before you change tests, types, or style. The project's PHP requirement and tool pins win over this skill. Never raise a PHP requirement or a tool pin unasked. Run checks through the project's Composer scripts when they exist.
 

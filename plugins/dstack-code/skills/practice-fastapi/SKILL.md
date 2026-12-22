@@ -15,7 +15,7 @@ Read `pyproject.toml`, `uv.lock`, `.python-version`, and the `[tool.ruff]` secti
 
 FastAPI `0.162.6` dropped Python 3.10, so its minimum is `requires-python = ">=3.11"`. That is only FastAPI's floor. A new project takes its Python floor from `practice-python`, which is higher; on `>=3.11` the newer syntax forms there do not apply.
 
-Grounded on 2026-12-12 against FastAPI 0.168.0, Starlette 1.10.0, Pydantic 2.14.4, SQLModel 0.0.50.
+Grounded on 2026-12-22 against FastAPI 0.168.4, Starlette 1.11.2, Pydantic 2.14.4, SQLModel 0.0.51. FastAPI only requires `starlette>=1.6.0`, so an existing lock can hold a vulnerable Starlette. In versions before 1.11.0, one multipart request can stall the event loop of an app that reads form data (CVE-2026-155725). If `uv.lock` holds a version below 1.11.2, report it. When the user agrees to the upgrade, run `uv lock --upgrade-package starlette` and confirm 1.11.2 or newer.
 
 ## Picks for new code
 

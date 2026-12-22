@@ -1,6 +1,6 @@
 # Lua versions and sources
 
-Grounded on 2026-12-12.
+Grounded on 2026-12-12. Rows with a later release date were checked on 2026-12-22.
 
 ## Interpreter and runtime
 
@@ -21,7 +21,7 @@ Build Lua from source with `make`, then `make test` and `make install`, or take 
 |---|---|---|---|---|
 | Lua | 5.5.1 | 2026-08-03 | current stable | https://www.lua.org/versions.html |
 | LuaRocks | 3.13.0 | 2026-01-28 (GitHub tag; CHANGELOG says 2025-12-28) | current release, no EOL policy | https://github.com/luarocks/luarocks/blob/main/CHANGELOG.md |
-| StyLua | 2.6.0 | 2026-10-10 | current release, no EOL policy | https://github.com/JohnnyMorganz/StyLua/releases/tag/v2.6.0 |
+| StyLua | 2.7.0 | 2026-12-13 | current release, no EOL policy | https://github.com/JohnnyMorganz/StyLua/releases/tag/v2.7.0 |
 | lua-language-server | 3.19.2 | 2026-10-13 | current release, no EOL policy | https://github.com/LuaLS/lua-language-server/releases/tag/3.19.2 |
 | selene | 0.33.0 | 2026-11-30 | current release, no EOL policy | https://github.com/Kampfkarren/selene/releases/tag/0.33.0 |
 | busted | 2.3.0 | 2026-01-07 | current release, no EOL policy | https://github.com/lunarmodules/busted/releases/tag/v2.3.0 |

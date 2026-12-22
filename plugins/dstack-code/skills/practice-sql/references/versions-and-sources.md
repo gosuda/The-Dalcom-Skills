@@ -1,6 +1,6 @@
 # SQL versions and sources
 
-Grounded on 2026-12-12.
+Grounded on 2026-12-12; the `sqlfluff` facts were rechecked on 2026-12-22.
 
 This file covers tools and standards that span more than one engine. Engine versions, support windows, and their sources live in each engine file under `references/`.
 
@@ -18,7 +18,7 @@ SQL:2023 added the `JSON` data type (feature T801). Source: http://peter.eisentr
 
 | Tool | Version | Released | Supported until | Source |
 |---|---|---|---|---|
-| sqlfluff | 4.6.0 | 2026-12-03 | monthly releases | https://pypi.org/project/sqlfluff/ |
+| sqlfluff | 4.6.1 | 2026-12-17 | monthly releases | https://pypi.org/project/sqlfluff/ |
 | Atlas CLI | 1.4.0 | 2026-11-17 | two most recent minors | https://github.com/ariga/atlas/releases |
 | sqruff | 0.44.0 | 2026-10-30 | none published | https://github.com/quarylabs/sqruff/releases |
 | reladiff | 0.6.0 | 2025-03-04 (GitHub API `published_at`) | no later release found on 2026-12-12 | https://github.com/erezsh/reladiff/releases |
@@ -27,7 +27,7 @@ SQL:2023 added the `JSON` data type (feature T801). Source: http://peter.eisentr
 
 Before each refresh, check each pick for archive status, open advisories, and release cadence, then record the date of the check. The cross-engine picks are `sqlfluff`, Atlas, and `reladiff`.
 
-- `sqlfluff` 4.6.0: an OSV batch query on PyPI returned no advisories on 2026-12-12. It needs Python 3.10 or newer and ships under MIT. Install with `pip install sqlfluff`; add the `[rs]` extra for the Rust-backed parser and lexer. Its docs list 28 dialects; the labels used in this skill are `postgres`, `mysql`, `mariadb`, `sqlite`, and `tsql`.
+- `sqlfluff` 4.6.1: use this version or newer. GHSA-g4w3-ff5h-3c7q (high) lets a project's `.sqlfluff` run Python through `library_path` even with `--library-path none`, and the 4.6.0 source still has the flaw. OSV did not list this advisory on 2026-12-22, so read the repository's security page too. When you lint an untrusted project, pass `--library-path none` and still run the linter in a credential-free sandbox. It needs Python 3.10 or newer and ships under MIT. Install with `pip install sqlfluff`; add the `[rs]` extra for the Rust-backed parser and lexer. Its docs list 28 dialects; the labels used in this skill are `postgres`, `mysql`, `mariadb`, `sqlite`, and `tsql`.
 - `sqruff` 0.44.0: Apache-2.0, written in Rust, distributed by Homebrew and as binaries. Its README gives `sqruff lint . --dialect postgres` as an example and lists no dialects, so its dialect coverage is not compared here. The pick stays `sqlfluff` for its documented dialect list and exit-code contract.
 - Atlas 1.4.0: the community binaries carry Apache 2.0, while the default binaries ship under the Atlas MSA. The project supports only the two most recent CLI minors. The built-in analyzers run by default. Custom rules, `force` on a check, and the declarative review policy require Atlas Pro and `atlas login`. A `docker://` dev URL needs Docker.
 - `reladiff`: MIT according to its GitHub metadata. Newest release v0.6.0, published 2025-03-04 per the GitHub API. Last commit on master was 2025-08-18, with no later release found on 2026-12-12.

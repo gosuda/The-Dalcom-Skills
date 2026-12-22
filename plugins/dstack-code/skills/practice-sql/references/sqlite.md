@@ -1,6 +1,6 @@
 # SQLite
 
-Grounded on 2026-12-12.
+Grounded on 2026-12-12; the `sqlfluff` version was rechecked on 2026-12-22.
 
 ## Versions and support
 
@@ -133,7 +133,7 @@ ROLLBACK;
 
 | Tool | Command | Time bound | Fails with |
 |---|---|---|---|
-| `sqlfluff` `4.6.0` linter | `timeout 120 sqlfluff lint --dialect sqlite .` | 120 s | exit `1` when violations or unparsable files exist, exit `2` when the tool itself errors |
+| `sqlfluff` `4.6.1` linter | `timeout 120 sqlfluff lint --dialect sqlite .` | 120 s | exit `1` when violations or unparsable files exist, exit `2` when the tool itself errors |
 | `atlas migrate lint` `1.4.0` migration linter | `timeout 120 atlas migrate lint --dev-url "sqlite://file?mode=memory" --latest 1` | 120 s | non-zero exit when a check configured as an error fails |
 | `atlas schema test` `1.4.0` test runner | `timeout 300 atlas schema test --env dev` | 300 s | non-zero exit when a case fails, with the failing `exec`, `catch`, `assert`, or `script` command reported |
 

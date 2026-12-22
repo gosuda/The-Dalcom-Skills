@@ -1,6 +1,6 @@
 # Python versions and sources
 
-Grounded on 2026-12-12.
+Grounded on 2026-12-22.
 
 ## Versions
 
@@ -8,20 +8,20 @@ Grounded on 2026-12-12.
 | --- | --- | --- | --- | --- |
 | Python 3.15 | 3.15.3 | 2026-12-08 | 2031-10-31 | `https://endoflife.date/api/v1/products/python/` |
 | Python 3.14 | 3.14.11 | 2026-12-08 | 2030-10-31 | `https://endoflife.date/api/v1/products/python/` |
-| `uv` | 0.13.14 | 2026-12-10 | rolling | `https://pypi.org/pypi/uv/json` |
-| `ruff` | 0.17.7 | 2026-12-10 | rolling | `https://pypi.org/pypi/ruff/json` |
-| `ty` | 1.4.0 | 2026-12-10 | rolling | `https://github.com/astral-sh/ty/releases` |
+| `uv` | 0.14.0 | 2026-12-17 | rolling | `https://pypi.org/pypi/uv/json` |
+| `ruff` | 0.17.8 | 2026-12-17 | rolling | `https://pypi.org/pypi/ruff/json` |
+| `ty` | 1.5.0 | 2026-12-17 | rolling | `https://github.com/astral-sh/ty/releases` |
 | `pytest` | 9.2.0 | 2026-10-27 | rolling; needs Python 3.10 or newer | `https://pypi.org/pypi/pytest/json` |
-| `hypothesis` | 6.173.2 | 2026-12-11 | rolling; needs Python 3.11 or newer | `https://pypi.org/pypi/hypothesis/json` |
+| `hypothesis` | 6.177.3 | 2026-12-22 | rolling; needs Python 3.11 or newer | `https://pypi.org/pypi/hypothesis/json` |
 | `pydantic` | 2.14.4 | 2026-11-19 | rolling; needs Python 3.10 or newer | `https://pypi.org/pypi/pydantic/json` |
 | `polars` | 2.2.0 | 2026-11-24 | rolling; needs Python 3.11 or newer | `https://pypi.org/pypi/polars/json` |
 
-`ty` 1.0.0 was uploaded to PyPI on 2026-12-01 and 1.4.0 on 2026-12-10 (`https://pypi.org/pypi/ty/json`). `--target-version` accepts 3.7 through 3.15.
+`ty` 1.0.0 was uploaded to PyPI on 2026-12-01 and 1.5.0 on 2026-12-17 (`https://pypi.org/pypi/ty/json`). `--target-version` accepts 3.7 through 3.15.
 
 ## Maintenance checks for picks
 
 - `uv`: single binary on PyPI.
-- `ruff`: 0.17.7 lists Python 3.15 in its PyPI classifiers (`https://pypi.org/pypi/ruff/json`).
+- `ruff`: 0.17.8 lists Python 3.15 in its PyPI classifiers (`https://pypi.org/pypi/ruff/json`).
 - `ty`: check the versioning page and the release list. The pick stands on `ty` being a stable 1.x that checks untyped code; if `mypy` or `pyright` again becomes the only checker for something `ty` lacks, record it here.
 - `polars`: check that it keeps a current stable release with active upkeep before keeping it over `pandas`.
 

@@ -28,16 +28,16 @@ Grounded on 2026-12-12.
 | `dry-schema` | 1.17.0 | 2026-11-20 | rolling | https://rubygems.org/api/v1/gems/dry-schema.json |
 | `dry-validation` | 1.12.0 | 2026-12-12 | rolling | https://rubygems.org/api/v1/gems/dry-validation.json |
 | Sequel | 5.111.1 | 2026-12-06 | rolling | https://rubygems.org/api/v1/gems/sequel.json |
-| `httpx` | 1.9.4 | 2026-12-11 | rolling | https://rubygems.org/api/v1/gems/httpx.json |
+| `httpx` | 1.10.0 | 2026-12-21 | rolling | https://rubygems.org/api/v1/gems/httpx.json |
 | `async` | 2.46.0 | 2026-09-14 | rolling | https://rubygems.org/api/v1/gems/async.json |
 | Zeitwerk | 2.8.3 | 2026-08-01 | rolling | https://rubygems.org/api/v1/gems/zeitwerk.json |
-| `debug` | 1.11.2 | 2026-12-10 | bundled with Ruby | https://rubygems.org/api/v1/gems/debug.json |
+| `debug` | 1.13.3 | 2026-12-21 | bundled with Ruby (4.0.10 bundles 1.11.1) | https://rubygems.org/api/v1/gems/debug.json |
 | `ruby-lsp` | 0.26.11 | 2026-08-20 | rolling | https://rubygems.org/api/v1/gems/ruby-lsp.json |
 | `prism` | 2.3.0 | 2026-12-11 | bundled with Ruby | https://rubygems.org/api/v1/gems/prism.json |
 
 ## Maintenance checks for picks
 
-- On 2026-12-12 each gem above was verified on RubyGems: latest stable non-prerelease version, release date, not yanked.
+- On 2026-12-12 (`httpx` and `debug` on 2026-12-22) each gem above was verified on RubyGems: latest stable non-prerelease version, release date, not yanked.
 - Each gem's GitHub or GitLab repository was checked: not archived.
 - Both OSV (https://api.osv.dev/v1/query) and `rubysec/ruby-advisory-db` showed zero open advisories for the listed versions. `httpx` CVE-2026-129784 (https://api.osv.dev/v1/vulns/CVE-2026-129784) affects 1.9.0 and was fixed in 1.9.1. `ruby-lsp` CVE-2026-34060 was fixed in 0.26.9.
 - Second-pass check on 2026-12-12: the `httpx`, `dry-validation`, `prop_check`, `Sorbet`, `RuboCop`, `Minitest`, `Standard`, `Tapioca`, RBS, and Ruby end-of-life rows were re-read against the sources above. The other rows were not re-read in this pass.

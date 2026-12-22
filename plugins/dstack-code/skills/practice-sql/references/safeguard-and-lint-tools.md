@@ -1,6 +1,6 @@
 # Safeguard and lint tools
 
-Grounded on 2026-12-12.
+Grounded on 2026-12-12; the `sqlfluff` and `tsqllint` versions were rechecked on 2026-12-22.
 
 Rule for picking: strongest static guarantee first, then first-party, then adoption. Never pick a pre-release. Cross-engine defaults stay `sqlfluff`, Atlas, and `reladiff` to match the picks in `SKILL.md`; engine rows below scope them, they do not replace them.
 
@@ -8,8 +8,8 @@ Rule for picking: strongest static guarantee first, then first-party, then adopt
 
 | Job | Pick | Replaces | Why in one clause |
 |---|---|---|---|
-| Statement lint and format, all engines | `sqlfluff` 4.6.0 (2026-12-03) | `sqruff` | `sqlfluff` documents 28 dialects and a 0, 1, 2 exit contract, while `sqruff` is faster but its README shows only a postgres example with no dialect list. |
-| Statement lint, SQL Server | `sqlfluff --dialect tsql` | `tsqllint` 1.15.3 | `tsqllint` has no release since 2023-01-22, while `sqlfluff` is released monthly. |
+| Statement lint and format, all engines | `sqlfluff` 4.6.1 (2026-12-17) | `sqruff` | `sqlfluff` documents 28 dialects and a 0, 1, 2 exit contract, while `sqruff` is faster but its README shows only a postgres example with no dialect list. |
+| Statement lint, SQL Server | `sqlfluff --dialect tsql` | `tsqllint` 1.16.0 | `tsqllint` has no release since 2024-09-19 (GitHub and NuGet; npm stops at 1.15.3), while `sqlfluff` is released monthly. |
 | Migration lint, cross-engine default | Atlas CLI 1.4.0 (2026-11-17) | a migration file reviewed by eye | Built-in analyzers run by default and flag destructive, backward-incompatible, locking, and data-dependent changes. |
 | Migration lint, Postgres | `squawk` 2.75.0 (2026-12-07) alongside Atlas | Atlas alone for Postgres lock rules | `squawk` ships lock-aware rules such as `require-concurrent-index-creation` that catch blocking DDL a generic planner misses. |
 | Migration lint, Django | `django-migration-linter` 7.0.0 (2026-11-15) | eyeballing generated SQL | It checks each migration for backward-incompatible operations and exits 1 on errors. |
@@ -119,7 +119,7 @@ timeout 3600 vtctldclient ApplySchema --ddl-strategy "vitess" --sql "<ddl>" <key
 - https://github.com/ariga/atlas/releases
 - https://atlasgo.io/lint/analyzers
 - https://atlasgo.io/versioned/lint
-- https://rubygems.org/api/v1/versions/strong_migrations
+- https://rubygems.org/api/v1/versions/strong_migrations.json
 - https://github.com/ankane/strong_migrations
 - https://pypi.org/pypi/django-migration-linter/json
 - https://github.com/David-Wobrock/django-migration-linter

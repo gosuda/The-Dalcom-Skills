@@ -32,7 +32,7 @@ When a stack is named, the count stays three in total, never three per member. E
 - Each question demands a concrete answer. Anything answerable with yes, no, or "I checked" fails the bar and is rewritten or dropped.
 - The three questions probe different impact axes: call-site behavior, data invariants, backward compatibility (or the target-branch compatibility probe when GitLab MR context is present).
 
-When the draft questions are generic, redundant, or yes-or-no answerable, stop. Do not present them. The run is non-converged and the completion bar does not hold.
+Rewrite draft questions that are generic, redundant, or yes-or-no answerable. If the supplied material cannot support three questions with the properties above, the completion bar does not hold: present none and report the run as non-converged.
 
 ## What you hand back
 

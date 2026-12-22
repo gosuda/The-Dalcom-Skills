@@ -55,7 +55,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-run:<name>` 
 | feedback-sweep | Use when asked to /feedback-sweep [setup\|reconfigure] [mode:non-interactive]. |
 | figure-it-out | Use when non-trivial work should run a matched playbook to verified real-surface completion, or a bespoke workflow when none fits. |
 | goal-prompt-drafting | Use when asked to draft copy-ready /goal objectives for long-running agents. |
-| guardrail-carve-run | Use when guardrail-adjacent material (stealth, scraping, privacy, IP, policy, security) or mixed reversible/irreversible, sensitive work, or the user says "autobahn this". |
+| guardrail-carve-run | Use when a task contains guardrail-adjacent material (stealth, scraping, privacy, IP, policy, security), mixes reversible work with irreversible or sensitive work, or the user says "autobahn this". |
 | implement-spec | Use when a ticket DAG from a complete specification needs parallel execution into a verified integration branch, with an optional green draft pull request or merge request when the initial request explicitly asks for publication. |
 | partition-scopes-to-subagents | Use when asked to partition non-overlapping scopes across subagents and drive each to completion. |
 | schedule-dependency-waves | Use when work units carrying declared dependencies must be ordered into execution waves before any dispatch, including detecting a dependency cycle. |

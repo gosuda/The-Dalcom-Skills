@@ -19,7 +19,7 @@ A good objective reads as one terminating condition: several elements joined wit
 - Invariants: state what must not change ("without modifying vendor/"), and always include "do not weaken, skip, or edit the checks themselves" so the agent cannot game its own gate.
 - A stop bound or blocked clause: something like "or stop after 20 turns" or "if blocked, stop and report the blocker". Without one, a mis-stated condition loops forever. Note that a turn bound silently extends across session resume because the counter resets; prefer an explicit blocked clause for work that may resume.
 
-Keep the objective small. Every constraint narrows the state space the agent can explore, so collapse to one terminating criterion when possible, move scope and definitions into a referenced file, and drop non-goals: each constraint earns its place only by closing a real easy-out. For long goals, name the final evidence (diff, report, artifact) and require a progress log file so state survives compaction and resume. The harness limit is fixed at 4,000 characters and `/goal` is one line; if the brief exceeds it, put the details in a `GOAL.md` and reference that file from the objective.
+Keep the objective small. Every constraint narrows the state space the agent can explore, so collapse to one terminating criterion when possible, move scope and definitions into a referenced file, and drop non-goals: each constraint earns its place only by closing a real easy-out. For long goals, name the final evidence (diff, report, artifact) and require a progress log file so state survives compaction and resume. The harness limit is fixed at 4,000 characters and `/goal` is one line; if the brief exceeds it, reference a `GOAL.md` from the objective and list under `Missing:`, one line per detail, what the user must save in that file before starting the run.
 
 ## Closing the easy-outs
 
@@ -38,7 +38,7 @@ These collapse to one terminating criterion: identify, trigger, and validate one
 
 ## Normalizing and returning the objective
 
-Normalize deterministically: collapse all whitespace to one line, strip `/goal` prefixes, surrounding quotes, and code fences. Warn if no stop clause is present; do not silently ship a condition that can loop forever. If the result is over 4,000 characters, shorten it or move detail to a referenced file and rerun; never truncate the contract.
+Normalize deterministically: collapse all whitespace to one line, strip `/goal` prefixes, surrounding quotes, and code fences. Warn if no stop clause is present; do not silently ship a condition that can loop forever. If the result is over 4,000 characters, shorten it, or reference a `GOAL.md` and list under `Missing:` what the user must save in it, and rerun; never truncate the contract.
 
 Return exactly one fenced `text` block holding the single-line objective:
 

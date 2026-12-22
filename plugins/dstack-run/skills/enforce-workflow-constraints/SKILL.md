@@ -22,6 +22,6 @@ Re-evaluate the loaded constraints at every action, path, proposal, and merge bo
 
 Where deny rules, size caps, and allow rules all apply, evaluate deny rules before size caps before allow rules, with the first hit deciding. Match a star segment against dot-names. Treat an empty path set as trivially satisfying allow rules.
 
-Record every refusal with its reason in chat output. If the constraint set may have changed since the last load, reload it before re-evaluating. Never proceed on a stale or unread constraint set. If no narrowing satisfies the constraints, the terminal result is refusal with the reason recorded. The refused action itself does not proceed or complete, so its own done condition does not hold; this skill's done condition holds because the refusal was recorded.
+Record every refusal with its reason in chat output. If the constraint set may have changed since the last load, reload it before re-evaluating. Never proceed on a stale or unread constraint set. A recorded refusal is a complete result for this skill, and the refused action does not proceed.
 
 What you hand back: for each evaluated boundary, a chat verdict (permit; narrow with the narrowed form stated; or refuse with the reason recorded), with the verdict sequence proving constraints were loaded before the first action, re-evaluated at every boundary, and that an unreadable constraint set produced refusal rather than default-allow.

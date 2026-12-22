@@ -1,8 +1,7 @@
 # Gotchas
 
-Three pieces of evidence, each reached only by a failing branch. Load this when the listing call
-fails, when `mergeStateStatus` (or GitLab `detailed_merge_status`) looks like a gate, or when a
-PR/MR conflicts.
+Load this when the checks gate reads a PR, when the listing call fails, when `mergeStateStatus`
+(or GitLab `detailed_merge_status`) looks like a gate, or when a PR/MR conflicts.
 
 ## The listing call cannot carry statusCheckRollup
 

@@ -31,7 +31,7 @@ Inspect returned artifacts and live file state before accepting reports: validat
 
 ## When a scope goes wrong
 
-A subagent reporting BLOCKED goes in the map as BLOCKED for that scope; keep working the other scopes and report the full blocked list after the convergent scopes finish. A crashed subagent gets re-dispatched with the same brief to a fresh implementer for that scope, without carrying forward partial state from the crash. If a scope stays BLOCKED after one re-dispatch, record the exhaustion and stop; do not loop indefinitely. On any worker failure, inspect and preserve existing work before reassignment, record the remaining scope, ensure the predecessor is no longer writing, and never infer agent survival, background-job death, or resume support from a provider error code. Keep this skill's read-only isolated reviewer policy unless it is separately and explicitly changed.
+A subagent reporting BLOCKED goes in the map as BLOCKED for that scope; keep working the other scopes and report the full blocked list after the convergent scopes finish. After a crash, dispatch a new implementer for that scope with the same brief plus the remaining scope recorded from the files on disk, and pass on none of the crashed worker's unverified claims. If a scope stays BLOCKED after one re-dispatch, record the exhaustion and stop; do not loop indefinitely. On any worker failure, inspect and preserve existing work before reassignment, record the remaining scope, ensure the predecessor is no longer writing, and never infer agent survival, background-job death, or resume support from a provider error code.
 
 ## What you return
 

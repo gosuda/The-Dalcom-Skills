@@ -10,7 +10,7 @@ Autonomy: Within the requested scope and this skill's authority, decide routine 
 
 Branchless git treats the commit stack as the unit of work. Commits move, fixups absorb, and restacks propagate, all without juggling branch names. Plain-git commands stay fine wherever they fall outside the classes below.
 
-This skill goes silently inert in repositories where branchless is absent, yielding to plain git. Interactive rebase, hard resets, and force flags are never used here.
+In repositories where branchless is absent, this skill emits one inert line and yields to plain git. Interactive rebase, hard resets, and force flags are never used here.
 
 ## Confirm branchless is active or stand down
 
@@ -20,7 +20,7 @@ Resolve the git common directory so linked worktrees are handled, then run:
 test -d "$(git rev-parse --git-common-dir)/branchless" && git config --get branchless.core.mainBranch
 ```
 
-Both checks passing means the skill is active. Acknowledge with one line: `git-branchless active: main=<value>`. Either check failing means the skill is silently inert. Emit one line: `git-branchless not initialized; skill inactive`. Make no mutation and yield to plain git. Never suggest `git branchless init` unless the user explicitly asks how to enable.
+Both checks passing means the skill is active. Acknowledge with one line: `git-branchless active: main=<value>`. Either check failing means the skill is inert. Emit one line: `git-branchless not initialized; skill inactive`. Make no mutation and yield to plain git. Never suggest `git branchless init` unless the user explicitly asks how to enable.
 
 ## Sort the work into its operation class
 
@@ -31,7 +31,7 @@ Both checks passing means the skill is active. Acknowledge with one line: `git-b
 | Undoing committed history | `git undo -i`. | `git reset --hard <SHA>` against any commit already made. |
 | Discarding local work in progress | `git hide -r <tip>` (recoverable). | `git branch -D` or `git reset --hard` purely to wipe. |
 | Branch creation for ephemeral work | Detached HEAD until publish; commit immediately, branch later. | `git checkout -b feature/X` before the first commit exists. |
-| Publishing (feature stacks) | Verify each named feature ref, then push its pinned commit with a plain, non-forcing refspec. | `git submit` or `git push` targeting `main`, `master`, `release/*`, or the configured default branch, even when requested. Writing `--force` or `--force-with-lease` in recipes. Any history rewrite to publish. |
+| Publishing (feature stacks) | Verify each named feature ref, then push its pinned commit with a plain, non-forcing refspec. | `git submit`, which force-pushes. `git push` targeting `main`, `master`, `release/*`, or the configured default branch, even when requested. Writing `--force` or `--force-with-lease` in recipes. Any history rewrite to publish. |
 | Publishing (default branches) | Local `git sync --pull` and stacking a stack onto `origin/main` only. | `git push` or `git submit` to `main`, `master`, or the configured default branch, even when requested or when HEAD is on local `main`/`master` or detached at the default branch. Any force flag or history rewrite to publish. |
 
 Three plain-git edge cases stay legitimate and unblocked: `git reset --soft HEAD~` against staging when nothing is committed yet; `git rebase --onto` for a one-off non-interactive upstream sync in a repo where branchless is not initialized (the skill is inert there anyway); `git checkout -b` when the work is genuinely about to be pushed.
@@ -43,7 +43,7 @@ Three plain-git edge cases stay legitimate and unblocked: `git reset --soft HEAD
 | Insert a fixup mid-stack | `git commit --fixup <target>` then `git move -s HEAD -d <target> --fixup` |
 | Reorder commits | `git move -s <src> -d <dest>` |
 | Squash two commits | `git move -s <child> -d <parent> --fixup` |
-| Split a commit | `git split <commit>` |
+| Split a commit | `git split <commit> <files>...` |
 | Rebase stack onto main | `git sync --pull` |
 | Find first failing commit | `git test run --search binary --exec '<cmd>' 'stack()'` |
 | Recover lost work | `git undo -i` |
@@ -60,23 +60,22 @@ An initial request that asks to publish determines the scope. When it explicitly
 
 Default branches: never publish. No `git push` or `git submit` targets `main`, `master`, or the configured default branch (`branchless.core.mainBranch`, also check `origin/HEAD`), even when the request names main, HEAD is on local `main` or `master`, or HEAD is detached at the default branch; none of those states grants permission. Local synchronization stays allowed: `git sync --pull`, stacking or moving a stack onto `origin/main`, and post-merge `git hide`. On a default-branch publish request, stop and report that the default branch is not published from here; do not redefine the destination to bypass this rule.
 
-Feature path: publish only under explicit scope naming the feature stack or feature ref. Verify immediately before publishing that the destination is a feature ref and not `main`, `master`, `release/*`, or the configured default branch, that the ref is unprotected, that the submit or push is new or fast-forward only, and that no force flag or history rewrite is required. Stop, publish nothing, and report the failed proof on any default-branch, protected, non-fast-forward, force- or rewrite-requiring, or unknown destination. Bind `<verified-remote>` to the named destination and its single verified push URL. Stop on ambiguity or drift. For each requested branch, bottom to top, run `git push --no-follow-tags <verified-remote> <verified-full-oid>:refs/heads/<feature>` without force. Never use `git submit` for publication. Stop on rejection or a mismatched remote tip. Verify each pushed OID before advancing.
+Feature path: publish only under explicit scope naming the feature stack or feature ref. Verify immediately before publishing that the destination is a feature ref and not `main`, `master`, `release/*`, or the configured default branch, that the ref is unprotected, that the push is new or fast-forward only, and that no force flag or history rewrite is required. Stop, publish nothing, and report the failed proof on any default-branch, protected, non-fast-forward, force- or rewrite-requiring, or unknown destination. Bind `<verified-remote>` to the named destination and its single verified push URL. Stop on ambiguity or drift. For each requested branch, bottom to top, run `git push --no-follow-tags <verified-remote> <verified-full-oid>:refs/heads/<feature>` without force. Never use `git submit` for publication. Stop on rejection or a mismatched remote tip. Verify each pushed OID before advancing.
 
 GitLab feature path: apply the same feature push to each named branch. A push-only request stops after push read-back without creating or updating any MR. Local restack mechanics are unchanged. Apply every feature-path proof to each branch before pushing: explicit scope, verified non-default and unprotected ref, new or fast-forward only, no force, no history rewrite. Only when MR creation is requested, after verifying each branch push bottom to top, check for an existing MR and create a missing MR against the recorded preview (source branch, target branch, title, and description), re-verifying the branch, target branch, and head SHA immediately before each create and applying the drift rule above, with `glab mr create --source-branch <branch> --target-branch <parent-or-main> --title <title> --description-file <file> -y` (forks add `-H <head-repo> -R <target-repo>`; each stacked MR targets its parent branch). Select the provider from the verified remote, never by guessing the host. `glab mr create` has no `--dry-run`, so the recorded command, title, description, and branch pair stand as the preview record. Never push to `main`, `master`, `release/*`, or the configured default branch, and never use one as an MR source branch, even when requested; an MR target branch may be the parent branch, including the default branch. Never write `--force` or `--force-with-lease`.
 
 ## Restack, clean up, and read the skip line
 
-After `git amend`, `git reword`, `git move`, or `git split`, descendants restack automatically in memory. Run `git restack` manually only when the smartlog warns about abandoned subtrees (`✕` ancestors). After a land or merge, run `git sync --pull` then `git hide -r <merged-tips>`; `git gc` stays optional. Read the skip summary line after every `git sync` and `git move`. Speculative-merge skips stay silent unless that line is read.
+After `git amend`, `git reword`, `git move`, or `git split`, descendants restack automatically in memory. Run `git restack` manually only when the smartlog warns about abandoned subtrees (`✕` ancestors). After a land or merge, run `git sync --pull` then `git hide -r <merged-tips>`; `git gc` stays optional. Read the skip summary line after every `git sync` and `git move`.
 
 ## When branchless says no
 
-- Not initialized: emit the inert line, make no mutation, yield to plain git. Suggest `git branchless init` only when asked.
 - Version-gated flag rejected: fall back to the closest documented alternative and tell the user which feature was unavailable. Unverified flags are never invented.
 - The event log is per-repository and per-clone: `git undo` cannot reach state from a different clone or machine. Say so when cross-clone recovery is requested.
 - Speculative-merge skips during `git sync` and `git move` stay silent unless the summary line is read. A missed skip means re-run and read the summary before assuming success.
-- Errors are never swallowed and done predicates are never pretended. A failed command gets its exact failure reported, then the skill stops rather than widening scope.
+- A failed command gets its exact failure reported, then the skill stops rather than widening scope. Never report an unfinished step as done.
 
-For abandoned (`✕`) or hidden commit recovery, silent speculative-merge skip diagnosis in `git sync`/`git move`, `git undo`, working-copy snapshots, and `git bug-report`, load `references/recovery.md`.
+For abandoned (`✕`) or hidden commit recovery, silent speculative-merge skip diagnosis in `git sync`/`git move`, `git undo`, working-copy snapshots, and `git branchless bug-report`, load `references/recovery.md`.
 
 ## References
 
@@ -84,8 +83,8 @@ For abandoned (`✕`) or hidden commit recovery, silent speculative-merge skip d
 |---|---|
 | `references/recipes.md` | Walking step-by-step stack command sequences, test bisecting, feature publish flows (subject to the publish gate), or edit-old-commit trade-offs |
 | `references/routine-writes.md` | Publishing a feature stack or GitLab MR creation |
-| `references/recovery.md` | Recovering abandoned (`✕`) or hidden commits, diagnosing speculative-merge skips in `git sync`/`git move`, or using `git undo`, `git snapshot`, and `git bug-report` |
+| `references/recovery.md` | Recovering abandoned (`✕`) or hidden commits, diagnosing speculative-merge skips in `git sync`/`git move`, or using `git undo`, `git branchless snapshot`, and `git branchless bug-report` |
 
 ## What you hand back
 
-The applied branchless command sequence and resulting smartlog state; or a publish result (feature stack submitted under the feature-path proofs, or a stopped default-branch publish naming the failed proof); or the explicit inert line `git-branchless not initialized; skill inactive`.
+The applied branchless command sequence and resulting smartlog state; or a publish result (feature stack pushed under the feature-path proofs, or a stopped default-branch publish naming the failed proof); or the explicit inert line `git-branchless not initialized; skill inactive`.

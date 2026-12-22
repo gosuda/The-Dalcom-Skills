@@ -26,7 +26,7 @@ Work through these in order; the readouts build on each other.
    - fast: local, mechanical, reversible work with cheap and complete verification.
    - standard: ordinary repo grounded reasoning, multi step drafting, normal coding and docs.
    - frontier: architecture, high ambiguity, safety or security risk, release critical review, or work where one wrong assumption wastes a large run.
-4. Read off the effort level, with the reason. Effort buys deliberation, never capability. It tracks the tier by default (fast with glance, standard with measured, frontier with thorough, reserving exhaustive for the hardest stakes), then diverges where deliberation hunger and capability need part: raise it for ambiguity or long multi step reasoning, lower it for a bounded task under a strong model.
+4. Read off the effort level, with the reason. Effort buys deliberation, never capability. It tracks the tier by default (fast with glance, standard with measured, frontier with thorough, reserving exhaustive for the hardest stakes), then moves separately when the task needs more or less deliberation than its tier implies: raise it for ambiguity or long multi step reasoning, lower it for a bounded task under a strong model.
    - glance: minimal deliberation, the direct path.
    - measured: ordinary, everyday deliberation.
    - thorough: deliberate extra, with alternatives and assumptions checked.
@@ -39,7 +39,6 @@ Work through these in order; the readouts build on each other.
 - Thin risk signal: default to standard with measured and state the assumption outright instead of guessing.
 - Partial assessment: return the best effort sizing with the uncertainty named, never a silent default.
 - Repeated reassessment lands on different tiers with no new evidence: report the last stable pair and the oscillation.
-- Read only throughout, so rollback never applies.
 
 ## What you hand back
 

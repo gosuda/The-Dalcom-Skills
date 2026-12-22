@@ -1,6 +1,6 @@
 # Cost signals: triage aid for routing
 
-Cost triage signals for `simplify`. No live routee owns standalone performance tuning, so cost concerns ride along with a structural route rather than dispatching on their own, sharpening the owning skill's brief. The owning skill decides using its own contract.
+Cost triage signals for `simplify`. Standalone performance tuning belongs to `optimize`. Cost concerns noticed during a simplification ride along with its structural route and sharpen the owning skill's brief. The owning skill decides using its own contract.
 
 ## How to use these signals
 

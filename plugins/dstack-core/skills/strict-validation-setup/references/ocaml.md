@@ -38,7 +38,7 @@ Flag breakdown:
 - `-strict-formats` : reject loose printf formats.
 - `-short-paths` : error messages use shortest valid type path.
 - `-principal` : force principal type checking; rejects code that depends on type-inference accidents.
-- `-w +a` : enable all warnings, then disable a curated noise set; 4 (fragile match), 29 (line break in string literal), 30 (duplicated definitions in different modules) are commonly silenced for pragmatic reasons.
+- `-w +a` : enable all warnings, then disable a curated noise set; 4 (fragile match), 29 (line break in string literal), 30 (duplicate label or constructor names in mutually recursive types) are commonly silenced for pragmatic reasons.
 
 Convert warnings to errors in CI via `(flags (:standard -warn-error +a))`.
 
@@ -53,7 +53,7 @@ break-cases = fit-or-vertical
 
 ## Interface-first discipline
 
-Every public module ships a `.mli`. Type `t` is abstract by default; expose smart constructors. Never use `Obj.magic`. This is the user's stated OCaml standard; encode in the project's `AGENTS.md` rather than the dune file (since dune cannot enforce it).
+Every public module ships a `.mli`. Type `t` is abstract by default; expose smart constructors. Never use `Obj.magic`. This is the user's stated OCaml standard; dune cannot enforce it, and this skill does not write it to `AGENTS.md`.
 
 ```ocaml
 (* user.mli *)
@@ -70,6 +70,6 @@ val name : t -> string
 
 ## Notes
 
-- `dune --release` is a build mode (optimizations + warnings-as-errors), not a strict-mode flag in the typechecker sense.
+- `dune build --release` selects the release profile, which is a build mode and not a strict-mode flag. The default `dev` profile is the one that turns warnings into errors; the release profile drops that default.
 - Effects (OCaml 5+) need a separate strictness discipline, `Effect.Deep.try_with` is the safer wrapper than catch-all `try ... with _`.
 - Eio direct-style concurrency interacts with `-principal`; some inferred types degrade. Add explicit annotations on Eio entry points.

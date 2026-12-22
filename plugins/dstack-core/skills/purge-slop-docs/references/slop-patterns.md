@@ -2,7 +2,7 @@
 
 Use with the finding inspection step in `SKILL.md`. The evidence tests in `SKILL.md` decide whether a passage is a finding; this catalog names the wording pattern and the fix. For document-level ownership, staleness, and pointer rules, `SKILL.md` governs.
 
-Source: `ce-noslop` `SKILL.md`, `references/patterns.md`, and `references/terminology.md` from `EveryInc/compound-engineering-plugin` at `fbd794f329f5b65d0ea00a5e6487336c385ff2be`. Rule numbers below preserve the upstream stable ids. MIT, Copyright (c) 2025 Every. This file rebuilds only the purge-relevant subset for bounded Markdown-tree cleanup. Chat authoring modes, channel-marketing routing, and strategy behavior were not imported.
+Source: `ce-noslop` `SKILL.md`, `references/patterns.md`, and `references/terminology.md` from `EveryInc/compound-engineering-plugin` at `fbd794f329f5b65d0ea00a5e6487336c385ff2be`. Rule numbers below preserve the upstream stable ids. MIT, Copyright (c) 2025 Every.
 
 A single device is a choice, not a tell. Flag a passage when patterns accumulate or a deterministic check confirms the claim is unsupported, and never flag text inside quotation marks, titles, or code, a term the domain uses for one exact meaning, deliberate repetition for emphasis, a scope statement, a safety notice, a real correction, one short sentence for emphasis, or a heading or sign-off in a letter.
 
@@ -20,7 +20,7 @@ A single device is a choice, not a tell. Flag a passage when patterns accumulate
 | Actor and reader | 23 passive hiding the actor, plus reader, decision-first, one-idea, and portability tests | Name the actor when the source says who; keep the passive only when naming adds nothing; gloss identifiers or name the consequence so a reader without the document or code can act; carry the outcome in the first sentence |
 | Opaque schemes and labels | opaque labels (such as A0, DEL1, ENG-01, DES-02, T3, or invented letter-number codes) | Replace with a short semantic readable name describing the work; build a link map before mass renames; preserve externally fixed machine or standard identifiers, legal notices, and numbered procedure steps; if intent cannot be recovered, report without altering |
 
-Promotional and model-vocabulary examples that the voice gate bans as prose are named here only in code spans and are stripped before that gate runs: `seamless`, `seamlessly`, `delve`, `delving`, `holistic`, `synergy`, `underscoring`, `leveraging`.
+More promotional and model-vocabulary examples are `seamless`, `seamlessly`, `delve`, `delving`, `holistic`, `synergy`, `underscoring`, `leveraging`.
 
 ## Terminology
 
@@ -32,15 +32,4 @@ Preserve externally fixed machine or standard identifiers (such as RFC numbers, 
 
 Require a link map before any mass rename. The link map must record every occurrence of the label or filename, all incoming Markdown links, outgoing targets, heading anchors, and relative paths across the documentation tree, ensuring all references update simultaneously.
 
-Detect opaque labels by scanning human-facing filenames, headings, sections, phases, task labels, and finding labels for:
-- Single letters followed by numbers (such as A0, T3).
-- Capitalized acronym prefixes followed by numeric counters or hyphens (such as DEL1, ENG-01, DES-02).
-- Synthetic alphanumeric codes or letter-number combinations that lack plain descriptive language.
-
-On a hit:
-1. Check whether the token is a preserved machine identifier, legal notice, or numbered procedure step. If preserved, leave it intact.
-2. If the token is human-facing and opaque, inspect the surrounding section, task description, or repository context to identify the concrete work or purpose.
-3. If semantic intent is clear, construct the link map and rename the label across all occurrences and references to the short semantic readable name.
-4. If semantic intent cannot be recovered from the documentation tree or repository evidence, do not invent an arbitrary name. Leave the existing label unchanged, classify the candidate as an unrecovered finding with MEDIUM certainty, and record it in the purge report for human clarification.
-
-Never touch code blocks, quoted text, frontmatter, link targets, identifiers, or a caller-required token unless the user names that content as the thing to fix.
+Never touch code blocks, quoted text, frontmatter, link targets, identifiers, or a caller-required token unless the user names that content as the thing to fix, or `SKILL.md` allows the change to a link target or outdated reference.

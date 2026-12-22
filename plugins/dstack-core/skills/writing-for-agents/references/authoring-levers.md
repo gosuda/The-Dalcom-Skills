@@ -6,7 +6,7 @@ The reasoning behind the craft in `SKILL.md`. Load this file when a claim there 
 
 A context pointer is a reference held in the agent's context that names out-of-context material and states when to reach it. A skill description is one. A line in AGENTS.md naming a doc is the same object.
 
-The wording decides when the agent reaches the material and how reliably. A must-have target behind weak wording is a wording bug: sharpen the pointer first, and inline the material only if sharpening fails.
+The wording decides when the agent reaches the material and how reliably.
 
 A pointer carries two things: what the material is, and which branches trigger reaching it. Every word of an always-loaded pointer costs on every turn, so it earns harder pruning than the body. Lead with the operative word, give one trigger per branch, merge synonyms that rename a single branch, and cut identity the body already carries.
 
@@ -40,7 +40,7 @@ Sprawl is the failure mode: a document too long even when every line is live and
 
 Every step ends on the condition that tells the agent the work is done.
 
-Clarity asks whether the agent can tell done from not done. A vague bound invites early finishing, because the visible later steps pull forward and only the criterion's clarity resists. Sharpen the bound first, and only when it stays irreducibly fuzzy and you observe the rush, move the sequence across a real context boundary such as a hand-off or a subagent dispatch. An inline call leaves the later steps in context and changes nothing.
+Clarity asks whether the agent can tell done from not done. A vague bound invites early finishing, because the visible later steps pull forward and only the criterion's clarity resists.
 
 Demand asks how much the criterion requires. A bound that names every affected item forces thorough work where a bound that asks for a list does not. Demand drives the digging the agent does inside the work, and it is the lever most worth pulling.
 

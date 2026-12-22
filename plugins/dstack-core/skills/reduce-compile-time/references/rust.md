@@ -40,19 +40,16 @@ Break circular dependencies first (extracting shared types into a common crate w
 
 ## LTO and codegen-units per profile
 
-Use `lto = false` and `codegen-units = 16` for fast dev iteration; use `lto = "thin"` for most release builds, reserving `lto = true` (fat) and `codegen-units = 1` for workloads where runtime impact is measured to matter:
+Leave `lto` and `codegen-units` at their dev-profile defaults (`false` and 256 for incremental builds) for fast dev iteration; use `lto = "thin"` for most release builds, reserving `lto = true` (fat) and `codegen-units = 1` for workloads where runtime impact is measured to matter:
 
 ```toml
 [profile.release]
 lto = "thin"
-
-[profile.dev]
-codegen-units = 16
 ```
 
 ## Faster linker (mold or lld)
 
-When linking dominates incremental builds, select `mold` (fastest on Linux) or `lld` through the clang driver:
+On `x86_64-unknown-linux-gnu`, `rustc` 1.90 and later already links with `lld` by default. When linking still dominates incremental builds, select `mold` (fastest on Linux) through the clang driver:
 
 ```toml
 # .cargo/config.toml
@@ -61,12 +58,10 @@ linker = "clang"
 rustflags = ["-C", "link-arg=-fuse-ld=mold"]
 ```
 
-Substitute `-fuse-ld=lld` when targeting `lld`, and report the system package install command rather than running it.
+For a target or older toolchain that does not default to `lld`, you can substitute `-fuse-ld=lld`. For either linker, report the system package install command rather than running it.
 
 ## Debug info and incremental flags
 
-- `debug = 1` (or `debug = "line-tables-only"`) in `[profile.dev]` emits line tables only.
+- `debug = "line-tables-only"` in `[profile.dev]` emits line tables only; `debug = 1` (`"limited"`) also emits module-level info, without types or variables.
 - `split-debuginfo = "unpacked"` shrinks linker input on supported platforms.
 - `CARGO_INCREMENTAL=0` can beat incremental tracking on clean CI builds.
-
-Re-measure after every single edit against the baseline report and revert any configuration that fails to reduce build time.

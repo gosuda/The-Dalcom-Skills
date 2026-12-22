@@ -11,7 +11,7 @@ Design work before code: sketch a new unit cleanly, survey a grown codebase for 
 
 ## When this fits, and when to walk away
 
-Reach for this skill when the design is non-trivial and under-specified: a new code unit with real callers and failure paths, a codebase with suspected pass-through modules, a seam that needs placing, or code that resists testing. Say `no-design-needed` and change nothing when the request is trivial or already fully specified. Ask which branch applies when the request does not distinguish designing something new, surveying what exists, or fixing one named module.
+Reach for this skill when the design is non-trivial and under-specified: a new code unit with real callers and failure paths, a codebase with suspected pass-through modules, a seam that needs placing, or code that resists testing. Say `no-design-needed` and change nothing when the request is trivial or already fully specified. When the request does not distinguish designing something new, surveying what exists, or fixing one named module, follow `ambiguous-mode` below.
 
 ## Words used here
 
@@ -49,7 +49,7 @@ When alternatives are wanted, follow `references/interface-design.md`: frame con
 
 Name exactly one target, confirm its source reads, and survey its interface surface, implementation, and crossing callers and tests. When depth cannot be judged inside this scope, stop and name the missing evidence. Judge deep or shallow by leverage with evidence, run the deletion test, and narrow the interface in order: fewer methods, simpler parameters, more complexity hidden, keeping the form that gives callers leverage and maintainers locality.
 
-Keep one interface per module. The external seam carries it; internal seams used only by the implementation's own tests stay private. Every seam sits where something varies across it. State the intent explicitly: seal the dependency behind the seam, or deliberately expose it as a configuration key, module seam, or override hook. Choose by caller knowledge, locality, variation, and deletion-test evidence, never by a line or branch ratio. Migrate every in-scope caller to the chosen seam, keep the exact pre-change text for rollback, and re-verify callers and tests still cross the same seam.
+Keep one interface per module. The external seam carries it; internal seams stay private, and tests do not enter through them. Every seam sits where something varies across it. State the intent explicitly: seal the dependency behind the seam, or deliberately expose it as a configuration key, module seam, or override hook. Choose by caller knowledge, locality, variation, and deletion-test evidence, never by a line or branch ratio. Migrate every in-scope caller to the chosen seam, keep the exact pre-change text for rollback, and re-verify callers and tests still cross the same seam.
 
 Callers and tests cross the same seam: a test that must reach past the interface means the module is the wrong shape. Reject depth-as-line-ratio framing, which rewards padding the implementation, and reject interface-as-keyword-or-method-list framing, which drops invariants, ordering, errors, configuration, and performance facts. Anchor terms in the target language per `references/language-anchors.md`, inferring the language from source when unstated. Deliver the recommendation in the fixed vocabulary; when restructuring is in scope, keep edits inside the bounded module while every caller and test keeps crossing the same seam.
 
@@ -88,7 +88,7 @@ Wire the boundary check into the repo's own verification: use the existing check
 
 ## What gets handed back
 
-Hand back, in the reply rather than a file unless the user asks for one, a design package with the bounded scope; the usage surface or candidate findings with the smallest visual; competing sketches or the targeted-module recommendation; depth, deletion-test, seam, adapter, dependency, and testability findings; the chosen design and rejected alternatives; which mechanisms from supplied reference implementations you adopted or rejected and why; implementation sequence, failure paths, migration, and proof requirements; changed-file bounds and rollback; and one terminal label: `done`, `no-design-needed`, `no-candidate`, `blocked`, `blocked-by-decision`, `failed-edit`, `non-converged-interface`, or `partial-result`.
+Hand back, in the reply rather than a file unless the user asks for one, a design package with the bounded scope; the usage surface or candidate findings with the smallest visual; competing sketches or the targeted-module recommendation; depth, deletion-test, seam, adapter, dependency, and testability findings; the chosen design and rejected alternatives; which mechanisms from supplied reference implementations you adopted or rejected and why; implementation sequence, failure paths, migration, and proof requirements; changed-file bounds and rollback; and one terminal label: `done`, `no-design-needed`, `no-candidate`, `blocked`, `blocked-by-decision`, `failed-edit`, `recovery-required`, `non-converged-interface`, or `partial-result`.
 
 Record only material that a future reader needs to reuse or avoid repeating the work: established domain terms in the local glossary, and a decision record only when the rejection reason is load-bearing. Never invent a mandatory report or log for its own sake.
 

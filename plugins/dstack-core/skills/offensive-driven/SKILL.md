@@ -21,8 +21,6 @@ The change replaces the broken structure with the re-derived form inside the inv
 
 Completion requires all of these: contract stated, broken assumption exposed with evidence, simplest valid replacement derived from contract and evidence, useful behavior and detail preserved, obsolete structure removed, every in-scope dependent migrated, domain-appropriate proof exercised, and actual delta compared.
 
-This skill is self-contained. It names no peer skill as a runtime dependency and delegates no step to one.
-
 ## What you work from
 
 The named target, the domain it lives in (code or architecture, plan or workflow, prose or docs, or research), the desired outcome with its consumers, the invariants or obligations that must survive, and the exact surface or path set in scope. Bring the contract source when one exists (signatures plus call-site usage, schema plus stored data, approved plan plus approval boundaries, claims plus cited evidence). Otherwise derive the contract from that evidence during the work. Name the proving check when the repository or artifact type does not define one. Where any required element cannot be established from the request plus local evidence, stop rather than inventing it.

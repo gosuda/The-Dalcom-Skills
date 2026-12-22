@@ -29,7 +29,7 @@ With no scope given, use `recent` in `report` mode and say so in the first line.
 
 Stop before doing anything if there is no diff or the scope is empty. Report the resolved base and scope rather than inventing drift. If the base ref is ambiguous, list the candidate refs and ask. When the user expects PR readiness, refuse an ambiguous review scope outright.
 
-Use shell commands only for git inspection; use file-discovery, search, read, symbol, structural-search, and edit capabilities directly for everything else.
+Use the host's file-discovery, search, read, symbol, structural-search, and edit capabilities directly where it has them. Use the shell only for git inspection, for work where the host lacks one of those capabilities, and to run the producer or setup behind a cited command, count, or example.
 
 ## Finding what changed in code
 

@@ -9,10 +9,6 @@ Autonomy: Within the requested scope and this skill's authority, decide routine 
 
 Decide what work is actually needed before anyone does it. Write down the outcome and the smallest proof that would show it, admit only actions that close a real gap, and stop once the minimum set is identified. This skill classifies scope. It changes nothing.
 
-## When this applies
-
-Use this when the work threatens to grow past the ask, when the task may already be finished, or when the request calls for the minimum, only what is needed, or stopping once it works. It does not execute anything. Building behavior belongs to tests-practices and defect repair belongs to grill-core.
-
 ## Authority you have here
 
 Read-only. No file, version control, credential, paid, published, deployed, or remote change of any kind. Read the request, the environment, the binding policies, and the available evidence, assess them, and produce a scope decision. Nothing else.
@@ -21,7 +17,7 @@ Read-only. No file, version control, credential, paid, published, deployed, or r
 
 - The request and whatever evidence already shows its current state.
 - Binding environmental limits or authoritative policies that constrain the outcome.
-- Existing measurements only. Do not take new measurements unless the delete test proves one is necessary.
+- Existing measurements only. When the delete test proves a new one is necessary, admit it as an action instead of taking it here.
 - Where the request is ambiguous and the inputs cannot resolve it, take the smallest interpretation consistent with the stated intent and record that choice openly.
 - A later user message that repeats the request with a wider target or more scope replaces the contract. Restate the outcome and the minimum proof for the new target, then classify again.
 

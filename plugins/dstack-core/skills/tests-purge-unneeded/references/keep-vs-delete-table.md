@@ -1,6 +1,6 @@
 # Keep vs. delete: language-agnostic decision rubric
 
-Always ask what real bug in the production code this test would catch. If no answer survives reading the code, the test does not earn its keep. Aggression means investigating the uncertain candidate, not deleting it by assumption.
+Always ask what real bug in the production code this test would catch. If no answer survives reading the code, keep the test pending human review. Aggression means investigating the uncertain candidate, not deleting it by assumption.
 
 Critical scoping rule: the compiler proves types and layouts, not semantic mapping. A constructor that takes `(id, name)` and assigns `self.id = id` and `self.name = name` with no other logic is direct pass-through and the compiler covers it. A constructor that validates, normalizes, defaults, transforms, or deserializes runs real logic; the test of that logic is a real-bug test no matter how trivial the result type looks. Read every Delete row below as conditional on the operation being direct, no-logic pass-through.
 
@@ -29,8 +29,8 @@ Critical scoping rule: the compiler proves types and layouts, not semantic mappi
 | File I/O paths, permissions, atomic writes | Keep | Keep | No deletion except by C with case-by-case mapping |
 | Network retries, timeouts, partial failures | Keep | Keep | No deletion except by C with case-by-case mapping |
 | Concurrency close, deadlock, race semantics | Keep | Keep | No deletion except by C with case-by-case mapping |
-| `unsafe` block contract | Keep | N/A | No deletion |
-| Property-based invariant | Keep, high signal | Keep, high signal | No deletion |
+| `unsafe` block contract | Keep | N/A | No deletion except by C with case-by-case mapping |
+| Property-based invariant | Keep, high signal | Keep, high signal | No deletion except by C with case-by-case mapping |
 | Mutation-validated load-bearing test | Keep | Keep | No deletion |
 
 Protected rows protect meaningful coverage, not every file. A redundant protected test may be removed only when surviving coverage demonstrably preserves its required cases and detects the relevant defects. One missed mutant never proves worthlessness; one killed mutant never proves a whole file is load-bearing.
@@ -59,4 +59,3 @@ Protected rows protect meaningful coverage, not every file. A redundant protecte
 | Implementation tests | Asserting which private methods ran instead of what public behavior resulted |
 | Coverage-driven tests | Written to hit a line, not to catch a bug |
 | Snapshot or saved-output pins | The verdict repeats a saved output instead of checking an independent property; any deliberate change requires updating the pin anyway |
-| Just-in-case tests | Written without a named failure mode they would catch |

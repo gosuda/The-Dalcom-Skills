@@ -29,11 +29,11 @@ For orientation, list relevant commands without running them. For authorized bui
 
 When the task is a single bounded question, use compact question and answer mode and skip the 8-section report. This mode switch runs before any dispatch or synthesis. In this mode, emit an answer with per-claim code, docs, or inference labels plus file and line or URL citations, state contradictory sources explicitly, and list gaps and caveats. State why the 8-section form does not apply. The dispatch, synthesis, and output section rules below do not apply in this mode.
 
-The one exception that also permits direct reads: external API or library docs needed to answer the bounded question may be fetched with web search and URL reads. Cite the source and distinguish documented behavior from observed behavior. Standalone external library research is out of scope here. No persistent artifact is required here.
+In this mode, external API or library docs needed to answer the bounded question may be fetched with web search and URL reads. Cite the source and distinguish documented behavior from observed behavior. Standalone external library research is out of scope here. No persistent artifact is required here.
 
 ## Send scouts for anything wider
 
-For multi-file or uncertain tasks, dispatch Explore subagents instead of reading directly, and dispatch first: do not grep or glob a multi-file task before dispatching. Use 1 subagent for a single-concern known scope, 3 for multiple concerns or unknown scope, and 5 for a cross-module or architectural survey. Direct reads without dispatch are allowed only for a single file under 50 lines.
+When the scope splits into independent concerns, or reading it would flood your context, dispatch Explore subagents: one per independent concern, each with a bounded question and paths. A quick file listing or search to find the split is fine. Otherwise search and read directly.
 
 Keep discovery token-efficient: file discovery by extension with bounded result count, structural symbol search or `git grep` with narrow context, targeted line-range reads instead of whole-file reads, and shallow directory listings.
 

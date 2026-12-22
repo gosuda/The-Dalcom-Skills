@@ -17,7 +17,7 @@ Bound the writable scope to the supplied target, the property and proof files, t
 
 ## Design the proof in modules, inside a budget
 
-This step is mandatory. First list the obligations as the next section describes, then plan the modules, the lemma statements, and the budget from that list, before any property or proof is written. A proof built as one large development checks slowly, fails far from its cause, and rechecks everything after each edit. The module split and the budget are design inputs, never repairs.
+This step is mandatory. First list the obligations as the next section describes, then plan the modules, the lemma statements, and the budget from that list, before any property or proof is written. A proof built as one large development checks slowly, fails far from its cause, and rechecks everything after each edit. Set the module split and the budget before proving. Split a module later only when a unit goes over its line.
 
 Split first:
 
@@ -43,7 +43,7 @@ Check only the module in hand while you iterate, for example `lake build` with t
 
 Give a brute-force procedure (deciding by evaluation, bit-blasting, exhaustive enumeration, a large simplification set) only inputs small enough to finish inside the declaration line. Past that, prove the general statement with a structural argument.
 
-A unit over a line is answered by design: extract a lemma, generalize the statement so the induction goes through, name the repeated step, or split the module. Never raise a limit yourself, and never leave an admitted goal such as `sorry` to stay inside the budget. This step is done when the module list, the lemma statements, and the budget are written down.
+A unit over a line is answered by design: extract a lemma, generalize the statement so the induction goes through, name the repeated step, or split the module. Never leave an admitted goal such as `sorry` to stay inside the budget. This step is done when the module list, the lemma statements, and the budget are written down.
 
 ## Say what should hold before you touch code
 

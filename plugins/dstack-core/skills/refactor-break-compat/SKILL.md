@@ -35,7 +35,7 @@ Migrate every reference from the manifest to the new contract. After each batch,
 
 Update assertions to the new behavior and delete tests whose entire purpose was the old behavior. Where the new contract is now thinly covered, add tests that prove its independent behavior rather than snapshotting output. A suppressed check or a zero-matched selection counts as no proof at all.
 
-## Exterminate ghosts and dead weight
+## Remove leftover references and code only the old path needed
 
 Grep for string references, config keys, env vars, doc links, error messages, and import paths naming the old API until the search returns nothing. Then remove the imports, packages, dependencies, types, and dead files that only the old path needed.
 

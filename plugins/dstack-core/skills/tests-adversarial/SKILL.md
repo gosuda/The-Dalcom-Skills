@@ -102,7 +102,7 @@ If the project toolchain does not support a selected sanitizer, record the gap a
 
 ## Committing the work
 
-Stage and commit once all gates pass, with a message naming the assumptions violated, the silent failures fixed, and the sanitizer results. No commit happens until every gate passes, so no rollback is ever needed.
+Stage and commit once all gates pass, with a message naming the assumptions violated, the silent failures fixed, and the sanitizer results.
 
 ## Reading the exit codes
 
@@ -113,4 +113,4 @@ Stage and commit once all gates pass, with a message naming the assumptions viol
 | 2 | Silent failures remain |
 | 3 | Crashes or panics |
 
-Report the code with its meaning. A sanitizer warning or a crash blocks the commit until it is resolved or documented as a defect. An unavailable sanitizer is recorded as a gap in the commit message and never excuses a failure in one that ran.
+Report the code with its meaning. A sanitizer warning or a crash blocks the commit until it is resolved. An unavailable sanitizer is recorded as a gap in the commit message and never excuses a failure in one that ran.

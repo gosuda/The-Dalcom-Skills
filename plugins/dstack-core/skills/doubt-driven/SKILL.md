@@ -20,11 +20,11 @@ CLAIM: "<statement>"
 WHY THIS MATTERS: <consequence>
 ```
 
-If you cannot state it that compactly, you do not have a decision yet; you have a vibe. Surface that and stop; nothing below can review a feeling.
+If you cannot state it that compactly, there is no decision to review yet. Say so and stop.
 
 ## Isolate what the critic gets to see
 
-Pull out the smallest unit that fits in one read: the artifact (a diff, function, proposal, or assertion plus its supporting evidence), the contract (the constraint the artifact must satisfy), and paths to referenced sources. Strip out your CLAIM, reasoning, deliberation, narrative self-report, and on-disk deliberation notes before handing it over. A reviewer who sees your conclusions will validate them instead of breaking them. A 500-line PR is not one unit; decompose it first.
+Pull out the smallest unit that fits in one read: the artifact (a diff, function, proposal, or assertion plus its supporting evidence), the contract (the constraint the artifact must satisfy), and paths to referenced sources. Leave your own reasoning out, as the handoff rule below specifies: a reviewer who sees your conclusions tends to validate them instead of breaking them. A 500-line PR is not one unit; decompose it first.
 
 ## Get a hostile reading from an isolated subagent
 
@@ -40,8 +40,8 @@ Assume the author is overconfident. Look for:
 - Existing conventions this might break
 - Failure modes under unexpected input
 
-Do NOT validate. Do NOT summarize. Find issues, or state
-explicitly that none could be found after thorough examination.
+Do not validate or summarize. Find issues, or state explicitly
+that none could be found after thorough examination.
 
 ARTIFACT: <paste artifact>
 CONTRACT: <paste contract>
@@ -63,11 +63,11 @@ Re-read the artifact against each finding before classifying it. Rubber-stamping
 
 For the highest-severity valid finding, name the cheapest check that would overturn it (a file read, a single command, a minimal reproduction) and run that check before looping again. When no check is cheaper than the fix, record null with the reason instead of inventing one.
 
-Watch for doubt theater: across 2 or more cycles where the critic surfaced substantive findings, zero findings classified as actionable means the critic is validating, not doubting. Stop and escalate to the user.
+If the critic surfaced substantive findings across 2 or more cycles and you classified none as actionable, you are probably dismissing valid findings. Stop and escalate to the user.
 
 ## Knowing when to stop
 
-Stop when the next iteration returns only trivial or already-considered findings, when 3 cycles are done, when subagent review cannot run (`not run`), or when the user explicitly says to ship. Three cycles is the bound, not a suggestion: do not grind a fourth alone; escalate to the user instead. If 3 cycles still surface substantive issues, that is information about the artifact: it may not be ready, so say so. If 3 cycles is obviously insufficient because the artifact is large, the artifact is too big. Go back, decompose it, and review the pieces. Never lift the bound to fit the artifact. Across a single task, cap separate consults at four; if the work needs more than four, split the task or ask the user instead of consulting again.
+Stop when the next iteration returns only trivial or already-considered findings, when 3 cycles are done, when subagent review cannot run (`not run`), or when the user explicitly says to ship. Do not run a fourth cycle, even for a large artifact: if the third still surfaces substantive issues, escalate to the user and say the artifact may not be ready. If the artifact is too large for 3 cycles, decompose it and review the pieces. Across a single task, cap separate consults at four; if the work needs more than four, split the task or ask the user instead of consulting again.
 
 A stopped cycle with every finding classified is a valid partial result. Unclassified or rubber-stamped findings are not.
 

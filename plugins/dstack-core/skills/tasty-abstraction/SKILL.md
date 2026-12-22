@@ -41,11 +41,11 @@ If no boundary can meet all three without leaking the very problem it exists to 
 
 ### Mapping the escape hatches
 
-For every point where the user must reach past the abstraction, state whether that hatch is sealed, exposed as configuration, or documented as a known seam. Leave none unclassified.
+For every point where the user must reach past the abstraction, state whether that hatch is a direct pass-through or a named override, and name the configuration or seam that carries it. Leave none unclassified.
 
 ### Naming what still leaks
 
-Every point where the abstraction can break, surprise, or demand raw-form knowledge is a leak. For each one, state the trade-off: what the abstraction gains by leaking here, and what the user must still understand. An abstraction with no documented leaks is an abstraction you have not examined closely enough.
+Every point where the abstraction can break, surprise, or demand raw-form knowledge is a leak. For each one, state the trade-off: what the abstraction gains by leaking here, and what the user must still understand. If you find none, check every mapped operation and supplied failure mode against the boundary before reporting that.
 
 ### Writing the specification
 
@@ -55,7 +55,7 @@ A failed step in the design branch means no specification at all. Partial result
 
 ## Classify existing abstractions
 
-Good abstractions earn their keep; the rest is ceremony. This branch sorts every abstraction in scope into useful, bad, or busy, then keeps a single shallow level, the one whose payoff over writing the code inline is largest. Nothing here touches the disk. The result is a judgment delivered in chat.
+Good abstractions earn their keep; the rest is ceremony. This branch sorts every abstraction in scope into useful, bad, or busy, then keeps a single shallow level, the one whose payoff over writing the code inline is largest.
 
 ### What you need before judging
 
@@ -79,8 +79,6 @@ Then classify by asking whether the cooked form is genuinely easier (fewer conce
 ### Keep one level, never a stack
 
 From the useful pile, keep exactly one: the abstraction whose cooked-form advantage over its raw form is largest, compared across the entire review. In a mixed-caller set, never select one winner per caller. Select the single largest useful improvement overall, or none. If nothing is useful, say so plainly and select nothing. That is a valid result, not a failure.
-
-Where two abstractions sit between the same caller and the same raw operation, keep only the stronger of the two. Stacked layers that share a caller and an operation never both survive.
 
 ### What you hand back
 

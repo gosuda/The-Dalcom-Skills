@@ -9,15 +9,11 @@ Autonomy: Within the requested scope and this skill's authority, decide routine 
 
 Build the smallest code that fully satisfies the ask. Nothing more. Every helper, wrapper, config key, branch, or dependency must earn its place with a concrete reason, and broken structure gets replaced in clean form rather than patched around.
 
-## When this applies
-
-Reach for this when you are writing or restructuring code, when you are considering adding a helper, wrapper, config key, or dependency, or when the request asks for minimal code, DRY code, or no gold-plating. Performance tuning is out of scope here. Use optimize for that.
-
 ## What you may touch
 
 Make reversible local edits inside the requested scope only, with no remote mutation. Each invocation is one run with no standing cadence; a recurring sweep needs a cadence request in that invocation. Rollback is version control or undo. Get human approval before removing a live or consumer-facing surface, discarding stored data or history, or taking any irreversible, remote, or paid action.
 
-Your change replaces broken structure with its clean re-derived form: absorb special cases, delete the obsolete mechanism, and migrate every in-scope dependent in the same change. Adjacent improvements stay out of the change set. Mention one separately only when it materially affects the requested work.
+Adjacent improvements stay out of the change set. Mention one separately only when it materially affects the requested work.
 
 ## What you need before starting
 

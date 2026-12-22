@@ -25,18 +25,17 @@ linters:
     - staticcheck
     - unused
     - wastedassign
-
-linters-settings:
-  errorlint:
-    errorf: true
-    asserts: true
-    comparison: true
-  exhaustive:
-    default-signifies-exhaustive: false  # require explicit case coverage; `default` does not hide future enum cases
-  govet:
-    enable-all: true
-  staticcheck:
-    checks: ["all"]
+  settings:
+    errorlint:
+      errorf: true
+      asserts: true
+      comparison: true
+    exhaustive:
+      default-signifies-exhaustive: false  # require explicit case coverage; `default` does not hide future enum cases
+    govet:
+      enable-all: true
+    staticcheck:
+      checks: ["all"]
 ```
 
 `errorlint` enforces `%w` for error wrapping (matches the user's "errors %w typed/sentinel" rule). `exhaustive` with `default-signifies-exhaustive: false` requires every typed-enum `switch` to list each case explicitly, a bare `default` does not silence the lint, so adding a new enum value forces a lint-time review of every switch over it. `staticcheck checks: ["all"]` enables every rule.
@@ -95,4 +94,4 @@ func ParseRequest(r io.Reader) (Request, error) {
 
 - `errcheck` will flag every unchecked error return, including ones in tests. Use `_ =` explicitly when discarding is intentional.
 - Generics (Go 1.18+) interact awkwardly with some linters; use `gocritic` rule disables sparingly.
-- Race detector (`-race`) doubles binary size and slows runtime ~2-10×; run it always in CI, optionally locally.
+- Race detector (`-race`) doubles binary size and, for a typical program, can raise memory use 5-10× and execution time 2-20×; run it always in CI, optionally locally.

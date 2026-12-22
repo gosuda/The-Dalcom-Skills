@@ -26,9 +26,9 @@ Break each case into features, meaning observable attributes (subject, location,
 
 Then mark each attribute as candidate invariant (present in every positive, absent from every negative) or incidental (varies across positives). With a single positive this step decides nothing, so every attribute stays candidate invariant and the probe does the work.
 
-Now write 2 to 4 rival rules, ordered from narrow to broad, one sentence each with a weight from 0 to 1. Every candidate must reproduce all positives and exclude all negatives. A candidate that misses a supplied case is dead: drop it and name the case that killed it. If the filter leaves exactly one candidate, the induction is settled and you go straight to bounding.
+Now write 2 to 4 rival rules, ordered from narrow to broad, one sentence each. Every candidate must reproduce all positives and exclude all negatives. A candidate that misses a supplied case is dead: drop it and name the case that killed it. If the filter leaves exactly one candidate, the induction is settled and you go straight to bounding.
 
-A rule built from one hypothesis without rivals is a guess wearing a method, so this step is mandatory unless the filter already reduced the field to one.
+Write the rivals unless the filter already reduced the field to one: a single hypothesis with nothing to compare it against is a guess.
 
 ## Probe with a real item
 

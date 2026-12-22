@@ -19,7 +19,7 @@ Read the target tree once to learn its language, stack, test runner, and any exi
 
 ## Ask at most four questions, each with a usable default
 
-Ask which dimensions beyond the floor matter, whether a mid-task failure blocks or warns, whether to measure today and hold the line or adopt a supplied number, and what slowest check is tolerated before handoff. Every question carries a default so that no answer still yields a working config. Then stop at four.
+Ask which dimensions beyond the floor matter, whether a mid-task failure blocks or warns, whether to measure today and hold the line or adopt a supplied number, and what slowest check is tolerated before handoff. Every question carries a default so that no answer still yields a working config.
 
 ## Write the bar down in one CONSTRAINTS.md at the repo root
 

@@ -52,6 +52,53 @@ function isPlainObject(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function hasOwn(obj, key) {
+  return Object.prototype.hasOwnProperty.call(obj, key);
+}
+
+function classifyMcpMessage(msg, expectedId) {
+  if (!isPlainObject(msg)) {
+    return { kind: "ignore" };
+  }
+  const hasMethod = hasOwn(msg, "method");
+  const hasId = hasOwn(msg, "id");
+  const hasResult = hasOwn(msg, "result");
+  const hasError = hasOwn(msg, "error");
+  if (hasMethod) {
+    if ((hasResult || hasError) && hasId && msg.id === expectedId) {
+      return {
+        kind: "invalid-response",
+        reason: "message mixes request method and response fields",
+      };
+    }
+    return hasId ? { kind: "request" } : { kind: "notification" };
+  }
+  if (!hasId) {
+    return { kind: "ignore" };
+  }
+  if (msg.id !== expectedId) {
+    return { kind: "other-response" };
+  }
+  if (msg.jsonrpc !== "2.0") {
+    return {
+      kind: "invalid-response",
+      reason: `expected jsonrpc "2.0", got ${JSON.stringify(msg.jsonrpc)}`,
+    };
+  }
+  if (hasResult === hasError) {
+    return {
+      kind: "invalid-response",
+      reason: hasResult
+        ? "response must not contain both result and error"
+        : "response must contain either result or error",
+    };
+  }
+  if (hasError) {
+    return { kind: "error-response", error: msg.error };
+  }
+  return { kind: "result-response", result: msg.result };
+}
+
 function formatStderr(stderrTail) {
   const trimmed = stderrTail.trim();
   return trimmed ? `\nstderr:\n${trimmed}` : "";
@@ -369,14 +416,25 @@ export async function probeServer(label, config, timeoutMs = DEFAULT_TIMEOUT_MS)
           return;
         }
         for (const msg of messages) {
-          if (!isPlainObject(msg) || msg.id !== 1) continue;
-          if ("error" in msg) {
+          const classified = classifyMcpMessage(msg, 1);
+          if (classified.kind === "invalid-response") {
             finish(
-              new Error(`${label}: MCP initialize returned error: ${JSON.stringify(msg.error)}`),
+              new Error(
+                `${label}: invalid MCP initialize envelope (${classified.reason}): ${JSON.stringify(msg)}`,
+              ),
             );
             return;
           }
-          const res = msg.result;
+          if (classified.kind === "error-response") {
+            finish(
+              new Error(
+                `${label}: MCP initialize returned error: ${JSON.stringify(classified.error)}`,
+              ),
+            );
+            return;
+          }
+          if (classified.kind !== "result-response") continue;
+          const res = classified.result;
           if (
             !isPlainObject(res) ||
             typeof res.protocolVersion !== "string" ||
@@ -563,6 +621,101 @@ if (mode === "descendant") {
     ) {
       process.stderr.write("invalid initialize request\\n");
       process.exit(23);
+    }
+    const sendMessages = (msgs, encoding, splitMode = "coalesced") => {
+      const encode = (m) => {
+        const bodyBuf = Buffer.from(JSON.stringify(m), "utf8");
+        if (encoding === "framed") {
+          return Buffer.concat([
+            Buffer.from("Content-Length: " + bodyBuf.length + "\\r\\n\\r\\n", "utf8"),
+            bodyBuf,
+          ]);
+        }
+        return Buffer.concat([bodyBuf, Buffer.from("\\n", "utf8")]);
+      };
+      const combined = Buffer.concat(msgs.map(encode));
+      if (splitMode === "split") {
+        let offset = 0;
+        const step = () => {
+          if (offset >= combined.length) return;
+          const end = Math.min(offset + 7, combined.length);
+          process.stdout.write(combined.subarray(offset, end));
+          offset = end;
+          if (offset < combined.length) setTimeout(step, 5);
+        };
+        step();
+        return;
+      }
+      process.stdout.write(combined);
+    };
+    if (mode === "envelope-case") {
+      const encoding = arg1;
+      const scenario = arg2;
+      const validResult = {
+        protocolVersion: process.env.MOCK_PROTOCOL_VERSION ?? "2024-11-05",
+        serverInfo: { name: process.env.MOCK_SERVER_NAME ?? "mock-srv", version: "1.0.0" },
+      };
+      if (scenario === "missing-jsonrpc") {
+        sendMessages([{ id: req.id, result: validResult }], encoding);
+        return;
+      }
+      if (scenario === "wrong-jsonrpc") {
+        sendMessages([{ jsonrpc: "1.0", id: req.id, result: validResult }], encoding);
+        return;
+      }
+      if (scenario === "both-result-and-error") {
+        sendMessages(
+          [{ jsonrpc: "2.0", id: req.id, result: validResult, error: { code: -32000, message: "dup" } }],
+          encoding,
+        );
+        return;
+      }
+      if (scenario === "ping-then-valid-coalesced") {
+        sendMessages(
+          [
+            { jsonrpc: "2.0", id: req.id, method: "ping" },
+            { jsonrpc: "2.0", id: req.id, result: validResult },
+          ],
+          encoding,
+          "coalesced",
+        );
+        return;
+      }
+      if (scenario === "ping-then-valid-split") {
+        sendMessages(
+          [
+            { jsonrpc: "2.0", id: req.id, method: "ping" },
+            { jsonrpc: "2.0", id: req.id, result: validResult },
+          ],
+          encoding,
+          "split",
+        );
+        return;
+      }
+      if (scenario === "ping-only") {
+        sendMessages([{ jsonrpc: "2.0", id: req.id, method: "ping" }], encoding);
+        setInterval(() => {}, 10000);
+        return;
+      }
+      if (scenario === "decoy-id-then-valid") {
+        sendMessages(
+          [
+            { jsonrpc: "2.0", id: req.id + 98, result: { protocolVersion: "decoy", serverInfo: { name: "decoy" } } },
+            { jsonrpc: "2.0", id: req.id, result: validResult },
+          ],
+          encoding,
+          "split",
+        );
+        return;
+      }
+      if (scenario === "rpc-error") {
+        sendMessages(
+          [{ jsonrpc: "2.0", id: req.id, error: { code: -32601, message: "rejected" } }],
+          encoding,
+        );
+        return;
+      }
+      process.exit(24);
     }
     if (mode === "rpc-error") {
       process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: req.id, error: { code: -32601, message: "rejected" } }) + "\\n");
@@ -1049,10 +1202,116 @@ process.stdin.on("data", (chunk) => {
       }
     };
 
+    for (const encoding of ["ndjson", "framed"]) {
+      const proto = `proto-${nonce()}`;
+      const name = `srv-${nonce()}`;
+
+      await expectRejection(
+        probeServer(`self/${encoding}/missing-jsonrpc`, {
+          command: process.execPath,
+          args: [mockPath, "envelope-case", encoding, "missing-jsonrpc"],
+          env: { MOCK_PROTOCOL_VERSION: proto, MOCK_SERVER_NAME: name },
+        }),
+        `${encoding}/missing-jsonrpc`,
+        (err) => {
+          assert(
+            err.message.includes("invalid MCP initialize envelope") &&
+              err.message.includes("jsonrpc"),
+            `${encoding}/missing-jsonrpc error lacked expected detail: ${err.message}`,
+          );
+        },
+      );
+
+      await expectRejection(
+        probeServer(`self/${encoding}/wrong-jsonrpc`, {
+          command: process.execPath,
+          args: [mockPath, "envelope-case", encoding, "wrong-jsonrpc"],
+          env: { MOCK_PROTOCOL_VERSION: proto, MOCK_SERVER_NAME: name },
+        }),
+        `${encoding}/wrong-jsonrpc`,
+        (err) => {
+          assert(
+            err.message.includes("invalid MCP initialize envelope") &&
+              err.message.includes('"1.0"'),
+            `${encoding}/wrong-jsonrpc error lacked expected detail: ${err.message}`,
+          );
+        },
+      );
+
+      await expectRejection(
+        probeServer(`self/${encoding}/both-result-and-error`, {
+          command: process.execPath,
+          args: [mockPath, "envelope-case", encoding, "both-result-and-error"],
+          env: { MOCK_PROTOCOL_VERSION: proto, MOCK_SERVER_NAME: name },
+        }),
+        `${encoding}/both-result-and-error`,
+        (err) => {
+          assert(
+            err.message.includes("invalid MCP initialize envelope") &&
+              err.message.includes("both result and error"),
+            `${encoding}/both-result-and-error error lacked expected detail: ${err.message}`,
+          );
+        },
+      );
+
+      for (const variant of ["ping-then-valid-coalesced", "ping-then-valid-split"]) {
+        const res = await probeServer(`self/${encoding}/${variant}`, {
+          command: process.execPath,
+          args: [mockPath, "envelope-case", encoding, variant],
+          env: { MOCK_PROTOCOL_VERSION: proto, MOCK_SERVER_NAME: name },
+        });
+        assert(res.protocolVersion === proto, `${encoding}/${variant} protocolVersion mismatch`);
+        assert(res.serverInfo.name === name, `${encoding}/${variant} server name mismatch`);
+      }
+
+      const pingOnlyStart = Date.now();
+      await expectRejection(
+        probeServer(
+          `self/${encoding}/ping-only`,
+          {
+            command: process.execPath,
+            args: [mockPath, "envelope-case", encoding, "ping-only"],
+          },
+          400,
+        ),
+        `${encoding}/ping-only`,
+        (err) => {
+          assert(
+            err.message.includes("timed out after 400ms"),
+            `${encoding}/ping-only error lacked expected timeout detail: ${err.message}`,
+          );
+        },
+      );
+      assert(Date.now() - pingOnlyStart >= 350, `${encoding}/ping-only rejected before timeout elapsed`);
+
+      const decoyRes = await probeServer(`self/${encoding}/decoy-id-then-valid`, {
+        command: process.execPath,
+        args: [mockPath, "envelope-case", encoding, "decoy-id-then-valid"],
+        env: { MOCK_PROTOCOL_VERSION: proto, MOCK_SERVER_NAME: name },
+      });
+      assert(decoyRes.protocolVersion === proto, `${encoding}/decoy-id-then-valid protocolVersion mismatch`);
+      assert(decoyRes.serverInfo.name === name, `${encoding}/decoy-id-then-valid server name mismatch`);
+
+      await expectRejection(
+        probeServer(`self/${encoding}/rpc-error`, {
+          command: process.execPath,
+          args: [mockPath, "envelope-case", encoding, "rpc-error"],
+        }),
+        `${encoding}/rpc-error`,
+        (err) => {
+          assert(
+            err.message.includes("MCP initialize returned error") &&
+              err.message.includes("-32601"),
+            `${encoding}/rpc-error error lacked expected detail: ${err.message}`,
+          );
+        },
+      );
+    }
+
     await testCliInterrupt("SIGINT", 130);
     await testCliInterrupt("SIGTERM", 143);
 
-    process.stdout.write("check-mcp-handshake self-test: 12/12 cases passed\n");
+    process.stdout.write("check-mcp-handshake self-test: 28/28 cases passed\n");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

@@ -2,7 +2,7 @@
 
 Cross-runtime rules for interactive elements: states, focus, dropdowns, modals, keyboard navigation. Surface-specific references (`web.md`, `react.md`, `tui.md`, `qt.md`, `desktop.md`) build on this; load this file first when an interaction pattern needs to land correctly across runtimes.
 
-**Grounded: 2026-08-26**
+**Grounded: 2026-12-22**
 
 ---
 
@@ -142,7 +142,7 @@ Modern solution: tether an overlay to its trigger without JavaScript.
 
 Only the anchor tethering sits behind the `@supports` gate; the fixed-position fallback styling above applies everywhere, and the manual-coordinate fallback below covers engines where the gate fails.
 
-`position: fixed` escapes any `overflow` clipping on ancestors. `@position-try` handles viewport edges. **Browser support:** Baseline Newly, partial in every engine (Chrome/Edge 125+, Firefox 147+, Safari/iOS 26+); Widely pending. Keep the fallback path below.
+`position: fixed` escapes any `overflow` clipping on ancestors. `@position-try` handles viewport edges. **Browser support:** Baseline Newly since 2026-12-08 (Chrome/Edge 157+, Firefox 162+, Safari/iOS 27+), partial from Chrome/Edge 125+, Firefox 147+, and Safari/iOS 26+; Widely pending. Keep the fallback path below.
 
 ### Popover + anchor combo
 

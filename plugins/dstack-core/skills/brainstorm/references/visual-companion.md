@@ -4,11 +4,11 @@ Read this reference only in mode `visual` when the user approved a browser view 
 
 Invocation policy: `model+human`. Offer the browser once and start it only after the user approves.
 
-Use Bun exactly `1.4.0`. The runtime files below use no package dependency.
+Use Bun exactly `1.4.5`. The runtime files below use no package dependency.
 
 ## Procedure
 
-1. Bind the runtime and process authority. Require `bun --version` to print exactly `1.4.0`. Require the host managed-process primitive to support launch, output/readiness, exit status, and stop by the same name. A shell background job, `nohup`, PID file, `/proc` inspection, or ad hoc signal is not a substitute. On either prerequisite failure, return `runtime-unavailable` without creating a session.
+1. Bind the runtime and process authority. Require `bun --version` to print exactly `1.4.5`. Require the host managed-process primitive to support launch, output/readiness, exit status, and stop by the same name. A shell background job, `nohup`, PID file, `/proc` inspection, or ad hoc signal is not a substitute. On either prerequisite failure, return `runtime-unavailable` without creating a session.
 
 2. Create the session directory. Validate the idle timeout, then use one embedded Bun helper to create a never-reused project-local session. The helper canonicalizes the existing project root before its first write, creates `.dstack` and `brainstorm` one component at a time, rejects symlinks and non-directories, verifies each canonical direct-parent relationship, creates the random session exclusively, and returns its canonical path. Any failure aborts before runtime files are written.
 
@@ -72,7 +72,7 @@ Use Bun exactly `1.4.0`. The runtime files below use no package dependency.
 
    Do not reuse a session or process name. The session directory and any container directories created for it are retained project-local state; never recursively delete `/tmp` or the project session.
 
-3. Resolve the server and materialize the two session helpers. Resolve `scripts/visual-companion-server.ts` relative to the `SKILL.md` that named this reference. Run this exact zero-dependency Bun 1.4.0 server in place; do not copy or edit it. Use the file-creation tool, not shell interpolation, to write the exact `publish-fragment.ts` and `read-events.ts` helpers below into the session directory.
+3. Resolve the server and materialize the two session helpers. Resolve `scripts/visual-companion-server.ts` relative to the `SKILL.md` that named this reference. Run this exact zero-dependency Bun 1.4.5 server in place; do not copy or edit it. Use the file-creation tool, not shell interpolation, to write the exact `publish-fragment.ts` and `read-events.ts` helpers below into the session directory.
 
    `$SESSION_DIR/publish-fragment.ts`:
 
@@ -397,7 +397,7 @@ Use Bun exactly `1.4.0`. The runtime files below use no package dependency.
 
 | Failure class | Condition | Required result |
 |---|---|---|
-| `runtime-unavailable` | Bun is not exactly 1.4.0, or the managed long-running-process primitive lacks launch/readiness/stop | Make no session; report the missing prerequisite. Do not background the server another way. |
+| `runtime-unavailable` | Bun is not exactly 1.4.5, or the managed long-running-process primitive lacks launch/readiness/stop | Make no session; report the missing prerequisite. Do not background the server another way. |
 | `session-setup-failure` | The project root is invalid; a container path is a symlink or non-directory; direct-parent verification fails; or exclusive creation fails | Abort before writing runtime files. Report the exact rejected path and retain any safe container or partial session directories already created; never delete or reuse them in this run. |
 | `server-start-failure` | The managed process exits or does not emit `READY` within 10 seconds | Report its managed output. Stop the same process name if still present; retain the session. |
 | `browser-unreachable` | The user cannot reach loopback from the browser | Share the complete keyed URL for use on the same host, then continue in the terminal if unavailable. |

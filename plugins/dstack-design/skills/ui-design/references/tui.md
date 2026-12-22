@@ -2,7 +2,7 @@
 
 Surface reference for terminal UIs across Go (Bubble Tea), Rust (Ratatui), and Python (Textual). Companion to `references/cli.md` for non-interactive CLIs and `references/anti-slop.md` for slop tells specific to terminal density.
 
-**Grounded: 2026-08-26.** Re-verify versions and capability tables before relying on them in production.
+**Grounded: 2026-12-22.** Re-verify versions and capability tables before relying on them in production.
 
 ## 1. Posture
 
@@ -12,7 +12,7 @@ Color overdose is the first slop tell on `references/anti-slop.md` §1, a TUI th
 
 ## 2. Bubble Tea v2 (Go)
 
-Charm shipped Bubble Tea v2, Lip Gloss v2, and Bubbles v2 stable on **February 23 2026**. The v2 line is the current target for new Go TUIs; v1 is in maintenance. Current lines: Bubble Tea v2.1.1, Lip Gloss v2.0.6, Bubbles v2.2.1. The v2 module paths are `charm.land/bubbletea/v2`, `charm.land/lipgloss/v2`, `charm.land/bubbles/v2`; the `github.com/charmbracelet/*` paths are the v1 line.
+Charm shipped Bubble Tea v2, Lip Gloss v2, and Bubbles v2 stable on **February 23 2026**. The v2 line is the current target for new Go TUIs; v1 is in maintenance. Current lines: Bubble Tea v2.4.x, Lip Gloss v2.1.x, Bubbles v2.2.x. The v2 module paths are `charm.land/bubbletea/v2`, `charm.land/lipgloss/v2`, `charm.land/bubbles/v2`; the `github.com/charmbracelet/*` paths are the v1 line.
 
 - Bubble Tea v2: ELM-style model/update/view loop with explicit message passing. `View()` now returns a `tea.View` struct rather than a string. Bubble Tea owns I/O (keyboard input, background-color queries via `tea.RequestBackgroundColor`); Lip Gloss is the styling library it drives.
 - Cursed Renderer: new in v2, ncurses-derived diff renderer; reported ~10× faster than the v1 default renderer on update-heavy frames.

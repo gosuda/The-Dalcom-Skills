@@ -2,7 +2,7 @@
 
 Surface reference for HTML and vanilla CSS. Companion to `references/anti-slop.md` for slop tells specific to web (uniform `rounded-lg`, `transition: all`, default Tailwind ramp, etc.).
 
-> **Grounded: 2026-08-26, with the anchor-positioning, scroll-driven, and `popover` rows corrected 2026-10-30.** Each Baseline status below is a snapshot. Re-verify on https://web.dev/baseline and https://developer.mozilla.org **before** relying on any feature in production code. Baseline promotes a feature from Newly to Widely Available 30 months after the Newly date. Browser-conservative environments (enterprise IT, government, embedded) need an extra confirmation pass even on Widely Available features.
+> **Grounded: 2026-12-22.** Each Baseline status below is a snapshot. Re-verify on https://web.dev/baseline and https://developer.mozilla.org **before** relying on any feature in production code. Baseline promotes a feature from Newly to Widely Available 30 months after the Newly date. Browser-conservative environments (enterprise IT, government, embedded) need an extra confirmation pass even on Widely Available features.
 
 ## 1. Posture
 
@@ -77,6 +77,14 @@ Baseline Newly Available Sep 2023; Widely Available March 15 2026.
 ```
 Anti-pattern: passing the parent's column track sizes through CSS variables to grandchild grids. Subgrid preserves alignment without the variable plumbing.
 
+### `text-wrap: balance`
+
+Baseline Newly Available 2024-05-13, Widely Available 2026-11-13.
+```css
+h1, h2, .lede { text-wrap: balance; }
+```
+Anti-pattern: manual `<br>` tags in headlines for visual balance. Browsers balance up to ~6 lines automatically; manual breaks fight the engine.
+
 ### View Transitions (same-document)
 
 Baseline Newly Available Oct 2025.
@@ -104,17 +112,9 @@ Newly Available with a forward-dated Widely Available milestone, or Chromium-onl
 ```
 Anti-pattern: a `position: fixed` div with `z-index: 9999` and a JS click-outside handler. The platform now does top-layer, focus return, and escape-to-close without a library.
 
-### `text-wrap: balance`
-
-Baseline Newly Available 2024-05-13, still Newly Available: Chrome 114, Firefox 121, Safari 17.5.
-```css
-h1, h2, .lede { text-wrap: balance; }
-```
-Anti-pattern: manual `<br>` tags in headlines for visual balance. Browsers balance up to ~6 lines automatically; manual breaks fight the engine.
-
 ### Anchor positioning
 
-Baseline Newly Available with partial engine coverage everywhere: Chrome/Edge 125+, Firefox 147+ (2026-01-13), Safari/iOS 26+. Widely pending, so gate behind `@supports (anchor-name: --x)` and keep a plain fixed-position fallback for older or partial engines; the dependency footprint of fallback libraries is what this feature is meant to eliminate, so swapping the gate for Floating UI on missing support defeats the purpose.
+Baseline Newly Available since 2026-12-08: Chrome/Edge 157+, Firefox 162+, Safari/iOS 27+ for the full feature; Chrome/Edge 125+, Firefox 147+, and Safari/iOS 26+ cover it in part. Widely pending, so gate behind `@supports (anchor-name: --x)` and keep a plain fixed-position fallback for older or partial engines; the dependency footprint of fallback libraries is what this feature is meant to eliminate, so swapping the gate for Floating UI on missing support defeats the purpose.
 ```css
 .tooltip { position: absolute; position-anchor: --button; top: anchor(bottom); }
 ```

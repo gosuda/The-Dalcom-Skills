@@ -67,7 +67,7 @@ Simplicity 25 conference theme: "Vision Driven Design."
 
 ## 4. Daangn Seed Design System
 
-Open Apache 2.0 (github.com/daangn/seed-design). 858+ stars. Latest release 3.1.0 (2026-10-29). Bun monorepo. Packages:
+Open Apache 2.0 (github.com/daangn/seed-design). 858+ stars. Packages version independently: `@seed-design/css` 3.7.1 and `@seed-design/react` 3.6.2 (both 2026-12-17). Bun monorepo. Packages:
 
 - `@seed-design/rootage-artifacts`
 - `@seed-design/qvism-preset`

@@ -2,7 +2,7 @@
 
 How motion behaves across web, React, TUI, and desktop runtimes. Each runtime has a different cost model for motion (frame budget, GPU offload, retained vs immediate mode); the timing bands and easing curves are constants because they map to perception, not implementation.
 
-**Grounded: 2026-10-30**
+**Grounded: 2026-12-22**
 
 Cross-runtime companion to the surface references (web.md, react.md, tui.md, desktop.md), which do not backlink here. Load this file when the motion decision spans runtimes; when only one runtime is in play, its surface reference alone is enough.
 
@@ -103,7 +103,7 @@ SVG transforms quirk: `transform-origin` on SVG elements inside a parent `<svg>`
 
 ## 5. React
 
-`<ViewTransition>` and `addTransitionType()` ship in React's Experimental / Canary channel as of 19.3.1 (not stable). Treat as preview APIs. The browser primitive (View Transitions API) is the stable foundation; React's wrapper layers on top.
+`<ViewTransition>` and `addTransitionType()` are stable since React 19.3; on 19.2 and earlier they exist only in the Experimental / Canary channel. React's wrapper layers on top of the browser primitive (View Transitions API).
 
 Reserve `name` for shared-element transitions only; non-shared enter / exit omits `name` and React picks per-render IDs.
 
@@ -136,8 +136,8 @@ Immediate-mode runtimes (egui) rebuild the UI tree every frame; motion is achiev
 Cross-platform native menus and system dialogs respect OS-level reduce-motion preferences automatically (macOS / Windows / GNOME). In-app motion does not, so implement the same `prefers-reduced-motion` semantics manually via the framework's accessibility API:
 
 - Tauri: `window.matchMedia('(prefers-reduced-motion: reduce)')` from the webview.
-- Slint: read the system preference via the platform integration; `1.18` ships an explicit `Window::reduce-motion` property on supported backends.
-- Iced: read OS accessibility settings via the `iced::system` module.
+- Slint: 1.19 and later respect the system's reduced-motion setting for animations on Windows and Android. On other platforms, or on an earlier version, read the preference in the host language and gate the animation.
+- Iced: `iced::system` in 0.14 exposes system information and the theme mode, not reduced motion, so read the OS setting through a platform API and pass it into the state.
 
 ## 8. Reduced motion
 

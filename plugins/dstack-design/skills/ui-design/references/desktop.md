@@ -1,8 +1,8 @@
 # desktop.md, native cross-platform desktop surfaces
 
-Surface reference for native desktop apps that are not built on Electron. Covers Tauri 2.x (web frontend + Rust backend), Slint 1.18 (declarative `.slint` markup), egui (immediate-mode), and Iced (Elm-inspired reactive). Companion to `references/paradigms.md` for paradigm fit and `references/anti-slop.md` for cross-platform color slop tells.
+Surface reference for native desktop apps that are not built on Electron. Covers Tauri 2.x (web frontend + Rust backend), Slint 1.19 (declarative `.slint` markup), egui (immediate-mode), and Iced (Elm-inspired reactive). Companion to `references/paradigms.md` for paradigm fit and `references/anti-slop.md` for cross-platform color slop tells.
 
-**Grounded: 2026-08-31.** Re-verify versions and capability tables before relying on them in production.
+**Grounded: 2026-12-22, except the Tauri mobile date (2026-08-31).** Re-verify versions and capability tables before relying on them in production.
 
 ## 1. Posture
 
@@ -12,11 +12,11 @@ The paradigms in `references/paradigms.md` map cleanly onto desktop: post-minima
 
 ## 2. Tauri 2.x
 
-Tauri 2.0 stable shipped on **October 2 2024**. The 2.x mobile track, iOS and Android targets, reached production-ready status by **April 2026**, making Tauri the only desktop framework in this set that also produces phone binaries from the same codebase. The current release is the 2.12.5 line.
+Tauri 2.0 stable shipped on **October 2 2024**. The 2.x mobile track, iOS and Android targets, reached production-ready status by **April 2026**, making Tauri the only desktop framework in this set that also produces phone binaries from the same codebase. The current release is the 2.13.1 line; 3.0 is in alpha.
 
 - Frontend: any web stack (React, Svelte, vanilla HTML/CSS, Solid). The webview is the OS-native one (WebKit on macOS, WebView2 on Windows, WebKitGTK on Linux), not a bundled Chromium.
 - Backend: Rust. The Tauri runtime mediates between the webview and Rust commands.
-- Native menus: `tauri-plugin-muda` (the muda menu library, extracted as a standalone plugin in 2.x).
+- Native menus: the built-in `tauri::menu` module, backed by the `muda` crate; no plugin is needed.
 - File dialogs: `tauri-plugin-dialog`.
 - Notifications: `tauri-plugin-notification`.
 
@@ -92,9 +92,9 @@ Cross-platform color discipline, never hardcode platform colors; always derive f
 
 Sandboxing, Tauri's allowlist must be tight. The default capability surface in 2.x is permission-scoped per command; widening it for convenience is the most common security regression in shipping Tauri apps.
 
-## 3. Slint 1.18
+## 3. Slint 1.19
 
-Slint 1.18.1 is the current release line. Runtime is under 300 KiB, among the smallest cross-platform UI runtimes in production. Compile-time validation: declarative `.slint` markup with property bindings checked at build, so theme-token mismatches surface before runtime.
+Slint 1.19.1 is the current release line. Runtime is under 300 KiB, among the smallest cross-platform UI runtimes in production. Compile-time validation: declarative `.slint` markup with property bindings checked at build, so theme-token mismatches surface before runtime.
 
 Bindings ship for Rust, C++, and JavaScript (Node). The `.slint` files are language-agnostic; pick the host language by integration constraint, not by Slint affinity.
 
@@ -126,51 +126,49 @@ Design-token integration via global properties, declare a `global Theme` block, 
 
 ## 4. egui
 
-egui 0.37.0 is the current release line. Render model is immediate-mode: the whole frame re-renders each tick, which inverts the assumption every retained-mode framework makes. Cross-platform via web (WASM through `eframe`), desktop (`eframe`), and game-engine integrations (Bevy, Macroquad).
+egui 0.38.1 is the current release line. Render model is immediate-mode: the whole frame re-renders each tick, which inverts the assumption every retained-mode framework makes. Cross-platform via web (WASM through `eframe`), desktop (`eframe`), and game-engine integrations (Bevy, Macroquad).
 
-Immediate-mode contract: there is no scene graph. The `update()` callback is called every frame, and widgets are painted directly. State lives outside the UI tree. Use `egui::Context::request_repaint` to force a repaint when external state changes between input frames.
+Immediate-mode contract: there is no scene graph. The `App::ui()` callback is called every frame, and widgets are painted directly. State lives outside the UI tree. Use `egui::Context::request_repaint` to force a repaint when external state changes between input frames.
 
 ```rust
 use eframe::egui;
 
 fn main() -> Result<(), eframe::Error> {
-    eframe::run_simple_native("ready", Default::default(), |ctx, _frame| {
-        let mut style = (*ctx.style()).clone();
+    eframe::run_ui_native("ready", Default::default(), |ui, _frame| {
+        let mut style = (*ui.ctx().global_style()).clone();
         style.visuals.override_text_color = Some(egui::Color32::from_rgb(217, 119, 87));
-        ctx.set_style(style);
+        ui.ctx().set_global_style(style);
 
-        egui::CentralPanel::default().show(ctx, |ui| {
-            if ui.button("ready").clicked() { ctx.request_repaint(); }
+        egui::CentralPanel::default().show(ui, |ui| {
+            if ui.button("ready").clicked() { ui.ctx().request_repaint(); }
         });
     })
 }
 ```
 
-Theming via `egui::Style` mutation: clone the current style, mutate it, and install it via `Context::set_style`. Tokens are re-read every frame, so runtime theme switches are free; the cost is that style state is global per `Context`, not per widget.
+Theming via `egui::Style` mutation: clone the current style, mutate it, and install it via `Context::set_global_style`. Tokens are re-read every frame, so runtime theme switches are free; the cost is that style state is global per `Context`, not per widget.
 
 ## 5. Iced
 
 Iced 0.14.x is the current release line. Reactive Elm-inspired architecture (model / update / view / subscription) in idiomatic Rust. Renderer is wgpu, hardware-accelerated, cross-platform GPU surface; falls back to software where wgpu cannot bind.
 
-Elm architecture in Rust, the `Application` trait splits state, message handling, and view construction. Token-driven styling routes through `iced::theme`; custom themes implement the `theme::Custom` shape and feed palette colors from tokens.
+Elm architecture in Rust: `iced::run(update, view)` splits state, message handling, and view construction, and the `iced::application(new, update, view)` builder adds a theme and subscriptions. Token-driven styling routes through `iced::theme`; a custom `Theme` takes its palette colors from tokens.
 
 ```rust
-use iced::{Element, Sandbox, Settings, widget::{button, column, text}};
+use iced::{Element, widget::{button, column, text}};
 
+#[derive(Default)]
 struct App { count: u32 }
 #[derive(Debug, Clone)] enum Message { Pressed }
 
-impl Sandbox for App {
-    type Message = Message;
-    fn new() -> Self { Self { count: 0 } }
-    fn title(&self) -> String { "ready".into() }
+impl App {
     fn update(&mut self, m: Message) { match m { Message::Pressed => self.count += 1 } }
-    fn view(&self) -> Element<Message> {
+    fn view(&self) -> Element<'_, Message> {
         column![text(self.count), button("ready").on_press(Message::Pressed)].into()
     }
 }
 
-fn main() -> iced::Result { App::run(Settings::default()) }
+fn main() -> iced::Result { iced::run(App::update, App::view) }
 ```
 
 ## 6. Native menus, dialogs, notifications
@@ -187,7 +185,7 @@ Custom-painted menus are reserved for surfaces where the menu *is* the product (
 
 For retained-mode frameworks (Tauri, Slint, Iced), tokens flow once at app start and live in the framework's scene graph; runtime theme switches require explicit re-application, re-binding properties (Slint), re-issuing the theme message (Iced), or swapping the CSS variable scope (Tauri). The cost is small but non-zero, and the developer must remember to trigger it.
 
-For immediate-mode (egui), tokens are re-read every frame from `Context::style()`, a runtime theme switch is a single mutation, no traversal cost. The trade is that any per-frame allocation in the style path will show up in CPU profiles. Pick storage (Arc, Cow, plain Style) based on theme-switch frequency.
+For immediate-mode (egui), tokens are re-read every frame from `Context::global_style()`, a runtime theme switch is a single mutation, no traversal cost. The trade is that any per-frame allocation in the style path will show up in CPU profiles. Pick storage (Arc, Cow, plain Style) based on theme-switch frequency.
 
 ## 8. Forbidden
 

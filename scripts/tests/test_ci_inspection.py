@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import secrets
 import subprocess
 import sys
 import tempfile
@@ -24,10 +25,12 @@ set -eu
 printf '%s %s\n' "${0##*/}" "$*" >> calls
 case "$*" in
   'rev-parse --show-toplevel') pwd ;;
+  "auth status --active --hostname ${SIGNED_IN:-none}") ;;
+  'auth status --active '*) exit 1 ;;
   'auth status'*) ;;
   'remote get-url --all origin') printf '%s\n' "$ORIGIN" ;;
   'repo view '*) echo upstream/app ;;
-  'api repos/fork/app') echo '{"full_name":"fork/app","default_branch":"main"}' ;;
+  'api '*'repos/fork/app') echo '{"full_name":"fork/app","default_branch":"main"}' ;;
   'api repos/org/app') echo '{"full_name":"org/app","default_branch":"main"}' ;;
   'api --hostname gitlab.example projects/org%2Fapp -X GET --output json')
     echo '{"path_with_namespace":"org/app","default_branch":"main"}' ;;
@@ -55,7 +58,7 @@ case "$*" in
   *'/actions/runs?'*page=2) printf '%s' "$SECOND" ;;
   *'/actions/runs?'*) printf '%s' "$RUNS" ;;
   *'/actions/runs/7/jobs?'*) echo '{"total_count":1,"jobs":[{"id":10,"conclusion":"failure"}]}' ;;
-  'api graphql '*) echo '{"data":{"repository":{"pullRequests":{"nodes":[],"pageInfo":{"hasNextPage":false}}}}}' ;;
+  'api '*'graphql '*) echo '{"data":{"repository":{"pullRequests":{"nodes":[],"pageInfo":{"hasNextPage":false}}}}}' ;;
   *'/merge_requests/9 '*) echo "{\"sha\":\"$BEFORE\",\"head_pipeline\":$PIPELINE}" ;;
   *'/merge_requests?'*) echo '[]' ;;
   *'/pipelines?'*) echo "[$PIPELINE]" ;;
@@ -80,8 +83,8 @@ class InspectionTest(unittest.TestCase):
             cli.write_text(PROVIDER)
             cli.chmod(0o700)
 
-    def inspect(self, target: tuple[str, ...], code: int, *, machine: bool = True,
-                **fixture: str) -> dict:
+    def execute(self, target: tuple[str, ...], code: int, *, machine: bool = True,
+                **fixture: str) -> subprocess.CompletedProcess[str]:
         for marker in ("observed", "rejected", "calls"):
             (self.root / marker).unlink(missing_ok=True)
         env = {
@@ -104,6 +107,11 @@ class InspectionTest(unittest.TestCase):
         self.assertNotIn("Traceback", result.stderr)
         self.assertNotIn("Unexpected fixture request", result.stderr)
         self.calls = (self.root / "calls").read_text()
+        return result
+
+    def inspect(self, target: tuple[str, ...], code: int, *, machine: bool = True,
+                **fixture: str) -> dict:
+        result = self.execute(target, code, machine=machine, **fixture)
         if not machine:
             self.assertIn("green", result.stdout)
             return {}
@@ -125,6 +133,52 @@ class InspectionTest(unittest.TestCase):
                 self.assertNotIn("upstream", self.calls)
         self.assertEqual(self.inspect((*target, "--repo", "org/app"), 0)["target_repo"], "org/app")
         self.assertEqual(self.inspect(("branch_ci", "--provider", "gitlab", *PROJECT), 0)["project"], "org/app")
+
+    def test_origin_host_binds_every_github_request(self) -> None:
+        failing = json.dumps(dict(total_count=1, workflow_runs=[workflow(7, "failure")]))
+        password = secrets.token_hex(16)
+        enterprise = "ghe.example.com"
+        for origin, host, access in (
+            ("ssh://git@ssh.github.com:443/fork/app.git", "github.com", {}),
+            ("git@ssh.github.com:fork/app.git", "github.com", {}),
+            ("https://github.com:443/fork/app.git", "github.com", {}),
+            ("https://alice@github.com/fork/app.git", "github.com", {}),
+            (f"https://alice:{password}@github.com/fork/app.git", "github.com", {}),
+            ("ssh://git@github.com:22/fork/app.git", "github.com", {}),
+            (f"git@{enterprise}:fork/app.git", enterprise, {"SIGNED_IN": enterprise}),
+            ("https://GHE.example.com/fork/app", enterprise, {"GH_HOST": enterprise}),
+        ):
+            with self.subTest(origin=origin.replace(password, "PASSWORD")):
+                result = self.execute(("branch_ci", "--provider", "github"), 1,
+                                      ORIGIN=origin, RUNS=failing, **access)
+                record = json.loads(result.stdout)
+                self.assertEqual((record["target_repo"], record["verdict"]), ("fork/app", "failed"))
+                self.assertNotIn(password, result.stdout + result.stderr + self.calls)
+                requests = [line for line in self.calls.splitlines() if line.startswith(("gh api", "gh run"))]
+                self.assertTrue(any(line.startswith("gh run") for line in requests))
+                for request in requests:
+                    self.assertRegex(request, rf"^gh (api --hostname {host} |run view 7 --repo {host}/fork/app )")
+
+    def test_unverified_origin_stops_before_any_github_request(self) -> None:
+        enterprise = "ghe.example.com"
+        for origin, access in (
+            ("git@github.com:fork/app.git\ngit@github.com:org/app.git", {}),
+            ("git@github.com:fork/app.git", {"GH_HOST": enterprise}),
+            (f"git@{enterprise}:fork/app.git", {}),
+            (f"git@{enterprise}:fork/app.git", {"GH_HOST": "github.com", "SIGNED_IN": enterprise}),
+            (f"git@{enterprise}:fork/app.git", {"SIGNED_IN": "other.example.com"}),
+            ("https://github.com:8443/fork/app.git", {}),
+            ("ssh://git@github.com:443/fork/app.git", {}),
+            ("https://github.com.example.com/fork/app.git", {}),
+            ("https://github.com@example.com/fork/app.git", {}),
+            ("https://example.com#@github.com/fork/app.git", {}),
+            ("https://ssh.github.com/fork/app.git", {}),
+            ("https://github.com/group/fork/app.git", {}),
+        ):
+            with self.subTest(origin=origin, access=access):
+                result = self.execute(("branch_ci", "--provider", "github"), 1, ORIGIN=origin, **access)
+                self.assertEqual(json.loads(result.stderr)["error"], "repo_unresolved")
+                self.assertNotRegex(self.calls, r"gh (api|run)")
 
     def test_branch_pins_are_expectations(self) -> None:
         for provider in (GITHUB, GITLAB):

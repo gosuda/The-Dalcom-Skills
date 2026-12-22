@@ -490,6 +490,19 @@ def _measure(args: argparse.Namespace, dest: Path, trial: str, baseline: Path, s
         result.replace(dest / "measurement.json")
 
 
+def _discard_staging(staging: Path) -> None:
+    """Remove staged files; a leftover directory never changes the outcome of the export."""
+    try:
+        for parent, directories, _ in os.walk(staging):
+            for name in directories:
+                directory = Path(parent, name)
+                if not directory.is_symlink():
+                    directory.chmod(directory.stat().st_mode | 0o700)
+        shutil.rmtree(staging)
+    except OSError as error:
+        print(f"Warning: Could not remove staging directory '{staging}': {error}", file=sys.stderr)
+
+
 def cmd_finalize(args: argparse.Namespace) -> None:
     """Copy the best correct trial to the output path."""
     kernel_name = args.kernel_name
@@ -543,7 +556,7 @@ def cmd_finalize(args: argparse.Namespace) -> None:
     finally:
         if backup.exists() and not dest.exists():
             backup.rename(dest)
-        shutil.rmtree(staging)
+        _discard_staging(staging)
 
     print(f"Exported sources from {best_id} -> {output_path}")
     print(f"  Strategy: {best['strategy']}")

@@ -47,9 +47,9 @@ Each row states when to reach for the skill. Invoke one as `/dstack-git:<name>` 
 
 | Skill | Trigger |
 |---|---|
-| atomic-issues-prs | Use when the user says "atomic PRs" or requests splitting a body of work into atomic issues and pull requests or merge requests, with one concern per unit. |
+| atomic-issues-and-prs | Use when the user says "atomic PRs" or requests splitting a body of work into atomic issues and pull requests or merge requests, with one concern per unit. |
 | automaintain | Maintain a repository backlog across issues, pull requests, and your own work. |
-| commit-push-current | Use when a human explicitly asks to commit and push to the checked-out branch (excluding the default branch) with no branch creation and no pull request. |
+| commit-push-current-branch | Use when a human explicitly asks to commit and push to the checked-out branch (excluding the default branch) with no branch creation and no pull request. |
 | gate-and-merge | Use when landing a queue of open PRs with native or synthetic merge queues, a GitHub PR Stack, or GitLab merge trains: gate each PR, sweep its review feedback to root cause, then merge, repair, hold, or close it. |
 | git-branchless | Use when asked for multi-commit stack edits, rebases, fixups, or stacked-PR publishing with branchless git idioms. |
 | git-cleanup | Use when the user explicitly invokes branch or worktree cleanup for a repo with accumulated local branches. |

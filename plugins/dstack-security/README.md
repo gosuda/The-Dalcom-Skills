@@ -47,8 +47,8 @@ Each row states when to reach for the skill. Invoke one as `/dstack-security:<na
 
 | Skill | Trigger |
 |---|---|
+| blockchain-vulnerability-scanner | Use when an Algorand, Cairo, Cosmos SDK, Solana, Substrate, or TON codebase needs vulnerability scanning with reachability-backed findings. |
 | c-security-review | Use when the user requests a userspace C or C++ security review with a threat model and severity filter and wants validated findings. |
-| chain-vulnerability-scanner | Use when an Algorand, Cairo, Cosmos SDK, Solana, Substrate, or TON codebase needs vulnerability scanning with reachability-backed findings. |
 | codeql-security-analysis | Use when building or reusing a CodeQL database, running CodeQL security analysis, or modeling project-specific sources and sinks. |
 | function-audit-context-analyzer | Use when asked for audit-context analysis of one function, or to build audit context across codebase before vulnerability hunting. |
 | fuzzing | Use when planning an end-to-end fuzzing program, running or triaging libFuzzer or AFL++ campaigns, generating coverage dictionaries, or bypassing checksums and validation gates blocking fuzzing coverage. |

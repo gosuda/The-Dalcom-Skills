@@ -11,7 +11,7 @@ Shape messages to repository conventions. Two jobs share this skill. `create` st
 
 ## Yours and not yours
 
-This skill owns local commits, local branch placement, and message shape. It does not push, open or edit a PR or MR, compose a PR or MR body, watch CI, or resolve review threads. Push and PR or MR publication belong to `commit-push-pr` (which also owns title and body composition, including the `## Demo` / `## Screenshots` / `## Evidence` section and preserved `Related:` / `Fixes` trailers). A push to the checked-out non-default branch with no pull request belongs to `commit-push-current`. Watching belongs to `watch-and-repair-pr`.
+This skill owns local commits, local branch placement, and message shape. It does not push, open or edit a PR or MR, compose a PR or MR body, watch CI, or resolve review threads. Push and PR or MR publication belong to `commit-push-pr` (which also owns title and body composition, including the `## Demo` / `## Screenshots` / `## Evidence` section and preserved `Related:` / `Fixes` trailers). A push to the checked-out non-default branch with no pull request belongs to `commit-push-current-branch`. Watching belongs to `watch-and-repair-pr`.
 
 Everything here is reversible and local. `create` writes only the local index, one local feature branch, and local commits. `rewrite` writes only local commit messages. Rollbacks are `git reset --hard <prior-HEAD>`, `git branch -D <created-branch>`, and the reflog with original refs. No remote mutation happens in this skill.
 

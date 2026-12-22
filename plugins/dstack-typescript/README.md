@@ -47,7 +47,7 @@ Each row states when to reach for the skill. Invoke one as `/dstack-typescript:<
 
 | Skill | Trigger |
 |---|---|
-| node-internals-diagnosis | Use when Node.js segfaults, addon crashes, leaks, event-loop anomalies, thread-pool saturation, V8 deoptimizations, or binding.gyp failures need diagnosis. |
+| nodejs-internals-diagnosis | Use when Node.js segfaults, addon crashes, leaks, event-loop anomalies, thread-pool saturation, V8 deoptimizations, or binding.gyp failures need diagnosis. |
 | nodejs-service-foundations | Use when asked to set up or harden Node.js service foundations (env validation, logging, typed errors, type stripping, shutdown wiring) or implement graceful SIGTERM/SIGINT connection draining and health-check signaling. |
 
 ## Workflows

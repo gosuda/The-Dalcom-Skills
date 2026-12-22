@@ -36,7 +36,7 @@ Run the automated gates in `.pre-commit-config.yaml`. Record manual decisions an
 | restore | Drafted, Contracted, Manifested, Routable, or Quarantined | Restored | A write verification fails | The restored bytes match the recorded checkpoint for this work in progress | The tree is unchanged |
 | resume | Restored | Drafted | Work resumes | The tree matches the same recorded checkpoint of work in progress | Repeat all release gates |
 
-## Terminal outcomes
+## Observable results
 
 | State | Observable result |
 |---|---|

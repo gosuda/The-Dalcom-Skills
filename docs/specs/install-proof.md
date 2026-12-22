@@ -6,7 +6,7 @@ Recorded runs against this tree, each under its own run date and qualifications.
 
 ## Agent Skills validation
 
-The GitHub CLI validates every skill against the Agent Skills specification. (The retired Agent Plugins specification adopted the same skill format; the skill tree is unchanged by the surface retirement.)
+The GitHub CLI validates every skill against the Agent Skills specification.
 
 Run 2026-12-18 with `gh version 2.108.0 (2026-12-16)` against this tree at `releaseVersion` 3.0.0. The counts match the tree as it stood: `check-plugin-surfaces` and `check-skill-routes` printed the same 320 skills across 20 plugins. The abridged transcript preserves the per-skill warning shape; it is not a complete warning inventory.
 
@@ -108,21 +108,21 @@ Installed plugins:
 
 Partly proven. The CLI takes a git repository URL and rejects a local path, so the directory that proved Codex and Claude Code cannot be used here.
 
-The `.cursor-plugin/marketplace.json` registry is generated to the documented schema at `releaseVersion` 3.0.0 with repository-relative sources and is asserted by `check-plugin-surfaces`. Live Cursor CLI re-indexing (`cursor-agent plugin marketplace update dstack`) mutates a consumer cache outside this repository, so no gate here runs it.
+The `.cursor-plugin/marketplace.json` registry is generated to the documented schema at the catalog `releaseVersion` with repository-relative sources. `check-plugin-surfaces` asserts its entry count and source prefixes, and `render-plugin-surfaces.mjs --check` asserts that it matches the catalog. Live Cursor CLI re-indexing (`cursor-agent plugin marketplace update dstack`) mutates a consumer cache outside this repository, so no gate here runs it.
 
 ## Devin native plugins
 
-`check-plugin-surfaces` asserts the root `.devin-plugin/plugin.json` meta-plugin and all 20 module `.devin-plugin/plugin.json` manifests at `releaseVersion` 3.0.0, including the `mcpServers: "mcp.json"` declaration on `dstack-core`. Live re-verification at 3.0.0 on this host with `devin 3000.16.16` exited non-zero because `devin plugins install` requires an active `devin auth login` session; an earlier isolated local-credential fixture run on 2026-12-13 confirmed `.devin-plugin/plugin.json` parsing, root meta-plugin loading, and `mcp.json` resolution before the 3.0.0 release bump.
+`check-plugin-surfaces` asserts the root `.devin-plugin/plugin.json` meta-plugin and all 20 module `.devin-plugin/plugin.json` manifests at the catalog `releaseVersion`, including the `mcpServers: "mcp.json"` declaration on `dstack-core`. Live re-verification at 3.0.0 on this host with `devin 3000.16.16` exited non-zero because `devin plugins install` requires an active `devin auth login` session; an earlier isolated local-credential fixture run on 2026-12-13 confirmed `.devin-plugin/plugin.json` parsing, root meta-plugin loading, and `mcp.json` resolution before the 3.0.0 release bump.
 
 ## Manifest name parity
 
 Codex resolves a plugin's namespace from the dotdir manifest list only, never from a root file. If the dotdir manifests under one plugin carry different names, Codex namespaces the plugin under one name and loads its components under another. With no root manifests, every plugin resolves through `.codex-plugin/plugin.json`, first in `DISCOVERABLE_PLUGIN_MANIFEST_PATHS`, in Legacy format.
 
-`check-plugin-surfaces` asserts the parity. The assertion is mutation-verified: changing one plugin's `.claude-plugin/plugin.json` name produced one `name differs` error, and regenerating restored a clean run.
+`check-plugin-surfaces` asserts the parity by comparing every dotdir manifest name with the catalog id. A mismatch prints `<id>: <dotdir>/plugin.json name is <name>, catalog id is <id>`. In a mutation run, changing one plugin's `.claude-plugin/plugin.json` name produced one error, and regenerating restored a clean run.
 
 ## Grok and Kimi lanes
 
-Unproven on this machine, matching how this file treats the unexercised Cursor parse. The Grok registry is generated to the documented `{"type": "local", "path"}` shape and the Kimi registry to a local-clone `../plugins/<id>` shape at `releaseVersion` 3.0.0; both are asserted by `check-plugin-surfaces`. Grok's `owner/repo#subdir` install and Kimi's absolute-path local-clone install need a live probe against Grok Build v1.0.13 or later and Kimi Code CLI 0.40.1 or later.
+Unproven on this machine, matching how this file treats the unexercised Cursor parse. The Grok registry is generated to the documented `{"type": "local", "path"}` shape and the Kimi registry to a local-clone `../plugins/<id>` shape, both at the catalog `releaseVersion`. `check-plugin-surfaces` asserts their entry counts and source prefixes, and `render-plugin-surfaces.mjs --check` asserts that they match the catalog. Grok's `owner/repo#subdir` install and Kimi's absolute-path local-clone install need a live probe against Grok Build v1.0.13 or later and Kimi Code CLI 0.40.1 or later.
 
 ## omp marketplace
 

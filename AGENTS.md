@@ -42,7 +42,7 @@ Whenever you add, update, enhance, rename, move, fold, or remove any skill (incl
 Run commands from the repository root (`Justfile`):
 
 - `just render`: regenerate all skill manifests, mirrored copies, plugin surfaces, `docs/specs/skill-index.md`, and output-style doctrine embeds.
-- `just check`: run `prek run --all-files` over all 20 pre-commit hooks (`.pre-commit-config.yaml`).
+- `just check`: run `prek run --all-files` over every pre-commit hook in `.pre-commit-config.yaml`.
 - `just validate-skills`: run `gh skill publish --dry-run` across all discovered skills.
 - `just verify`: run `just check` followed by `just validate-skills`.
 - `just check-mcp`: run `node scripts/check-mcp-handshake.mjs` live MCP stdio handshake probe.
@@ -63,7 +63,7 @@ Targeted gates when editing one surface:
 - Skill frontmatter (`plugins/*/skills/*/SKILL.md`): strict YAML with `name` (matching directory slug), `description`, and optional unquoted boolean `disable-model-invocation: true` for user-only skills. Model-invoked skills start with a trigger phrase such as `Use when `; every skill must state its runtime behavior locally without pointing to `AGENTS.md` or peer skills for missing method. An explicitly documented orchestration handoff may invoke a peer skill only when the caller names the trigger, exact subject and constraint handoff, authority boundary, and failure behavior.
 - Voice gate (`docs/specs/voice.md`, enforced by `scripts/check-voice.py`): use straight ASCII quotes only, sentence-case headings (proper nouns only), no dense em/en-dash runs, no bold-label pseudo-lists (two colon-bearing bold leads fail), and no banned filler words.
 - External tool claims in skills must be grounded on pages opened that day and include the date.
-- `releaseVersion` bumps live only in `catalog/plugins.json`; bump patch when shipping skill, output-style, manifest, or attribution changes, and do not bump for tooling-only, `AGENTS.md`, or `CONTRIBUTING.md` edits alone.
+- `releaseVersion` is authored in `catalog/plugins.json`; on a bump, also update the version literals in `CONTRIBUTING.md` and the release-version sentence in the root `README.md`, then run `just render`; bump patch when shipping skill, output-style, manifest, or attribution changes, and do not bump for tooling-only, `AGENTS.md`, or `CONTRIBUTING.md` edits alone.
 
 ## Important files
 
@@ -90,4 +90,4 @@ Targeted gates when editing one surface:
 - Keep only independent invariant or adversarial checks that catch distinct plausible faults and survive equivalent refactors. Prove each check fails on the fault and passes on correct behavior.
 - Use fixtures for inputs and setup only, never as the expected answer. Reject snapshot oracles, literal pins, naive regression captures, mock echoes, and source-text assertions.
 - Independent review isolation: whenever prior discussion could bias a decision, dispatch a new read-only reviewer with only the artifact or neutral brief, rubric, and source paths (omitting author rationale and earlier verdicts unless auditing that verdict). Record `parent-turn: verified | unverified` and `host-instructions: excluded | leaked (<carrier>)` separately; require a separate turn and neutral instructions; never substitute self-review. Retry a missing or invalid assessment once with a new reviewer; if neither is valid, report `not run`, keep adverse findings, and block only the dependent decision.
-- Final verification gate: run `just check` (all 20 hooks, including self-tests for voice, EGM, frontmatter, skill routes, carriers, and skill scripts), `just validate-skills`, `just check-mcp`, and `git diff --exit-code` on the final candidate before declaring done. Never present supplied counts as measurements, weaken a gate or lint, or invent a lint requirement; finish every authorized part without placeholders or deferrals, and report genuine permission or prerequisite blocks plainly with what would unblock them.
+- Final verification gate: run `just check` (every pre-commit hook, including self-tests for voice, EGM, frontmatter, skill routes, carriers, and skill scripts), `just validate-skills`, `just check-mcp`, and `git diff --exit-code` on the final candidate before declaring done. Never present supplied counts as measurements, weaken a gate or lint, or invent a lint requirement; finish every authorized part without placeholders or deferrals, and report genuine permission or prerequisite blocks plainly with what would unblock them.

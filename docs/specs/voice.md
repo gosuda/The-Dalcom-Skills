@@ -75,10 +75,10 @@ Only bold and dash checks use density thresholds. The other checks reject indivi
 
 | Gate | Threshold | Rationale |
 |---|---|---|
-| Bold run | One walk over every line that opens with a bold span, bulleted or not, classified by what the finished run holds: two colon-bearing labels in the run trips at 2, five lines otherwise trips at 5 | Repeated line-start bold is fake structure, so the remedy is a real list or table whose labels are plain text. A dash, star, or plus bullet prefix does not exempt a line, because both patterns allow one (a `-`, `*`, or `+` marker followed by a space): `- **Name:** value` repeated still fails, and `- Name: value` passes. Two label-and-value lines read as a disguised definition list, while colon-less lead-ins are ordinary emphasis until five stack up |
-| Dash run | Five or more em or en dashes within 600 characters | A single parenthetical pair is fine; a dense run is the tell |
+| Bold run | One walk over every line that opens with a bold span, bulleted or not, classified by what the finished run holds: two colon-bearing labels in the run trips at 2, five lines otherwise trips at 5 | Repeated line-start bold is fake structure, so the remedy is a real list or table whose labels are plain text. Two label-and-value lines read as a disguised definition list, while colon-less lead-ins are ordinary emphasis until five stack up. [What a bold run finding means](#what-a-bold-run-finding-means) covers bullet prefixes and the fix |
+| Dash run | Five or more em or en dashes within 600 characters | The doctrine bans em dashes in prose; this gate catches only a dense run, so a single pair passes the script |
 | Title-case heading | A minor word capitalized past the first position, followed by another capitalized word | Sentence case, proper nouns only |
-| Banned words | The filler senses of `delve`, `leverage`, `seamless`, `underscore`, plus `holistic` and `synergy` | Named in the doctrine as AI-marker vocabulary |
+| Banned words | The filler senses of `delve`, `leverage`, `seamless`, `underscore`, plus `holistic` and `synergy` | The doctrine bans the first four in prose; this gate adds `holistic` and `synergy` |
 | Curly quotes | Any of the four smart quote characters | Straight quotes survive copy and paste into a shell |
 
 The script reads prose only. Fenced blocks and inline spans are stripped first, so a shell flag or a
@@ -88,14 +88,10 @@ fixing anything.
 
 ## Scope
 
-The bare run gates every markdown file git tracks, authored and generated alike, plus two named
-external carriers. Scope comes from the index, so a file is gated because it is tracked, not
-because it exists: untracked and ignored content is out of scope by construction rather than by
-exclusion. That distinction is the whole reason for the mechanism. The gate used to walk the
-directory with a two-name exclusion list, and the same script then reported clean in one checkout
-and 3725 findings across 3918 files in another, because a retired npm staging tree sat untracked
-inside the repository. An exclusion list is a hole that regenerates, and this rule has been
-repaired three times by closing one, so the list is gone rather than extended. A finding in
+The bare run gates every markdown file git tracks, authored and generated alike, except the pinned
+vendor inventory below, plus two named external carriers. Scope comes from the index, so a file is
+gated because it is tracked, not because it exists: untracked and ignored content is out of scope,
+and a stray build tree cannot change the result between checkouts. A finding in
 generated output, such as a plugin README, still names the generator as the defect site, not the
 file it wrote. Passing explicit file arguments overrides the default list and gates only those
 files.
@@ -136,8 +132,8 @@ threshold: adding a colon to a line can no longer drop a run below every thresho
 The fix is to drop the bold, not to restructure the list. A bullet prefix does not exempt a line:
 both patterns allow a leading dash, star, or plus marker, so `- **Name:** value` repeated is a run and fails, while
 `- Name: value` passes. A run of plain `- Label: text` bullets is not a defect and the gate does
-not flag one, because the doctrine bans the bold-header pseudo-list specifically and bans plain
-bullet lists only where prose would be clearer, which is a judgment no regex makes. A list that already works as a list keeps its bullets, colons, and wording. Remove only the bold formatting that creates the false header. Use a table for label-and-value pairs and prose for conditions or cases.
+not flag one, because it targets only bold-led lines. The slop table above bans plain
+bullet lists only where prose is clearer, which is a judgment no regex makes. A list that already works as a list keeps its bullets, colons, and wording. Remove only the bold formatting that creates the false header. Use a table for label-and-value pairs and prose for conditions or cases.
 
 The rule carries a self-test, run with `python3 scripts/check-voice.py --self-test`. It pins the
 cases that decide whether the rule works, each naming the kind it must classify as when caught:
@@ -157,7 +153,9 @@ Bold classification cases use inline string literals. File-selection cases creat
 
 Two senses of `leverage` and `underscore` are legitimate here and the pattern spares both:
 Ousterhout's noun, as in high leverage through a small interface, which `architect` uses as
-vocabulary, and the underscore character in a slug. The pattern reaches the verb forms only. It
+vocabulary, and the underscore character in a slug. The pattern matches
+spelling, not grammar: bare `leverage` trips only before a determiner or possessive such as `the` or
+`your`, or before `existing`, and the plural `underscores` trips even as a noun. It
 once matched `leverage and` because the determiner alternation lacked a word boundary, and two
 files were edited to dodge it before the pattern was fixed; that is the shape of error to expect
 from a heuristic, and the fix belongs in the pattern rather than the prose.

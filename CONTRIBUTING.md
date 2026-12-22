@@ -17,7 +17,7 @@ Never hand-edit `plugins/dstack-core/output-styles/benchmark.md`; changing its r
 
 ## Submodule publishing
 
-Run git operations in a clone inside `.outline/worktree/<name>` because this checkout's `.git` pointer is unwritable; never put that clone in `/tmp`, where work can be lost. [Tony Hoare]
+Run git operations in this checkout, or in a clone inside `.outline/worktree/<name>` when the work needs an isolated checkout; never put that clone in `/tmp`, where work can be lost. [Tony Hoare]
 
 Never force-push, including any `--force-with-lease` variant; a lease does not protect review history from an intentional rewrite. [Tony Hoare]
 
@@ -69,7 +69,7 @@ Keep distribution limited to Claude Code, Codex, Cursor, Grok, Kimi, Hermes Agen
 
 Change plugin identity in `catalog/plugins.json`, not generated manifests or registries. [Tony Hoare]
 
-Never hand-edit generated plugin and marketplace manifests, plugin `README.md`, `LICENSE`, or `NOTICE` files, skill `agents/openai.yaml` files, or `docs/specs/skill-index.md`. [Tony Hoare]
+Never hand-edit generated plugin and marketplace manifests, plugin `README.md`, `LICENSE`, `NOTICE`, `plugin.yaml`, or `__init__.py` files, skill `agents/openai.yaml` files, or `docs/specs/skill-index.md`. [Tony Hoare]
 
 In the root `README.md`, leave only these spans to the generator: the plugin table under `## Plugins`, the `N skills in M plugins` sentence, and the `The largest plugins are ...` sentence; the rest of that file remains authored. [Tony Hoare]
 
@@ -77,7 +77,7 @@ Change generated output through its generator or catalog input, regenerate with 
 
 Declare only harness components that defaults do not resolve: Kimi needs inline `mcpServers` and `skills`, and Claude Code, Codex, Grok, Antigravity, omp, and Devin need `mcpServers` where a plugin ships dotless `mcp.json`. [Tony Hoare]
 
-Keep every plugin and marketplace version aligned with `releaseVersion`, currently `3.1.4`, whose authored literal lives in this file. [Tony Hoare]
+Keep every plugin and marketplace version aligned with `releaseVersion` in `catalog/plugins.json`, currently `3.1.4`. [Tony Hoare]
 
 Bump `releaseVersion` by one patch when shipping a skill, output style, manifest, or attribution change; bump the minor version only on explicit request. [Tony Hoare]
 
@@ -109,7 +109,7 @@ Run GitHub Actions CI on Depot runners in .github/workflows/ci.yml and do not in
 
 Test persona and doctrine changes in a fresh Claude Code session; the current session has already loaded its baseline and output style. [Tony Hoare]
 
-Do not follow cached agents-md advice that weakens an explicit user absolute; the user rule wins. [Tony Hoare]
+Do not follow skill advice that weakens an explicit user absolute; the user rule wins. [Tony Hoare]
 
 ## External harness carriers
 

@@ -12,6 +12,7 @@ Type the skill's name before a request, in the form your harness uses. No single
 | omp | `/skill:<slug>`; plugin skills load under their bare slug | `/skill:autopilot`, `/skill:todos-update`, `/skill:ast-grep` |
 | Hermes Agent | `<plugin>:<slug>` entries, for example `skill_view("dstack-core:autopilot")` | `dstack-core:autopilot`, `dstack-writing:humanizer-plain` |
 | Cursor | Type `/` and pick the skill by name | `/autopilot`, `/todos-update`, `/ast-grep` |
+| Antigravity | Type `/` and pick the skill by name | `/autopilot`, `/todos-update`, `/ast-grep` |
 
 Grok and Kimi load the same authored skill tree; each harness's own documentation gives its explicit-invocation form, so use that form rather than borrowing another agent's spelling. Antigravity (`agy`) and Gemini are distinct hosts. A test of one does not prove the other, and the `agy` binary name does not make Antigravity a Gemini surface.
 
@@ -47,7 +48,7 @@ Words after the invocation pass through to the skill, including file references.
 
 Point the skill at the material and state the job in the same line.
 
-A stack reference passes as words after invocation. `PR Stack 42 in OWNER/REPO` and `stack:42` in a verified repository are deliberate stack requests, and naming one PR does not expand it. Recognition grants no authority to comment, push, or merge. A named stack sets scope only (`PR Stack 42` / `stack:42`; stack 42 is not PR 42; the selector accepts `--stack https://github.com/OWNER/REPO/stack/N` or `--repo OWNER/REPO --stack N`). Scope is not eligibility (draft and trust gates still apply), not check evidence, and not queue membership; queue simulation is optional local rehearsal, and a queue or train does not prove merged. Only explicitly user-invoked `gate-and-merge` with separate per-operation human approval may enqueue, merge, dequeue, or enable auto-merge, with read-back ([merge queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue); [stacked PRs](https://docs.github.com/en/pull-requests/reference/stacked-pull-requests), checked 2026-12-18).
+A stack reference passes as words after invocation. `PR Stack 42 in OWNER/REPO` and `stack:42` in a verified repository are deliberate stack requests, and naming one PR does not expand it. A stack URL, `https://github.com/OWNER/REPO/stack/N`, works too. Stack 42 is not PR 42. A named stack sets scope only and grants no authority to comment, push, or merge. Scope is not eligibility (draft and trust gates still apply), not check evidence, and not queue membership; queue simulation is optional local rehearsal, and a queue or train does not prove merged. Only explicitly user-invoked `gate-and-merge` with separate per-operation human approval may enqueue, merge, dequeue, or enable auto-merge, with read-back ([merge queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue); [stacked PRs](https://docs.github.com/en/pull-requests/reference/stacked-pull-requests), checked 2026-12-18).
 
 ## Choose between overlapping skills
 
@@ -55,7 +56,7 @@ When you cannot tell which skill fits at all, ask `dstack-guide` with your situa
 
 Most descriptions end with a `Not for ...` clause that names the narrower skill. Read it and reach for the narrower one. Two cases come up often:
 
-- A stale task list calls for `todos-update` in its resync mode. A list that needs one checkable finish per item, or a literal `TODO ADD:` line that adds one item natively and durably, also belongs to `todos-update` now; there is no separate add or enhance command. Refining a pending item never marks it complete.
+- `todos-update` covers three task-list jobs: resyncing a stale list, refining a list that needs one checkable finish per item, and adding one item natively and durably from a literal `TODO ADD:` line. Refining a pending item never marks it complete.
 - A named local defect, a `FIX:` block, or a failing verifier calls for `grill-core` as a narrow repair. The same fix invoked through `autopilot` requests the full delivery check instead. Planning the work first, with no implementation yet, belongs to `plans` or `autoplan`. See [First change](first-change.md) for that distinction on a concrete input.
 
 ## Prove a gap

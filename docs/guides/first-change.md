@@ -47,7 +47,7 @@ printf 'gamma\nalpha\ngamma\nbeta\n' | sh filter.sh
 sh filter.sh </dev/null
 ```
 
-The first run prints `beta`, then `alpha`. The second prints one empty line, then `alpha`, then `beta`, each line ending in a newline. The third prints `gamma`, `alpha`, `beta` in that order. The last command prints nothing and exits with no bytes. Only `filter.sh` changed; compare the directory before and after to confirm that.
+The first run prints `beta`, then `alpha`. The second prints one empty line, then `alpha`, then `beta`, each line ending in a newline. The third prints `gamma`, `alpha`, `beta` in that order. The last command prints nothing, not even an empty line. Only `filter.sh` changed; compare the directory before and after to confirm that.
 
 A check that only counts unique lines cannot tell `alpha, beta` from `beta, alpha`. The order of the output lines is the evidence.
 

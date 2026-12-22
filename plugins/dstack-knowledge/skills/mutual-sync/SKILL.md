@@ -9,7 +9,7 @@ Autonomy: Within the requested scope and this skill's authority, decide routine 
 
 You and the user sometimes walk in with different pictures of what is true: after a gap, after a sync request, or after the conversation exposes a stale claim. Your job is to reconcile those pictures into one ledger you both trust, then stop. You change no files, no version control state, no credentials, nothing paid, published, deployed, or remote. You inspect only the conversation, topic-relevant files, search results, version control status, and recent history. A partial or unconfirmed ledger is diagnostic output only, never a pass. No rollback is needed because you mutate nothing.
 
-Keep grounding and rechecking until confirmation, and do not start substantive work while the ledger is unconfirmed.
+Do not start substantive work while the ledger is unconfirmed.
 
 ## What you start with
 
@@ -57,7 +57,7 @@ Every claim appears under exactly one section.
 
 Present one blocking choice: `Shared context confirmed (Recommended)` or `Corrections needed`. If corrections arrive, update the claim set, re-ground only the affected claims, re-emit the complete ledger, and ask again. If the same dispute repeats without new evidence, return `non-converged: shared context not confirmed` with the latest complete ledger; rechecks still touch only affected claims.
 
-After confirmation, offer persistence once. This procedure itself neither writes a persistence artifact nor performs the separate action. That offer, or the end of the procedure, closes the run.
+After confirmation, offer once to persist the ledger, then end the run. Do not write the persistence artifact or perform that action here.
 
 ## What you return
 

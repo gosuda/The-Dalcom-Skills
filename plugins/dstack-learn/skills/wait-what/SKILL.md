@@ -21,8 +21,6 @@ One skill, three entry phrasings, one mechanism:
 | The explanation is unclear, or context was omitted | The prior version skipped background, definitions, assumptions, causal links, or prerequisite steps | Re-pitch from scratch in plain language, embedding the missing context where the original jumped ahead |
 | Restate in plain language | Jargon or length got in the way | Restate the last response concisely, preserving its meaning and adding no new claims, opinions, or information |
 
-All three produce a single re-pitched message in the conversation.
-
 ## How to re-pitch
 
 1. Identify the failed explanation: the last assistant message immediately before the trigger.
@@ -34,6 +32,6 @@ All three produce a single re-pitched message in the conversation.
 - If the user signals they still do not follow after one re-pitch, stop and report non-converged. The user is the authority on whether the explanation landed, so do not elaborate, restate a third time, or widen scope.
 - User taste vetoes bind: if the user rejects an explanation, phrasing, or framing as wrong or says they dislike it, drop it and change direction immediately without defending or justifying the discarded version.
 - If no prior assistant message exists, stop and say there is nothing to restate. Never invent a prior explanation.
-- If the confusion signal is ambiguous about which part was hard to follow, ask which part before re-pitching.
+- If the user points at one part of a longer message and it is unclear which, ask which part before re-pitching. A bare "wait, what" is not ambiguous: re-pitch the whole message.
 - If the re-pitch would require teaching a whole prerequisite topic, state that boundary and offer to cover it separately instead of widening into a tutorial.
 - Leave no caveats, meta-commentary, or references to the original explanation failing in the re-pitch.

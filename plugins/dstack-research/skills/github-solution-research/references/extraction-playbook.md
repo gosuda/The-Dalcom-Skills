@@ -4,8 +4,6 @@ Use this playbook after finding GitHub evidence or repository candidates. Turn p
 
 ## Read in this order
 
-Use GitHub CLI (`gh`) as the default inspection starting point before browser scraping or custom scripts. Start with `gh search repos`, `gh search issues`, `gh search prs`, `gh search code`, `gh repo view`, `gh issue view`, `gh pr view`, and `gh api`, then read the strongest evidence closely.
-
 1. Repository README/docs for candidate projects to identify what the project does, its public workflow/API, setup path, stated limitations, and license.
 2. Examples, templates, source code, tests, and fixtures that show the correct implementation or configuration shape.
 3. Matching issues, PRs, or discussions to identify known edge cases, affected versions, maintainer stance, and fixes or workarounds.
@@ -35,12 +33,6 @@ The local recommendation should say:
 - verify: the exact command, request, test, or check that confirms the fix against the stated property before the problem counts as solved.
 
 When a repository itself is a candidate solution, include a compact table in the answer with repo, Stars, forks, language, license, activity, basic content, fit, and local adaptation. When the strongest evidence is an issue/PR/code example rather than a reusable project, the project table is optional.
-
-## Subagent evidence handling
-
-Subagents are conditional research aids, not a default requirement. If they are used, the controller must merge and deduplicate their findings, then directly verify the strongest claims with `gh`, source reads, tests, logs, real requests, or official docs before finalizing.
-
-The final answer should include a subagent trace with each subagent's scope, evidence sources, key findings, rejected candidates, deduplication results, and controller verified claims.
 
 ## Avoid these failure modes
 

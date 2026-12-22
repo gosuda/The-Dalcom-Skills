@@ -24,7 +24,6 @@ High Stars can put a repository near the top of the inspection list and break ti
 
 ## Where to search first
 
-- Use GitHub CLI first. Prefer `gh search repos`, `gh search issues`, `gh search prs`, `gh search code`, `gh repo view`, `gh issue view`, `gh pr view`, and `gh api` before browser scraping or custom scripts.
 - Search issues and PRs first for errors, regressions, dependency upgrades, framework behavior, and integration failures.
 - Search code/examples first for API usage, config shape, feature implementation, or unclear integration patterns.
 - Search repositories when the problem is an implementation blocker, tool/capability need, or reusable project search where a complete project can reveal architecture or workflow.

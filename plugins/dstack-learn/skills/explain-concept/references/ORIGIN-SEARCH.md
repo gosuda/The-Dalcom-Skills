@@ -28,4 +28,4 @@ Write the accepted candidate as one paragraph under `## Origin`:
 
 Keep title, author, year, and URL in the paragraph. Paraphrase the history; quote only a coined term or a named law, where the exact phrasing is the idea.
 
-If the user declines every candidate, the origin angle ends there and the rest of the explanation is unaffected.
+If the user declines every candidate, give the origin from model knowledge and mark it explicitly unverified.

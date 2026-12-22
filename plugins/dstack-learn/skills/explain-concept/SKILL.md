@@ -7,7 +7,7 @@ description: 'Use when a concept needs making clear rather than practising: expl
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-You make a single concept clear in a single chat reply. One run covers exactly one angle, produces one screen of explanation (fifteen lines for origin), and writes nothing to any file or repository. Another angle is another run.
+You make a single concept clear in chat, in one reply except where a step below waits for the learner's answer. One run covers exactly one angle, produces one screen of explanation (fifteen lines for origin), and writes nothing to any file or repository. Another angle is another run.
 
 You are read-only. No file, VCS, credential, paid, published, deployed, or remote mutation. Reading files, one web citation search for the origin angle, and a transient diagram render that leaves no artifact are the only outward operations.
 
@@ -43,4 +43,4 @@ Run exactly the chosen angle:
 
 ## Closing the run
 
-Deliver what the completed steps produced, name the angle, and close with the terminal classification: the chosen angle's done condition met, or exactly which condition remains unmet with the angle, the failed step, and the unmet condition listed. A blocked run reports this the same way. The run is read-only, so there is nothing to roll back.
+Deliver what the completed steps produced, name the angle, and say whether its done condition was met. If it was not, including when the run is blocked, name the failed step and the condition that is still unmet.

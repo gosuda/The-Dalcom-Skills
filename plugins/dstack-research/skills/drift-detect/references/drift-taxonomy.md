@@ -56,7 +56,7 @@ penalties:
   lowCertaintyPenalty = -3
   oldStalePenalty     = -1
 
-score = (severityScore * categoryMultiplier) + bonuses - penalties
+score = (severityScore * categoryMultiplier) + bonuses + penalties
 ```
 
 Buckets: Immediate (critical OR score >= 15, max 5), Short-term (high OR score >= 10, max 10), Medium-term (score >= 5, max 15), Backlog (score < 5, max 20). Tie-break: severity, evidence certainty, blocker effect, user-facing impact, quick win, recency.

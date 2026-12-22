@@ -26,7 +26,7 @@
 
 - Admit high-trust sources only. Prefer primary sources, recognised experts, peer-reviewed work, and communities with strong moderation. When a resource is marketing dressed as education, leave it out.
 - Annotate every entry. A bare link is useless in three months. Add one line stating what it covers and when to reach for it.
-- Group entries under Knowledge / Wisdom. This mirrors the philosophy in [../SKILL.md](../SKILL.md). A resource may appear in only one group.
+- Group entries under Knowledge / Wisdom. A resource may appear in only one group.
 - Surface gaps explicitly. When no good resource exists for an area the mission needs, add a `## Gaps` section listing what is missing. This drives future search.
 - Prune ruthlessly. A resource that turned out wrong, shallow, or off-mission gets removed, never buried. Five sharp sources beat thirty mediocre ones.
 - Record community preferences. When the user has opted out of joining communities, note it here so future sessions stop proposing them.

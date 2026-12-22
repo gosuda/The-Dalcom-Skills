@@ -26,7 +26,7 @@ Find the repository root with `git -C <session_cwd> rev-parse --show-toplevel`. 
 
 ## Setting the window
 
-In weekly mode, use `date_range` when supplied, else `since = "7 days ago"` and `until = "yesterday"`. In range mode, use the supplied `range` identifier as the git revision range; for a date range, map it to `--since`/`--until`.
+In weekly mode, use `date_range` when supplied, else `since = "7 days ago"` and `until = "yesterday"`. In range mode, use the supplied `range` identifier as the git revision range; for a date range, map it to `--since`/`--until` and pass `HEAD` as `<range>`.
 
 ## Listing commits and counting authors
 
@@ -39,10 +39,10 @@ If the range is empty or git does not recognize it, report the empty result and 
 
 Capture per-author counts:
 
-- Weekly: `git shortlog -sne --since="<since>" --until="<until>" --no-merges`
+- Weekly: `git shortlog -sne --since="<since>" --until="<until>" --no-merges HEAD`
 - Range: `git -C <repo_root> shortlog -sne <range>`, omitted if the command fails
 
-If any git command exits non-zero, stop with `"Git command failed: <stderr excerpt>."` If no commits fall in the window, return `"No commits found in the specified date range."` and fabricate no summary. When a failure interrupts gathering, return what was gathered and stop at the first failure.
+If any git command exits non-zero and no rule above covers that failure, stop with `"Git command failed: <stderr excerpt>."` If no commits fall in the window, return `"No commits found in the specified date range."` and fabricate no summary. When a failure interrupts gathering, return what was gathered and stop at the first failure.
 
 ## Composing the report
 

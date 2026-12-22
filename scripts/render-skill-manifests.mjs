@@ -8,7 +8,15 @@ import { ROOT, loadCatalog, skillRows, parseScalar, parseFrontmatterRaw, firstSe
 
 const NAME_LITERALS = {
   "agents-md": "AGENTS.md",
-  "atomic-issues-prs": "Atomic Issues and PRs",
+  "atomic-issues-and-prs": "Atomic Issues and PRs",
+};
+
+const TOKEN_LITERALS = {
+  fastapi: "FastAPI",
+  nestjs: "NestJS",
+  nextjs: "Next.js",
+  nodejs: "Node.js",
+  typescript: "TypeScript",
 };
 
 const ACRONYMS = {
@@ -52,6 +60,7 @@ function titleCaseName(name) {
     .split("-")
     .map((tok) => {
       const key = tok.toLowerCase();
+      if (TOKEN_LITERALS[key]) return TOKEN_LITERALS[key];
       if (ACRONYMS[key]) return ACRONYMS[key];
       return tok.charAt(0).toUpperCase() + tok.slice(1).toLowerCase();
     })
@@ -130,6 +139,14 @@ function selfTest() {
       ["crlf-human-choice", "disable-model-invocation: TRUE\n", "false", "", "\r\n"],
       ["trailing-fence-choice", "disable-model-invocation: true\n", "false", "", undefined, "---\nname: trailing-fence-choice\ndescription: Use this fixture to check invocation policy.\ndisable-model-invocation: true\n--- \t\n"],
     ];
+    const displayCases = [
+      ["nodejs", "Node.js"],
+      ["practice-nextjs", "Practice Next.js"],
+      ["practice-nestjs", "Practice NestJS"],
+      ["practice-fastapi", "Practice FastAPI"],
+      ["practice-typescript", "Practice TypeScript"],
+    ];
+    cases.push(...displayCases.map(([slug]) => [slug, "", "true"]));
     const paths = cases.map(([slug, setting, , body = "", eol, fullText]) => {
       const dir = join(root, directory, "skills", slug);
       mkdirSync(dir, { recursive: true });
@@ -146,6 +163,13 @@ function selfTest() {
       const manifest = readFileSync(paths[i], "utf8");
       const fields = [...manifest.matchAll(/^policy:\n(?:  [^\n]+\n)*?  allow_implicit_invocation: (true|false)$/gm)];
       assert.deepEqual(fields.map((field) => field[1]), [expected], `${slug}: wrong or missing invocation policy`);
+    }
+    for (const [slug, expectedDisplay] of displayCases) {
+      const displayIndex = cases.findIndex(([candidate]) => candidate === slug);
+      const displayManifest = readFileSync(paths[displayIndex], "utf8");
+      const displayField = /^  display_name: (.+)$/m.exec(displayManifest);
+      assert.ok(displayField, `${slug}: missing display_name`);
+      assert.equal(parseScalar(displayField[1]), expectedDisplay, `${slug}: wrong display_name`);
     }
     const invalidCases = [
       ["invalid-yes-choice", "disable-model-invocation: yes\n"],

@@ -1,6 +1,6 @@
 ---
 name: practice-react
-description: 'Use when writing, reviewing, or refactoring React 19 components, hooks, effects, Actions, transitions, or refs, or when upgrading code that still uses forwardRef, Context.Provider, ReactDOM.render, or manual memoization. Not for Next.js routing, caching, or server functions, which practice-next owns.'
+description: 'Use when writing, reviewing, or refactoring React 19 components, hooks, effects, Actions, transitions, or refs, or when upgrading code that still uses forwardRef, Context.Provider, ReactDOM.render, or manual memoization. Not for Next.js routing, caching, or server functions, which practice-nextjs owns.'
 ---
 
 # React practice
@@ -21,10 +21,10 @@ Grounded on 2026-12-12 against React 19.3.1 and React Compiler 1.0.0.
 |---|---|---|---|
 | Client-only app build | Vite 8 with `@vitejs/plugin-react` 6 | Create React App | CRA is deprecated for new apps (React blog, 2025-02-14); the React docs point from-scratch client-only apps at Vite. |
 | Memoization | React Compiler 1.0 | manual `useMemo`, `useCallback`, `memo` | It memoizes from data flow, including values after an early return. |
-| Lint for React hooks | ESLint 10 with `eslint-plugin-react-hooks` 7.1 | `oxlint` for the react-hooks rules | Oxlint does not yet cover all 17 rules in the ESLint plugin's recommended preset: its docs mark `config` and `gating` not implemented. Oxc issue 29823 closed 2026-12-07; Oxc PRs 29832 and 30954 merged later that day, after the 1.97.0 tag. Oxlint's `rules-of-hooks` is also in the Pedantic category, so it is off under a default correctness setup. Keep ESLint until oxlint covers all 17 rules and a release contains both PRs. Next.js apps follow this pick (practice-next). |
+| Lint for React hooks | ESLint 10 with `eslint-plugin-react-hooks` 7.1 | `oxlint` for the react-hooks rules | Oxlint does not yet cover all 17 rules in the ESLint plugin's recommended preset: its docs mark `config` and `gating` not implemented. Oxc issue 29823 closed 2026-12-07; Oxc PRs 29832 and 30954 merged later that day, after the 1.97.0 tag. Oxlint's `rules-of-hooks` is also in the Pedantic category, so it is off under a default correctness setup. Keep ESLint until oxlint covers all 17 rules and a release contains both PRs. Next.js apps follow this pick (practice-nextjs). |
 | Routing | React Router 8 framework mode | a hand-rolled route switch, TanStack Router | Adds type-safe `href`, typed route modules, loaders, and actions. Requires Node >=22.22 and React >=19.2.7; `@react-router/dev` takes Vite ^7 or ^8; ESM only. Scaffold with `npx create-react-router@latest`. |
 | Server state | `@tanstack/react-query` 5 | `useEffect` plus `fetch` | Caches by `queryKey` and invalidates after a mutation. |
-| Error boundary outside Next | `react-error-boundary` 6 | class boundary boilerplate | Gives `fallback`, `fallbackRender`, `resetErrorBoundary`, and `useErrorBoundary`. In a Next.js app use `catchError` (practice-next). |
+| Error boundary outside Next | `react-error-boundary` 6 | class boundary boilerplate | Gives `fallback`, `fallbackRender`, `resetErrorBoundary`, and `useErrorBoundary`. In a Next.js app use `catchError` (practice-nextjs). |
 
 Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 

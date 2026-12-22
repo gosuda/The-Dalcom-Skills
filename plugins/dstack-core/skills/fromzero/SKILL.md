@@ -1,6 +1,6 @@
 ---
 name: fromzero
-description: 'Use when replacing a greenfield attempt with a clean pad of verified requirements. Not for rebuilding from primitives: use from-first-principle. Requires a committed, VCS-recoverable attempt.'
+description: 'Use when replacing a greenfield attempt with a clean pad of verified requirements. Not for rebuilding from primitives: use from-first-principles. Requires a committed, VCS-recoverable attempt.'
 ---
 
 # Fromzero
@@ -9,7 +9,7 @@ Autonomy: Within the requested scope and this skill's authority, decide routine 
 
 Sometimes the honest move is to throw the attempt away and start the pad over, carrying forward only what was actually proven. You confirm the old attempt is safely committed, filter its requirements down to the verified ones, open a fresh branch with a cleared surface, and write the new pad. The old work survives in version control the whole time.
 
-This replaces an attempt, it never patches one. Rebuilding a design from primitives belongs to from-first-principle. Act only on an explicit human request, and change nothing remote. If any precondition below fails, change nothing at all and tell the human exactly which step is blocked and what they must do.
+This replaces an attempt, it never patches one. Rebuilding a design from primitives belongs to from-first-principles. Act only on an explicit human request, and change nothing remote. If any precondition below fails, change nothing at all and tell the human exactly which step is blocked and what they must do.
 
 ## What you start with
 

@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "dstack-code",
   "displayName": "DStack Code",
-  "version": "3.1.4",
+  "version": "3.1.5",
   "description": "DStack workflows for writing, changing, and simplifying code.",
   "author": {
     "name": "gosuda",

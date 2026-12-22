@@ -5,6 +5,19 @@ All notable changes to The Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.5] - 2026-12-22
+
+### Added
+- Installation notes on keeping skill descriptions visible to the model. Codex hides them by default, and Claude Code drops them when its skill list is too long.
+
+### Changed
+- `commit-push-pr` publishes one pull request per concern by default: independent pull requests when they cannot conflict, and a stack when they depend on each other. Ask for a single pull request to keep them together.
+- Shortened the shared doctrine and wrote it in plain wording for current models. It has one gate for irreversible actions and one testing charter, and it no longer asks for written-out reasoning. Ordinary work stays in the main agent unless the user, a loaded skill, or an output style asks for subagents.
+- Removed contradictions, repeated rules, and outdated instructions from skills in every plugin, and updated the `dstack-guide` routes to match.
+
+### Fixed
+- Checked version pins, APIs, and commands against their official sources on 2026-12-22. Where a current advisory affects a supported release, the skill names the first fixed release, such as Node.js 26.15.1 for CVE-2026-143945.
+
 ## [3.1.4] - 2026-12-22
 
 ### Changed

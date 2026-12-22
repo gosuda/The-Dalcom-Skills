@@ -1,6 +1,6 @@
 {
   "name": "dstack-research",
-  "version": "3.1.4",
+  "version": "3.1.5",
   "description": "DStack workflows for source-backed investigation, verification, and design rationale.",
   "author": {
     "name": "gosuda",

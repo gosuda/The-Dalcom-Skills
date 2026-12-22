@@ -26,7 +26,7 @@ Without a role mapping and no local-only agreement, stop before any remote write
 
 ## Show what needs attention
 
-Query the tracker, or list the local intake when no tracker is configured, and present three buckets oldest first: unlabeled (never triaged), `needs-triage`, and `needs-info` with reporter activity since the last triage notes. Tag external pull requests `[PR]` versus `[issue]` when pull requests are in scope; discovery covers only external pull requests per the tracker configuration, while an explicitly named pull request always gets triaged regardless of author. Show counts with a one-line summary per item and let the maintainer pick. The bucket view ends when the maintainer picks an item or asks for a state overview.
+Query the tracker, or list the local intake when no tracker is configured, and present three buckets oldest first: unlabeled (never triaged), `needs-triage`, and `needs-info` with reporter activity since the last triage notes. Tag external pull requests `[PR]` versus `[issue]` when pull requests are in scope; in this bucket view, discovery covers only external pull requests per the tracker configuration. An unqualified hosted pull request triage covers all open PRs or MRs as stated above, and an explicitly named pull request always gets triaged regardless of author. Show counts with a one-line summary per item and let the maintainer pick. The bucket view ends when the maintainer picks an item or asks for a state overview.
 
 On GitLab, discover MRs with `glab mr list` and explicit state flags (`-A` all, `-c` closed, `-M` merged, `-d` draft; default is open), people, branch, and label filters (`-a`, `--author`, `-r`, `-s`, `-t`, `-l`), `-P`/`--per-page` with `-p`/`--page` looped to exhaustion, and `-F json`; tag external MRs `[MR]` versus `[issue]`. An MR IID is project-scoped and is never a GitHub node ID; `opened` is the GitLab open state.
 
@@ -40,7 +40,7 @@ Tell the maintainer the recommended category and state with reasoning plus a sho
 
 ## Verify the claim before any grilling
 
-For a bug, reproduce it from the reporter steps. For a pull request, check out the diff and run the relevant tests or commands. Report confirmed (with code path), failed, or insufficient detail, which is a strong `needs-info` signal. A confirmed verification makes a far stronger brief.
+For a bug, reproduce it from the reporter steps. For a pull request, check out the diff and run the relevant tests or commands. Report confirmed (with code path), failed, or insufficient detail, which is a strong `needs-info` signal.
 
 On GitLab check out the head with `glab mr checkout <iid>` (fork-safe; `-R GROUP/PROJECT` selects the target project) or an equivalent MR-head worktree, then run the relevant tests or commands against the recorded head SHA. This step ends when the verification outcome is recorded.
 

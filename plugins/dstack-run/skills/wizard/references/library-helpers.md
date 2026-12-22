@@ -1,6 +1,6 @@
 # Library helpers
 
-Branch-specific reference for the wizard template library. The `scripts/wizard-template.sh` library is project-owned, shared identically across all wizards, and never hand-edited. Use these helpers by contract when authoring a wizard script (procedure step 3).
+Reference for the wizard template library. The `scripts/wizard-template.sh` library is project-owned, shared identically across all wizards, and never hand-edited. Use these helpers by contract when authoring a wizard script (the "Authoring the script from the template" section of SKILL.md).
 
 ## Helpers
 

@@ -18,7 +18,7 @@ gh api repos/{owner}/{repo}/pulls/{number}/files --paginate --jq '.[] | {filenam
 gh api repos/{owner}/{repo}/pulls/{number}/comments --jq '.[] | {user: .user.login, body, path, line}'
 ```
 
-If extraction fails or any query fails or returns empty, stop with nothing written.
+If extraction fails, any query fails, or the metadata or files query returns empty, stop with nothing written. An empty comments result means the PR has no review comments; continue without them.
 
 Classify every hunk: risky hunks touch control flow, error handling, concurrency, public API boundaries, security-sensitive paths, or data-integrity logic; safe hunks are documentation-only, import reordering, formatting, or trivial renames with no behavioral change. In `html` mode, incorporate review comments into the risk judgment. Classify ambiguous hunks as risky, explain why in the annotation, and drop none. Mark moved code blocks (3 or more consecutive lines deleted in one place and added identically elsewhere) as moved rather than as a delete plus an add, and mark near-matches (moved with a small edit) distinctly. Preserve file order from the diff, placing risky hunks first inside each file. Give every hunk a block carrying file path, line range, diff text, and risk annotation.
 

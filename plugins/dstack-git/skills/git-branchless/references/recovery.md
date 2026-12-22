@@ -145,28 +145,31 @@ Source: <https://github.com/arxanas/git-branchless/wiki/Command:-git-hide,-git-u
 ## Section 6: Working-copy snapshots
 
 ```
-git snapshot create     # capture current working copy + index as a hidden commit
-git snapshot restore    # restore from the most recent snapshot (interactive selection)
+git branchless snapshot create                  # save the working copy, print the snapshot hash, then reset the working copy to HEAD
+git branchless snapshot restore <snapshot-oid>  # restore the working copy from that snapshot
 ```
 
 Branchless takes snapshots automatically before destructive ops when
 `branchless.undo.createSnapshots=true` (default). Take one manually before
 any operation outside the branchless command set whose effects you are
-unsure about: it is cheap insurance.
+unsure about. Because `create` resets the working copy to HEAD, record the
+printed hash and run `git branchless snapshot restore <snapshot-oid>` when you
+need the edits back.
 
 ---
 
-## Section 7: `git bug-report`
+## Section 7: `git branchless bug-report`
 
 ```
-git bug-report
+git branchless bug-report
 ```
 
 Collects repo metadata, branchless config, recent event log entries, and
 relevant Git version info into a paste-ready report. Use it when filing
 issues against arxanas/git-branchless. Inspect before pasting: the
 report can include local branch names and commit messages. It does not
-include diffs or file contents by default.
+include diffs or tracked file contents, but it does include the full text of
+the Git hooks that branchless manages.
 
 ---
 
@@ -200,7 +203,7 @@ the branchless equivalent instead.
 | `git rebase --abort` mid-conflict, then redo | Loses the partial progress; often re-hits the same conflict. | Resolve in-place with `git move -m` (the `-m` flag is `--merge`), or restart with `git move -b HEAD -d <dest> -m`. The `-b HEAD` is the implicit default; making it explicit avoids surprises when other operations have shifted HEAD. |
 | `git push --force` to fix history mistakes | Mixes "fix the mistake" with "publish"; easy to clobber other peoples' work. | Recover locally with `git undo`. For a separately requested feature push, use the fast-forward checks in Recipe 9 of `recipes.md`. |
 | `git branch -D feature` to discard work | Loses the ref and the reachability cue; the work is still in the event log but you have to walk `git undo -i` to find it. | `git hide -r <tip>` keeps the work explicitly recoverable via `git unhide`. |
-| `git checkout .` / `git restore .` to wipe edits | Cannot be undone if no snapshot exists. | `git snapshot create` first; recover via `git snapshot restore` or `git undo`. |
+| `git checkout .` / `git restore .` to wipe edits | Cannot be undone if no snapshot exists. | `git branchless snapshot create` saves the edits, prints a hash, and resets the working copy to HEAD; recover via `git branchless snapshot restore <snapshot-oid>` or `git undo`. |
 | `git stash drop` after stashing too eagerly | Stash is unrecoverable past expiry. | Commit on a detached HEAD (the work is in the smartlog) and `git hide` if you want it out of the way. |
 | `git commit --amend` on a buried commit | Abandons descendants silently in plain Git. | `git amend` (branchless command) auto-restacks descendants. |
 
@@ -215,7 +218,7 @@ the branchless equivalent instead.
 5. If a `git sync` or `git move` reported skipped stacks, re-run with `--merge`.
 6. If the smartlog is missing a commit you know existed, check `git reflog`:
    the event log can lag if the operation crashed.
-7. Last resort: `git bug-report` and file an issue with the output.
+7. Last resort: run `git branchless bug-report` and file an issue with the output.
 
 Never combine recovery with `--force` or `--no-verify`. Recovery is about
 re-establishing a known-good state, not bulldozing through.

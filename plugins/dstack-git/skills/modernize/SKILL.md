@@ -45,7 +45,7 @@ On GitLab (IID in project scope; `state` is `opened`, never `OPEN`; no GitHub no
 glab mr view <iid> -F json
 ```
 
-Record the head SHA (GitHub `headRefOid`; GitLab `sha` or `diff_refs.head_sha`), the head/source branch, the base/target branch, the state, and the draft flag. On GitLab the open state reads `opened`, never `OPEN`, and no GitHub node IDs apply.
+Record the head SHA (GitHub `headRefOid`; GitLab `sha` or `diff_refs.head_sha`), the head/source branch, the base/target branch, the state, and the draft flag.
 
 Confirm the dedicated checkout is clean with empty `git status --porcelain` output before any local work.
 
@@ -73,7 +73,7 @@ The outcome is either a clean application with a recorded new head SHA, or a sto
 
 ## Show the range diff or its absence
 
-Produce `git range-diff <old-base>...<old-head> <new-base>...<new-head>` comparing the pre rebase sequence against the rebased one. When it cannot be produced (for example the rebase stopped on conflict), record the exact reason instead of a substitute claim.
+Produce `git range-diff <old-base>..<old-head> <new-base>..<new-head>` comparing the pre rebase sequence against the rebased one. When it cannot be produced (for example the rebase stopped on conflict), record the exact reason instead of a substitute claim.
 
 ## Read checks pinned to the exact head
 
@@ -88,11 +88,11 @@ Evaluate each gate on its own evidence. None implies another.
 | Required approvals | GitHub review state. GitLab `glab mr approvers <iid>` plus the approvals fields in `glab mr view -F json`, best effort on instances without approval rules. |
 | Unresolved discussions | GitLab `glab mr view <iid> --unresolved -F json`. |
 | Draft state | Read only through GitHub `isDraft` or GitLab `draft`. Any toggle is a remote mutation outside gating and outside this skill's publication path; make one only when the initial request explicitly asked for that toggle, after loading `references/routine-writes.md`. |
-| Project merge policy | GitLab `detailed_merge_status` and `merge_status` from the view payload. |
+| Project merge policy | GitLab `detailed_merge_status` from the view payload. |
 
 Before assembling the evidence pack and again before any publication, refresh stack membership, trunk, direct-base ref and SHA, and head ref and SHA (for a non-stack target, base and head) and compare them with the bound values. Any change, including a parent advance from A to B or a provider retarget while the head stays H, invalidates the old direct-base diff and rebase eligibility: recompute the affected evidence (direct-base diff, rebase copy, range-diff, pinned checks, gate readings) and obtain a fresh independent verdict. Never carry a verdict or prior evidence across a changed base, trunk, membership, or head.
 
-The readiness verdict is judged independently, not in the parent context. The parent owns the local rebase, the record, and any authorized publication; it assembles the evidence pack (recorded head SHA, the three-part claim, base movement, rebase outcome, range-diff proof or its exact reason, pinned check results, the four gate readings, and native stack identity (stack number, trunk, ordered members, direct base) when present) and hands it to a new read-only reviewer that judges readiness against the verdict rubric. Give the reviewer only the readiness artifact (the evidence pack), the verdict rubric, and the referenced source paths; strip author rationale, a preferred verdict, and earlier verdicts unless the assignment audits a verdict. Never fork or resume a reviewer and never self-review or substitute same-context review. Record two-axis isolation (`parent-turn`: `verified` or `unverified`; `host-instructions`: `excluded` or `leaked (<carrier>)`). If the reviewer fails, times out, or returns nothing, retry once with a new read-only worker; if that retry fails or no worker can run, record the verdict as `not run`, block it, and keep the dependent decision blocked (never assume ready-to-land, never judge inline, never self-review). The parent reports the worker's verdict and owns the rebase; the worker never rebases, pushes, or publishes.
+The readiness verdict is judged independently, not in the parent context. The parent owns the local rebase, the record, and any authorized publication; it assembles the evidence pack (recorded head SHA, the three-part claim, base movement, rebase outcome, range-diff proof or its exact reason, pinned check results, the four gate readings, and native stack identity (stack number, trunk, ordered members, direct base) when present) and hands it to a new read-only reviewer that judges readiness against the verdict rubric. Give the reviewer only the readiness artifact (the evidence pack), the verdict rubric, and the referenced source paths; strip author rationale, a preferred verdict, and earlier verdicts unless the assignment audits a verdict. Never fork or resume a reviewer and never self-review or substitute same-context review. Record two-axis isolation (`parent-turn`: `verified` or `unverified`; `host-instructions`: `excluded` or `leaked (<carrier>)`). If the reviewer fails, times out, or returns nothing, retry once with a new read-only worker; if that retry fails or no worker can run, record the verdict as `not run`, block it, and keep the dependent decision blocked (never assume ready-to-land). The parent reports the worker's verdict and owns the rebase; the worker never rebases, pushes, or publishes.
 
 Return exactly one verdict from the independent worker: `ready-to-land`, `needs-replacement`, or `leave`. The `leave` verdict makes no remote mutation at all.
 

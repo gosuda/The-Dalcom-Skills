@@ -21,7 +21,7 @@ A run has completed and its measurements must survive as durable evidence: exact
 
 ## Appending without disturbing history
 
-1. Validate everything at the trust boundary before mutating: `run_id` is non-empty, both timestamps parse as ISO-only UTC with `ended_at` after `started_at`, and `metrics` is a JSON object. Scan the log for an existing line whose parsed `run_id` matches; a match means `rejected-duplicate`: report the existing entry and stop without mutating. Anything missing or malformed means `rejected-invalid-input`: name the rejected field and stop, log untouched.
+1. Validate everything at the trust boundary before mutating: `run_id` is non-empty, both timestamps parse as ISO-only UTC with `ended_at` not before `started_at`, and `metrics` is a JSON object. Scan the log for an existing line whose parsed `run_id` matches; a match means `rejected-duplicate`: report the existing entry and stop without mutating. Anything missing or malformed means `rejected-invalid-input`: name the rejected field and stop, log untouched.
 2. Open `log_path` in append-only mode. Prior lines are never read-modify-written or rewritten.
 3. Compose the entry as a single line carrying `run_id`, `started_at`, `ended_at`, `metrics`, and `date` set to the ISO date portion of `ended_at`.
 4. Append it as exactly one newline-terminated line and flush, so exactly one line with this `run_id` exists. If an interrupted append left a line that fails the parse check, treat it as malformed (ignored, never rewritten) and re-append only when no line with this `run_id` parses correctly.

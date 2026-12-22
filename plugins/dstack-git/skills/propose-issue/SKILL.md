@@ -36,7 +36,7 @@ Before any authenticated GitHub command, preview the resolved repository, the co
 | Title | The title states the defect rather than the fix |
 | Sources | No claim relies on a file not opened during this run |
 
-7. Only when all six gates pass, write the approved redacted body to a temporary file and run `gh issue create --repo <target> --title "<title>" --body-file <file>` once. Accept success only when the command confirms creation with an issue URL. Never retry a result that may have created the issue until the tracker has been checked for that exact title and body. On an ambiguous create result, search the target for the exact title and body first. With exactly one match report its URL. With none or more than one, do not retry and return a blocked result naming the ambiguity. With a confirmed creation failure and proof nothing was created, make no further remote change and return the error with the retained final draft.
+7. Only when all six gates pass, write the approved redacted body to a temporary file and run `gh issue create --repo <target> --title "<title>" --body-file <file>` once. Accept success only when the command confirms creation with an issue URL. On an ambiguous create result, search the target for the exact title and body before anything else. With exactly one match report its URL. With none or more than one, do not retry and return a blocked result naming the ambiguity. With a confirmed creation failure and proof nothing was created, make no further remote change and return the error with the retained final draft.
 
 ## What to hand back
 

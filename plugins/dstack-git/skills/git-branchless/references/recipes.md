@@ -60,9 +60,9 @@ interactively, or `--on-disk` if you also need a working-copy checkout.
 ## Recipe 4: Split a too-large commit
 
 ```
-git split <hash-of-large-commit>
-# Interactively select hunks; result becomes a child commit by default.
-# Use --before to make extracted hunks the parent, --detach for siblings.
+git split <hash-of-large-commit> <files>...
+# Extracts whole files, not hunks; the extracted commit becomes a child by default.
+# Use --before to make it the parent, --detach to restack descendants onto the split commit instead.
 ```
 
 ---
@@ -152,7 +152,7 @@ git test run --exec 'forge test' --jobs 0 'stack()'
 Inspect cached results:
 
 ```
-git test show -c 'forge test' 'stack()'
+git test show --exec 'forge test' 'stack()'
 ```
 
 Environment available to the command: `BRANCHLESS_TEST_COMMIT`,

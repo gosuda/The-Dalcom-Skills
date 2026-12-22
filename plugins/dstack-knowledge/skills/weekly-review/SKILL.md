@@ -26,7 +26,7 @@ Find the repository root with `git -C <session_cwd> rev-parse --show-toplevel`. 
 
 ## Setting the window
 
-In weekly mode, use `date_range` when supplied, else `since = "7 days ago"` and `until = "yesterday"`. In range mode, use the supplied `range` identifier as the git revision range; for a date range, map it to `--since`/`--until` and pass `HEAD` as `<range>`.
+In weekly mode, use `date_range` when supplied, else `since = "7 days ago"` and `until = "yesterday"`. In range mode, use the supplied `range` identifier as the git revision range; for a date range, pass `HEAD` as `<range>` and add `--since="<since>" --until="<until>"` before it in both range-mode commands below.
 
 ## Listing commits and counting authors
 

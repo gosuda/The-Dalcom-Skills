@@ -7,7 +7,7 @@ description: 'Use when setting up or modifying CI/CD pipelines, quality gates, t
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-Someone needs a pipeline created or changed: quality gates, test runners, a deployment strategy, all expressed as workflow and deployment configuration files in the repository. Your job is to write exactly those files with gates in a fixed blocking order, secrets referenced but never stored, a deployment stage that can roll back, and local validation proving the files parse and the gates run. Nothing here deploys, publishes, configures credentials remotely, or mutates any remote system. Edited files are version controlled, so rollback is restoring them from VCS to the pre edit state.
+Someone needs a pipeline created or changed: quality gates, test runners, a deployment strategy, all expressed as workflow and deployment configuration files in the repository. Your job is to write exactly those files with gates in a fixed blocking order, secrets referenced but never stored, a rollback for any deployment stage, and local validation proving the files parse and the gates run. Nothing here deploys, publishes, configures credentials remotely, or mutates any remote system. Edited files are version controlled, so rollback is restoring them from VCS to the pre edit state.
 
 ## Confirm the provider and the file set before writing
 
@@ -83,14 +83,14 @@ Stop with a report naming exactly what is missing and what was tried, leaving ed
 
 - Unsupported CI provider or missing ecosystem commands.
 - A gate failure whose fix requires disabling the gate, skipping the test, or rerunning flake rather than fixing code or configuration.
-- A leaked secret (rotate it before continuing) or a missing deployment rollback mechanism.
+- A leaked secret (rotate it before continuing) or a deployment stage with no rollback mechanism.
 - A local validation failure (name the file and line, and never mark the pipeline verified while it fails).
 - Queue or train policy is mandatory or unknown and a synthetic local result is offered as its substitute: stop; a local rehearsal never bypasses it.
 
 Keep all completed gate configuration on a partial result, but never commit a pipeline missing an applicable blocking gate, a secret boundary, or, when it has a deployment stage, a rollback. Platform side merge gates (required approvals, unresolved discussions, draft state, project merge policy) are enforced by the forge, not authored here; never treat CI green as merge approval and never bypass those gates from pipeline configuration.
 
-Before handing back, verify every element: every applicable gate present in order, the job timeouts written, the pipeline running on every PR or MR and push to main, secrets referenced via env vars, deployment carrying a rollback mechanism, and local schema validation passing.
+Before handing back, verify every element: every applicable gate present in order, the job timeouts written, the pipeline running on every PR or MR and push to main, secrets referenced via env vars, any deployment stage carrying a rollback mechanism, and local schema validation passing.
 
 ## What you hand back
 
-The written `.github/workflows/*.yml` or `.gitlab-ci.yml` (per the detected provider) plus deployment configuration files implementing the fixed gate order, blocking gates, secret references via environment variables, a deployment rollback mechanism with local schema validation, plus a report listing files written, per check pass or fail status, the time budget with the measured or unmeasured wall time, and the gates listed as not applicable. No deployment triggered.
+The written `.github/workflows/*.yml` or `.gitlab-ci.yml` (per the detected provider) implementing the fixed gate order, blocking gates, and secret references via environment variables, with local schema validation; when a deployment stage is in scope, its deployment configuration files and rollback mechanism; plus a report listing files written, per check pass or fail status, the time budget with the measured or unmeasured wall time, and the gates listed as not applicable. No deployment triggered.

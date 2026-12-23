@@ -116,10 +116,10 @@ The edges are: sequenced-before orders statements inside one thread; `store(rele
 
 ## Carry the same reasoning into Rust
 
-Ownership rejects data races at compile time: shared mutable state goes behind `Arc<Mutex<T>>` or atomics, and `Send`/`Sync` gate what crosses a thread boundary. TSan works on nightly:
+Ownership rejects data races at compile time: shared mutable state goes behind `Arc<Mutex<T>>` or atomics, and `Send`/`Sync` gate what crosses a thread boundary. TSan needs a nightly toolchain with the `rust-src` component, because `-Zbuild-std` compiles the standard library from source. `rustup component list --toolchain nightly --installed` shows whether it is there. If it is missing, tell the operator that `rustup component add rust-src --toolchain nightly` adds it. The command below tests on the host's own target. On 2026-12-22 the rustc documentation listed TSan support for `aarch64-apple-darwin`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`, `x86_64-unknown-freebsd`, and `x86_64-unknown-linux-gnu`; on any other host, report that this check cannot run there.
 
 ```bash
-RUSTFLAGS="-Zsanitizer=thread" cargo +nightly test -Zbuild-std --target x86_64-unknown-linux-gnu
+RUSTFLAGS="-Zsanitizer=thread" cargo +nightly test -Zbuild-std --target "$(rustc +nightly --print host-tuple)"
 ```
 
 Shared mutable state ends up behind `Arc<Mutex<T>>` or atomics, and a clean nightly TSan run is the verification.

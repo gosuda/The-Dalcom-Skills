@@ -45,6 +45,8 @@ TypeScript 7.1.2 is the current stable release, a Go-native port of the compiler
 }
 ```
 
+Read the project's exact Biome release from its lockfile first. When no lockfile records it, invoke the already-installed project binary explicitly, such as `node_modules/.bin/biome --version`; a package-manager command is acceptable only when it is known to select that local binary without fetching a replacement. Treat a `package.json` declaration as a release only when it is an exact pin such as `2.6.11`; a range such as `^2.4.16` does not name the installed release. If no exact release is known, resolve and pin one before writing the config rather than guessing. Use that same exact release in `$schema` and for the version cutoff. When it is older than 2.5, which added `preset`, or the config already has `"recommended": true`, write `"recommended": true` instead of `"preset": "recommended"`, never both.
+
 Biome replaces ESLint + Prettier in the 2026 idiom for new projects. `noExplicitAny: error` rejects `any` at the lint layer; `unknown` is intentionally still allowed (it is the safe escape hatch for boundary-typed input that is then narrowed), if a project wants to forbid `unknown` outright it needs a separate ast-grep rule or `tsc` plugin, since neither Biome nor `tsc` ships a built-in `noExplicitUnknown`.
 
 ## Schema validators at IO boundaries

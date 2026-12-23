@@ -51,12 +51,12 @@ What `git undo` reverts:
 What `git undo` cannot revert:
 
 - The middle of an in-progress merge: `git merge --abort` first, then undo.
-- Untracked files that were never tracked and never snapshotted.
+- Changes to untracked files, which snapshots never include.
 - Operations that happened in a different repository (the event log is local).
 
 Snapshot interaction: `branchless.undo.createSnapshots` (default `true`)
-captures the working copy and index before destructive ops, so an undo
-can restore uncommitted edits. Disable only with reason.
+captures the index and changes to tracked files before destructive ops, so
+an undo can restore those uncommitted edits. Disable only with reason.
 
 Source: <https://github.com/arxanas/git-branchless/wiki/Command:-git-undo>
 
@@ -145,8 +145,8 @@ Source: <https://github.com/arxanas/git-branchless/wiki/Command:-git-hide,-git-u
 ## Section 6: Working-copy snapshots
 
 ```
-git branchless snapshot create                  # save the working copy, print the snapshot hash, then reset the working copy to HEAD
-git branchless snapshot restore <snapshot-oid>  # restore the working copy from that snapshot
+git branchless snapshot create                  # save changes to tracked files, print the snapshot hash, then run git reset --hard HEAD
+git branchless snapshot restore <snapshot-oid>  # run git reset --hard HEAD, then restore the saved changes
 ```
 
 Branchless takes snapshots automatically before destructive ops when
@@ -155,6 +155,14 @@ any operation outside the branchless command set whose effects you are
 unsure about. Because `create` resets the working copy to HEAD, record the
 printed hash and run `git branchless snapshot restore <snapshot-oid>` when you
 need the edits back.
+
+Snapshots never include untracked or ignored files, and the reset in `create`
+and `restore` deletes any that sit where HEAD has a tracked path, such as files
+in a new directory that replaced a tracked file. `git status` can omit those
+files. Before either command, run `git ls-files --others` from the repository
+root, copy each listed file you need outside the repository, and check the
+copies. Before `restore`, also save current changes to tracked files, because
+the reset discards them.
 
 ---
 
@@ -203,7 +211,7 @@ the branchless equivalent instead.
 | `git rebase --abort` mid-conflict, then redo | Loses the partial progress; often re-hits the same conflict. | Resolve in-place with `git move -m` (the `-m` flag is `--merge`), or restart with `git move -b HEAD -d <dest> -m`. The `-b HEAD` is the implicit default; making it explicit avoids surprises when other operations have shifted HEAD. |
 | `git push --force` to fix history mistakes | Mixes "fix the mistake" with "publish"; easy to clobber other peoples' work. | Recover locally with `git undo`. For a separately requested feature push, use the fast-forward checks in Recipe 9 of `recipes.md`. |
 | `git branch -D feature` to discard work | Loses the ref and the reachability cue; the work is still in the event log but you have to walk `git undo -i` to find it. | `git hide -r <tip>` keeps the work explicitly recoverable via `git unhide`. |
-| `git checkout .` / `git restore .` to wipe edits | Cannot be undone if no snapshot exists. | `git branchless snapshot create` saves the edits, prints a hash, and resets the working copy to HEAD; recover via `git branchless snapshot restore <snapshot-oid>` or `git undo`. |
+| `git checkout .` / `git restore .` to wipe edits | Cannot be undone if no snapshot exists. | Copy out untracked files as Section 6 describes, then run `git branchless snapshot create`. It saves the edits to tracked files, prints a hash, and resets the working copy to HEAD; recover via `git branchless snapshot restore <snapshot-oid>` or `git undo`. |
 | `git stash drop` after stashing too eagerly | Stash is unrecoverable past expiry. | Commit on a detached HEAD (the work is in the smartlog) and `git hide` if you want it out of the way. |
 | `git commit --amend` on a buried commit | Abandons descendants silently in plain Git. | `git amend` (branchless command) auto-restacks descendants. |
 

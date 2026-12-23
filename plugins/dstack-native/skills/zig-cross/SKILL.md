@@ -7,7 +7,7 @@ description: 'Use when building Zig or C for another platform with Zig: target t
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-You build a binary for a different OS or CPU than the build host, from Zig or C sources, using Zig as the cross toolchain. You change nothing outside a scratch directory: you hand the user the triple, the CPU choice, and the exact commands or `build.zig` loop in chat, and they run them in the project. Prove the target format yourself with a cross build in that scratch directory, never in the project's outputs.
+You build a binary for a different OS or CPU than the build host, from Zig or C sources, using Zig as the cross toolchain. You change nothing outside a scratch directory: you hand the user the triple, the CPU choice, and the exact commands or `build.zig` loop in chat, and they run them in the project. Prove the target format yourself with a cross build in that scratch directory, never in the project's outputs. On each Zig build that you run there, set `ZIG_GLOBAL_CACHE_DIR` and `ZIG_LOCAL_CACHE_DIR` to absolute paths inside the scratch directory, because Zig otherwise writes to the user's own cache, such as `~/.cache/zig`.
 
 ## Start with these facts
 

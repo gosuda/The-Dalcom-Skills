@@ -235,11 +235,12 @@ Streamable HTTP is single-endpoint. One URL handles `POST` (client→server JSON
 
 ```go
 // Official SDK — Streamable HTTP; getServer may return a per-request *mcp.Server:
-handler := mcp.NewStreamableHTTPHandler(func(r *http.Request) *mcp.Server { return s }, nil)
+handler := mcp.NewStreamableHTTPHandler(func(r *http.Request) *mcp.Server { return s },
+	&mcp.StreamableHTTPOptions{Stateless: true}) // required to serve 2026-07-28
 http.ListenAndServe("127.0.0.1:8080", handler) // bind to localhost for local servers (see Security)
 ```
 
-Protocol-version strings (negotiated during `initialize` through `2025-11-25`; `2026-07-28` removes that handshake and carries the version in each request's `_meta`): `2024-11-05` (original, HTTP+SSE), `2025-03-26` (Streamable HTTP introduced, SSE deprecated), `2025-06-18`, **`2025-11-25`** (previous; tasks, icons, OIDC discovery), **`2026-07-28`** (current; *stateless* core without protocol-level `Mcp-Session-Id`; tasks moved to an official extension). The **`MCP-Protocol-Version` HTTP header is mandatory from 2025-06-18 on**; support `2026-07-28` and keep `2025-11-25` for older peers. The official SDK (v1.7.0 or later) serves `2026-07-28` over HTTP only with `StreamableHTTPOptions.Stateless = true`; a stateful handler makes clients negotiate down to `2025-11-25`. mcp-go (v1.0.0 or later) serves both revisions by default, although its README still names only `2025-11-25` as the implemented version.
+Protocol-version strings (negotiated during `initialize` through `2025-11-25`; `2026-07-28` removes that handshake and carries the version in each request's `_meta`): `2024-11-05` (original, HTTP+SSE), `2025-03-26` (Streamable HTTP introduced, SSE deprecated), `2025-06-18`, **`2025-11-25`** (previous; tasks, icons, OIDC discovery), **`2026-07-28`** (current; *stateless* core without protocol-level `Mcp-Session-Id`; tasks moved to an official extension). The **`MCP-Protocol-Version` HTTP header is mandatory from 2025-06-18 on**; support `2026-07-28` and keep `2025-11-25` for older peers. The official SDK (v1.7.0 or later) serves `2026-07-28` over HTTP only with `StreamableHTTPOptions.Stateless = true`; a stateful handler, which is the default, rejects `2026-07-28` calls such as `tools/list`, so a client must fall back to `2025-11-25`, and a client without that revision cannot use the server. A stateless handler also serves the older revisions. mcp-go (v1.0.0 or later) serves both revisions by default, although its README still names only `2025-11-25` as the implemented version.
 
 ---
 

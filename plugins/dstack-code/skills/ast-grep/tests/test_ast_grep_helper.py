@@ -3,6 +3,7 @@
 
 Stdlib only. Never touches files outside TemporaryDirectory.
 """
+from __future__ import annotations
 
 import json
 import os

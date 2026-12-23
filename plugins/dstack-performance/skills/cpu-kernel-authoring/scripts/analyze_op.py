@@ -9,6 +9,7 @@ Usage:
     python scripts/analyze_op.py --op "rms_norm" --shapes "1024x4096,2048x8192"
     python scripts/analyze_op.py --file baseline.py
 """
+from __future__ import annotations
 
 import argparse
 import ast

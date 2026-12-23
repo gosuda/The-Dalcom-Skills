@@ -10,6 +10,7 @@ Usage:
     python scripts/cpu_profiler.py --kernel-package my_kernel --op my_kernel.forward
     python scripts/cpu_profiler.py --kernel-package my_kernel --op my_kernel.forward --warmup 10 --iters 50
 """
+from __future__ import annotations
 
 import argparse
 import os

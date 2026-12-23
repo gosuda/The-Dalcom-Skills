@@ -13,6 +13,7 @@ Usage:
 The first trial measures both baseline and kernel. Later trials pass the cached
 baseline time with --baseline-us so only the kernel is timed.
 """
+from __future__ import annotations
 
 import argparse
 import importlib

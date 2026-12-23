@@ -25,11 +25,12 @@ import subprocess
 import sys
 from collections.abc import Iterable, Sequence
 from pathlib import Path
+from typing import Union
 from urllib.parse import quote
 
 JsonDict = dict[str, "JsonValue"]
 JsonList = list["JsonValue"]
-JsonValue = JsonDict | JsonList | str | int | float | bool | None
+JsonValue = Union[JsonDict, JsonList, str, int, float, bool, None]
 FAILURE_MARKERS = (
     "error",
     "fail",

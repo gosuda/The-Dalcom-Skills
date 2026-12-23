@@ -18,6 +18,15 @@ SELF_CHECKS = [
     ("plugins/dstack-git/skills/gate-and-merge/scripts/merge-queue.py", None),
 ]
 
+STARTUP_CHECKS = [
+    "plugins/dstack-core/skills/ci-fix/scripts/inspect_mr_checks.py",
+    "plugins/dstack-core/skills/ci-fix/scripts/inspect_pr_checks.py",
+    "plugins/dstack-code/skills/ast-grep/scripts/ast_grep_helper.py",
+    "plugins/dstack-performance/skills/cpu-kernel-authoring/scripts/analyze_op.py",
+    "plugins/dstack-performance/skills/cpu-kernel-authoring/scripts/trial_manager.py",
+    "plugins/dstack-security/skills/security-model/scripts/resolve_security_model.py",
+]
+
 FP8_SNIPPETS = [
     "plugins/dstack-performance/skills/cpu-kernel-authoring/references/dtype_optimizations.yaml",
     "plugins/dstack-performance/skills/cpu-kernel-authoring/references/quantized_gemm_patterns.yaml",
@@ -81,6 +90,23 @@ def self_check_errors() -> list[str]:
             tail = (result.stdout + result.stderr).strip().splitlines()
             detail = tail[-1] if tail else f"exit {result.returncode}"
             errors.append(f"{rel}: {detail}")
+    return errors
+
+
+def startup_errors(scripts: list[Path]) -> list[str]:
+    errors: list[str] = []
+    for path in scripts:
+        result = subprocess.run(
+            [sys.executable, str(path), "--help"],
+            capture_output=True,
+            text=True,
+            check=False,
+            cwd=ROOT,
+        )
+        if result.returncode != 0:
+            tail = (result.stdout + result.stderr).strip().splitlines()
+            detail = tail[-1] if tail else f"exit {result.returncode}"
+            errors.append(f"{_where(path)}: {detail}")
     return errors
 
 
@@ -176,11 +202,15 @@ def run_gate() -> int:
         python_errors(py_files)
         + shell_errors(sh_files)
         + self_check_errors()
+        + startup_errors([ROOT / rel for rel in STARTUP_CHECKS])
         + fp8_reference_errors()
     )
     for f in failures:
         print(f"  {f}")
-    print(f"checked {len(py_files)} python files, {len(sh_files)} shell scripts, {len(SELF_CHECKS)} self-checks")
+    print(
+        f"checked {len(py_files)} python files, {len(sh_files)} shell scripts, "
+        f"{len(SELF_CHECKS)} self-checks, {len(STARTUP_CHECKS)} startup checks"
+    )
     if failures:
         print("FAIL")
         return 1
@@ -287,6 +317,22 @@ def run_self_test() -> int:
             py_errors[0].startswith(f"{form}:1: ") for form in _path_forms(bad_py)
         ):
             print(f"FAIL: planted python syntax error was not flagged: {py_errors}")
+            return 1
+        bad_startup = Path(td) / "bad_startup.py"
+        bad_startup.write_text('raise RuntimeError("startup boom")\n')
+        if python_errors([bad_startup]):
+            print("FAIL: planted startup-failure fixture should compile cleanly")
+            return 1
+        found_startup = startup_errors([bad_startup])
+        if len(found_startup) != 1 or not any(
+            found_startup[0].startswith(f"{form}: ") for form in _path_forms(bad_startup)
+        ):
+            print(f"FAIL: planted startup error was not flagged: {found_startup}")
+            return 1
+        good_startup = Path(td) / "good_startup.py"
+        good_startup.write_text("import sys\nprint('ok')\n")
+        if startup_errors([good_startup]):
+            print("FAIL: clean startup fixture was flagged")
             return 1
         sh_errors = shell_errors([bad_sh])
         if len(sh_errors) != 1 or not any(

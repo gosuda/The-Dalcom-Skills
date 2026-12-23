@@ -21,6 +21,13 @@ GITLAB_RUNNING_STATUSES = frozenset({"created", "waiting_for_resource", "prepari
 GITLAB_SKIPPED_STATUSES = frozenset({"canceled", "skipped", "manual"})
 GITLAB_TERMINAL_STATUSES = frozenset({"success", "failed"}) | GITLAB_SKIPPED_STATUSES
 
+ORIGIN_URL = re.compile(
+    r"(?:(?P<scheme>https|ssh)://(?:[^@/\\?#\s]+@)?(?P<host>[\w.-]+)(?::(?P<port>\d+))?/"
+    r"|(?:[^@/\\?#\s]+@)?(?P<scp_host>[\w.-]+):)"
+    r"(?P<repo>[\w.-]+/[\w.-]+?)(?:\.git)?/?",
+    re.IGNORECASE | re.ASCII,
+)
+
 GITHUB_OPEN_PRS_QUERY = """
 query OpenPullRequests($owner: String!, $repo: String!, $endCursor: String) {
   repository(owner: $owner, name: $repo) {
@@ -237,20 +244,38 @@ def _run_json(
         raise HelperError("malformed_payload", f"invalid JSON from {label}: {err}", {"endpoint": label}) from err
 
 
-def resolve_github_repo(explicit_repo: str | None, timeout_s: float) -> str:
+def resolve_github_repo(explicit_repo: str | None, timeout_s: float) -> tuple[str | None, str]:
     if explicit_repo is not None:
-        return check_repo(explicit_repo)
+        return None, check_repo(explicit_repo)
     proc = _run(["git", "remote", "get-url", "--all", "origin"], timeout_s, "git remote get-url origin")
     urls = proc.stdout.splitlines()
-    host = re.escape(check_host(os.environ.get("GH_HOST") or "github.com"))
-    if proc.returncode == 0 and len(urls) == 1:
-        match = re.fullmatch(
-            rf"(?:https://{host}/|git@{host}:|ssh://git@{host}/)([\w.-]+/[\w.-]+?)(?:\.git)?/?",
-            urls[0], re.IGNORECASE | re.ASCII,
-        )
-        if match:
-            return check_repo(match.group(1))
-    raise HelperError("repo_unresolved", "expected one GitHub origin on the active host; pass --repo OWNER/REPO")
+    match = ORIGIN_URL.fullmatch(urls[0]) if proc.returncode == 0 and len(urls) == 1 else None
+    if match:
+        host = (match["host"] or match["scp_host"]).lower()
+        ports = {"443"} if (match["scheme"] or "").lower() == "https" else {"22"}
+        if host == "ssh.github.com" and "22" in ports:
+            host = "github.com"
+            ports.add("443")
+        if (match["port"] is None or match["port"] in ports) and _is_active_github_host(host, timeout_s):
+            return host, check_repo(match["repo"])
+    raise HelperError(
+        "repo_unresolved",
+        "expected one GitHub origin on the active gh host; sign in to that host, set GH_HOST or pass --repo OWNER/REPO",
+    )
+
+
+def _is_active_github_host(host: str, timeout_s: float) -> bool:
+    selected = os.environ.get("GH_HOST")
+    if selected:
+        return host == check_host(selected).lower()
+    if host == "github.com":
+        return True
+    status = _run(["gh", "auth", "status", "--active", "--hostname", host], timeout_s, "gh auth status", is_gh=True)
+    return status.returncode == 0
+
+
+def _gh_api(host: str | None, *args: str) -> list[str]:
+    return ["gh", "api", *(("--hostname", host) if host else ()), *args]
 
 
 def default_branch(payload: object, field: str, repository: str) -> str:
@@ -261,9 +286,9 @@ def default_branch(payload: object, field: str, repository: str) -> str:
     return check_branch(payload["default_branch"])
 
 
-def resolve_github_head_sha(repo_slug: str, branch: str, timeout_s: float) -> str:
+def resolve_github_head_sha(host: str | None, repo_slug: str, branch: str, timeout_s: float) -> str:
     endpoint = f"repos/{repo_slug}/git/ref/heads/{quote(branch, safe='')}"
-    payload = _run_json(["gh", "api", endpoint], timeout_s, endpoint, is_gh=True)
+    payload = _run_json(_gh_api(host, endpoint), timeout_s, endpoint, is_gh=True)
     if not isinstance(payload, dict) or not isinstance(payload.get("object"), dict):
         raise HelperError("malformed_payload", f"missing git ref object for {branch} on {repo_slug}")
     return check_head_sha(payload["object"].get("sha"))
@@ -470,7 +495,9 @@ def validate_ids(rows: list, seen: set[int], endpoint: str) -> None:
         seen.add(item_id)
 
 
-def _github_pages(path: str, field: str, filters: dict[str, str], timeout_s: float) -> list[dict]:
+def _github_pages(
+    host: str | None, path: str, field: str, filters: dict[str, str], timeout_s: float
+) -> list[dict]:
     items: list[dict] = []
     seen: set[int] = set()
     total: int | None = None
@@ -478,7 +505,7 @@ def _github_pages(path: str, field: str, filters: dict[str, str], timeout_s: flo
     while True:
         params = urlencode({**filters, "per_page": PER_PAGE, "page": page})
         endpoint = f"{path}?{params}"
-        payload = _run_json(["gh", "api", endpoint], timeout_s, endpoint, is_gh=True)
+        payload = _run_json(_gh_api(host, endpoint), timeout_s, endpoint, is_gh=True)
         if not isinstance(payload, dict) or not isinstance(payload.get(field), list):
             raise HelperError("malformed_payload", f"missing {field} array from {endpoint}")
         batch = payload[field]
@@ -495,10 +522,12 @@ def _github_pages(path: str, field: str, filters: dict[str, str], timeout_s: flo
         page += 1
 
 
-def _fetch_github_failing_details(repo_slug: str, run: dict, max_lines: int, timeout_s: float) -> dict:
+def _fetch_github_failing_details(
+    host: str | None, repo_slug: str, run: dict, max_lines: int, timeout_s: float
+) -> dict:
     run_id = run["id"]
     try:
-        jobs = _github_pages(f"repos/{repo_slug}/actions/runs/{run_id}/jobs", "jobs", {}, timeout_s)
+        jobs = _github_pages(host, f"repos/{repo_slug}/actions/runs/{run_id}/jobs", "jobs", {}, timeout_s)
     except HelperError as err:
         print(f"Failed to read job details for run {run_id}: {err}", file=sys.stderr)
         jobs = []
@@ -507,7 +536,7 @@ def _fetch_github_failing_details(repo_slug: str, run: dict, max_lines: int, tim
         for job in jobs if job.get("conclusion") in FAILED_CONCLUSIONS
     ]
     log_proc = _run(
-        ["gh", "run", "view", str(run_id), "--repo", repo_slug, "--log-failed"],
+        ["gh", "run", "view", str(run_id), "--repo", f"{host}/{repo_slug}" if host else repo_slug, "--log-failed"],
         timeout_s,
         f"gh run view {run_id} --log-failed",
         is_gh=True,
@@ -526,9 +555,9 @@ def _fetch_github_failing_details(repo_slug: str, run: dict, max_lines: int, tim
     }
 
 
-def _github_graphql(query: str, variables: dict, timeout_s: float, label: str) -> dict:
+def _github_graphql(host: str | None, query: str, variables: dict, timeout_s: float, label: str) -> dict:
     body = json.dumps({"query": query, "variables": variables})
-    payload = _run_json(["gh", "api", "graphql", "--input", "-"], timeout_s, label, is_gh=True, input_text=body)
+    payload = _run_json(_gh_api(host, "graphql", "--input", "-"), timeout_s, label, is_gh=True, input_text=body)
     if not isinstance(payload, dict):
         raise HelperError("malformed_payload", f"expected JSON object from {label}", {"endpoint": label})
     errors = payload.get("errors")
@@ -574,10 +603,11 @@ def _paginate_github_open_prs(fetch_page) -> list[dict]:
     return items
 
 
-def _fetch_github_open_prs(repo_slug: str, timeout_s: float) -> list[dict]:
+def _fetch_github_open_prs(host: str | None, repo_slug: str, timeout_s: float) -> list[dict]:
     owner, repo_name = repo_slug.split("/", 1)
     return _paginate_github_open_prs(
         lambda cursor: _github_graphql(
+            host,
             GITHUB_OPEN_PRS_QUERY,
             {"owner": owner, "repo": repo_name, "endCursor": cursor},
             timeout_s,
@@ -587,6 +617,7 @@ def _fetch_github_open_prs(repo_slug: str, timeout_s: float) -> list[dict]:
 
 
 def inspect_github_branch(
+    host: str | None,
     repo_slug: str,
     branch: str,
     head_sha: str,
@@ -597,7 +628,7 @@ def inspect_github_branch(
     include_drafts: bool = False,
 ) -> dict:
     raw_runs = _github_pages(
-        f"repos/{repo_slug}/actions/runs", "workflow_runs",
+        host, f"repos/{repo_slug}/actions/runs", "workflow_runs",
         {"branch": branch, "head_sha": head_sha}, timeout_s,
     )
     for run in raw_runs:
@@ -611,8 +642,8 @@ def inspect_github_branch(
     if verdict == "failed":
         for run in latest_runs:
             if run.get("conclusion") in FAILED_CONCLUSIONS:
-                failing_runs.append(_fetch_github_failing_details(repo_slug, run, max_lines, timeout_s))
-    open_prs = _fetch_github_open_prs(repo_slug, timeout_s)
+                failing_runs.append(_fetch_github_failing_details(host, repo_slug, run, max_lines, timeout_s))
+    open_prs = _fetch_github_open_prs(host, repo_slug, timeout_s)
     existing_fix_prs, ineligible_fix_prs = classify_existing_ci_fix(
         branch,
         open_prs,
@@ -1216,13 +1247,13 @@ def main(argv: list[str] | None = None) -> int:
 
         expected = check_head_sha(args.head_sha) if args.head_sha is not None else None
         if args.provider == "github":
-            repo_slug = resolve_github_repo(args.repo, timeout_s)
+            host, repo_slug = resolve_github_repo(args.repo, timeout_s)
             if branch is None:
                 endpoint = f"repos/{repo_slug}"
-                payload = _run_json(["gh", "api", endpoint], timeout_s, endpoint, is_gh=True)
+                payload = _run_json(_gh_api(host, endpoint), timeout_s, endpoint, is_gh=True)
                 branch = default_branch(payload, "full_name", repo_slug)
-            read_head = partial(resolve_github_head_sha, repo_slug, branch, timeout_s)
-            inspect = partial(inspect_github_branch, repo_slug, branch)
+            read_head = partial(resolve_github_head_sha, host, repo_slug, branch, timeout_s)
+            inspect = partial(inspect_github_branch, host, repo_slug, branch)
             target = {"target_repo": repo_slug}
             repair_key = "existing_ci_fix_prs"
         else:

@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Bind CI results and job logs to the requested revision. Report incomplete provider data and respect quota reset times.
+- Accept `ssh.github.com`, default ports, user names and signed-in Enterprise hosts in GitHub origins, and send every branch check to the origin host.
+- Keep the CPU trial result when staging cleanup fails, and remove read-only directories from staging.
 - Keep GitLab review paths exact and prevent multiple visual probe owners in one session.
 - Distinguish partial memory scans from complete audits and keep record fields intact across YAML readers.
 - Separate CPU trial exports from measured results and require the selected build and baseline before reporting results.

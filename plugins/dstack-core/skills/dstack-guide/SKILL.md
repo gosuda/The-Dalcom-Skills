@@ -51,7 +51,7 @@ Decide what happens to context when a phase ends, never mid-phase.
 
 ## On-ramps
 
-- For a CI verdict, give `ci-fix` the repository and branch, PR or MR. Compare the requested revision with the live head. Missing pages, pending checks and logs without a matching job cannot establish success.
+- For a CI verdict, give `ci-fix` the repository and branch, PR or MR. A GitHub checkout supplies the repository only when it has one origin on the host that `gh` uses. Compare the requested revision with the live head. Missing pages, pending checks and logs without a matching job cannot establish success.
 - For hosted follow-up, keep partial reviews open. The shared helpers preserve GitLab file names and carry the provider reset time into the next read.
 - When a brainstorm needs a visual probe, reuse the owner for that session root. Wait for readiness before sharing the address.
 - For a durable fix record, validate the compound fields before saving. Quote ambiguous scalar values and keep the schema's field types.

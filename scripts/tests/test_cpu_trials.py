@@ -240,6 +240,54 @@ class CpuTrials(unittest.TestCase):
         self.assertEqual((self.root / "out/my_kernel.py").read_bytes(),
                          (self.root / "trials/demo/t0/my_kernel.py").read_bytes())
 
+    def unlock_directories(self) -> None:
+        for parent, directories, _ in os.walk(self.root):
+            for name in directories:
+                directory = Path(parent, name)
+                if not directory.is_symlink():
+                    directory.chmod(0o755)
+
+    def test_read_only_source_directories_do_not_block_cleanup(self) -> None:
+        self.addCleanup(self.unlock_directories)
+        outside = self.root / "outside"
+        outside.mkdir()
+        outside.chmod(0o555)
+        self.put("src/include/kernel.h", "#pragma once")
+        (self.root / "src/include").chmod(0o555)
+        self.save_pair()
+        self.trial("finalize", "out/")
+        (self.root / "out/link").symlink_to(outside, target_is_directory=True)
+        self.trial("result", "t0", "--correctness", "fail")
+        self.assertNotIn("Warning", self.trial("finalize", "out/"))
+        self.assertIn("t1", (self.root / "out/my_kernel.py").read_text())
+        self.assertEqual(outside.stat().st_mode & 0o777, 0o555)
+        self.assertFalse(list(self.root.glob(".finalize-*")))
+        self.put("kernel-builder", "#!/bin/sh\nexit 7")
+        log = self.trial("measure", "out/", *OP, ok=False)
+        self.assertIn("non-zero exit status 7", log)
+        self.assertNotIn("Permission denied", log)
+        self.assertFalse(list(self.root.glob(".finalize-*")))
+
+    def test_cleanup_failure_keeps_the_export_outcome(self) -> None:
+        self.save_pair()
+        self.trial("finalize", "out/")
+        self.trial("result", "t0", "--correctness", "fail")
+        self.put("sitecustomize.py", """
+            import shutil
+            def fail(path, *args, **kwargs):
+                raise OSError("cleanup refused")
+            shutil.rmtree = fail
+        """)
+        log = self.trial("finalize", "out/")
+        leftover, = self.root.glob(".finalize-*")
+        self.assertIn("cleanup refused", log)
+        self.assertIn(leftover.name, log)
+        self.assertIn("t1", (self.root / "out/my_kernel.py").read_text())
+        self.put("kernel-builder", "#!/bin/sh\nexit 7")
+        log = self.trial("measure", "out/", *OP, ok=False)
+        self.assertIn("non-zero exit status 7", log)
+        self.assertIn("t1", (self.root / "out/my_kernel.py").read_text())
+
     def test_profile_inputs_and_counter_availability(self) -> None:
         self.put("perf", """
             #!/bin/sh

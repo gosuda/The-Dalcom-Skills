@@ -115,7 +115,7 @@ Use a dedicated output directory. Both commands replace its contents only after 
 
 Record the reason for any approved tolerance change in the trial's `--strategy`. Pass the same finite, nonnegative `--atol` or `--rtol` values to `measure`, preserving explicit zeros. Leave each default unset. The report includes the supplied values, effective tolerances by dtype and the winning strategy as the rationale for overrides.
 
-The final process uses the same NUMA binding as t0 and always times the recorded baseline again. It checks the package and callable files against the wheel before running the kernel. A build, install, import, correctness or timing failure discards the staged files and leaves the previous output intact. An existing report after failure belongs to a prior run. Publish only the new `measurement.json` from a successful command. It records the trial, wheel digest, loaded module, baseline path and digest, operation, pinning, correctness and both timings.
+The final process uses the same NUMA binding as t0 and always times the recorded baseline again. It checks the package and callable files against the wheel before running the kernel. A build, install, import, correctness or timing failure discards the staged files and leaves the previous output intact. If the staging directory cannot be removed, the manager warns with its path and keeps the exit status and error of the run. An existing report after failure belongs to a prior run. Publish only the new `measurement.json` from a successful command. It records the trial, wheel digest, loaded module, baseline path and digest, operation, pinning, correctness and both timings.
 
 ## Benchmarking
 

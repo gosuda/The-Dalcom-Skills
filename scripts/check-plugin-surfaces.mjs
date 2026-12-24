@@ -55,7 +55,9 @@ if (!existsSync(devinRootPath)) {
   if (rootDevin.name !== catalog.marketplace_name)
     errors.push("root .devin-plugin/plugin.json name does not match marketplace_name");
   if (rootDevin.version !== catalog.releaseVersion)
-    errors.push("root .devin-plugin/plugin.json version does not match releaseVersion");
+    errors.push(
+      `root .devin-plugin/plugin.json version is ${JSON.stringify(rootDevin.version)}, catalog releaseVersion is ${catalog.releaseVersion}`,
+    );
   if (!Array.isArray(rootDevin.skills) || rootDevin.skills.length !== 0)
     errors.push("root .devin-plugin/plugin.json must disable direct skill loading with skills []");
   const expectedRequired = ids.map((id) => `./plugins/${id}`);
@@ -92,6 +94,10 @@ for (const entry of catalog.entries) {
       errors.push(
         `${entry.id}: ${dotdir}/plugin.json name is ${manifests[dotdir].name}, catalog id is ${entry.id}`,
       );
+    if (manifests[dotdir].version !== catalog.releaseVersion)
+      errors.push(
+        `${entry.id}: ${dotdir}/plugin.json version is ${JSON.stringify(manifests[dotdir].version)}, catalog releaseVersion is ${catalog.releaseVersion}`,
+      );
   }
   if (manifests[".codex-plugin"] && "$schema" in manifests[".codex-plugin"])
     errors.push(`${entry.id}: .codex-plugin/plugin.json must not declare $schema`);
@@ -100,8 +106,6 @@ for (const entry of catalog.entries) {
   const devin = manifests[".devin-plugin"];
   const mcpPath = join(ROOT, entry.directory, "mcp.json");
   if (devin) {
-    if (devin.version !== catalog.releaseVersion)
-      errors.push(`${entry.id}: .devin-plugin/plugin.json version does not match releaseVersion`);
     if (devin.description !== entry.description)
       errors.push(`${entry.id}: .devin-plugin/plugin.json description does not match the catalog`);
     if (existsSync(mcpPath)) {
@@ -123,9 +127,23 @@ for (const entry of catalog.entries) {
       errors.push(`${entry.id}: missing Hermes ${file}`);
   const hermesManifest = join(ROOT, entry.directory, "plugin.yaml");
   if (existsSync(hermesManifest)) {
-    const name = /^name: (.*)$/m.exec(readFileSync(hermesManifest, "utf8"));
+    const hermesText = readFileSync(hermesManifest, "utf8");
+    const name = /^name: (.*)$/m.exec(hermesText);
     if (!name || JSON.parse(name[1]) !== entry.id)
       errors.push(`${entry.id}: plugin.yaml name does not match the catalog id`);
+    const version = /^version: (.*)$/m.exec(hermesText);
+    let parsedVersion;
+    if (version) {
+      try {
+        parsedVersion = JSON.parse(version[1]);
+      } catch {
+        parsedVersion = version[1];
+      }
+    }
+    if (!version || parsedVersion !== catalog.releaseVersion)
+      errors.push(
+        `${entry.id}: plugin.yaml version is ${version ? JSON.stringify(parsedVersion) : "missing"}, catalog releaseVersion is ${catalog.releaseVersion}`,
+      );
   }
   for (const slug of skills) {
     const skillDir = join(ROOT, entry.directory, "skills", slug);
@@ -155,13 +173,56 @@ for (const registry of [
   if (parsed.plugins.length !== ids.length)
     errors.push(`${registry}: ${parsed.plugins.length} plugins, catalog has ${ids.length}`);
   const kimi = registry === ".kimi-plugin/marketplace.json";
+  const codex = registry === ".codex-plugin/marketplace.json";
+  if (
+    registry === ".cursor-plugin/marketplace.json" ||
+    registry === ".omp-plugin/marketplace.json"
+  ) {
+    if (parsed.metadata?.version !== catalog.releaseVersion)
+      errors.push(
+        `${registry}: metadata.version is ${JSON.stringify(parsed.metadata?.version)}, catalog releaseVersion is ${catalog.releaseVersion}`,
+      );
+  }
   const prefix = kimi ? "../plugins/" : "./plugins/";
   for (const plugin of parsed.plugins) {
     const label = kimi ? plugin.id : plugin.name;
     const source = typeof plugin.source === "string" ? plugin.source : plugin.source?.path;
     if (!source?.startsWith(prefix))
       errors.push(`${registry}: ${label} source is not a repository path`);
+    if (!codex && plugin.version !== catalog.releaseVersion)
+      errors.push(
+        `${registry}: ${label} version is ${JSON.stringify(plugin.version)}, catalog releaseVersion is ${catalog.releaseVersion}`,
+      );
   }
+}
+
+const RELEASE_STATEMENTS = [
+  {
+    file: "README.md",
+    pattern: /`releaseVersion`, currently ([^,\s]+),/,
+  },
+  {
+    file: "CONTRIBUTING.md",
+    pattern: /`releaseVersion` in `catalog\/plugins\.json`, currently `([^`]+)`\./,
+  },
+];
+for (const { file, pattern } of RELEASE_STATEMENTS) {
+  const path = join(ROOT, file);
+  if (!existsSync(path)) {
+    errors.push(`${file}: missing file for releaseVersion statement check`);
+    continue;
+  }
+  const lines = readFileSync(path, "utf8").split(/\r?\n/);
+  const matchIndex = lines.findIndex((line) => pattern.test(line));
+  if (matchIndex === -1) {
+    errors.push(`${file}: missing releaseVersion statement`);
+    continue;
+  }
+  const found = pattern.exec(lines[matchIndex])[1];
+  if (found !== catalog.releaseVersion)
+    errors.push(
+      `${file}:${matchIndex + 1}: releaseVersion statement is ${found}, catalog releaseVersion is ${catalog.releaseVersion}`,
+    );
 }
 
 if (errors.length) {

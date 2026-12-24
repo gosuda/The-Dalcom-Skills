@@ -531,9 +531,89 @@ async function expectRejection(promise, label, checkError) {
   if (checkError) checkError(rejectedError);
 }
 
-async function runSelfTest() {
+function createSignalController() {
+  let shuttingDown = false;
+  let shutdownSignal = null;
+  let shutdownCode = null;
+  let shutdownPromise = null;
+  const cleanupCallbacks = new Set();
+
+  const isShuttingDown = () => shuttingDown;
+  const registerCleanup = (fn) => {
+    cleanupCallbacks.add(fn);
+    return () => cleanupCallbacks.delete(fn);
+  };
+
+  const runCleanup = async () => {
+    const probes = [...activeProbes];
+    for (const entry of probes) {
+      entry.abort(new Error(`interrupted by ${shutdownSignal}`));
+    }
+    await Promise.allSettled(probes.map((entry) => entry.cleanup()));
+    const callbacks = [...cleanupCallbacks].reverse();
+    cleanupCallbacks.clear();
+    for (const cb of callbacks) {
+      try {
+        await cb();
+      } catch {
+      }
+    }
+  };
+
+  const handleSignal = (signal, code) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    shutdownSignal = signal;
+    shutdownCode = code;
+    shutdownPromise = (async () => {
+      try {
+        await runCleanup();
+      } finally {
+        process.exit(code);
+      }
+    })();
+  };
+
+  const onSigint = () => handleSignal("SIGINT", 130);
+  const onSigterm = () => handleSignal("SIGTERM", 143);
+
+  return {
+    isShuttingDown,
+    getSignal: () => shutdownSignal,
+    getCode: () => shutdownCode,
+    registerCleanup,
+    waitForShutdown: () => shutdownPromise,
+    install() {
+      process.on("SIGINT", onSigint);
+      process.on("SIGTERM", onSigterm);
+    },
+    dispose() {
+      process.off("SIGINT", onSigint);
+      process.off("SIGTERM", onSigterm);
+    },
+  };
+}
+
+async function runSelfTest(signalController = null) {
+  const isShuttingDown = () => Boolean(signalController?.isShuttingDown());
+  const checkCancelled = () => {
+    if (isShuttingDown()) {
+      throw new Error(`interrupted by ${signalController.getSignal()}`);
+    }
+  };
+  const runProbe = (...args) => {
+    checkCancelled();
+    return probeServer(...args);
+  };
+  const registerCleanup = (fn) =>
+    signalController ? signalController.registerCleanup(fn) : () => {};
+
   const nonce = () => randomBytes(6).toString("hex");
   const dir = mkdtempSync(join(tmpdir(), "mcp-handshake-self-test-"));
+  const removeSelfTestDir = () => {
+    rmSync(dir, { recursive: true, force: true });
+  };
+  const unregisterDirCleanup = registerCleanup(removeSelfTestDir);
   const mockPath = join(dir, "mock-server.mjs");
   const wrapperHangPidFile = join(dir, "wrapper-hang.pid");
   const descendantHangPidFile = join(dir, "descendant-hang.pid");
@@ -810,6 +890,7 @@ if (mode === "descendant") {
   );
 
   try {
+    checkCancelled();
     const ndjsonProto = `proto-${nonce()}`;
     const ndjsonName = `srv-${nonce()}`;
     const parentCache = join(dir, "parent-npm-cache");
@@ -818,7 +899,7 @@ if (mode === "descendant") {
     process.env.NPM_CONFIG_CACHE = parentCache;
     let ndjsonRes;
     try {
-      ndjsonRes = await probeServer("self/ndjson", {
+      ndjsonRes = await runProbe("self/ndjson", {
         command: process.execPath,
         args: [mockPath, "ndjson"],
         env: { MOCK_PROTOCOL_VERSION: ndjsonProto, MOCK_SERVER_NAME: ndjsonName },
@@ -846,7 +927,7 @@ if (mode === "descendant") {
 
     const framedProto = `proto-${nonce()}`;
     const framedName = `srv-λ-${nonce()}`;
-    const framedRes = await probeServer("self/framed", {
+    const framedRes = await runProbe("self/framed", {
       command: process.execPath,
       args: [mockPath, "framed"],
       env: { MOCK_PROTOCOL_VERSION: framedProto, MOCK_SERVER_NAME: framedName },
@@ -855,7 +936,7 @@ if (mode === "descendant") {
     assert(framedRes.serverInfo.name === framedName, "framed UTF-8 server name mismatch");
 
     await expectRejection(
-      probeServer("self/bad-result", {
+      runProbe("self/bad-result", {
         command: process.execPath,
         args: [mockPath, "bad-result"],
         env: { MOCK_PROTOCOL_VERSION: `proto-${nonce()}` },
@@ -896,7 +977,7 @@ if (mode === "descendant") {
     }
 
     await expectRejection(
-      probeServer("self/rpc-error", { command: process.execPath, args: [mockPath, "rpc-error"] }),
+      runProbe("self/rpc-error", { command: process.execPath, args: [mockPath, "rpc-error"] }),
       "rpc-error",
       (err) => {
         assert(
@@ -912,7 +993,7 @@ if (mode === "descendant") {
 
     const crashNonce = `err-${nonce()}`;
     await expectRejection(
-      probeServer("self/crash", {
+      runProbe("self/crash", {
         command: process.execPath,
         args: [mockPath, "crash"],
         env: { MOCK_CRASH_NONCE: crashNonce },
@@ -936,7 +1017,7 @@ if (mode === "descendant") {
 
     const startedAt = Date.now();
     await expectRejection(
-      probeServer(
+      runProbe(
         "self/wrapper-hang",
         { command: process.execPath, args: [mockPath, "wrapper-hang", wrapperHangPidFile, descendantHangPidFile] },
         600,
@@ -960,7 +1041,7 @@ if (mode === "descendant") {
 
     const okProto = `proto-${nonce()}`;
     const okName = `srv-${nonce()}`;
-    const okTreeRes = await probeServer("self/wrapper-ok", {
+    const okTreeRes = await runProbe("self/wrapper-ok", {
       command: process.execPath,
       args: [mockPath, "wrapper-ok", wrapperOkPidFile, descendantOkPidFile],
       env: { MOCK_PROTOCOL_VERSION: okProto, MOCK_SERVER_NAME: okName },
@@ -1016,6 +1097,7 @@ process.stdin.on("data", (chunk) => {
     symlinkSync("../dstack-local-stub-mcp/bin.mjs", join(binDir, "dstack-local-stub-mcp"));
     const directStubCache = join(dir, "direct-stub-cache");
     mkdirSync(directStubCache);
+    checkCancelled();
     const directStub = spawnSync("npx", ["-y", "dstack-local-stub-mcp@1.0.0"], {
       cwd: stubProject,
       input: INITIALIZE_REQUEST,
@@ -1044,7 +1126,7 @@ process.stdin.on("data", (chunk) => {
     process.chdir(stubProject);
     try {
       await expectRejection(
-        probeServer(
+        runProbe(
           "self/local-stub-isolated",
           {
             command: "npx",
@@ -1078,6 +1160,7 @@ process.stdin.on("data", (chunk) => {
       process.chdir(origCwd);
     }
 
+    checkCancelled();
     const badCli = spawnSync(
       process.execPath,
       [fileURLToPath(import.meta.url), "--self-test", "--timeout", "1000"],
@@ -1134,6 +1217,27 @@ process.stdin.on("data", (chunk) => {
       let serverPid = null;
       let grandchildPid = null;
       let sandboxDir = null;
+      const cleanupInterruptCase = async () => {
+        if (!closed) {
+          try {
+            cli.kill("SIGKILL");
+          } catch {
+          }
+          await closePromise;
+        }
+        for (const pid of [grandchildPid, serverPid]) {
+          if (Number.isInteger(pid) && pid > 0 && isPidAlive(pid)) {
+            try {
+              process.kill(pid, "SIGKILL");
+            } catch {
+            }
+          }
+        }
+        if (sandboxDir && basename(sandboxDir).startsWith("mcp-handshake-")) {
+          rmSync(sandboxDir, { recursive: true, force: true });
+        }
+      };
+      const unregisterInterruptCleanup = registerCleanup(cleanupInterruptCase);
       try {
         const readyDeadline = Date.now() + 10000;
         while (!existsSync(readyFile) && !closed && Date.now() < readyDeadline) {
@@ -1192,33 +1296,18 @@ process.stdin.on("data", (chunk) => {
           `${signal} interrupt cleanup failed: ${failures.join("; ")} (stdout=${cliStdout} stderr=${cliStderr})`,
         );
       } finally {
-        if (!closed) {
-          try {
-            cli.kill("SIGKILL");
-          } catch {
-          }
-          await closePromise;
-        }
-        for (const pid of [grandchildPid, serverPid]) {
-          if (Number.isInteger(pid) && pid > 0 && isPidAlive(pid)) {
-            try {
-              process.kill(pid, "SIGKILL");
-            } catch {
-            }
-          }
-        }
-        if (sandboxDir && basename(sandboxDir).startsWith("mcp-handshake-")) {
-          rmSync(sandboxDir, { recursive: true, force: true });
-        }
+        unregisterInterruptCleanup();
+        await cleanupInterruptCase();
       }
     };
 
     for (const encoding of ["ndjson", "framed"]) {
+      checkCancelled();
       const proto = `proto-${nonce()}`;
       const name = `srv-${nonce()}`;
 
       await expectRejection(
-        probeServer(`self/${encoding}/missing-jsonrpc`, {
+        runProbe(`self/${encoding}/missing-jsonrpc`, {
           command: process.execPath,
           args: [mockPath, "envelope-case", encoding, "missing-jsonrpc"],
           env: { MOCK_PROTOCOL_VERSION: proto, MOCK_SERVER_NAME: name },
@@ -1234,7 +1323,7 @@ process.stdin.on("data", (chunk) => {
       );
 
       await expectRejection(
-        probeServer(`self/${encoding}/wrong-jsonrpc`, {
+        runProbe(`self/${encoding}/wrong-jsonrpc`, {
           command: process.execPath,
           args: [mockPath, "envelope-case", encoding, "wrong-jsonrpc"],
           env: { MOCK_PROTOCOL_VERSION: proto, MOCK_SERVER_NAME: name },
@@ -1250,7 +1339,7 @@ process.stdin.on("data", (chunk) => {
       );
 
       await expectRejection(
-        probeServer(`self/${encoding}/both-result-and-error`, {
+        runProbe(`self/${encoding}/both-result-and-error`, {
           command: process.execPath,
           args: [mockPath, "envelope-case", encoding, "both-result-and-error"],
           env: { MOCK_PROTOCOL_VERSION: proto, MOCK_SERVER_NAME: name },
@@ -1266,7 +1355,7 @@ process.stdin.on("data", (chunk) => {
       );
 
       for (const variant of ["ping-then-valid-coalesced", "ping-then-valid-split"]) {
-        const res = await probeServer(`self/${encoding}/${variant}`, {
+        const res = await runProbe(`self/${encoding}/${variant}`, {
           command: process.execPath,
           args: [mockPath, "envelope-case", encoding, variant],
           env: { MOCK_PROTOCOL_VERSION: proto, MOCK_SERVER_NAME: name },
@@ -1277,7 +1366,7 @@ process.stdin.on("data", (chunk) => {
 
       const pingOnlyStart = Date.now();
       await expectRejection(
-        probeServer(
+        runProbe(
           `self/${encoding}/ping-only`,
           {
             command: process.execPath,
@@ -1295,7 +1384,7 @@ process.stdin.on("data", (chunk) => {
       );
       assert(Date.now() - pingOnlyStart >= 350, `${encoding}/ping-only rejected before timeout elapsed`);
 
-      const decoyRes = await probeServer(`self/${encoding}/decoy-id-then-valid`, {
+      const decoyRes = await runProbe(`self/${encoding}/decoy-id-then-valid`, {
         command: process.execPath,
         args: [mockPath, "envelope-case", encoding, "decoy-id-then-valid"],
         env: { MOCK_PROTOCOL_VERSION: proto, MOCK_SERVER_NAME: name },
@@ -1304,7 +1393,7 @@ process.stdin.on("data", (chunk) => {
       assert(decoyRes.serverInfo.name === name, `${encoding}/decoy-id-then-valid server name mismatch`);
 
       await expectRejection(
-        probeServer(`self/${encoding}/rpc-error`, {
+        runProbe(`self/${encoding}/rpc-error`, {
           command: process.execPath,
           args: [mockPath, "envelope-case", encoding, "rpc-error"],
         }),
@@ -1319,8 +1408,11 @@ process.stdin.on("data", (chunk) => {
       );
     }
 
+    checkCancelled();
     await testCliInterrupt("SIGINT", 130);
+    checkCancelled();
     await testCliInterrupt("SIGTERM", 143);
+    checkCancelled();
 
     // Regression: separate manifest errors from attempted/failed probe counts
     const catalogRoot = join(dir, "synthetic-catalog");
@@ -1494,6 +1586,7 @@ process.stdin.on("data", (chunk) => {
         },
       }),
     );
+    checkCancelled();
     const maxTimeoutRun = spawnSync(
       process.execPath,
       [fileURLToPath(import.meta.url), "--mcp-file", maxTimeoutManifestPath, "--timeout", String(MAX_TIMEOUT_MS)],
@@ -1514,68 +1607,67 @@ process.stdin.on("data", (chunk) => {
 
     process.stdout.write("check-mcp-handshake self-test: 34/34 cases passed\n");
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    unregisterDirCleanup();
+    if (!isShuttingDown()) {
+      removeSelfTestDir();
+    }
   }
 }
 
 async function main() {
   const argv = process.argv.slice(2);
-  if (argv.includes("--self-test")) {
-    if (argv.length !== 1) usage();
-    await runSelfTest();
-    return;
-  }
+  const isSelfTest = argv.includes("--self-test");
+  if (isSelfTest && argv.length !== 1) usage();
 
   let timeoutMs = DEFAULT_TIMEOUT_MS;
   let mcpFile = null;
-  for (let i = 0; i < argv.length; i += 1) {
-    const arg = argv[i];
-    if (arg === "--timeout") {
-      if (i + 1 >= argv.length) usage();
-      const raw = argv[i + 1];
-      if (!/^[1-9]\d*$/.test(raw)) usage();
-      timeoutMs = Number(raw);
-      if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > MAX_TIMEOUT_MS) {
-        process.stderr.write(
-          `invalid --timeout ${raw}: must be an integer between 1 and ${MAX_TIMEOUT_MS}ms\n`,
-        );
+  if (!isSelfTest) {
+    for (let i = 0; i < argv.length; i += 1) {
+      const arg = argv[i];
+      if (arg === "--timeout") {
+        if (i + 1 >= argv.length) usage();
+        const raw = argv[i + 1];
+        if (!/^[1-9]\d*$/.test(raw)) usage();
+        timeoutMs = Number(raw);
+        if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > MAX_TIMEOUT_MS) {
+          process.stderr.write(
+            `invalid --timeout ${raw}: must be an integer between 1 and ${MAX_TIMEOUT_MS}ms\n`,
+          );
+          usage();
+        }
+        i += 1;
+      } else if (arg === "--mcp-file") {
+        if (i + 1 >= argv.length || !argv[i + 1]) usage();
+        mcpFile = argv[i + 1];
+        i += 1;
+      } else {
         usage();
       }
-      i += 1;
-    } else if (arg === "--mcp-file") {
-      if (i + 1 >= argv.length || !argv[i + 1]) usage();
-      mcpFile = argv[i + 1];
-      i += 1;
-    } else {
-      usage();
     }
   }
 
-  let shuttingDown = false;
-  let shutdownPromise = null;
-  const handleSignal = (signal, code) => {
-    if (shuttingDown) return;
-    shuttingDown = true;
-    for (const entry of activeProbes) {
-      entry.abort(new Error(`interrupted by ${signal}`));
-    }
-    shutdownPromise = (async () => {
-      await Promise.allSettled([...activeProbes].map((entry) => entry.cleanup()));
-      process.exit(code);
-    })();
-  };
-  const onSigint = () => handleSignal("SIGINT", 130);
-  const onSigterm = () => handleSignal("SIGTERM", 143);
-  process.on("SIGINT", onSigint);
-  process.on("SIGTERM", onSigterm);
+  const controller = createSignalController();
+  controller.install();
 
   try {
+    if (isSelfTest) {
+      try {
+        await runSelfTest(controller);
+      } catch (err) {
+        if (!controller.isShuttingDown()) throw err;
+      }
+      if (controller.isShuttingDown()) {
+        await controller.waitForShutdown();
+      }
+      return;
+    }
+
     const targets = collectManifestTargets(mcpFile);
     const manifestErrors = [];
     const probeFailures = [];
     let attempted = 0;
     for (const target of targets) {
-      if (shuttingDown) break;
+      if (controller.isShuttingDown()) break;
       let servers;
       try {
         servers = parseManifestServers(target.pluginId, target.path);
@@ -1584,11 +1676,11 @@ async function main() {
         continue;
       }
       for (const server of servers) {
-        if (shuttingDown) break;
+        if (controller.isShuttingDown()) break;
         attempted += 1;
         try {
           const res = await probeServer(server.label, server.config, timeoutMs);
-          if (shuttingDown) break;
+          if (controller.isShuttingDown()) break;
           const versionSuffix =
             typeof res.serverInfo.version === "string" && res.serverInfo.version.length > 0
               ? ` ${res.serverInfo.version}`
@@ -1597,14 +1689,14 @@ async function main() {
             `ok ${res.label}: ${res.serverInfo.name}${versionSuffix} (protocol ${res.protocolVersion})\n`,
           );
         } catch (err) {
-          if (shuttingDown) break;
+          if (controller.isShuttingDown()) break;
           probeFailures.push(err.message);
         }
       }
     }
 
-    if (shuttingDown) {
-      await shutdownPromise;
+    if (controller.isShuttingDown()) {
+      await controller.waitForShutdown();
       return;
     }
 
@@ -1621,8 +1713,7 @@ async function main() {
       process.exit(1);
     }
   } finally {
-    process.off("SIGINT", onSigint);
-    process.off("SIGTERM", onSigterm);
+    controller.dispose();
   }
 }
 

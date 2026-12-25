@@ -3,11 +3,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any, Iterable, Sequence
+from urllib.parse import urlsplit
 
 FAILURE_CONCLUSIONS = {
     "failure",
@@ -44,6 +46,9 @@ DEFAULT_CONTEXT_LINES = 30
 PENDING_LOG_MARKERS = (
     "still in progress",
     "log will be available when it is complete",
+)
+ACTIONS_RUN_PATH_RE = re.compile(
+    r"^/([^/]+)/([^/]+)/actions/runs/(\d+)(?:/attempts/\d+)?(?:/jobs?/(\d+))?/?$"
 )
 
 
@@ -119,6 +124,9 @@ def main() -> int:
         print(f"PR #{pr_value}: no failing checks detected.")
         return 0
 
+    repo_binding = fetch_repo_binding(repo_root)
+    repo_host, repo_slug = repo_binding if repo_binding is not None else ("", "")
+
     results = []
     for check in failing:
         results.append(
@@ -127,6 +135,8 @@ def main() -> int:
                 repo_root=repo_root,
                 max_lines=max(1, args.max_lines),
                 context=max(1, args.context),
+                repo_host=repo_host,
+                repo_slug=repo_slug,
             )
         )
 
@@ -252,12 +262,19 @@ def analyze_check(
     repo_root: Path,
     max_lines: int,
     context: int,
+    *,
+    repo_host: str | None = None,
+    repo_slug: str | None = None,
 ) -> dict[str, Any]:
+    if repo_host is None and repo_slug is None:
+        binding = fetch_repo_binding(repo_root)
+        repo_host, repo_slug = binding if binding is not None else ("", "")
+
     url = check.get("detailsUrl") or check.get("link") or ""
-    run_id = extract_run_id(url)
-    job_id = extract_job_id(url)
+    run_id, job_id = parse_actions_url(url, repo_host, repo_slug)
+    check_name = check.get("name", "")
     base: dict[str, Any] = {
-        "name": check.get("name", ""),
+        "name": check_name,
         "detailsUrl": url,
         "runId": run_id,
         "jobId": job_id,
@@ -265,7 +282,14 @@ def analyze_check(
 
     if run_id is None:
         base["status"] = "external"
-        base["note"] = "No GitHub Actions run id detected in detailsUrl."
+        if not repo_slug or not repo_host:
+            base["note"] = (
+                "Unable to bind repository host/slug; refusing local Actions log lookup."
+            )
+        else:
+            base["note"] = (
+                "No GitHub Actions run id detected for the bound repository in detailsUrl."
+            )
         return base
 
     metadata = fetch_run_metadata(run_id, repo_root)
@@ -273,6 +297,9 @@ def analyze_check(
         run_id=run_id,
         job_id=job_id,
         repo_root=repo_root,
+        check_name=check_name,
+        repo_host=repo_host,
+        repo_slug=repo_slug,
     )
 
     if log_status == "pending":
@@ -282,9 +309,16 @@ def analyze_check(
             base["run"] = metadata
         return base
 
-    if log_error:
+    if log_status != "ok" or log_error:
         base["status"] = "log_unavailable"
-        base["error"] = log_error
+        base["error"] = log_error or "Logs are unavailable."
+        if metadata:
+            base["run"] = metadata
+        return base
+
+    if not log_text.strip():
+        base["status"] = "log_unavailable"
+        base["note"] = "Job log is empty."
         if metadata:
             base["run"] = metadata
         return base
@@ -297,26 +331,45 @@ def analyze_check(
     return base
 
 
-def extract_run_id(url: str) -> str | None:
-    if not url:
-        return None
-    for pattern in (r"/actions/runs/(\d+)", r"/runs/(\d+)"):
-        match = re.search(pattern, url)
-        if match:
-            return match.group(1)
-    return None
+def parse_actions_url(
+    url: str,
+    expected_host: str | None,
+    expected_repo: str | None,
+) -> tuple[str | None, str | None]:
+    if not url or not expected_host or not expected_repo:
+        return None, None
+    parsed = urlsplit(url.strip())
+    if parsed.scheme not in ("https", "http"):
+        return None, None
+    if parsed.username is not None or parsed.password is not None:
+        return None, None
+    if not parsed.hostname or parsed.hostname.lower() != expected_host.lower():
+        return None, None
+    match = ACTIONS_RUN_PATH_RE.match(parsed.path)
+    if not match:
+        return None, None
+    owner, repo, run_id, job_id = match.groups()
+    if f"{owner}/{repo}".lower() != expected_repo.lower():
+        return None, None
+    return run_id, job_id
 
 
-def extract_job_id(url: str) -> str | None:
-    if not url:
-        return None
-    match = re.search(r"/actions/runs/\d+/job/(\d+)", url)
-    if match:
-        return match.group(1)
-    match = re.search(r"/job/(\d+)", url)
-    if match:
-        return match.group(1)
-    return None
+def extract_run_id(
+    url: str,
+    expected_host: str | None = None,
+    expected_repo: str | None = None,
+) -> str | None:
+    run_id, _ = parse_actions_url(url, expected_host, expected_repo)
+    return run_id
+
+
+def extract_job_id(
+    url: str,
+    expected_host: str | None = None,
+    expected_repo: str | None = None,
+) -> str | None:
+    _, job_id = parse_actions_url(url, expected_host, expected_repo)
+    return job_id
 
 
 def fetch_run_metadata(run_id: str, repo_root: Path) -> dict[str, Any] | None:
@@ -344,29 +397,81 @@ def fetch_run_metadata(run_id: str, repo_root: Path) -> dict[str, Any] | None:
     return data
 
 
+def filter_run_log_for_job(run_log: str, job_name: str) -> str:
+    """Extract lines from a `gh run view --log` output matching job_name exactly."""
+    if not run_log or not job_name:
+        return ""
+    target = job_name.strip()
+    if not target:
+        return ""
+    matched: list[str] = []
+    for line in run_log.splitlines():
+        if "\t" not in line:
+            continue
+        prefix = line.split("\t", 1)[0].strip()
+        if prefix == target:
+            matched.append(line)
+    return "\n".join(matched)
+
+
 def fetch_check_log(
     run_id: str,
     job_id: str | None,
     repo_root: Path,
+    *,
+    check_name: str = "",
+    repo_host: str | None = None,
+    repo_slug: str | None = None,
 ) -> tuple[str, str, str]:
-    log_text, log_error = fetch_run_log(run_id, repo_root)
-    if not log_error:
-        return log_text, "", "ok"
-
-    if is_log_pending_message(log_error) and job_id:
-        job_log, job_error = fetch_job_log(job_id, repo_root)
-        if job_log:
+    if job_id:
+        job_log, job_error = fetch_run_job_log(run_id, job_id, repo_root)
+        if not job_error and job_log.strip():
             return job_log, "", "ok"
-        if job_error and is_log_pending_message(job_error):
-            return "", job_error, "pending"
+
+        api_log, api_error = fetch_job_log(
+            job_id, repo_root, repo_host=repo_host, repo_slug=repo_slug
+        )
+        if not api_error and api_log.strip():
+            return api_log, "", "ok"
+
+        for err in (api_error, job_error):
+            if err and is_log_pending_message(err):
+                return "", err, "pending"
+        if api_error:
+            return "", api_error, "unavailable"
         if job_error:
-            return "", job_error, "error"
-        return "", log_error, "pending"
+            return "", job_error, "unavailable"
+        return "", "Job log is empty.", "unavailable"
 
-    if is_log_pending_message(log_error):
-        return "", log_error, "pending"
+    log_text, log_error = fetch_run_log(run_id, repo_root)
+    if log_error:
+        if is_log_pending_message(log_error):
+            return "", log_error, "pending"
+        return "", log_error, "unavailable"
+    if not log_text.strip():
+        return "", "Run log is empty.", "unavailable"
+    attributed = filter_run_log_for_job(log_text, check_name)
+    if not attributed:
+        return (
+            "",
+            f"Run log could not be attributed to check '{check_name}'.",
+            "unavailable",
+        )
+    return attributed, "", "ok"
 
-    return "", log_error, "error"
+
+def fetch_run_job_log(
+    run_id: str,
+    job_id: str,
+    repo_root: Path,
+) -> tuple[str, str]:
+    result = run_gh_command(
+        ["run", "view", run_id, "--log", "--job", job_id], cwd=repo_root
+    )
+    if result.returncode != 0:
+        error = (result.stderr or result.stdout or "").strip()
+        return "", error or "gh run view --job failed"
+    return result.stdout, ""
 
 
 def fetch_run_log(run_id: str, repo_root: Path) -> tuple[str, str]:
@@ -377,14 +482,23 @@ def fetch_run_log(run_id: str, repo_root: Path) -> tuple[str, str]:
     return result.stdout, ""
 
 
-def fetch_job_log(job_id: str, repo_root: Path) -> tuple[str, str]:
-    repo_slug = fetch_repo_slug(repo_root)
+def fetch_job_log(
+    job_id: str,
+    repo_root: Path,
+    *,
+    repo_host: str | None = None,
+    repo_slug: str | None = None,
+) -> tuple[str, str]:
+    if not repo_slug:
+        repo_slug = fetch_repo_slug(repo_root)
     if not repo_slug:
         return "", "Error: unable to resolve repository name for job logs."
     endpoint = f"/repos/{repo_slug}/actions/jobs/{job_id}/logs"
-    returncode, stdout_bytes, stderr = run_gh_command_raw(
-        ["api", endpoint], cwd=repo_root
-    )
+    args = ["api"]
+    if repo_host:
+        args.extend(["--hostname", repo_host])
+    args.append(endpoint)
+    returncode, stdout_bytes, stderr = run_gh_command_raw(args, cwd=repo_root)
     if returncode != 0:
         message = (stderr or stdout_bytes.decode(errors="replace")).strip()
         return "", message or "gh api job logs failed"
@@ -393,18 +507,41 @@ def fetch_job_log(job_id: str, repo_root: Path) -> tuple[str, str]:
     return stdout_bytes.decode(errors="replace"), ""
 
 
-def fetch_repo_slug(repo_root: Path) -> str | None:
-    result = run_gh_command(["repo", "view", "--json", "nameWithOwner"], cwd=repo_root)
+def fetch_repo_binding(repo_root: Path) -> tuple[str, str] | None:
+    """Resolve (host, owner/repo) for the bound GitHub repository."""
+    result = run_gh_command(
+        ["repo", "view", "--json", "nameWithOwner,url"], cwd=repo_root
+    )
     if result.returncode != 0:
         return None
     try:
         data = json.loads(result.stdout or "{}")
     except json.JSONDecodeError:
         return None
-    name_with_owner = data.get("nameWithOwner")
-    if not name_with_owner:
+    if not isinstance(data, dict):
         return None
-    return str(name_with_owner)
+    name_with_owner = data.get("nameWithOwner")
+    if not isinstance(name_with_owner, str) or not name_with_owner.strip():
+        return None
+    repo_slug = name_with_owner.strip()
+    if "/" not in repo_slug:
+        return None
+    host = ""
+    raw_url = data.get("url")
+    if isinstance(raw_url, str) and raw_url.strip():
+        parsed = urlsplit(raw_url.strip())
+        if parsed.hostname:
+            host = parsed.hostname.lower()
+    if not host:
+        host = (os.environ.get("GH_HOST") or "github.com").strip().lower()
+    return host, repo_slug
+
+
+def fetch_repo_slug(repo_root: Path) -> str | None:
+    binding = fetch_repo_binding(repo_root)
+    if binding is None:
+        return None
+    return binding[1]
 
 
 def normalize_field(value: Any) -> str:

@@ -449,6 +449,9 @@ def analyze_job(
     elif log_error:
         base["log_status"] = "log_unavailable"
         base["error"] = log_error
+    elif not log_text.strip():
+        base["log_status"] = "log_unavailable"
+        base["note"] = "Job trace is empty."
     else:
         base["log_status"] = "ok"
         base["logSnippet"] = extract_failure_snippet(

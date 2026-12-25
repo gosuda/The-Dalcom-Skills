@@ -1048,9 +1048,10 @@ def check_new_line(raw):
 
 
 def check_new_path(raw):
-    path = (raw or "").strip()
+    path = raw if isinstance(raw, str) else ""
     if (
         not path
+        or not path.strip()
         or path.startswith("/")
         or any(part in ("", ".", "..") for part in path.split("/"))
     ):
@@ -1097,7 +1098,9 @@ def _hunk_added_lines(diff, new_path):
         raise HelperError(
             "malformed_payload", f"diff for {new_path!r} carries no diff text"
         )
-    lines = rows.splitlines()
+    lines = rows.split("\n")
+    if rows.endswith("\n"):
+        lines.pop()
     if not lines:
         raise HelperError("malformed_payload", f"diff for {new_path!r} is empty")
     added = set()
@@ -2246,10 +2249,13 @@ def _self_check() -> int:
     checks += 1
 
     expect_error(lambda: check_new_path(""), "usage")
+    expect_error(lambda: check_new_path("   "), "usage")
     expect_error(lambda: check_new_path("/abs.py"), "usage")
     expect_error(lambda: check_new_path("a/../b"), "usage")
     expect_error(lambda: check_new_path("a//b"), "usage")
     assert check_new_path("src/b.py") == "src/b.py"
+    assert check_new_path(" renamed.js") == " renamed.js"
+    assert check_new_path("renamed.js ") == "renamed.js "
     checks += 1
 
     diffs = [
@@ -2345,6 +2351,32 @@ def _self_check() -> int:
     ]
     expect_error(
         lambda: _validate_added_line(empty_diff, "x.py", 2), "malformed_payload"
+    )
+    lf_boundary_diff = [
+        {
+            "old_path": "ctrl.py",
+            "new_path": "ctrl.py",
+            "deleted_file": False,
+            "diff": "@@ -1,2 +1,4 @@\n context\n+before\fafter\n+left\u2028right\n tail\n",
+        }
+    ]
+    assert _validate_added_line(lf_boundary_diff, "ctrl.py", 2) == "ctrl.py"
+    assert _validate_added_line(lf_boundary_diff, "ctrl.py", 3) == "ctrl.py"
+    expect_error(
+        lambda: _validate_added_line(lf_boundary_diff, "ctrl.py", 4),
+        "invalid_position",
+    )
+    truncated_lf_diff = [
+        {
+            "old_path": "ctrl.py",
+            "new_path": "ctrl.py",
+            "deleted_file": False,
+            "diff": "@@ -1,2 +1,4 @@\n context\n+before\fafter\n+left\u2028right\n",
+        }
+    ]
+    expect_error(
+        lambda: _validate_added_line(truncated_lf_diff, "ctrl.py", 2),
+        "malformed_payload",
     )
     checks += 1
 
@@ -2706,6 +2738,83 @@ def _self_check_cli(checks):
         method == "GET" and ep.endswith("/versions/1") for method, ep, _ in s.requests
     )
     assert not any("/diffs" in ep for _, ep, _ in s.requests)
+    checks += 1
+
+    exact_cases = [
+        (" old.js", " renamed.js"),
+        ("old.js ", "renamed.js "),
+        ("old.js", "renamed.js"),
+    ]
+    exact_diffs = [
+        {
+            "old_path": old_p,
+            "new_path": new_p,
+            "new_file": False,
+            "deleted_file": False,
+            "diff": "@@ -1,2 +1,4 @@\n context\n+added one\n+added two\n tail",
+        }
+        for old_p, new_p in exact_cases
+    ]
+    for old_p, new_p in exact_cases:
+        s = _FakeTransport()
+        s.diffs = exact_diffs
+        code, out, err = _run_cli(
+            s,
+            base_argv
+            + [
+                "comment-diff",
+                "--body-file",
+                "<BODY>",
+                "--expected-head",
+                s.HEAD,
+                "--new-path",
+                new_p,
+                "--new-line",
+                "2",
+            ],
+        )
+        assert code == 0, f"exact-path {new_p!r} failed: {err}"
+        payload = json.loads(out)
+        posts = s.posts("/discussions")
+        assert len(posts) == 1
+        submitted_pos = posts[0][2]["position"]
+        assert submitted_pos["old_path"] == old_p
+        assert submitted_pos["new_path"] == new_p
+        assert payload["position"]["old_path"] == old_p
+        assert payload["position"]["new_path"] == new_p
+        confirmed_pos = payload["discussion"]["notes"][0]["position"]
+        assert confirmed_pos["old_path"] == old_p
+        assert confirmed_pos["new_path"] == new_p
+        checks += 1
+
+    s = _FakeTransport()
+    s.diffs = [
+        {
+            "old_path": "old.js",
+            "new_path": "renamed.js",
+            "new_file": False,
+            "deleted_file": False,
+            "diff": "@@ -1,2 +1,4 @@\n context\n+added one\n+added two\n tail",
+        }
+    ]
+    code, out, err = _run_cli(
+        s,
+        base_argv
+        + [
+            "comment-diff",
+            "--body-file",
+            "<BODY>",
+            "--expected-head",
+            s.HEAD,
+            "--new-path",
+            " renamed.js",
+            "--new-line",
+            "2",
+        ],
+    )
+    assert code == 1 and json.loads(err)["error"] == "invalid_position", err
+    assert not out.strip()
+    assert not s.posts("/discussions")
     checks += 1
 
     s = _FakeTransport()

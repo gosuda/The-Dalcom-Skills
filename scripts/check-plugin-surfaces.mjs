@@ -77,7 +77,20 @@ const DOTDIRS = [
   ".omp-plugin",
   ".devin-plugin",
 ];
+function findNestedSkillFiles(skillDir, prefix = "") {
+  const found = [];
+  for (const child of readdirSync(skillDir, { withFileTypes: true })) {
+    if (!child.isDirectory()) continue;
+    const rel = prefix ? `${prefix}/${child.name}` : child.name;
+    const childDir = join(skillDir, child.name);
+    if (existsSync(join(childDir, "SKILL.md"))) found.push(rel);
+    found.push(...findNestedSkillFiles(childDir, rel));
+  }
+  return found;
+}
+
 let skillTotal = 0;
+const skillOwners = new Map();
 for (const entry of catalog.entries) {
   const skills = skillRows(entry);
   skillTotal += skills.length;
@@ -145,14 +158,26 @@ for (const entry of catalog.entries) {
         `${entry.id}: plugin.yaml version is ${version ? JSON.stringify(parsedVersion) : "missing"}, catalog releaseVersion is ${catalog.releaseVersion}`,
       );
   }
+  const skillsDir = join(ROOT, entry.directory, "skills");
+  if (existsSync(join(skillsDir, "SKILL.md")))
+    errors.push(`${entry.id}: off-layout SKILL.md at skills/SKILL.md never loads`);
   for (const slug of skills) {
-    const skillDir = join(ROOT, entry.directory, "skills", slug);
+    const owners = skillOwners.get(slug) ?? [];
+    owners.push(entry.id);
+    skillOwners.set(slug, owners);
+    const skillDir = join(skillsDir, slug);
     if (!existsSync(join(skillDir, "SKILL.md")))
       errors.push(`${entry.id}/${slug}: missing SKILL.md`);
-    for (const child of readdirSync(skillDir, { withFileTypes: true }))
-      if (child.isDirectory() && existsSync(join(skillDir, child.name, "SKILL.md")))
-        errors.push(`${entry.id}/${slug}: nested SKILL.md at ${child.name}/ never loads`);
+    if (existsSync(skillDir)) {
+      for (const rel of findNestedSkillFiles(skillDir))
+        errors.push(`${entry.id}/${slug}: nested SKILL.md at ${rel}/ never loads`);
+    }
   }
+}
+
+for (const [slug, owners] of skillOwners) {
+  if (owners.length > 1)
+    errors.push(`duplicate skill owner: ${slug} owned by ${owners.join(", ")}`);
 }
 
 for (const registry of [

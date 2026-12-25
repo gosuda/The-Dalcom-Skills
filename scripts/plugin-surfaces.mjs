@@ -7,6 +7,25 @@ const CLAUDE_PLUGIN_SCHEMA =
   "https://json.schemastore.org/claude-code-plugin-manifest.json";
 const CLAUDE_MARKETPLACE_SCHEMA =
   "https://json.schemastore.org/claude-code-marketplace.json";
+const SEMVER_RE =
+  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?(?:\+[0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*)?$/;
+
+function validateReleaseVersion(value) {
+  if (value === undefined || value === null)
+    throw new Error("missing required releaseVersion in catalog/plugins.json");
+  if (typeof value !== "string")
+    throw new Error(
+      `invalid releaseVersion ${JSON.stringify(value)} in catalog/plugins.json: expected a non-empty semver string`,
+    );
+  if (!value.trim())
+    throw new Error(
+      "empty releaseVersion in catalog/plugins.json: expected a non-empty semver string",
+    );
+  if (!SEMVER_RE.test(value))
+    throw new Error(
+      `invalid releaseVersion ${JSON.stringify(value)} in catalog/plugins.json: expected valid semver`,
+    );
+}
 
 export function loadCatalog(root = ROOT) {
   const catalog = JSON.parse(
@@ -14,6 +33,7 @@ export function loadCatalog(root = ROOT) {
   );
   if (catalog.schema !== "odin-plugin-catalog/v1")
     throw new Error(`unexpected catalog schema: ${catalog.schema}`);
+  validateReleaseVersion(catalog.releaseVersion);
   const seen = new Set();
   catalog.entries.forEach((entry, i) => {
     if (entry.index !== i + 1)

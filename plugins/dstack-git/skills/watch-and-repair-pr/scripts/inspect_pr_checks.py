@@ -1,4 +1,21 @@
 #!/usr/bin/env python3
+"""Inspect PR checks.
+
+JSON contract: one object with pr/headSha/verdict/note/error/results on
+stdout for every --json exit path and diagnostics on stderr.  The object
+has fields ``pr``, ``headSha``, ``verdict``, ``note``, ``error``, and
+``results``.  ``results`` holds existing failure analyses when verdict is
+failed and one summary per check otherwise.
+
+Exit mapping: green 0 (resolved stable head plus complete passing set
+only), failed 1, unavailable 1 (transport/parse/auth/repo errors, see
+error field), running/skipped/missing 2 (indeterminate, keep watching,
+never green).
+
+Absence of failing checks is not success: green requires a resolved
+stable head plus a complete passing set only.
+"""
+
 from __future__ import annotations
 
 import argparse
@@ -27,6 +44,42 @@ FAILURE_STATES = {
 }
 
 FAILURE_BUCKETS = {"fail"}
+
+BUCKET_CATEGORIES = {
+    "pass": "passing",
+    "pending": "pending",
+    "skipping": "skipped",
+    "skipped": "skipped",
+    "skip": "skipped",
+}
+
+CONCLUSION_CATEGORIES = {
+    "success": "passing",
+    "skipped": "skipped",
+    "neutral": "skipped",
+}
+
+STATE_CATEGORIES = {
+    "success": "passing",
+    "pending": "pending",
+    "queued": "pending",
+    "in_progress": "pending",
+    "waiting": "pending",
+    "requested": "pending",
+    "expected": "pending",
+    "skipped": "skipped",
+}
+
+VERDICT_EXIT_CODES = {
+    "green": 0,
+    "failed": 1,
+    "unavailable": 1,
+    "running": 2,
+    "skipped": 2,
+    "missing": 2,
+}
+
+HEAD_SHA_RE = re.compile(r"\A(?:[0-9a-f]{40}|[0-9a-f]{64})\Z")
 
 FAILURE_MARKERS = (
     "error",
@@ -103,49 +156,95 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
+    record: dict[str, Any] = {
+        "pr": args.pr,
+        "headSha": "",
+        "verdict": "unavailable",
+        "note": "",
+        "error": "",
+        "results": [],
+    }
+
+    def unavailable(message: str) -> int:
+        record["error"] = message
+        print(message, file=sys.stderr)
+        if args.json:
+            print(json.dumps(record, indent=2))
+        return 1
+
     repo_root = find_git_root(Path(args.repo))
     if repo_root is None:
-        print("Error: not inside a Git repository.", file=sys.stderr)
-        return 1
+        return unavailable("Error: not inside a Git repository.")
 
-    if not ensure_gh_available(repo_root):
-        return 1
+    auth_error = ensure_gh_available(repo_root)
+    if auth_error:
+        return unavailable(auth_error)
 
-    pr_value = resolve_pr(args.pr, repo_root)
+    pr_value, pr_error = resolve_pr(args.pr, repo_root)
     if pr_value is None:
-        return 1
+        return unavailable(pr_error)
+    record["pr"] = pr_value
 
-    checks = fetch_checks(pr_value, repo_root)
+    head_sha, head_error = fetch_head_sha(pr_value, repo_root)
+    record["headSha"] = head_sha or ""
+
+    checks, checks_error = fetch_checks(pr_value, repo_root)
     if checks is None:
-        return 1
+        return unavailable(checks_error)
 
-    failing = [c for c in checks if is_failing(c)]
-    if not failing:
-        print(f"PR #{pr_value}: no failing checks detected.")
-        return 0
+    classifications = [classify_check(check) for check in checks]
+    failing = [
+        check
+        for check, classification in zip(checks, classifications)
+        if classification == "failing"
+    ]
 
-    repo_binding = fetch_repo_binding(repo_root)
-    repo_host, repo_slug = repo_binding if repo_binding is not None else ("", "")
+    if failing:
+        repo_binding = fetch_repo_binding(repo_root)
+        repo_host, repo_slug = repo_binding if repo_binding is not None else ("", "")
 
-    results = []
-    for check in failing:
-        results.append(
-            analyze_check(
-                check,
-                repo_root=repo_root,
-                max_lines=max(1, args.max_lines),
-                context=max(1, args.context),
-                repo_host=repo_host,
-                repo_slug=repo_slug,
+        results = []
+        for check in failing:
+            results.append(
+                analyze_check(
+                    check,
+                    repo_root=repo_root,
+                    max_lines=max(1, args.max_lines),
+                    context=max(1, args.context),
+                    repo_host=repo_host,
+                    repo_slug=repo_slug,
+                )
             )
+        record["results"] = results
+    else:
+        record["results"] = [summarize_check(check) for check in checks]
+
+    head_note = ""
+    if head_error:
+        head_note = (
+            f"PR head SHA unresolved ({head_error}); "
+            "checks cannot be bound to a head."
         )
+    elif head_sha:
+        confirm_sha, confirm_error = fetch_head_sha(pr_value, repo_root)
+        if confirm_error:
+            head_note = (
+                f"PR head SHA could not be re-resolved ({confirm_error}); "
+                "checks cannot be bound to a stable head."
+            )
+        elif confirm_sha != head_sha:
+            head_note = "PR head moved during inspection; re-inspect the new head."
+
+    verdict, note = verdict_for(classifications, head_note)
+    record["verdict"] = verdict
+    record["note"] = note
 
     if args.json:
-        print(json.dumps({"pr": pr_value, "results": results}, indent=2))
+        print(json.dumps(record, indent=2))
     else:
-        render_results(pr_value, results)
+        render_record(record)
 
-    return 1
+    return VERDICT_EXIT_CODES[verdict]
 
 
 def find_git_root(start: Path) -> Path | None:
@@ -160,36 +259,32 @@ def find_git_root(start: Path) -> Path | None:
     return Path(result.stdout.strip())
 
 
-def ensure_gh_available(repo_root: Path) -> bool:
+def ensure_gh_available(repo_root: Path) -> str:
     result = run_gh_command(["auth", "status"], cwd=repo_root)
     if result.returncode == 0:
-        return True
+        return ""
     message = (result.stderr or result.stdout or "").strip()
-    print(message or "Error: gh not authenticated.", file=sys.stderr)
-    return False
+    return message or "Error: gh not authenticated."
 
 
-def resolve_pr(pr_value: str | None, repo_root: Path) -> str | None:
+def resolve_pr(pr_value: str | None, repo_root: Path) -> tuple[str | None, str]:
     if pr_value:
-        return pr_value
+        return (pr_value, "")
     result = run_gh_command(["pr", "view", "--json", "number"], cwd=repo_root)
     if result.returncode != 0:
         message = (result.stderr or result.stdout or "").strip()
-        print(message or "Error: unable to resolve PR.", file=sys.stderr)
-        return None
+        return (None, message or "Error: unable to resolve PR.")
     try:
         data = json.loads(result.stdout or "{}")
     except json.JSONDecodeError:
-        print("Error: unable to parse PR JSON.", file=sys.stderr)
-        return None
+        return (None, "Error: unable to parse PR JSON.")
     number = data.get("number")
     if not number:
-        print("Error: no PR number found.", file=sys.stderr)
-        return None
-    return str(number)
+        return (None, "Error: no PR number found.")
+    return (str(number), "")
 
 
-def fetch_checks(pr_value: str, repo_root: Path) -> list[dict[str, Any]] | None:
+def fetch_checks(pr_value: str, repo_root: Path) -> tuple[list[dict[str, Any]] | None, str]:
     primary_fields = [
         "name",
         "state",
@@ -219,31 +314,23 @@ def fetch_checks(pr_value: str, repo_root: Path) -> list[dict[str, Any]] | None:
                 field for field in fallback_fields if field in available_fields
             ]
             if not selected_fields:
-                print(
-                    "Error: no usable fields available for gh pr checks.",
-                    file=sys.stderr,
-                )
-                return None
+                return None, "Error: no usable fields available for gh pr checks."
             result = run_gh_command(
                 ["pr", "checks", pr_value, "--json", ",".join(selected_fields)],
                 cwd=repo_root,
             )
             if result.returncode != 0:
                 message = (result.stderr or result.stdout or "").strip()
-                print(message or "Error: gh pr checks failed.", file=sys.stderr)
-                return None
+                return None, message or "Error: gh pr checks failed."
         else:
-            print(message or "Error: gh pr checks failed.", file=sys.stderr)
-            return None
+            return None, message or "Error: gh pr checks failed."
     try:
         data = json.loads(result.stdout or "[]")
     except json.JSONDecodeError:
-        print("Error: unable to parse checks JSON.", file=sys.stderr)
-        return None
+        return None, "Error: unable to parse checks JSON."
     if not isinstance(data, list):
-        print("Error: unexpected checks JSON shape.", file=sys.stderr)
-        return None
-    return data
+        return None, "Error: unexpected checks JSON shape."
+    return data, ""
 
 
 def is_failing(check: dict[str, Any]) -> bool:
@@ -255,6 +342,89 @@ def is_failing(check: dict[str, Any]) -> bool:
         return True
     bucket = normalize_field(check.get("bucket"))
     return bucket in FAILURE_BUCKETS
+
+
+def classify_check(check: object) -> str:
+    if not isinstance(check, dict):
+        return "unknown"
+    if not normalize_field(check.get("name")):
+        return "unknown"
+    if is_failing(check):
+        return "failing"
+    bucket = normalize_field(check.get("bucket"))
+    conclusion = normalize_field(check.get("conclusion"))
+    state = normalize_field(check.get("state"))
+    status = normalize_field(check.get("status"))
+    categories: set[str] = set()
+    bucket_category = BUCKET_CATEGORIES.get(bucket)
+    if bucket_category is not None:
+        categories.add(bucket_category)
+    conclusion_category = CONCLUSION_CATEGORIES.get(conclusion)
+    if conclusion_category is not None:
+        categories.add(conclusion_category)
+    state_category = STATE_CATEGORIES.get(state or status)
+    if state_category is not None:
+        categories.add(state_category)
+    if len(categories) == 1:
+        return next(iter(categories))
+    return "unknown"
+
+
+def summarize_check(check: object) -> dict[str, Any]:
+    data: dict[str, Any] = check if isinstance(check, dict) else {}
+    return {
+        "name": data.get("name", ""),
+        "classification": classify_check(check),
+        "state": data.get("state") or data.get("status") or "",
+        "conclusion": data.get("conclusion") or "",
+        "bucket": data.get("bucket") or "",
+        "detailsUrl": data.get("detailsUrl") or data.get("link") or "",
+    }
+
+
+def fetch_head_sha(pr_value: str, repo_root: Path) -> tuple[str, str]:
+    result = run_gh_command(
+        ["pr", "view", pr_value, "--json", "headRefOid"],
+        cwd=repo_root,
+    )
+    if result.returncode != 0:
+        message = (result.stderr or result.stdout or "").strip()
+        return ("", message or "Error: gh pr view failed.")
+    try:
+        data = json.loads(result.stdout or "{}")
+    except json.JSONDecodeError:
+        return ("", "Error: unable to parse PR head JSON.")
+    if not isinstance(data, dict):
+        return ("", "Error: unexpected PR head JSON shape.")
+    sha = str(data.get("headRefOid") or data.get("headSha") or "").strip().lower()
+    if not HEAD_SHA_RE.match(sha):
+        return ("", "Error: PR head SHA is missing or malformed.")
+    return (sha, "")
+
+
+def verdict_for(classifications: Sequence[str], head_note: str) -> tuple[str, str]:
+    if head_note:
+        return ("missing", head_note)
+    if "failing" in classifications:
+        return ("failed", "")
+    if not classifications:
+        return ("missing", "PR returned no checks; no CI is proven, never green.")
+    if "pending" in classifications:
+        return (
+            "running",
+            "Checks are still running; incomplete checks are not diagnosed, never green.",
+        )
+    if "skipped" in classifications:
+        return (
+            "skipped",
+            "Checks were skipped or neutral; a skipped set is not a pass, never green.",
+        )
+    if "unknown" in classifications:
+        return (
+            "missing",
+            "Some checks carry no usable pass evidence; a complete passing set is not proven, never green.",
+        )
+    return ("green", "")
 
 
 def analyze_check(
@@ -558,13 +728,19 @@ def parse_available_fields(message: str) -> list[str]:
     for line in message.splitlines():
         if "Available fields:" in line:
             collecting = True
+            remainder = line.split("Available fields:", 1)[1]
+            fields.extend(
+                token
+                for token in re.split(r"[,\s]+", remainder.strip())
+                if token
+            )
             continue
         if not collecting:
             continue
         field = line.strip()
         if not field:
             continue
-        fields.append(field)
+        fields.extend(token for token in re.split(r"[,\s]+", field) if token)
     return fields
 
 
@@ -651,6 +827,31 @@ def render_results(pr_number: str, results: Iterable[dict[str, Any]]) -> None:
             print(indent_block(snippet, prefix="  "))
         else:
             print("No snippet available.")
+    print("-" * 60)
+
+
+def render_record(record: dict[str, Any]) -> None:
+    verdict = record.get("verdict", "")
+    pr = record.get("pr")
+    if verdict == "failed":
+        if record.get("note"):
+            print(f"Note: {record['note']}")
+        render_results(str(pr), record.get("results") or [])
+        return
+    if verdict == "green":
+        print(f"PR #{pr}: no failing checks detected.")
+        return
+    if verdict == "unavailable":
+        return
+    print(f"PR #{pr}: verdict {verdict}.")
+    if record.get("note"):
+        print(f"Note: {record['note']}")
+    for result in record.get("results") or []:
+        if not isinstance(result, dict):
+            continue
+        name = result.get("name") or "<unnamed>"
+        classification = result.get("classification") or "unknown"
+        print(f"- {name}: {classification}")
     print("-" * 60)
 
 

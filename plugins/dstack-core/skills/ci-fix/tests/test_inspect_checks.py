@@ -39,8 +39,25 @@ GH_STUB = textwrap.dedent(
             sys.stderr.write(spec["stderr"])
         sys.exit(spec.get("rc", 0))
 
+    def _prior_matching(prefix):
+        count = 0
+        try:
+            with open(os.environ["STUB_LOG"], encoding="utf-8") as fh:
+                for line in fh:
+                    if not line.strip():
+                        continue
+                    try:
+                        call = json.loads(line)
+                    except ValueError:
+                        continue
+                    if call[:len(prefix)] == list(prefix):
+                        count += 1
+        except FileNotFoundError:
+            return 0
+        return max(0, count - 1)
+
     if args[:2] == ["auth", "status"]:
-        emit({"rc": 0})
+        emit(cfg.get("auth_status", {"rc": 0}))
 
     if args[:2] == ["repo", "view"]:
         emit(cfg.get("repo_view", {
@@ -51,7 +68,25 @@ GH_STUB = textwrap.dedent(
             }),
         }))
 
+    if args[:2] == ["pr", "view"]:
+        if "pr_view_sequence" in cfg:
+            sequence = cfg["pr_view_sequence"]
+            index = _prior_matching(["pr", "view"])
+            if index >= len(sequence):
+                index = len(sequence) - 1
+            emit(sequence[index])
+        elif "pr_view" in cfg:
+            emit(cfg["pr_view"])
+        emit({"rc": 0, "stdout": json.dumps({
+            "number": cfg.get("pr_number") or 12,
+            "headRefOid": cfg.get("head_sha") or "a" * 40,
+        })})
+
     if args[:2] == ["pr", "checks"]:
+        if "checks_first_error" in cfg and _prior_matching(["pr", "checks"]) == 0:
+            emit(cfg["checks_first_error"])
+        elif "checks_spec" in cfg:
+            emit(cfg["checks_spec"])
         emit({"rc": 0, "stdout": json.dumps(cfg.get("checks", []))})
 
     if args[:2] == ["run", "view"]:
@@ -456,6 +491,362 @@ class InspectChecksTests(unittest.TestCase):
             api_calls,
             [["api", "--hostname", "ghes.example.com", "/repos/org/proj/actions/jobs/10/logs"]],
         )
+
+    def test_pr_json_verdict_matrix_never_green_without_complete_passing_head_bound_set(self) -> None:
+        def make_check(name, state, conclusion, bucket, job_id=10):
+            url = f"https://github.com/owner/repo/actions/runs/7/job/{job_id}"
+            return {
+                "name": name,
+                "state": state,
+                "conclusion": conclusion,
+                "bucket": bucket,
+                "detailsUrl": url,
+                "link": url,
+            }
+
+        pass_check = make_check("tests", "COMPLETED", "SUCCESS", "pass", 10)
+        pending_check = make_check("lint", "IN_PROGRESS", "", "pending", 11)
+        skipped_check = make_check("skipped-tests", "COMPLETED", "SKIPPED", "skipping", 12)
+        skipped_check.pop("bucket", None)
+        unknown_check = make_check("mystery", "COMPLETED", "UNKNOWN", "unknown", 10)
+        unnamed_pass_check = make_check("", "COMPLETED", "SUCCESS", "pass", 10)
+        head_sha = "a" * 40
+        cases = [
+            ("pass", [pass_check], {}, "green", 0, head_sha),
+            ("empty", [], {}, "missing", 2, head_sha),
+            ("pending", [pending_check], {}, "running", 2, head_sha),
+            ("pass+pending", [pass_check, pending_check], {}, "running", 2, head_sha),
+            ("skipped-only", [skipped_check], {}, "skipped", 2, head_sha),
+            ("pass+skipped", [pass_check, skipped_check], {}, "skipped", 2, head_sha),
+            ("unknown", [unknown_check], {}, "missing", 2, head_sha),
+            ("unnamed-pass", [unnamed_pass_check], {}, "missing", 2, head_sha),
+            (
+                "head-unresolved",
+                [pass_check],
+                {
+                    "pr_view": {
+                        "rc": 0,
+                        "stdout": json.dumps({"number": 9, "headRefOid": ""}),
+                    }
+                },
+                "missing",
+                2,
+                "",
+            ),
+            (
+                "head-moved",
+                [pass_check],
+                {
+                    "pr_view_sequence": [
+                        {
+                            "rc": 0,
+                            "stdout": json.dumps({"number": 9, "headRefOid": "a" * 40}),
+                        },
+                        {
+                            "rc": 0,
+                            "stdout": json.dumps({"number": 9, "headRefOid": "b" * 40}),
+                        },
+                    ]
+                },
+                "missing",
+                2,
+                "a" * 40,
+            ),
+        ]
+        failure = make_check("external-build", "COMPLETED", "FAILURE", "fail")
+        failure["link"] = "https://build.example.org/runs/7"
+        failure["detailsUrl"] = "https://build.example.org/runs/7"
+        cases.extend([("failed+" + label, [failure], config, verdict, code, sha) for label, _, config, verdict, code, sha in cases if label in {"head-moved", "head-unresolved"}])
+        for label, checks, extra_config, expected_verdict, expected_code, expected_head_sha in cases:
+            with self.subTest(case=label):
+                config = {"pr_number": 9, "checks": checks}
+                config.update(extra_config)
+                proc = self._run_helper(
+                    PR_HELPER,
+                    ["--repo", str(self.repo_dir), "--pr", "9", "--json"],
+                    config,
+                )
+                self.assertEqual(proc.returncode, expected_code, proc.stdout + proc.stderr)
+                self.assertEqual(proc.stderr, "")
+                payload = json.loads(proc.stdout)
+                self.assertEqual(payload["verdict"], expected_verdict)
+                self.assertEqual(payload["pr"], "9")
+                self.assertEqual(payload["headSha"], expected_head_sha)
+                if label.startswith("failed+"):
+                    self.assertTrue(payload["note"])
+                    self.assertEqual(payload["results"][0]["name"], failure["name"])
+
+    def test_pr_json_failed_verdict_preserves_failure_results(self) -> None:
+        details_url = "https://build.example.org/runs/7"
+        checks = [
+            {
+                "name": "external-build",
+                "state": "COMPLETED",
+                "conclusion": "FAILURE",
+                "bucket": "fail",
+                "detailsUrl": details_url,
+                "link": details_url,
+            }
+        ]
+        proc = self._run_helper(
+            PR_HELPER,
+            ["--repo", str(self.repo_dir), "--pr", "9", "--json"],
+            {"pr_number": 9, "checks": checks},
+        )
+        self.assertEqual(proc.returncode, 1)
+        payload = json.loads(proc.stdout)
+        self.assertEqual(payload["verdict"], "failed")
+        self.assertEqual(payload["pr"], "9")
+        self.assertEqual(payload["headSha"], "a" * 40)
+        self.assertFalse(payload.get("error"))
+        self.assertEqual(len(payload["results"]), 1)
+        item = payload["results"][0]
+        self.assertEqual(item["name"], "external-build")
+        self.assertEqual(item["status"], "external")
+        self.assertEqual(item["detailsUrl"], details_url)
+
+    def test_pr_json_provider_and_parse_errors_are_unavailable_not_failed(self) -> None:
+        pass_check = {
+            "name": "tests",
+            "state": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "bucket": "pass",
+            "detailsUrl": "https://github.com/owner/repo/actions/runs/7/job/10",
+            "link": "https://github.com/owner/repo/actions/runs/7/job/10",
+        }
+
+        with self.subTest(case="transport"):
+            proc = self._run_helper(
+                PR_HELPER,
+                ["--repo", str(self.repo_dir), "--pr", "9", "--json"],
+                {
+                    "pr_number": 9,
+                    "checks_spec": {"rc": 1, "stderr": "provider transport boom\n"},
+                },
+            )
+            self.assertEqual(proc.returncode, 1)
+            payload = json.loads(proc.stdout)
+            self.assertEqual(payload["verdict"], "unavailable")
+            self.assertEqual(payload["pr"], "9")
+            self.assertEqual(payload["results"], [])
+            combined = " ".join([
+                str(payload.get("error") or ""),
+                str(payload.get("stderr") or ""),
+                proc.stderr,
+            ])
+            self.assertIn("provider transport boom", combined)
+            self.assertTrue(payload.get("error") or payload.get("stderr"))
+
+        with self.subTest(case="truncated-json"):
+            proc = self._run_helper(
+                PR_HELPER,
+                ["--repo", str(self.repo_dir), "--pr", "9", "--json"],
+                {
+                    "pr_number": 9,
+                    "checks_spec": {
+                        "rc": 0,
+                        "stdout": '[{"name": "tests", "state": "COMPLETED", "conclusion": "SUCCESS"',
+                    },
+                },
+            )
+            self.assertEqual(proc.returncode, 1)
+            payload = json.loads(proc.stdout)
+            self.assertEqual(payload["verdict"], "unavailable")
+            self.assertEqual(payload["pr"], "9")
+            self.assertEqual(payload["results"], [])
+            combined = " ".join([
+                str(payload.get("error") or ""),
+                str(payload.get("stderr") or ""),
+                proc.stderr,
+            ])
+            self.assertTrue(
+                any(
+                    word in combined.lower()
+                    for word in ("pars", "json", "decode", "invalid")
+                ),
+                combined,
+            )
+            self.assertTrue(payload.get("error") or payload.get("stderr"))
+
+        with self.subTest(case="not-a-git-repo"):
+            not_git_dir = self.root / "not-a-git"
+            not_git_dir.mkdir(exist_ok=True)
+            proc = self._run_helper(
+                PR_HELPER,
+                ["--repo", str(not_git_dir), "--pr", "9", "--json"],
+                {"pr_number": 9, "checks": [pass_check]},
+            )
+            self.assertEqual(proc.returncode, 1)
+            payload = json.loads(proc.stdout)
+            self.assertEqual(payload["verdict"], "unavailable")
+            self.assertEqual(payload["pr"], "9")
+            self.assertEqual(payload["results"], [])
+            combined = " ".join([
+                str(payload.get("error") or ""),
+                str(payload.get("stderr") or ""),
+                proc.stderr,
+            ])
+            self.assertTrue(combined.strip())
+
+        with self.subTest(case="missing-pr"):
+            proc = self._run_helper(
+                PR_HELPER,
+                ["--repo", str(self.repo_dir), "--json"],
+                {
+                    "pr_view": {
+                        "rc": 1,
+                        "stderr": "no pull request found for branch feature\n",
+                    },
+                },
+            )
+            self.assertEqual(proc.returncode, 1)
+            payload = json.loads(proc.stdout)
+            self.assertEqual(payload["verdict"], "unavailable")
+            self.assertIsNone(payload.get("pr"))
+            self.assertEqual(payload["results"], [])
+
+    def test_pr_json_field_negotiation_uses_bucket_fallback(self) -> None:
+        bucket_pass_check = {
+            "name": "tests",
+            "bucket": "pass",
+            "state": "COMPLETED",
+            "link": "https://github.com/owner/repo/actions/runs/7/job/10",
+            "detailsUrl": "https://github.com/owner/repo/actions/runs/7/job/10",
+            "startedAt": "2025-01-01T00:00:00Z",
+            "completedAt": "2025-01-01T00:01:00Z",
+            "workflow": "CI",
+        }
+        proc = self._run_helper(
+            PR_HELPER,
+            ["--repo", str(self.repo_dir), "--pr", "9", "--json"],
+            {
+                "pr_number": 9,
+                "checks_first_error": {
+                    "rc": 1,
+                    "stderr": (
+                        'Unknown JSON field "conclusion"\n'
+                        "Available fields:\n"
+                        "bucket\n"
+                        "link\n"
+                        "name\n"
+                        "state\n"
+                        "startedAt\n"
+                        "completedAt\n"
+                        "workflow\n"
+                    ),
+                },
+                "checks_spec": {"rc": 0, "stdout": json.dumps([bucket_pass_check])},
+                "checks": [bucket_pass_check],
+            },
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(proc.stderr, "")
+        payload = json.loads(proc.stdout)
+        self.assertEqual(payload["verdict"], "green")
+        self.assertEqual(payload["pr"], "9")
+        self.assertEqual(payload["headSha"], "a" * 40)
+        pr_checks_calls = [
+            c for c in self._calls() if c[:2] == ["pr", "checks"]
+        ]
+        self.assertGreaterEqual(len(pr_checks_calls), 2)
+        self.assertTrue(
+            any("bucket" in arg for call in pr_checks_calls[1:] for arg in call)
+        )
+
+    def test_pr_json_field_negotiation_parses_available_fields_on_colon_line(self) -> None:
+        bucket_pass_check = {
+            "name": "tests",
+            "bucket": "pass",
+            "state": "COMPLETED",
+            "link": "https://github.com/owner/repo/actions/runs/7/job/10",
+            "detailsUrl": "https://github.com/owner/repo/actions/runs/7/job/10",
+            "startedAt": "2025-01-01T00:00:00Z",
+            "completedAt": "2025-01-01T00:01:00Z",
+            "workflow": "CI",
+        }
+        proc = self._run_helper(
+            PR_HELPER,
+            ["--repo", str(self.repo_dir), "--pr", "9", "--json"],
+            {
+                "pr_number": 9,
+                "checks_first_error": {
+                    "rc": 1,
+                    "stderr": (
+                        'Unknown JSON field "conclusion"\n'
+                        "Available fields: bucket, link, name, state, startedAt, completedAt, workflow\n"
+                    ),
+                },
+                "checks_spec": {"rc": 0, "stdout": json.dumps([bucket_pass_check])},
+                "checks": [bucket_pass_check],
+            },
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(proc.stderr, "")
+        payload = json.loads(proc.stdout)
+        self.assertEqual(payload["verdict"], "green")
+        self.assertEqual(payload["pr"], "9")
+        self.assertEqual(payload["headSha"], "a" * 40)
+        pr_checks_calls = [
+            c for c in self._calls() if c[:2] == ["pr", "checks"]
+        ]
+        self.assertGreaterEqual(len(pr_checks_calls), 2)
+        self.assertTrue(
+            any("bucket" in arg for call in pr_checks_calls[1:] for arg in call)
+        )
+
+    def test_pr_human_output_preserved_and_never_green_for_pending(self) -> None:
+        pass_check = {
+            "name": "tests",
+            "state": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "bucket": "pass",
+            "detailsUrl": "https://github.com/owner/repo/actions/runs/7/job/10",
+            "link": "https://github.com/owner/repo/actions/runs/7/job/10",
+        }
+        pending_check = {
+            "name": "lint",
+            "state": "IN_PROGRESS",
+            "conclusion": "",
+            "bucket": "pending",
+            "detailsUrl": "https://github.com/owner/repo/actions/runs/7/job/11",
+            "link": "https://github.com/owner/repo/actions/runs/7/job/11",
+        }
+        external_details_url = "https://build.example.org/runs/7"
+        external_check = {
+            "name": "external-build",
+            "state": "COMPLETED",
+            "conclusion": "FAILURE",
+            "bucket": "fail",
+            "detailsUrl": external_details_url,
+            "link": external_details_url,
+        }
+
+        with self.subTest(case="pass"):
+            proc = self._run_helper(
+                PR_HELPER,
+                ["--repo", str(self.repo_dir), "--pr", "9"],
+                {"pr_number": 9, "checks": [pass_check]},
+            )
+            self.assertEqual(proc.returncode, 0)
+            self.assertIn("no failing checks detected.", proc.stdout)
+
+        with self.subTest(case="pending"):
+            proc = self._run_helper(
+                PR_HELPER,
+                ["--repo", str(self.repo_dir), "--pr", "9"],
+                {"pr_number": 9, "checks": [pending_check]},
+            )
+            self.assertEqual(proc.returncode, 2)
+            self.assertIn("verdict running", proc.stdout)
+
+        with self.subTest(case="failing-external"):
+            proc = self._run_helper(
+                PR_HELPER,
+                ["--repo", str(self.repo_dir), "--pr", "9"],
+                {"pr_number": 9, "checks": [external_check]},
+            )
+            self.assertEqual(proc.returncode, 1)
+            self.assertIn("failing checks analyzed", proc.stdout)
 
     def test_gitlab_empty_and_pending_traces_never_report_ok(self) -> None:
         mr = {

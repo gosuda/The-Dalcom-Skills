@@ -479,16 +479,16 @@ export function skillRows(entry, root = ROOT) {
 const repoSlug = (catalog) =>
   catalog.repository.replace(/^https:\/\/github\.com\//, "");
 
+// Verified against hermes-agent 6337f1f2 on 2026-10-30 (see docs/specs/distribution-surfaces.md):
+// tools/plugin_guard.py marks dstack-native dangerous on security teaching examples, and --force
+// does not override a dangerous verdict.
+export const HERMES_UNAVAILABLE_PLUGINS = new Set(["dstack-native"]);
+export const HERMES_VERIFIED_REF = "6337f1f2";
+export const HERMES_VERIFIED_DATE = "2026-10-30";
+
 export function renderPluginReadme(catalog, entry, skills) {
-  const lines = [
-    `# ${entry.display_name}`,
-    "",
-    entry.description,
-    "",
-    `${skills.length} skill${skills.length === 1 ? "" : "s"}, category ${entry.category}. Install the whole plugin below, or take a single skill with \`gh skill install\`.`,
-    "",
-    "## Install",
-    "",
+  const hermesUnavailable = HERMES_UNAVAILABLE_PLUGINS.has(entry.id);
+  const installLines = [
     "```bash",
     `# Claude Code`,
     `/plugin marketplace add gosuda/The-Dalcom-Skills`,
@@ -505,13 +505,43 @@ export function renderPluginReadme(catalog, entry, skills) {
     `# Devin`,
     `devin plugins install ${repoSlug(catalog)}#${entry.directory} --yes`,
     "",
-    `# Hermes Agent`,
-    `hermes plugins install ${repoSlug(catalog)}/${entry.directory} --enable`,
-    "",
+    ...(hermesUnavailable
+      ? []
+      : [
+          `# Hermes Agent`,
+          `hermes plugins install ${repoSlug(catalog)}/${entry.directory} --enable`,
+          "",
+        ]),
     `# Antigravity`,
     `agy plugin install https://github.com/${repoSlug(catalog)}`,
     `agy plugin install ${entry.id}@${catalog.marketplace_name}`,
     "```",
+  ];
+  if (hermesUnavailable) {
+    installLines.push(
+      "",
+      `Hermes Agent cannot install \`${entry.id}\` as a whole plugin (\`hermes-agent\` \`${HERMES_VERIFIED_REF}\`, verified ${HERMES_VERIFIED_DATE}): its install-time scanner marks security teaching examples as dangerous and \`--force\` does not override the verdict. Use another supported surface above or \`gh skill install\` below instead.`,
+    );
+  }
+  const sameTreeAgents = hermesUnavailable
+    ? "Cursor, Grok, Kimi, Devin, and Antigravity"
+    : "Cursor, Grok, Kimi, Devin, Hermes Agent, and Antigravity";
+  const invokeForms = [
+    `\`/${entry.id}:<name>\` in Claude Code or Devin`,
+    `\`$<name>\` in Codex`,
+    `\`/skill:<name>\` in omp`,
+    ...(hermesUnavailable ? [] : [`\`${entry.id}:<name>\` in Hermes Agent`]),
+  ].join(", ");
+  const lines = [
+    `# ${entry.display_name}`,
+    "",
+    entry.description,
+    "",
+    `${skills.length} skill${skills.length === 1 ? "" : "s"}, category ${entry.category}. Install the whole plugin below, or take a single skill with \`gh skill install\`.`,
+    "",
+    "## Install",
+    "",
+    ...installLines,
     "",
     "### Individual (gh skill)",
     "",
@@ -522,11 +552,11 @@ export function renderPluginReadme(catalog, entry, skills) {
     "",
     "`<agent>` is `claude-code`, `codex`, `cursor`, `grok`, `kimi-cli`, or `antigravity`.",
     "",
-    "Cursor, Grok, Kimi, Devin, Hermes Agent, and Antigravity install from this same tree. The repository README gives each command.",
+    `${sameTreeAgents} install from this same tree. The repository README gives each command.`,
     "",
     "## Skills",
     "",
-    `Each row states when to reach for the skill. Invoke one as \`/${entry.id}:<name>\` in Claude Code or Devin, \`$<name>\` in Codex, \`/skill:<name>\` in omp, \`${entry.id}:<name>\` in Hermes Agent, or type \`/\` and pick it in Cursor.`,
+    `Each row states when to reach for the skill. Invoke one as ${invokeForms}, or type \`/\` and pick it in Cursor.`,
     "",
     "| Skill | Trigger |",
     "|---|---|",

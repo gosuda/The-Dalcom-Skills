@@ -6,6 +6,7 @@ function Install-DstackSkills {
     $repository = 'gosuda/The-Dalcom-Skills'
     $marketplace = 'dstack'
     $supportedAgents = @('claude', 'codex', 'omp', 'grok', 'agy', 'hermes', 'devin')
+    $hermesUnavailablePlugins = @('dstack-native')
 
     function Find-Agent([string]$Agent) {
         Get-Command $Agent -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -103,18 +104,30 @@ function Install-DstackSkills {
     }
 
     $failures = 0
+    $installedAgents = [System.Collections.Generic.List[string]]::new()
+    $skippedNotes = [System.Collections.Generic.List[string]]::new()
     foreach ($agent in $agents) {
         Write-Host "`n== $agent"
         if (@('claude', 'codex', 'omp') -contains $agent) {
             Add-Marketplace $agent
         }
+        $agentInstalled = [System.Collections.Generic.List[string]]::new()
         foreach ($plugin in $plugins) {
+            if ($agent -eq 'hermes' -and $hermesUnavailablePlugins -ccontains $plugin) {
+                Write-Host "skipped: $agent plugin $plugin (unavailable in Hermes; use gh skill install $repository plugins/$plugin/skills/<skill> --agent <agent> --scope user)"
+                $skippedNotes.Add("${agent}:$plugin")
+                continue
+            }
             try {
                 Install-Plugin $agent $plugin
+                $agentInstalled.Add($plugin)
             } catch {
                 $failures++
                 Write-Host "failed: $agent plugin ${plugin}: $($_.Exception.Message)"
             }
+        }
+        if ($agentInstalled.Count -gt 0) {
+            $installedAgents.Add("$agent ($($agentInstalled -join ' '))")
         }
     }
 
@@ -122,7 +135,16 @@ function Install-DstackSkills {
     if ($failures -gt 0) {
         throw "$failures plugin install(s) failed"
     }
-    Write-Host "Installed $($plugins -join ' ') for: $($agents -join ' ')"
+    if ($skippedNotes.Count -eq 0) {
+        Write-Host "Installed $($plugins -join ' ') for: $($agents -join ' ')"
+    } else {
+        if ($installedAgents.Count -gt 0) {
+            Write-Host "Installed: $($installedAgents -join '; ')"
+        } else {
+            Write-Host 'Installed: none'
+        }
+        Write-Host "Skipped (unavailable for target agent): $($skippedNotes -join ' ')"
+    }
     Write-Host "Cursor and Kimi Code need manual steps: see https://github.com/$repository#installation"
 }
 

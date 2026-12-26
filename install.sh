@@ -4,6 +4,7 @@ set -euo pipefail
 repository=gosuda/The-Dalcom-Skills
 marketplace=dstack
 supported_agents=(claude codex omp grok agy hermes devin)
+hermes_unavailable_plugins=(dstack-native)
 
 die() {
   printf 'dstack-skills install: %s\n' "$*" >&2
@@ -22,6 +23,16 @@ has_command() {
 is_supported_agent() {
   local candidate
   for candidate in "${supported_agents[@]}"; do
+    if [ "$candidate" = "$1" ]; then
+      return 0
+    fi
+  done
+  return 1
+}
+
+is_hermes_unavailable() {
+  local candidate
+  for candidate in "${hermes_unavailable_plugins[@]}"; do
     if [ "$candidate" = "$1" ]; then
       return 0
     fi
@@ -126,7 +137,8 @@ install_plugin() {
 }
 
 main() {
-  local -a selected_plugins=() selected_agents=()
+  local -a selected_plugins=() selected_agents=() installed_agents=() skipped_notes=()
+  local -a agent_installed=()
   local agent plugin failures=0
 
   select_plugins
@@ -137,17 +149,42 @@ main() {
     case "$agent" in
       claude | codex | omp) add_marketplace "$agent" ;;
     esac
+    agent_installed=()
     for plugin in "${selected_plugins[@]}"; do
-      if ! install_plugin "$agent" "$plugin"; then
+      if [ "$agent" = hermes ] && is_hermes_unavailable "$plugin"; then
+        printf 'skipped: %s plugin %s (unavailable in Hermes; use gh skill install %s plugins/%s/skills/<skill> --agent <agent> --scope user)\n' \
+          "$agent" "$plugin" "$repository" "$plugin"
+        skipped_notes+=("$agent:$plugin")
+        continue
+      fi
+      if install_plugin "$agent" "$plugin"; then
+        agent_installed+=("$plugin")
+      else
         failures=$((failures + 1))
         printf 'failed: %s plugin %s\n' "$agent" "$plugin" >&2
       fi
     done
+    if [ "${#agent_installed[@]}" -gt 0 ]; then
+      installed_agents+=("$agent (${agent_installed[*]})")
+    fi
   done
 
   printf '\n'
   [ "$failures" -eq 0 ] || die "$failures plugin install(s) failed"
-  printf 'Installed %s for: %s\n' "${selected_plugins[*]}" "${selected_agents[*]}"
+  if [ "${#skipped_notes[@]}" -eq 0 ]; then
+    printf 'Installed %s for: %s\n' "${selected_plugins[*]}" "${selected_agents[*]}"
+  else
+    if [ "${#installed_agents[@]}" -gt 0 ]; then
+      local installed_summary="${installed_agents[0]}" i
+      for ((i = 1; i < ${#installed_agents[@]}; i += 1)); do
+        installed_summary+="; ${installed_agents[$i]}"
+      done
+      printf 'Installed: %s\n' "$installed_summary"
+    else
+      printf 'Installed: none\n'
+    fi
+    printf 'Skipped (unavailable for target agent): %s\n' "${skipped_notes[*]}"
+  fi
   printf 'Cursor and Kimi Code need manual steps: see https://github.com/%s#installation\n' "$repository"
 }
 

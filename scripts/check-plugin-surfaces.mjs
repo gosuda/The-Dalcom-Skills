@@ -1,7 +1,12 @@
 #!/usr/bin/env node
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT, loadCatalog, skillRows } from "./plugin-surfaces.mjs";
+import {
+  HERMES_UNAVAILABLE_PLUGINS,
+  ROOT,
+  loadCatalog,
+  skillRows,
+} from "./plugin-surfaces.mjs";
 
 const catalog = loadCatalog();
 const errors = [];
@@ -250,6 +255,40 @@ for (const { file, pattern } of RELEASE_STATEMENTS) {
     );
 }
 
+const expectedHermesUnavailable = [...HERMES_UNAVAILABLE_PLUGINS].sort();
+const installShPath = join(ROOT, "install.sh");
+if (!existsSync(installShPath)) {
+  errors.push("install.sh: missing installer script");
+} else {
+  const installSh = readFileSync(installShPath, "utf8");
+  const shMatch = /^hermes_unavailable_plugins=\(([^)]*)\)$/m.exec(installSh);
+  const shList = shMatch ? shMatch[1].trim().split(/\s+/).filter(Boolean).sort() : null;
+  if (JSON.stringify(shList) !== JSON.stringify(expectedHermesUnavailable))
+    errors.push(
+      `install.sh: hermes_unavailable_plugins is ${JSON.stringify(shList)}, expected ${JSON.stringify(expectedHermesUnavailable)}`,
+    );
+}
+const installPs1Path = join(ROOT, "install.ps1");
+if (!existsSync(installPs1Path)) {
+  errors.push("install.ps1: missing installer script");
+} else {
+  const installPs1 = readFileSync(installPs1Path, "utf8");
+  const psMatch = /^\s*\$hermesUnavailablePlugins\s*=\s*@\(([^)]*)\)$/m.exec(installPs1);
+  const psList = psMatch
+    ? [...psMatch[1].matchAll(/'([^']+)'/g)].map((m) => m[1]).sort()
+    : null;
+  if (JSON.stringify(psList) !== JSON.stringify(expectedHermesUnavailable))
+    errors.push(
+      `install.ps1: $hermesUnavailablePlugins is ${JSON.stringify(psList)}, expected ${JSON.stringify(expectedHermesUnavailable)}`,
+    );
+}
+for (const pluginId of expectedHermesUnavailable) {
+  const readmePath = join(ROOT, "plugins", pluginId, "README.md");
+  if (existsSync(readmePath) && readFileSync(readmePath, "utf8").includes("hermes plugins install"))
+    errors.push(
+      `plugins/${pluginId}/README.md: must not advertise 'hermes plugins install' for a Hermes-unavailable plugin`,
+    );
+}
 if (errors.length) {
   process.stderr.write(`${errors.map((e) => `  ${e}`).join("\n")}\n`);
   process.exit(1);

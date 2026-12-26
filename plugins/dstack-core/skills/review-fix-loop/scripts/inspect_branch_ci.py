@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Callable
 import json
 import math
 import os
@@ -390,6 +391,60 @@ def classify_existing_ci_fix(
     return eligible, ineligible
 
 
+def _github_run_identity(run: object) -> tuple[int, int] | None:
+    if not isinstance(run, dict):
+        return None
+    run_id = run.get("id")
+    if type(run_id) is not int or run_id <= 0:
+        return None
+    attempt = run.get("run_attempt", 1)
+    if type(attempt) is not int or attempt < 1:
+        return None
+    return (run_id, attempt)
+
+
+def _validate_github_run_identities(runs: list[dict[str, object]]) -> None:
+    seen: set[tuple[int, int]] = set()
+    for run in runs:
+        identity = _github_run_identity(run)
+        if identity is None:
+            raise HelperError("malformed_payload", "workflow run missing valid id/run_attempt identity")
+        if identity in seen:
+            raise HelperError("malformed_payload", f"duplicate workflow run identity {identity[0]} attempt {identity[1]}")
+        seen.add(identity)
+
+
+def _gitlab_job_identity(job: object) -> int | None:
+    if not isinstance(job, dict):
+        return None
+    job_id = job.get("id")
+    return job_id if type(job_id) is int and job_id > 0 else None
+
+
+def _validate_gitlab_job_identities(jobs: list[object]) -> None:
+    seen: set[int] = set()
+    for job in jobs:
+        job_id = _gitlab_job_identity(job)
+        if job_id is None:
+            raise HelperError("malformed_payload", "pipeline job missing valid id identity")
+        if job_id in seen:
+            raise HelperError("malformed_payload", f"duplicate pipeline job identity {job_id}")
+        seen.add(job_id)
+
+
+def _validate_gitlab_pipeline_identities(pipelines: list[object]) -> None:
+    seen: set[int] = set()
+    for pipeline in pipelines:
+        if not isinstance(pipeline, dict):
+            raise HelperError("malformed_payload", "pipeline entry is not an object")
+        pipeline_id = pipeline.get("id")
+        if type(pipeline_id) is not int or pipeline_id <= 0:
+            raise HelperError("malformed_payload", "pipeline missing valid id identity")
+        if pipeline_id in seen:
+            raise HelperError("malformed_payload", f"duplicate pipeline identity {pipeline_id}")
+        seen.add(pipeline_id)
+
+
 def select_latest_github_workflows(runs: list[dict], head_sha: str) -> list[dict]:
     latest: dict[str, dict] = {}
     for run in runs:
@@ -426,6 +481,9 @@ def classify_github_workflows(latest_runs: list[dict]) -> str:
         return "missing"
     if any(r.get("conclusion") in FAILED_CONCLUSIONS for r in latest_runs):
         return "failed"
+    identities = [_github_run_identity(r) for r in latest_runs]
+    if any(i is None for i in identities) or len(set(identities)) != len(identities):
+        return "missing"
     if any(
         r.get("status") in RUNNING_STATUSES or (r.get("status") != "completed" and not r.get("conclusion"))
         for r in latest_runs
@@ -462,6 +520,7 @@ def _tail_lines(text: str, max_lines: int) -> str:
 def _fetch_github_runs(repo_slug: str, branch: str, head_sha: str, timeout_s: float) -> list[dict]:
     runs: list[dict] = []
     page = 1
+    total_count: int | None = None
     while True:
         params = urlencode({
             "branch": branch,
@@ -473,9 +532,24 @@ def _fetch_github_runs(repo_slug: str, branch: str, head_sha: str, timeout_s: fl
         payload = _run_json(["gh", "api", endpoint], timeout_s, endpoint, is_gh=True)
         if not isinstance(payload, dict) or not isinstance(payload.get("workflow_runs"), list):
             raise HelperError("malformed_payload", f"missing workflow_runs array from {endpoint}")
+        if "total_count" in payload:
+            declared = payload["total_count"]
+            if type(declared) is not int or declared < 0:
+                raise HelperError("malformed_payload", f"invalid total_count from {endpoint}")
+            if total_count is None:
+                total_count = declared
+            elif declared != total_count:
+                raise HelperError("incomplete_fetch", f"total_count changed during pagination from {endpoint}")
         batch = payload["workflow_runs"]
         runs.extend(batch)
-        if len(batch) < PER_PAGE:
+        if total_count is not None:
+            if len(runs) > total_count:
+                raise HelperError("incomplete_fetch", f"more workflow runs returned than total_count from {endpoint}")
+            if len(runs) == total_count:
+                break
+            if len(batch) < PER_PAGE:
+                raise HelperError("incomplete_fetch", f"truncated workflow runs page from {endpoint}: collected {len(runs)} of {total_count}")
+        elif len(batch) < PER_PAGE:
             break
         page += 1
     return runs
@@ -592,35 +666,17 @@ def _fetch_github_open_prs(repo_slug: str, timeout_s: float) -> list[dict]:
     )
 
 
-def inspect_github_branch(
-    repo_slug: str,
-    branch: str,
-    head_sha: str,
-    max_lines: int,
-    timeout_s: float,
-    sandboxed: bool = False,
-    trusted_heads: dict[int, str] | None = None,
-    include_drafts: bool = False,
-) -> dict:
-    raw_runs = _fetch_github_runs(repo_slug, branch, head_sha, timeout_s)
-    latest_runs = select_latest_github_workflows(raw_runs, head_sha)
-    verdict = classify_github_workflows(latest_runs)
-    failing_runs: list[dict] = []
-    if verdict == "failed":
-        for run in latest_runs:
-            if run.get("conclusion") in FAILED_CONCLUSIONS:
-                failing_runs.append(_fetch_github_failing_details(repo_slug, run, max_lines, timeout_s))
-    open_prs = _fetch_github_open_prs(repo_slug, timeout_s)
-    existing_fix_prs, ineligible_fix_prs = classify_existing_ci_fix(
-        branch,
-        open_prs,
-        "github",
-        target_repo=repo_slug,
-        sandboxed=sandboxed,
-        trusted_heads=trusted_heads,
-        include_drafts=include_drafts,
-    )
-    workflows_summary = [
+def _bound_head_sha(head_sha: str | None, expected_sha: str | None, resolver: Callable[[], str]) -> tuple[str, str]:
+    if head_sha is not None and expected_sha is not None and check_head_sha(head_sha) != check_head_sha(expected_sha):
+        raise HelperError("usage", "head_sha and expected_sha disagree")
+    pin_raw = expected_sha if expected_sha is not None else head_sha
+    pin = check_head_sha(pin_raw) if pin_raw is not None else None
+    live_before = check_head_sha(resolver())
+    return (pin if pin is not None else live_before, live_before)
+
+
+def _github_workflows_summary(latest_runs: list[dict[str, object]]) -> list[dict[str, object]]:
+    return [
         {
             "id": r.get("id"),
             "workflow_id": r.get("workflow_id"),
@@ -633,11 +689,97 @@ def inspect_github_branch(
         }
         for r in latest_runs
     ]
+
+
+def _gitlab_failing_run(host: str, qproj: str, pipeline: dict[str, object], jobs: list[dict[str, object]], max_lines: int, timeout_s: float) -> dict[str, object]:
+    pid = pipeline.get("id")
+    failed_jobs = [j for j in jobs if isinstance(j, dict) and j.get("status") == "failed" and j.get("allow_failure") is not True]
+    job_details: list[dict[str, object]] = []
+    excerpts: list[str] = []
+    for job in failed_jobs:
+        jid = job.get("id")
+        excerpt = "log_unavailable"
+        if type(jid) is int:
+            trace_proc = _run(
+                ["glab", "api", "--hostname", host, f"projects/{qproj}/jobs/{jid}/trace", "-X", "GET"],
+                timeout_s,
+                f"job trace {jid}",
+            )
+            if trace_proc.returncode == 0 and (trace_proc.stdout or "").strip():
+                excerpt = _tail_lines(trace_proc.stdout, max_lines)
+        job_details.append({
+            "id": jid,
+            "name": job.get("name"),
+            "stage": job.get("stage"),
+            "status": job.get("status"),
+            "web_url": job.get("web_url"),
+            "log_excerpt": excerpt,
+        })
+        excerpts.append(excerpt)
+    return {
+        "pipeline_id": pid,
+        "status": pipeline.get("status"),
+        "web_url": pipeline.get("web_url"),
+        "head_sha": pipeline.get("sha"),
+        "failed_jobs": job_details,
+        "log_excerpt": excerpts[0] if excerpts else "log_unavailable",
+    }
+
+
+def inspect_github_branch(
+    repo_slug: str,
+    branch: str,
+    head_sha: str | None,
+    max_lines: int,
+    timeout_s: float,
+    sandboxed: bool = False,
+    trusted_heads: dict[int, str] | None = None,
+    include_drafts: bool = False,
+    expected_sha: str | None = None,
+    head_resolver: Callable[[], str] | None = None,
+) -> dict[str, object]:
+    resolver = head_resolver or (lambda: resolve_github_head_sha(repo_slug, repo_slug, branch, timeout_s))
+    pin, observed = _bound_head_sha(head_sha, expected_sha, resolver)
+    verdict = "unrelated"
+    workflows_summary: list[dict[str, object]] = []
+    failing_runs: list[dict[str, object]] = []
+    existing_fix_prs: list[dict[str, object]] = []
+    ineligible_fix_prs: list[dict[str, object]] = []
+    if observed == pin:
+        raw_runs = _fetch_github_runs(repo_slug, branch, pin, timeout_s)
+        _validate_github_run_identities(raw_runs)
+        latest_runs = select_latest_github_workflows(raw_runs, pin)
+        verdict = classify_github_workflows(latest_runs)
+        workflows_summary = _github_workflows_summary(latest_runs)
+        if verdict == "failed":
+            failing_runs = [
+                _fetch_github_failing_details(repo_slug, run, max_lines, timeout_s)
+                for run in latest_runs
+                if run.get("conclusion") in FAILED_CONCLUSIONS
+            ]
+        open_prs = _fetch_github_open_prs(repo_slug, timeout_s)
+        existing_fix_prs, ineligible_fix_prs = classify_existing_ci_fix(
+            branch,
+            open_prs,
+            "github",
+            target_repo=repo_slug,
+            sandboxed=sandboxed,
+            trusted_heads=trusted_heads,
+            include_drafts=include_drafts,
+        )
+        observed = check_head_sha(resolver())
+        if observed != pin:
+            verdict = "unrelated"
+            failing_runs = []
+            existing_fix_prs = []
+            ineligible_fix_prs = []
     return {
         "provider": "github",
         "target_repo": repo_slug,
         "branch": branch,
-        "head_sha": head_sha,
+        "head_sha": pin,
+        "expected_head_sha": pin,
+        "observed_head_sha": observed,
         "verdict": verdict,
         "workflows": workflows_summary,
         "failing_runs": failing_runs,
@@ -666,10 +808,16 @@ def classify_gitlab_pipeline(pipeline: dict | None, jobs: list[dict], head_sha: 
         return "missing"
     if (pipeline.get("sha") or "").lower() != head_sha.lower():
         return "unrelated"
+    pipeline_id = pipeline.get("id")
+    if type(pipeline_id) is not int or pipeline_id <= 0:
+        return "missing"
     p_status = pipeline.get("status")
     required_jobs = [j for j in jobs if isinstance(j, dict) and j.get("allow_failure") is not True]
     if any(j.get("status") == "failed" for j in required_jobs) or p_status == "failed":
         return "failed"
+    job_ids = [_gitlab_job_identity(j) for j in jobs]
+    if any(job_id is None for job_id in job_ids) or len(set(job_ids)) != len(job_ids):
+        return "missing"
     if (
         p_status in GITLAB_RUNNING_STATUSES
         or any(
@@ -718,77 +866,62 @@ def inspect_gitlab_branch(
     host: str,
     project: str,
     branch: str,
-    head_sha: str,
+    head_sha: str | None,
     max_lines: int,
     timeout_s: float,
     sandboxed: bool = False,
     trusted_heads: dict[int, str] | None = None,
     include_drafts: bool = False,
-) -> dict:
+    expected_sha: str | None = None,
+    head_resolver: Callable[[], str] | None = None,
+) -> dict[str, object]:
     qproj = quote(project, safe="")
-    params = urlencode({"ref": branch, "sha": head_sha, "per_page": PER_PAGE})
-    pipelines = _fetch_gitlab_complete_list(host, f"projects/{qproj}/pipelines?{params}", timeout_s)
-    state, pipeline = select_gitlab_head_pipeline(pipelines, head_sha)
-    jobs: list[dict] = []
-    failing_runs: list[dict] = []
-
-    if state != "matched":
-        verdict = state
-    else:
-        pid = pipeline.get("id")
-        if type(pid) is not int or pid <= 0:
+    resolver = head_resolver or (lambda: resolve_gitlab_head_sha(host, project, branch, timeout_s))
+    pin, observed = _bound_head_sha(head_sha, expected_sha, resolver)
+    verdict = "unrelated"
+    pipeline: dict[str, object] | None = None
+    jobs: list[dict[str, object]] = []
+    failing_runs: list[dict[str, object]] = []
+    existing_fix_mrs: list[dict[str, object]] = []
+    ineligible_fix_mrs: list[dict[str, object]] = []
+    if observed == pin:
+        params = urlencode({"ref": branch, "sha": pin, "per_page": PER_PAGE})
+        pipelines = _fetch_gitlab_complete_list(host, f"projects/{qproj}/pipelines?{params}", timeout_s)
+        _validate_gitlab_pipeline_identities(pipelines)
+        state, pipeline = select_gitlab_head_pipeline(pipelines, pin)
+        if state != "matched":
+            verdict = state
+        elif type(pipeline.get("id")) is not int or pipeline.get("id") <= 0:
             verdict = "missing"
         else:
-            jobs = _fetch_gitlab_complete_list(host, f"projects/{qproj}/pipelines/{pid}/jobs?per_page={PER_PAGE}", timeout_s)
-            verdict = classify_gitlab_pipeline(pipeline, jobs, head_sha)
+            jobs = _fetch_gitlab_complete_list(host, f"projects/{qproj}/pipelines/{pipeline.get('id')}/jobs?per_page={PER_PAGE}", timeout_s)
+            _validate_gitlab_job_identities(jobs)
+            verdict = classify_gitlab_pipeline(pipeline, jobs, pin)
             if verdict == "failed":
-                failed_jobs = [j for j in jobs if isinstance(j, dict) and j.get("status") == "failed" and j.get("allow_failure") is not True]
-                job_details: list[dict] = []
-                excerpts: list[str] = []
-                for job in failed_jobs:
-                    jid = job.get("id")
-                    excerpt = "log_unavailable"
-                    if type(jid) is int:
-                        trace_proc = _run(
-                            ["glab", "api", "--hostname", host, f"projects/{qproj}/jobs/{jid}/trace", "-X", "GET"],
-                            timeout_s,
-                            f"job trace {jid}",
-                        )
-                        if trace_proc.returncode == 0 and (trace_proc.stdout or "").strip():
-                            excerpt = _tail_lines(trace_proc.stdout, max_lines)
-                    job_details.append({
-                        "id": jid,
-                        "name": job.get("name"),
-                        "stage": job.get("stage"),
-                        "status": job.get("status"),
-                        "web_url": job.get("web_url"),
-                        "log_excerpt": excerpt,
-                    })
-                    excerpts.append(excerpt)
-                failing_runs.append({
-                    "pipeline_id": pid,
-                    "status": pipeline.get("status"),
-                    "web_url": pipeline.get("web_url"),
-                    "head_sha": pipeline.get("sha"),
-                    "failed_jobs": job_details,
-                    "log_excerpt": excerpts[0] if excerpts else "log_unavailable",
-                })
-
-    open_mrs = _fetch_gitlab_open_mrs(host, project, timeout_s)
-    existing_fix_mrs, ineligible_fix_mrs = classify_existing_ci_fix(
-        branch,
-        open_mrs,
-        "gitlab",
-        sandboxed=sandboxed,
-        trusted_heads=trusted_heads,
-        include_drafts=include_drafts,
-    )
+                failing_runs = [_gitlab_failing_run(host, qproj, pipeline, jobs, max_lines, timeout_s)]
+        open_mrs = _fetch_gitlab_open_mrs(host, project, timeout_s)
+        existing_fix_mrs, ineligible_fix_mrs = classify_existing_ci_fix(
+            branch,
+            open_mrs,
+            "gitlab",
+            sandboxed=sandboxed,
+            trusted_heads=trusted_heads,
+            include_drafts=include_drafts,
+        )
+        observed = check_head_sha(resolver())
+        if observed != pin:
+            verdict = "unrelated"
+            failing_runs = []
+            existing_fix_mrs = []
+            ineligible_fix_mrs = []
     return {
         "provider": "gitlab",
         "host": host,
         "project": project,
         "branch": branch,
-        "head_sha": head_sha,
+        "head_sha": pin,
+        "expected_head_sha": pin,
+        "observed_head_sha": observed,
         "verdict": verdict,
         "pipeline": {
             "id": pipeline.get("id") if pipeline else None,
@@ -913,6 +1046,7 @@ def run_self_check() -> int:
         {"id": 22, "workflow_id": 200, "name": "optional", "head_sha": sha, "status": "completed", "conclusion": "skipped", "run_attempt": 1},
     ]
     assert classify_github_workflows(select_latest_github_workflows(only_skipped, sha)) == "missing"
+    assert classify_github_workflows([{"workflow_id": 1, "name": "ci", "head_sha": sha, "status": "completed", "conclusion": "success", "run_attempt": 1}]) == "missing"
     checks_run += 1
 
     assert classify_github_workflows([]) == "missing"
@@ -934,6 +1068,9 @@ def run_self_check() -> int:
         sha,
     )
     assert optional_skip == "green" and verdict_exit_code(optional_skip) == 0
+    assert classify_gitlab_pipeline({"id": 10, "sha": sha, "status": "success"}, [{"id": 1, "status": "success", "allow_failure": False}, {"status": "success", "allow_failure": False}], sha) == "missing"
+    assert classify_gitlab_pipeline({"id": 10, "sha": sha, "status": "success"}, [None, {"id": 1, "status": "success", "allow_failure": False}], sha) == "missing"
+    assert classify_gitlab_pipeline({"id": 10, "sha": sha, "status": "success"}, [{"id": 1, "status": "success", "allow_failure": False}, {"id": 1, "status": "success", "allow_failure": False}], sha) == "missing"
     checks_run += 1
 
     sha2 = "c" * 40
@@ -1145,6 +1282,8 @@ def run_self_check() -> int:
         "malformed_payload",
         "missing pullRequests object",
     )
+    _expect_helper_error(lambda: _validate_gitlab_job_identities([{"id": 1}, {"id": 1}]), "malformed_payload", "duplicate gitlab job id rejection")
+    _expect_helper_error(lambda: _validate_github_run_identities([{"id": 1, "run_attempt": 1}, {"id": 1, "run_attempt": 1}]), "malformed_payload", "duplicate github run identity rejection")
     checks_run += 1
 
     _expect_helper_error(lambda: check_host("https://gitlab.com"), "usage", "host URL rejection")
@@ -1206,39 +1345,33 @@ def main(argv: list[str] | None = None) -> int:
 
         if args.provider == "github":
             repo_slug = resolve_github_repo(args.repo, timeout_s)
-            head_sha = (
-                check_head_sha(args.head_sha)
-                if args.head_sha is not None
-                else resolve_github_head_sha(repo_slug, args.repo, branch, timeout_s)
-            )
+            pin = check_head_sha(args.head_sha) if args.head_sha is not None else None
             result = inspect_github_branch(
                 repo_slug,
                 branch,
-                head_sha,
+                pin,
                 max_lines,
                 timeout_s,
                 sandboxed=args.sandboxed,
                 trusted_heads=trusted_heads,
                 include_drafts=args.include_drafts,
+                expected_sha=pin,
             )
         else:
             host = check_host(args.host)
             project = check_project(args.project)
-            head_sha = (
-                check_head_sha(args.head_sha)
-                if args.head_sha is not None
-                else resolve_gitlab_head_sha(host, project, branch, timeout_s)
-            )
+            pin = check_head_sha(args.head_sha) if args.head_sha is not None else None
             result = inspect_gitlab_branch(
                 host,
                 project,
                 branch,
-                head_sha,
+                pin,
                 max_lines,
                 timeout_s,
                 sandboxed=args.sandboxed,
                 trusted_heads=trusted_heads,
                 include_drafts=args.include_drafts,
+                expected_sha=pin,
             )
 
         if args.json:

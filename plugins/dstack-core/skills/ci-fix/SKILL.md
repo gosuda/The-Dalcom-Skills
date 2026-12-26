@@ -45,7 +45,9 @@ Both helpers return a head verdict only (for GitLab, a `detached` pipeline whose
 
 For default-branch Main CI or target-branch checks outside a PR/MR (both GitHub Actions workflow runs and GitLab branch pipelines), run the head-SHA-bound branch inspector:
 
-`python3 scripts/inspect_branch_ci.py --provider <github|gitlab> [--branch <default>] [--repo OWNER/REPO | --host HOST --project GROUP/PROJECT] [--sandboxed] [--trust-head ID:FULL_HEX_SHA] [--include-drafts] --json`
+`python3 scripts/inspect_branch_ci.py --provider <github|gitlab> [--branch <default>] [--head-sha FULL_HEX_SHA] [--repo OWNER/REPO | --host HOST --project GROUP/PROJECT] [--sandboxed] [--trust-head ID:FULL_HEX_SHA] [--include-drafts] --json`
+
+Use `--head-sha` to pin the expected commit. The inspector reads the live branch before and after collecting CI results. If the branch moves or does not match the pin, the verdict is `unrelated` (exit 2). Do not select a repair from those results. Only a complete set of passing checks with valid run and job identities can establish green.
 
 It binds `<branch>` to its remote head SHA (defaulting `--branch` via `git ls-remote --symref origin HEAD`, never stale `origin/HEAD`), supersedes older workflow run attempts on the same SHA, keeps canceled sibling workflows non-green (`failed` when any required workflow fails or is canceled even alongside sibling successes; `skipped` for stale or unknown conclusions), classifies open `ci-fix/<branch>*` PRs/MRs into repair-lane eligible `existing_ci_fix_prs` / `existing_ci_fix_mrs` (matching target branch, verified same repository/project identity, non-draft unless `--include-drafts`, and explicitly SHA-trusted via `--trust-head` or verified under `--sandboxed`) vs `ineligible_ci_fix_prs` / `ineligible_ci_fix_mrs` (reported separately without suppressing repair creation), and exits `0` (`green`), `1` (`failed`), or `2` (`missing`, `running`, `skipped`, or `unrelated`).
 

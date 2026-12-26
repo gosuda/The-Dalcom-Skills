@@ -192,7 +192,8 @@ hermes plugins install gosuda/The-Dalcom-Skills/plugins/dstack-writing --enable
 
 Hermes loads their skills as `<plugin>:<slug>` entries. Its install-time scanner reads every Markdown
 file as if it were executable, so `dstack-native` scans as dangerous on its security teaching examples
-and cannot be installed into Hermes; take its skills through `gh skill install` instead.
+and cannot be installed into Hermes (`hermes-agent` `6337f1f2`, verified 2026-10-30); take its skills
+through `gh skill install` instead.
 
 ### Antigravity
 

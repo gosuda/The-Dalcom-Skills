@@ -21,6 +21,8 @@ const COPY_ITEMS = [
   "LICENSE",
   "README.md",
   "CONTRIBUTING.md",
+  "install.sh",
+  "install.ps1",
   ".claude-plugin",
   ".codex-plugin",
   ".cursor-plugin",

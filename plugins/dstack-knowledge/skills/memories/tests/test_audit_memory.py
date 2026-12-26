@@ -263,6 +263,24 @@ class TestAuditMemoryCoverage(unittest.TestCase):
             self.assertEqual(report["session_coverage"]["status"], "complete")
             self.assertEqual(report["staleness"], [])
 
+    def test_empty_transcript_is_incomplete_evidence(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            mem_dir = root / "mem"
+            mem_dir.mkdir()
+            _write_memory_store(mem_dir)
+            sess_dir = root / "sessions"
+            sess_dir.mkdir()
+            (sess_dir / "empty.jsonl").write_text("", encoding="utf-8")
+
+            report = _run_audit(mem_dir, str(sess_dir / "*.jsonl"))
+            self.assertEqual(report["session_coverage"]["status"], "partial")
+            self.assertEqual(report["session_coverage"]["incomplete"], 1)
+            self.assertEqual(
+                report["session_coverage"]["incomplete_sessions"][0].get("error"),
+                "no user or assistant events",
+            )
+
     def test_enumerates_glob_once_across_multiple_rules(self):
         mod = _load_module()
         with tempfile.TemporaryDirectory() as td:

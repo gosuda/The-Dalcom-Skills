@@ -525,11 +525,14 @@ def _scan_sessions(
             continue
 
         readable += 1
-        if invalid_lines:
-            incomplete_sessions.append({
+        if invalid_lines or not events:
+            detail = {
                 "session": session_name,
                 "invalid_lines": invalid_lines,
-            })
+            }
+            if not events:
+                detail["error"] = "no user or assistant events"
+            incomplete_sessions.append(detail)
 
         if not rules:
             continue

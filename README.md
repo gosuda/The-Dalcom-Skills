@@ -192,7 +192,8 @@ hermes plugins install gosuda/The-Dalcom-Skills/plugins/dstack-writing --enable
 
 Hermes loads their skills as `<plugin>:<slug>` entries. Its install-time scanner reads every Markdown
 file as if it were executable, so `dstack-native` scans as dangerous on its security teaching examples
-and cannot be installed into Hermes; take its skills through `gh skill install` instead.
+and cannot be installed into Hermes (`hermes-agent` `6337f1f2`, verified 2026-10-30); take its skills
+through `gh skill install` instead.
 
 ### Antigravity
 
@@ -331,7 +332,7 @@ Supported `--agent` values include `claude-code`, `codex`, `cursor`, `grok`, `ki
 
 `catalog/plugins.json` is the single record of plugin identity: it holds each plugin's name, description, category,
 and tags, and every manifest and registry is generated from it. Every plugin manifest and every
-marketplace entry the harnesses read ships at one `releaseVersion`, currently 3.1.5, held in
+marketplace entry the harnesses read ships at one `releaseVersion`, currently 3.1.6, held in
 `catalog/plugins.json`; the `"2"` at the top of `.kimi-plugin/marketplace.json`
 is the registry schema version, not the release. The inert `.codex-plugin/marketplace.json`
 forward-compat copy carries no per-entry version; Codex reads `.claude-plugin/marketplace.json`.

@@ -83,12 +83,14 @@ def _strip_comment(line):
             i += 1
             continue
         if ch == "'":
-            in_single = True
+            if not out or out[-1] in (" ", "\t", ":", "[", ",", "-"):
+                in_single = True
             out.append(ch)
             i += 1
             continue
         if ch == '"':
-            in_double = True
+            if not out or out[-1] in (" ", "\t", ":", "[", ",", "-"):
+                in_double = True
             out.append(ch)
             i += 1
             continue
@@ -295,6 +297,10 @@ def _parse_mapping(lines):
             errors.append("line %d: bad key name" % lineno)
             i += 1
             continue
+        if rest != "" and not rest.startswith(" "):
+            errors.append("line %d: mapping separator ':' for '%s' must be followed by a space or end of line" % (lineno, key))
+            i += 1
+            continue
         if key in data:
             errors.append("line %d: duplicate key '%s'" % (lineno, key))
             i += 1
@@ -356,7 +362,11 @@ def _parse_mapping(lines):
                 errors.append("line %d: empty list item" % l2)
                 j += 1
                 continue
-            content = stripped[1:].strip()
+            if not stripped.startswith("- "):
+                errors.append("line %d: list marker '-' must be followed by a space" % l2)
+                j += 1
+                continue
+            content = stripped[2:].strip()
             item_lines.append((l2, ind2, content))
             j += 1
         if not item_lines:
@@ -382,15 +392,20 @@ def _parse_mapping(lines):
                     continue
                 first_k, _, first_v = content.partition(":")
                 first_k = first_k.strip()
+                if not KEY_RE.match(first_k):
+                    errors.append("line %d: bad origin key" % l2)
+                    bad = True
+                    k += 1
+                    continue
+                if first_v != "" and not first_v.startswith(" "):
+                    errors.append("line %d: mapping separator ':' for '%s' must be followed by a space or end of line" % (l2, first_k))
+                    bad = True
+                    k += 1
+                    continue
                 cur = {}
                 v, err = _parse_scalar(first_v.strip(), first_k)
                 if err is not None:
                     errors.append("line %d: %s" % (l2, err))
-                    bad = True
-                    k += 1
-                    continue
-                if not KEY_RE.match(first_k):
-                    errors.append("line %d: bad origin key" % l2)
                     bad = True
                     k += 1
                     continue
@@ -407,6 +422,11 @@ def _parse_mapping(lines):
                     fk = fk.strip()
                     if not KEY_RE.match(fk):
                         errors.append("line %d: bad origin key" % l3)
+                        bad = True
+                        k += 1
+                        continue
+                    if fv != "" and not fv.startswith(" "):
+                        errors.append("line %d: mapping separator ':' for '%s' must be followed by a space or end of line" % (l3, fk))
                         bad = True
                         k += 1
                         continue
@@ -433,7 +453,12 @@ def _parse_mapping(lines):
             continue
         vals = []
         bad = False
+        base_ind = item_lines[0][1]
         for l2, ind2, content in item_lines:
+            if ind2 != base_ind:
+                errors.append("line %d: inconsistent list item indent for '%s'" % (l2, key))
+                bad = True
+                continue
             if ":" in content and ": " in content and not (
                     content.startswith("'") or content.startswith('"')):
                 errors.append("line %d: nested mappings are not supported here" % l2)
@@ -465,17 +490,17 @@ def _parse_mapping(lines):
 def _extract_frontmatter(text):
     """Split Markdown YAML frontmatter; return (numbered_lines, error)."""
     lines = text.split("\n")
-    if not lines or lines[0].strip() != "---":
-        return None, "file does not start with '---' frontmatter delimiter line"
+    if not lines or lines[0] != "---":
+        return None, "line 1: file does not start with exact '---' frontmatter delimiter line"
     end_idx = None
     for i in range(1, len(lines)):
-        if lines[i].strip() == "---":
+        if lines[i] == "---":
             end_idx = i
             break
         if lines[i].strip().startswith("```"):
             break
     if end_idx is None:
-        return None, "frontmatter not closed (no '---' line after the opening delimiter)"
+        return None, "frontmatter not closed (no exact '---' line after the opening delimiter)"
     numbered = [(k + 1, v) for k, v in enumerate(lines[1:end_idx])]
     return numbered, None
 
@@ -846,6 +871,20 @@ def _valid_docs(cfg, pairs, a64, b64):
         ),
     ))
     docs.append((
+        "generated rationale single-quoted apostrophe and hash admitted",
+        _rationale_doc("lesson", "medium", "").replace(
+            "source: session context 2026-10-29\n",
+            "source: 'don''t drop # this'  # trailing note\n",
+        ),
+    ))
+    docs.append((
+        "generated rationale double-quoted apostrophe and hash admitted",
+        _rationale_doc("lesson", "medium", "").replace(
+            "source: session context 2026-10-29\n",
+            "source: \"it's # literal\"  # trailing note\n",
+        ),
+    ))
+    docs.append((
         "generated rationale origin pair admitted",
         _rationale_doc("lesson", "medium", _origin_block([
             ("docs/solutions/old-a.md", a64, "legacy-compound-v0"),
@@ -1023,6 +1062,24 @@ def _attack_docs(pairs, a64, b64):
          s.replace("severity: high\n", "severity: high\nretire_when: after cutover\n")),
         ("removed keep-the-why rationale type workaround is rejected",
          _rationale_doc("workaround", "high", "")),
+        ("missing space after mapping colon is rejected",
+         r.replace("confidence: high\n", "confidence:high\n")),
+        ("missing space after block list dash is rejected",
+         _rationale_doc("caveat", "high", "tags:\n  -alpha\n  -beta\n")),
+        ("indented frontmatter fences are rejected",
+         r.replace("---\n", "  ---\n")),
+        ("indented opening frontmatter fence is rejected",
+         "  " + r),
+        ("indented closing frontmatter fence is rejected",
+         r.replace("---\nBody.\n", "  ---\nBody.\n")),
+        ("trailing space on frontmatter fence is rejected",
+         r.replace("---\nBody.\n", "---  \nBody.\n")),
+        ("inconsistent block list indent is rejected",
+         _rationale_doc("caveat", "high", "tags:\n  - alpha\n    - beta\n")),
+        ("missing space after origin mapping colon is rejected",
+         _rationale_doc("lesson", "medium", _origin_block([
+             ("docs/solutions/old-a.md", a64, "legacy-compound-v0"),
+         ]).replace("historical: true\n", "historical:true\n"))),
     ]
 
 

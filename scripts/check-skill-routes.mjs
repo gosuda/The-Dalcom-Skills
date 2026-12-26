@@ -18,7 +18,9 @@ export function danglingPointers(descriptions, slugs) {
 }
 
 const MENTION_RE = /`\/skill:([a-z0-9][a-z0-9-]*)`/g;
+const USER_ONLY_MARKER_RE = /^[ \t]*\(user only(?=[),;]|$)/;
 const ROUTER_DIR = "plugins/dstack-core/skills/dstack-guide";
+const GUIDE_SELF_SLUG = "dstack-guide";
 export function danglingMentions(files, slugs) {
   const out = [];
   for (const [path, text] of files) {
@@ -27,6 +29,71 @@ export function danglingMentions(files, slugs) {
     }
   }
   return out;
+}
+
+export function extractGuideMentions(files) {
+  const mentions = [];
+  for (const [path, text] of files) {
+    const lines = text.split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      const lineText = lines[i];
+      for (const m of lineText.matchAll(MENTION_RE)) {
+        const slug = m[1];
+        const after = lineText.slice(m.index + m[0].length);
+        mentions.push({
+          path,
+          line: i + 1,
+          slug,
+          hasUserOnlyMarker: USER_ONLY_MARKER_RE.test(after),
+        });
+      }
+    }
+  }
+  return mentions;
+}
+
+export function auditGuideCoverage(files, inventory, { selfSlug = GUIDE_SELF_SLUG } = {}) {
+  const mentions = extractGuideMentions(files);
+  const mentionedSlugs = new Set();
+  const unknownMentions = [];
+  const markerMismatches = [];
+
+  for (const mention of mentions) {
+    const skill = inventory.get(mention.slug);
+    if (!skill) {
+      unknownMentions.push(mention);
+      continue;
+    }
+    mentionedSlugs.add(mention.slug);
+    if (mention.slug === selfSlug) continue;
+    if (skill.humanOnly && !mention.hasUserOnlyMarker) {
+      markerMismatches.push({
+        ...mention,
+        kind: "missing",
+        expected: true,
+        actual: false,
+        dir: skill.dir,
+      });
+    } else if (!skill.humanOnly && mention.hasUserOnlyMarker) {
+      markerMismatches.push({
+        ...mention,
+        kind: "spurious",
+        expected: false,
+        actual: true,
+        dir: skill.dir,
+      });
+    }
+  }
+
+  const missingFromGuide = [];
+  for (const [slug, skill] of inventory) {
+    if (slug === selfSlug) continue;
+    if (!mentionedSlugs.has(slug)) {
+      missingFromGuide.push({ slug, dir: skill.dir });
+    }
+  }
+
+  return { mentions, unknownMentions, markerMismatches, missingFromGuide };
 }
 
 const TRIGGERS = [
@@ -232,6 +299,24 @@ const dangling = danglingPointers(descriptions, new Set(skills.map(([slug]) => s
 if (dangling.length)
   errors.push(`${dangling.slice(0, 5).join("; ")} (${dangling.length} total)`);
 
+const inventory = new Map();
+const duplicateSkills = [];
+for (const [slug, dir] of skills) {
+  if (inventory.has(slug)) {
+    duplicateSkills.push(`${slug}: ${inventory.get(slug).dir} and ${dir}`);
+    continue;
+  }
+  inventory.set(slug, {
+    slug,
+    dir,
+    humanOnly: parsed.get(dir)?.humanOnly ?? false,
+  });
+}
+if (duplicateSkills.length)
+  errors.push(
+    `duplicate skill owner: ${duplicateSkills.slice(0, 5).join("; ")} (${duplicateSkills.length} total)`,
+  );
+
 const routerReferences = readdirSync(join(ROOT, ROUTER_DIR, "references"))
   .filter((f) => f.endsWith(".md"))
   .map((f) => `references/${f}`);
@@ -241,11 +326,24 @@ const routerFiles = new Map(
     readFileSync(join(ROOT, ROUTER_DIR, rel), "utf8"),
   ]),
 );
-const danglingRouter = danglingMentions(routerFiles, new Set(skills.map(([slug]) => slug))).map(
-  ([path, slug]) => `${path}: /skill:${slug} names no skill`,
+const guideAudit = auditGuideCoverage(routerFiles, inventory);
+const danglingRouter = guideAudit.unknownMentions.map(
+  (m) => `${m.path}:${m.line}: /skill:${m.slug} names no skill`,
 );
 if (danglingRouter.length)
   errors.push(`${danglingRouter.slice(0, 5).join("; ")} (${danglingRouter.length} total)`);
+const missingGuide = guideAudit.missingFromGuide.map(
+  (s) => `${s.dir}/SKILL.md: missing guide route for /skill:${s.slug}`,
+);
+if (missingGuide.length)
+  errors.push(`missing guide coverage: ${missingGuide.slice(0, 5).join("; ")} (${missingGuide.length} total)`);
+const markerErrors = guideAudit.markerMismatches.map((m) =>
+  m.kind === "missing"
+    ? `${m.path}:${m.line}: /skill:${m.slug} is user-only but missing (user only) marker`
+    : `${m.path}:${m.line}: /skill:${m.slug} has spurious (user only) marker`,
+);
+if (markerErrors.length)
+  errors.push(`user-only marker mismatches: ${markerErrors.slice(0, 5).join("; ")} (${markerErrors.length} total)`);
 
 const byName = new Map();
 const missingManifest = [];

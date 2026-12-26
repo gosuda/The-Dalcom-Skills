@@ -799,6 +799,38 @@ def _normalize_github_target(node: dict, state: str, reasons: list[str]) -> dict
     }
 
 
+def _extract_github_pr_page(data: dict, context: str) -> tuple[list, dict, bool]:
+    repo_obj = data.get("repository")
+    if not isinstance(repo_obj, dict) or not isinstance(repo_obj.get("pullRequests"), dict):
+        raise HelperError("malformed_payload", f"missing repository.pullRequests in {context} response")
+    prs = repo_obj["pullRequests"]
+    nodes = prs.get("nodes")
+    if not isinstance(nodes, list):
+        raise HelperError("malformed_payload", f"{context} pullRequests.nodes is not a list")
+    page_info = prs.get("pageInfo")
+    if not isinstance(page_info, dict):
+        raise HelperError("incomplete_fetch", f"{context} pullRequests.pageInfo missing")
+    has_next = page_info.get("hasNextPage")
+    if type(has_next) is not bool:
+        raise HelperError("incomplete_fetch", f"{context} pullRequests.pageInfo.hasNextPage missing")
+    if has_next and not nodes:
+        raise HelperError("incomplete_fetch", f"{context} empty page with hasNextPage")
+    return nodes, page_info, has_next
+
+
+def _require_positive_int_id(entry: object, id_key: str, seen_ids: set[int], label: str) -> int:
+    if not isinstance(entry, dict):
+        raise HelperError("malformed_payload", f"{label} entry is not an object")
+    ident = entry.get(id_key)
+    if type(ident) is not int or ident <= 0:
+        raise HelperError("malformed_payload", f"{label} entry missing positive integer {id_key}")
+    if ident in seen_ids:
+        prefix = "#" if id_key == "number" else "!"
+        raise HelperError("incomplete_fetch", f"duplicate {label} {prefix}{ident} across pages")
+    seen_ids.add(ident)
+    return ident
+
+
 def _fetch_github_open_followups(owner: str, repo_name: str, timeout_s: float) -> list[dict]:
     items: list[dict] = []
     cursor: str | None = None
@@ -811,33 +843,21 @@ def _fetch_github_open_followups(owner: str, repo_name: str, timeout_s: float) -
             timeout_s,
             "gh graphql OpenFollowups",
         )
-        repo_obj = data.get("repository")
-        if not isinstance(repo_obj, dict) or not isinstance(repo_obj.get("pullRequests"), dict):
-            raise HelperError("malformed_payload", "missing repository.pullRequests in OpenFollowups response")
-        prs = repo_obj["pullRequests"]
-        page_nodes = prs.get("nodes") or []
-        page_info = prs.get("pageInfo") or {}
-        if page_info.get("hasNextPage") is True and not page_nodes:
-            raise HelperError("incomplete_fetch", "OpenFollowups empty page with hasNextPage")
+        page_nodes, page_info, has_next = _extract_github_pr_page(data, "OpenFollowups")
         for node in page_nodes:
-            if isinstance(node, dict):
-                number = node["number"]
-                if type(number) is int:
-                    if number in seen_ids:
-                        raise HelperError("incomplete_fetch", f"duplicate open followup #{number} across pages")
-                    seen_ids.add(number)
-                items.append({
-                    "id": node["number"],
-                    "number": node["number"],
-                    "title": node.get("title") or "",
-                    "url": node.get("url") or "",
-                    "head_ref": node.get("headRefName") or "",
-                    "base_ref": node.get("baseRefName") or "",
-                })
-        if page_info.get("hasNextPage") is False:
+            number = _require_positive_int_id(node, "number", seen_ids, "open followup")
+            items.append({
+                "id": number,
+                "number": number,
+                "title": node.get("title") or "",
+                "url": node.get("url") or "",
+                "head_ref": node.get("headRefName") or "",
+                "base_ref": node.get("baseRefName") or "",
+            })
+        if not has_next:
             break
         end_cursor = page_info.get("endCursor")
-        if page_info.get("hasNextPage") is not True or not isinstance(end_cursor, str) or not end_cursor:
+        if not isinstance(end_cursor, str) or not end_cursor:
             raise HelperError("incomplete_fetch", "OpenFollowups pagination missing valid pageInfo")
         if end_cursor == cursor or end_cursor in seen_cursors:
             raise HelperError("incomplete_fetch", "OpenFollowups repeated pagination cursor")
@@ -903,26 +923,9 @@ def fetch_github_targets(
             timeout_s,
             f"gh graphql ListPRs({gh_state})",
         )
-        repo_obj = data.get("repository")
-        if not isinstance(repo_obj, dict) or not isinstance(repo_obj.get("pullRequests"), dict):
-            raise HelperError("malformed_payload", "missing repository.pullRequests in ListPRs response")
-        prs = repo_obj["pullRequests"]
-        nodes = prs.get("nodes")
-        if not isinstance(nodes, list):
-            raise HelperError("malformed_payload", "pullRequests.nodes is not a list")
-        page_info = prs.get("pageInfo") or {}
-        has_next = page_info.get("hasNextPage")
-        if has_next not in (True, False):
-            raise HelperError("incomplete_fetch", "pullRequests.pageInfo.hasNextPage missing")
-
-        if has_next is True and not nodes:
-            raise HelperError("incomplete_fetch", "pullRequests empty page with hasNextPage")
+        nodes, page_info, has_next = _extract_github_pr_page(data, "ListPRs")
         for idx, node in enumerate(nodes):
-            if not isinstance(node, dict) or type(node.get("number")) is not int:
-                raise HelperError("malformed_payload", "pull request node missing integer number")
-            if node["number"] in seen_ids:
-                raise HelperError("incomplete_fetch", f"duplicate pull request #{node['number']} across pages")
-            seen_ids.add(node["number"])
+            _require_positive_int_id(node, "number", seen_ids, "pull request")
             if since_dt is not None:
                 updated_raw = node.get("updatedAt")
                 if isinstance(updated_raw, str) and updated_raw.strip():
@@ -1610,18 +1613,15 @@ def _fetch_gitlab_open_followups(host: str, project: str, timeout_s: float) -> l
             timeout_s,
         )
         for mr in rows:
-            if isinstance(mr, dict) and type(mr.get("iid")) is int:
-                if mr["iid"] in seen_ids:
-                    raise HelperError("incomplete_fetch", f"duplicate open followup !{mr['iid']} across pages")
-                seen_ids.add(mr["iid"])
-                items.append({
-                    "id": mr["iid"],
-                    "iid": mr["iid"],
-                    "title": mr.get("title") or "",
-                    "url": mr.get("web_url") or "",
-                    "head_ref": mr.get("source_branch") or "",
-                    "base_ref": mr.get("target_branch") or "",
-                })
+            iid = _require_positive_int_id(mr, "iid", seen_ids, "open followup")
+            items.append({
+                "id": iid,
+                "iid": iid,
+                "title": mr.get("title") or "",
+                "url": mr.get("web_url") or "",
+                "head_ref": mr.get("source_branch") or "",
+                "base_ref": mr.get("target_branch") or "",
+            })
         if len(rows) < GITLAB_PER_PAGE:
             break
         page += 1
@@ -1684,11 +1684,7 @@ def fetch_gitlab_targets(
             break
 
         for idx, mr in enumerate(rows):
-            if not isinstance(mr, dict) or type(mr.get("iid")) is not int:
-                raise HelperError("malformed_payload", "merge request entry missing integer iid")
-            if mr["iid"] in seen_ids:
-                raise HelperError("incomplete_fetch", f"duplicate merge request !{mr['iid']} across pages")
-            seen_ids.add(mr["iid"])
+            _require_positive_int_id(mr, "iid", seen_ids, "merge request")
             if since_dt is not None:
                 updated_raw = mr.get("updated_at")
                 if isinstance(updated_raw, str) and updated_raw.strip():
@@ -1928,6 +1924,106 @@ def run_self_check() -> int:
     gl_followups = index_existing_followups(gl_open, "gitlab")
     gl_hits = [h["iid"] for h in gl_followups.get("42", [])]
     assert gl_hits == [9], f"unexpected GitLab follow-up hits: {gl_hits}"
+    checks_run += 1
+
+    # Regression tests: page-shape and identity validation for GitHub/GitLab follow-ups and discovery.
+    orig_gh_graphql = globals()["_github_graphql"]
+    orig_gl_mr_page = globals()["_fetch_gitlab_mr_page"]
+    try:
+        def _stub_gh_pages(pages: list[dict]):
+            it = iter(pages)
+            def _fn(_query, _variables, _timeout, _label, hostname=None):
+                return next(it)
+            globals()["_github_graphql"] = _fn
+
+        def _stub_gl_pages(pages: list[list]):
+            it = iter(pages)
+            def _fn(_host, _project, _params, _timeout):
+                return next(it)
+            globals()["_fetch_gitlab_mr_page"] = _fn
+
+        def _gh_followup_node(num: object, title: str = "other", head: str = "misc") -> dict:
+            return {"number": num, "title": title, "url": f"u-{num}", "headRefName": head, "baseRefName": "main"}
+
+        # GitHub valid empty last page (no successor)
+        _stub_gh_pages([
+            {"repository": {"pullRequests": {"nodes": [_gh_followup_node(200)], "pageInfo": {"hasNextPage": True, "endCursor": "c1"}}}},
+            {"repository": {"pullRequests": {"nodes": [], "pageInfo": {"hasNextPage": False, "endCursor": None}}}},
+        ])
+        gh_empty_last = _fetch_github_open_followups("acme", "app", 5.0)
+        assert [x["number"] for x in gh_empty_last] == [200]
+        assert index_existing_followups(gh_empty_last, "github").get("42", []) == []
+
+        # GitHub valid match on last page survives pagination
+        _stub_gh_pages([
+            {"repository": {"pullRequests": {"nodes": [_gh_followup_node(201)], "pageInfo": {"hasNextPage": True, "endCursor": "c1"}}}},
+            {"repository": {"pullRequests": {"nodes": [_gh_followup_node(202, "Follow-up for #42", "followup/pr-42-review")], "pageInfo": {"hasNextPage": False, "endCursor": None}}}},
+        ])
+        gh_match_last = _fetch_github_open_followups("acme", "app", 5.0)
+        assert [x["number"] for x in index_existing_followups(gh_match_last, "github").get("42", [])] == [202]
+
+        # GitHub malformed/incomplete page shapes and identities
+        gh_bad_followup_cases = [
+            ("nodes null", {"repository": {"pullRequests": {"nodes": None, "pageInfo": {"hasNextPage": False, "endCursor": None}}}}, "malformed_payload"),
+            ("nodes missing", {"repository": {"pullRequests": {"pageInfo": {"hasNextPage": False, "endCursor": None}}}}, "malformed_payload"),
+            ("pageInfo null", {"repository": {"pullRequests": {"nodes": [], "pageInfo": None}}}, "incomplete_fetch"),
+            ("hasNextPage int", {"repository": {"pullRequests": {"nodes": [], "pageInfo": {"hasNextPage": 0, "endCursor": None}}}}, "incomplete_fetch"),
+            ("empty page with hasNextPage", {"repository": {"pullRequests": {"nodes": [], "pageInfo": {"hasNextPage": True, "endCursor": "c1"}}}}, "incomplete_fetch"),
+            ("null row", {"repository": {"pullRequests": {"nodes": [None], "pageInfo": {"hasNextPage": False, "endCursor": None}}}}, "malformed_payload"),
+            ("null row next to valid row", {"repository": {"pullRequests": {"nodes": [_gh_followup_node(203), None], "pageInfo": {"hasNextPage": False, "endCursor": None}}}}, "malformed_payload"),
+            ("missing number", {"repository": {"pullRequests": {"nodes": [{"title": "x"}], "pageInfo": {"hasNextPage": False, "endCursor": None}}}}, "malformed_payload"),
+            ("null number", {"repository": {"pullRequests": {"nodes": [_gh_followup_node(None)], "pageInfo": {"hasNextPage": False, "endCursor": None}}}}, "malformed_payload"),
+            ("string number", {"repository": {"pullRequests": {"nodes": [_gh_followup_node("204")], "pageInfo": {"hasNextPage": False, "endCursor": None}}}}, "malformed_payload"),
+            ("bool number", {"repository": {"pullRequests": {"nodes": [_gh_followup_node(True)], "pageInfo": {"hasNextPage": False, "endCursor": None}}}}, "malformed_payload"),
+            ("zero number", {"repository": {"pullRequests": {"nodes": [_gh_followup_node(0)], "pageInfo": {"hasNextPage": False, "endCursor": None}}}}, "malformed_payload"),
+            ("negative number", {"repository": {"pullRequests": {"nodes": [_gh_followup_node(-5)], "pageInfo": {"hasNextPage": False, "endCursor": None}}}}, "malformed_payload"),
+            ("duplicate number", {"repository": {"pullRequests": {"nodes": [_gh_followup_node(205), _gh_followup_node(205)], "pageInfo": {"hasNextPage": False, "endCursor": None}}}}, "incomplete_fetch"),
+        ]
+        for label, payload, expected_code in gh_bad_followup_cases:
+            _stub_gh_pages([payload])
+            _expect_helper_error(lambda: _fetch_github_open_followups("acme", "app", 5.0), expected_code, f"gh followup {label}")
+
+        # GitHub discovery rejects nonpositive number
+        _stub_gh_pages([{"repository": {"pullRequests": {"nodes": [{"number": 0}], "pageInfo": {"hasNextPage": False, "endCursor": None}}}}])
+        _expect_helper_error(lambda: fetch_github_targets("acme/app", "open", 0, None, None, None, False, 5.0), "malformed_payload", "gh discovery zero number")
+
+        def _gl_followup_row(iid: object, title: str = "other", head: str = "misc") -> dict:
+            return {"iid": iid, "title": title, "web_url": f"g-{iid}", "source_branch": head, "target_branch": "main"}
+
+        # GitLab valid empty last page (no successor)
+        page1_full = [_gl_followup_row(1000 + i) for i in range(GITLAB_PER_PAGE)]
+        _stub_gl_pages([page1_full, []])
+        gl_empty_last = _fetch_gitlab_open_followups("gitlab.example.com", "group/proj", 5.0)
+        assert len(gl_empty_last) == GITLAB_PER_PAGE
+        assert index_existing_followups(gl_empty_last, "gitlab").get("42", []) == []
+
+        # GitLab valid match on last page survives pagination
+        _stub_gl_pages([page1_full, [_gl_followup_row(2001, "Follow-up for !42", "followup/mr-42-review")]])
+        gl_match_last = _fetch_gitlab_open_followups("gitlab.example.com", "group/proj", 5.0)
+        assert [x["iid"] for x in index_existing_followups(gl_match_last, "gitlab").get("42", [])] == [2001]
+
+        # GitLab malformed/incomplete identities
+        gl_bad_followup_cases = [
+            ("null row", [None], "malformed_payload"),
+            ("null row next to valid row", [_gl_followup_row(300), None], "malformed_payload"),
+            ("missing iid", [{"title": "x"}], "malformed_payload"),
+            ("null iid", [_gl_followup_row(None)], "malformed_payload"),
+            ("string iid", [_gl_followup_row("301")], "malformed_payload"),
+            ("bool iid", [_gl_followup_row(True)], "malformed_payload"),
+            ("zero iid", [_gl_followup_row(0)], "malformed_payload"),
+            ("negative iid", [_gl_followup_row(-1)], "malformed_payload"),
+            ("duplicate iid", [_gl_followup_row(302), _gl_followup_row(302)], "incomplete_fetch"),
+        ]
+        for label, rows, expected_code in gl_bad_followup_cases:
+            _stub_gl_pages([rows])
+            _expect_helper_error(lambda: _fetch_gitlab_open_followups("gitlab.example.com", "group/proj", 5.0), expected_code, f"gl followup {label}")
+
+        # GitLab discovery rejects nonpositive iid
+        _stub_gl_pages([[{"iid": -1}]])
+        _expect_helper_error(lambda: fetch_gitlab_targets("gitlab.example.com", "group/proj", "open", 0, None, None, None, False, 5.0), "malformed_payload", "gl discovery negative iid")
+    finally:
+        globals()["_github_graphql"] = orig_gh_graphql
+        globals()["_fetch_gitlab_mr_page"] = orig_gl_mr_page
     checks_run += 1
 
     _expect_helper_error(lambda: check_host("https://gitlab.com"), "usage", "host URL rejection")

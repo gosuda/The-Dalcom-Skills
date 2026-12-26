@@ -1,7 +1,12 @@
 #!/usr/bin/env node
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT, loadCatalog, skillRows } from "./plugin-surfaces.mjs";
+import {
+  HERMES_UNAVAILABLE_PLUGINS,
+  ROOT,
+  loadCatalog,
+  skillRows,
+} from "./plugin-surfaces.mjs";
 
 const catalog = loadCatalog();
 const errors = [];
@@ -77,7 +82,20 @@ const DOTDIRS = [
   ".omp-plugin",
   ".devin-plugin",
 ];
+function findNestedSkillFiles(skillDir, prefix = "") {
+  const found = [];
+  for (const child of readdirSync(skillDir, { withFileTypes: true })) {
+    if (!child.isDirectory()) continue;
+    const rel = prefix ? `${prefix}/${child.name}` : child.name;
+    const childDir = join(skillDir, child.name);
+    if (existsSync(join(childDir, "SKILL.md"))) found.push(rel);
+    found.push(...findNestedSkillFiles(childDir, rel));
+  }
+  return found;
+}
+
 let skillTotal = 0;
+const skillOwners = new Map();
 for (const entry of catalog.entries) {
   const skills = skillRows(entry);
   skillTotal += skills.length;
@@ -145,14 +163,26 @@ for (const entry of catalog.entries) {
         `${entry.id}: plugin.yaml version is ${version ? JSON.stringify(parsedVersion) : "missing"}, catalog releaseVersion is ${catalog.releaseVersion}`,
       );
   }
+  const skillsDir = join(ROOT, entry.directory, "skills");
+  if (existsSync(join(skillsDir, "SKILL.md")))
+    errors.push(`${entry.id}: off-layout SKILL.md at skills/SKILL.md never loads`);
   for (const slug of skills) {
-    const skillDir = join(ROOT, entry.directory, "skills", slug);
+    const owners = skillOwners.get(slug) ?? [];
+    owners.push(entry.id);
+    skillOwners.set(slug, owners);
+    const skillDir = join(skillsDir, slug);
     if (!existsSync(join(skillDir, "SKILL.md")))
       errors.push(`${entry.id}/${slug}: missing SKILL.md`);
-    for (const child of readdirSync(skillDir, { withFileTypes: true }))
-      if (child.isDirectory() && existsSync(join(skillDir, child.name, "SKILL.md")))
-        errors.push(`${entry.id}/${slug}: nested SKILL.md at ${child.name}/ never loads`);
+    if (existsSync(skillDir)) {
+      for (const rel of findNestedSkillFiles(skillDir))
+        errors.push(`${entry.id}/${slug}: nested SKILL.md at ${rel}/ never loads`);
+    }
   }
+}
+
+for (const [slug, owners] of skillOwners) {
+  if (owners.length > 1)
+    errors.push(`duplicate skill owner: ${slug} owned by ${owners.join(", ")}`);
 }
 
 for (const registry of [
@@ -225,6 +255,40 @@ for (const { file, pattern } of RELEASE_STATEMENTS) {
     );
 }
 
+const expectedHermesUnavailable = [...HERMES_UNAVAILABLE_PLUGINS].sort();
+const installShPath = join(ROOT, "install.sh");
+if (!existsSync(installShPath)) {
+  errors.push("install.sh: missing installer script");
+} else {
+  const installSh = readFileSync(installShPath, "utf8");
+  const shMatch = /^hermes_unavailable_plugins=\(([^)]*)\)$/m.exec(installSh);
+  const shList = shMatch ? shMatch[1].trim().split(/\s+/).filter(Boolean).sort() : null;
+  if (JSON.stringify(shList) !== JSON.stringify(expectedHermesUnavailable))
+    errors.push(
+      `install.sh: hermes_unavailable_plugins is ${JSON.stringify(shList)}, expected ${JSON.stringify(expectedHermesUnavailable)}`,
+    );
+}
+const installPs1Path = join(ROOT, "install.ps1");
+if (!existsSync(installPs1Path)) {
+  errors.push("install.ps1: missing installer script");
+} else {
+  const installPs1 = readFileSync(installPs1Path, "utf8");
+  const psMatch = /^\s*\$hermesUnavailablePlugins\s*=\s*@\(([^)]*)\)$/m.exec(installPs1);
+  const psList = psMatch
+    ? [...psMatch[1].matchAll(/'([^']+)'/g)].map((m) => m[1]).sort()
+    : null;
+  if (JSON.stringify(psList) !== JSON.stringify(expectedHermesUnavailable))
+    errors.push(
+      `install.ps1: $hermesUnavailablePlugins is ${JSON.stringify(psList)}, expected ${JSON.stringify(expectedHermesUnavailable)}`,
+    );
+}
+for (const pluginId of expectedHermesUnavailable) {
+  const readmePath = join(ROOT, "plugins", pluginId, "README.md");
+  if (existsSync(readmePath) && readFileSync(readmePath, "utf8").includes("hermes plugins install"))
+    errors.push(
+      `plugins/${pluginId}/README.md: must not advertise 'hermes plugins install' for a Hermes-unavailable plugin`,
+    );
+}
 if (errors.length) {
   process.stderr.write(`${errors.map((e) => `  ${e}`).join("\n")}\n`);
   process.exit(1);

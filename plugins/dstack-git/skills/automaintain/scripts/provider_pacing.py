@@ -121,6 +121,8 @@ def quota(headers: dict[str, str], now: int) -> Quota:
 
 
 def read_deadline(limits: Quota, now: int) -> int | None:
+    if limits.exhausted:
+        return limits.deadline
     return max(
         (
             deadline
@@ -312,14 +314,14 @@ def classify_response(
         return "block", "awaiting-rate-limit-signal", None
     if status == 403:
         return "block", "http-403", read_at
-    if errors or not (200 <= status < 300 or status == 304):
-        return "block", "graphql-errors" if errors else f"http-{status}", read_at
     if limits.exhausted:
         return (
-            ("wait", "provider-throttled", limits.deadline)
-            if limits.deadline is not None
+            ("wait", "provider-throttled", read_at)
+            if read_at is not None
             else ("block", "awaiting-rate-limit-signal", None)
         )
+    if errors or not (200 <= status < 300 or status == 304):
+        return "block", "graphql-errors" if errors else f"http-{status}", read_at
     if read_at is not None:
         return "wait", "poll-interval", read_at
     return "allow", "within-provider-limits", None
@@ -927,6 +929,129 @@ def self_check() -> int:
                 "pagination": {"provider": "github", "hasNextPage": True},
             },
             (1, "block", "pagination-missing-continuation", 1030),
+            None,
+        ),
+        (
+            "pending-readback 502 with exhausted quota waits to reset over shorter Retry-After and poll interval",
+            {
+                "status": 502,
+                "write_state": "pending-readback",
+                "headers": {
+                    "X-RateLimit-Remaining": "0",
+                    "X-RateLimit-Reset": "1120",
+                    "Retry-After": "10",
+                    "X-Poll-Interval": "20",
+                },
+            },
+            (0, "wait", "provider-throttled", 1120),
+            None,
+        ),
+        (
+            "pending-readback 503 with exhausted quota waits to reset over shorter Retry-After and poll interval",
+            {
+                "status": 503,
+                "write_state": "pending-readback",
+                "headers": {
+                    "X-RateLimit-Remaining": "0",
+                    "X-RateLimit-Reset": "1120",
+                    "Retry-After": "10",
+                    "X-Poll-Interval": "20",
+                },
+            },
+            (0, "wait", "provider-throttled", 1120),
+            None,
+        ),
+        (
+            "pending-readback 502 with exhausted quota and only reset waits to reset",
+            {
+                "status": 502,
+                "write_state": "pending-readback",
+                "headers": {
+                    "X-RateLimit-Remaining": "0",
+                    "X-RateLimit-Reset": "1120",
+                },
+            },
+            (0, "wait", "provider-throttled", 1120),
+            None,
+        ),
+        (
+            "pending-readback 503 with exhausted quota and only reset waits to reset",
+            {
+                "status": 503,
+                "write_state": "pending-readback",
+                "headers": {
+                    "X-RateLimit-Remaining": "0",
+                    "X-RateLimit-Reset": "1120",
+                },
+            },
+            (0, "wait", "provider-throttled", 1120),
+            None,
+        ),
+        (
+            "pending-readback 502 with positive remaining quota retains poll deadline",
+            {
+                "status": 502,
+                "write_state": "pending-readback",
+                "headers": {
+                    "X-RateLimit-Remaining": "90",
+                    "X-RateLimit-Reset": "1120",
+                    "X-Poll-Interval": "20",
+                },
+            },
+            (1, "reconcile", "write-outcome-uncertain", 1020),
+            None,
+        ),
+        (
+            "pending-readback 502 with positive remaining quota uses later Retry-After",
+            {
+                "status": 502,
+                "write_state": "pending-readback",
+                "headers": {
+                    "X-RateLimit-Remaining": "90",
+                    "X-RateLimit-Reset": "1120",
+                    "X-Poll-Interval": "20",
+                    "Retry-After": "45",
+                },
+            },
+            (1, "reconcile", "write-outcome-uncertain", 1045),
+            None,
+        ),
+        (
+            "pending-readback 401 with exhausted quota stays blocked at read deadline",
+            {
+                "status": 401,
+                "write_state": "pending-readback",
+                "headers": {
+                    "X-RateLimit-Remaining": "0",
+                    "X-RateLimit-Reset": "1120",
+                    "Retry-After": "10",
+                    "X-Poll-Interval": "20",
+                },
+            },
+            (1, "block", "authentication", 1120),
+            None,
+        ),
+        (
+            "pending-readback 502 with exhausted quota and no deadline blocks awaiting signal",
+            {
+                "status": 502,
+                "write_state": "pending-readback",
+                "headers": {"X-RateLimit-Remaining": "0"},
+            },
+            (1, "block", "awaiting-rate-limit-signal", None),
+            None,
+        ),
+        (
+            "pending-readback 502 with exhausted quota and past reset blocks awaiting signal",
+            {
+                "status": 502,
+                "write_state": "pending-readback",
+                "headers": {
+                    "X-RateLimit-Remaining": "0",
+                    "X-RateLimit-Reset": "900",
+                },
+            },
+            (1, "block", "awaiting-rate-limit-signal", None),
             None,
         ),
     )

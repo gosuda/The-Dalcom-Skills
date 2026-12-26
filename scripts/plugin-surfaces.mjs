@@ -213,26 +213,91 @@ export function renderHermesPluginManifest(catalog, entry) {
   ].join("\n");
 }
 
-export const HERMES_PLUGIN_ENTRY = `import json
-from pathlib import Path
+export const HERMES_PLUGIN_ENTRY = `from pathlib import Path
 from typing import Any
 
 
 def _scalar(raw):
     value = raw.strip()
-    if len(value) >= 2 and value[0] == value[-1] == "'":
-        return value[1:-1].replace("''", "'")
-    if len(value) >= 2 and value[0] == value[-1] == '"':
-        return json.loads(value)
+    if value.startswith("'"):
+        result = []
+        i = 1
+        while i < len(value):
+            ch = value[i]
+            if ch == "'":
+                if i + 1 < len(value) and value[i + 1] == "'":
+                    result.append("'")
+                    i += 2
+                    continue
+                if i != len(value) - 1:
+                    raise ValueError("trailing content after single-quoted scalar")
+                return "".join(result)
+            result.append(ch)
+            i += 1
+        raise ValueError("unterminated single-quoted scalar")
+    if value.startswith('"'):
+        result = []
+        i = 1
+        escapes = {
+            '"': '"',
+            "\\\\": "\\\\",
+            "/": "/",
+            "b": "\\b",
+            "f": "\\f",
+            "n": "\\n",
+            "r": "\\r",
+            "t": "\\t",
+        }
+        while i < len(value):
+            ch = value[i]
+            if ch == '"':
+                if i != len(value) - 1:
+                    raise ValueError("trailing content after double-quoted scalar")
+                return "".join(result)
+            if ch == "\\\\":
+                if i + 1 >= len(value):
+                    raise ValueError("unterminated double-quoted scalar")
+                esc = value[i + 1]
+                if esc == "u":
+                    hex_digits = value[i + 2 : i + 6]
+                    if len(hex_digits) != 4 or any(
+                        c not in "0123456789abcdefABCDEF" for c in hex_digits
+                    ):
+                        raise ValueError(
+                            "invalid unicode escape in double-quoted scalar"
+                        )
+                    code = int(hex_digits, 16)
+                    if 0xD800 <= code <= 0xDFFF:
+                        raise ValueError(
+                            "surrogate unicode escape in double-quoted scalar"
+                        )
+                    result.append(chr(code))
+                    i += 6
+                    continue
+                if esc not in escapes:
+                    raise ValueError("invalid escape in double-quoted scalar")
+                result.append(escapes[esc])
+                i += 2
+                continue
+            if ord(ch) < 0x20:
+                raise ValueError(
+                    "unescaped control character in double-quoted scalar"
+                )
+            result.append(ch)
+            i += 1
+        raise ValueError("unterminated double-quoted scalar")
     return value
 
 
 def _description(skill_md):
     text = skill_md.read_text(encoding="utf-8")
-    if not text.startswith("---\\n"):
+    text = text.replace("\\r\\n", "\\n").replace("\\r", "\\n")
+    lines = text.split("\\n")
+    if not lines or lines[0] != "---":
         return ""
-    end = text.find("\\n---", 4)
-    for line in text[4:end].splitlines():
+    for line in lines[1:]:
+        if line.rstrip(" \\t") == "---":
+            break
         key, separator, raw = line.partition(":")
         if separator and key == "description":
             return _scalar(raw)
@@ -244,7 +309,11 @@ def register(ctx: Any) -> None:
     for child in sorted(skills.iterdir()):
         skill_md = child / "SKILL.md"
         if child.is_dir() and skill_md.is_file():
-            ctx.register_skill(child.name, skill_md, _description(skill_md))
+            try:
+                description = _description(skill_md)
+            except Exception:
+                continue
+            ctx.register_skill(child.name, skill_md, description)
 `;
 
 export function renderClaudeMarketplace(catalog) {
@@ -377,15 +446,98 @@ export function renderOmpMarketplace(catalog) {
 export function parseScalar(raw) {
   const s = raw.trim();
   if (s.startsWith("'")) {
-    const body = s.slice(1, s.lastIndexOf("'"));
-    return body.replace(/''/g, "'");
+    let result = "";
+    let i = 1;
+    while (i < s.length) {
+      const ch = s[i];
+      if (ch === "'") {
+        if (s[i + 1] === "'") {
+          result += "'";
+          i += 2;
+          continue;
+        }
+        if (i !== s.length - 1) {
+          throw new Error(
+            `trailing content after single-quoted scalar: ${JSON.stringify(s)}`,
+          );
+        }
+        return result;
+      }
+      result += ch;
+      i += 1;
+    }
+    throw new Error(
+      `unterminated single-quoted scalar: ${JSON.stringify(s)}`,
+    );
   }
   if (s.startsWith('"')) {
-    const body = s.slice(1, s.lastIndexOf('"'));
-    return body
-      .replace(/\\n/g, "\n")
-      .replace(/\\"/g, '"')
-      .replace(/\\\\/g, "\\");
+    let result = "";
+    let i = 1;
+    while (i < s.length) {
+      const ch = s[i];
+      if (ch === '"') {
+        if (i !== s.length - 1) {
+          throw new Error(
+            `trailing content after double-quoted scalar: ${JSON.stringify(s)}`,
+          );
+        }
+        return result;
+      }
+      if (ch === "\\") {
+        if (i + 1 >= s.length) {
+          throw new Error(
+            `unterminated double-quoted scalar: ${JSON.stringify(s)}`,
+          );
+        }
+        const esc = s[i + 1];
+        if (esc === "u") {
+          const hex = s.slice(i + 2, i + 6);
+          if (!/^[0-9a-fA-F]{4}$/.test(hex)) {
+            throw new Error(
+              `invalid \\u escape in double-quoted scalar: ${JSON.stringify(s)}`,
+            );
+          }
+          const code = Number.parseInt(hex, 16);
+          if (code >= 0xd800 && code <= 0xdfff) {
+            throw new Error(
+              `surrogate code point in \\u escape in double-quoted scalar: ${JSON.stringify(s)}`,
+            );
+          }
+          result += String.fromCharCode(code);
+          i += 6;
+          continue;
+        }
+        const escapes = {
+          '"': '"',
+          "\\": "\\",
+          "/": "/",
+          b: "\b",
+          f: "\f",
+          n: "\n",
+          r: "\r",
+          t: "\t",
+        };
+        if (!Object.hasOwn(escapes, esc)) {
+          throw new Error(
+            `unsupported escape "\\${esc}" in double-quoted scalar: ${JSON.stringify(s)}`,
+          );
+        }
+        result += escapes[esc];
+        i += 2;
+        continue;
+      }
+      const code = ch.charCodeAt(0);
+      if (code < 0x20) {
+        throw new Error(
+          `unescaped control character U+${code.toString(16).toUpperCase().padStart(4, "0")} in double-quoted scalar: ${JSON.stringify(s)}`,
+        );
+      }
+      result += ch;
+      i += 1;
+    }
+    throw new Error(
+      `unterminated double-quoted scalar: ${JSON.stringify(s)}`,
+    );
   }
   return s;
 }
@@ -446,7 +598,11 @@ export function parseFrontmatter(text) {
   if (raw === null) return null;
   const out = {};
   for (const [key, value] of Object.entries(raw)) {
-    out[key] = parseScalar(value);
+    try {
+      out[key] = parseScalar(value);
+    } catch {
+      return null;
+    }
   }
   return out;
 }

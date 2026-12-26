@@ -14,8 +14,8 @@ BOOLEAN_VALUES = {"true", "True", "TRUE", "false", "False", "FALSE"}
 REQUIRED_KEYS = ("name", "description")
 PLAIN_INDICATORS = "[]{}&*!|>%@`\"'#,"
 PLAIN_INDICATORS_BEFORE_SPACE = "-?:"
-DOUBLE_QUOTED_ESCAPES = set('0abtnvfre "/\\N_LP') | set("xuU")
-HEX_ESCAPES = {"x": 2, "u": 4, "U": 8}
+DOUBLE_QUOTED_ESCAPES = set('"/\\bfnrtu')
+UNICODE_ESCAPE_DIGITS = 4
 
 
 def scan_single_quoted(value: str) -> str | None:
@@ -45,16 +45,20 @@ def scan_double_quoted(value: str) -> str | None:
                 return "double-quoted scalar ends on a backslash"
             shown = "\\" + nxt
             if nxt not in DOUBLE_QUOTED_ESCAPES:
-                return f"unknown escape {shown!r} in a double-quoted scalar"
-            if nxt in HEX_ESCAPES:
-                want = HEX_ESCAPES[nxt]
-                digits = value[i + 2 : i + 2 + want]
-                if len(digits) < want or any(d not in string.hexdigits for d in digits):
-                    return f"escape {shown!r} needs {want} hex digits, got {digits!r}"
-                i += 2 + want
+                return f"unsupported escape {shown!r} in a double-quoted scalar: only the portable subset is supported"
+            if nxt == "u":
+                digits = value[i + 2 : i + 2 + UNICODE_ESCAPE_DIGITS]
+                if len(digits) < UNICODE_ESCAPE_DIGITS or any(d not in string.hexdigits for d in digits):
+                    return f"escape {shown!r} needs {UNICODE_ESCAPE_DIGITS} hex digits, got {digits!r}"
+                codepoint = int(digits, 16)
+                if 0xD800 <= codepoint <= 0xDFFF:
+                    return f"escape '\\u{digits}' is a surrogate escape (U+{codepoint:04X})"
+                i += 2 + UNICODE_ESCAPE_DIGITS
                 continue
             i += 2
             continue
+        if ord(c) < 0x20:
+            return f"unescaped control character U+{ord(c):04X} in a double-quoted scalar"
         if c == '"':
             rest = value[i + 1 :].strip()
             if rest:
@@ -198,8 +202,8 @@ CASES = [
      '---\nname: x\ndescription: "Use when \\x2 appears."\n---\n', False),
     ("a non-hex digit in a hex escape is caught",
      '---\nname: x\ndescription: "Use when \\xZZ appears."\n---\n', False),
-    ("a well-formed hex escape is clean",
-     '---\nname: x\ndescription: "Use when \\x41 appears."\n---\n', True),
+    ("a \\x escape is outside the portable subset",
+     '---\nname: x\ndescription: "Use when \\x41 appears."\n---\n', False),
     ("an unknown double-quoted escape is caught",
      '---\nname: x\ndescription: "Use when \\q appears."\n---\n', False),
     ("a double-quoted scalar ending on a backslash is caught",
@@ -210,8 +214,22 @@ CASES = [
      '---\nname: x\ndescription: "Use when \\u041 appears."\n---\n', False),
     ("a four-digit \\u hex escape is clean",
      '---\nname: x\ndescription: "Use when \\u0041 appears."\n---\n', True),
-    ("an eight-digit \\U hex escape is clean",
-     '---\nname: x\ndescription: "Use when \\U00000041 appears."\n---\n', True),
+    ("portable \\/ \\b \\f \\r \\t \\\\ escapes in a double-quoted description are clean",
+     '---\nname: x\ndescription: "Use when \\/ \\b \\f \\r \\t \\\\ appears."\n---\n', True),
+    ("a \\a escape is caught",
+     '---\nname: x\ndescription: "Use when \\a appears."\n---\n', False),
+    ("a \\0 escape is caught",
+     '---\nname: x\ndescription: "Use when \\0 appears."\n---\n', False),
+    ("an \\e escape is caught",
+     '---\nname: x\ndescription: "Use when \\e appears."\n---\n', False),
+    ("a \\ud800 surrogate escape is caught",
+     '---\nname: x\ndescription: "Use when \\ud800 appears."\n---\n', False),
+    ("a \\uD83D\\uDE00 surrogate pair escape is caught",
+     '---\nname: x\ndescription: "Use when \\uD83D\\uDE00 appears."\n---\n', False),
+    ("a literal tab inside a double-quoted scalar is caught",
+     '---\nname: x\ndescription: "Use when\tneeded."\n---\n', False),
+    ("an eight-digit \\U escape is outside the portable subset",
+     '---\nname: x\ndescription: "Use when \\U00000041 appears."\n---\n', False),
     ("a True disable flag is clean",
      "---\nname: x\ndescription: 'y'\ndisable-model-invocation: True\n---\n", True),
     ("a TRUE disable flag is clean",
@@ -347,24 +365,24 @@ RUNTIME_UNION_CASES = [
 ]
 
 DIAGNOSTIC_CASES = [
-    ("short \\x escape is diagnosed at line 3 key description while adjacent \\x41 is accepted",
-     '---\nname: x\ndescription: "Use when \\x4 appears."\nargument-hint: "Use when \\x41 appears."\n---\n',
+    ("short \\x escape is diagnosed at line 3 key description while adjacent \\u0041 is accepted",
+     '---\nname: x\ndescription: "Use when \\x4 appears."\nargument-hint: "Use when \\u0041 appears."\n---\n',
      "line 3", "key 'description'"),
-    ("invalid \\xZZ escape is diagnosed at line 3 key description while adjacent \\x41 is accepted",
-     '---\nname: x\ndescription: "Use when \\xZZ appears."\nargument-hint: "Use when \\x41 appears."\n---\n',
+    ("invalid \\xZZ escape is diagnosed at line 3 key description while adjacent \\u0041 is accepted",
+     '---\nname: x\ndescription: "Use when \\xZZ appears."\nargument-hint: "Use when \\u0041 appears."\n---\n',
      "line 3", "key 'description'"),
-    ("valid \\x41 escape has no diagnostic",
+    ("a \\x escape is diagnosed at line 3 key description",
      '---\nname: x\ndescription: "Use when \\x41 appears."\n---\n',
-     None, None),
+     "line 3", "key 'description'"),
     ("short \\u041 escape is diagnosed at line 3 key description while adjacent \\u0041 is accepted",
      '---\nname: x\ndescription: "Use when \\u041 appears."\nargument-hint: "Use when \\u0041 appears."\n---\n',
      "line 3", "key 'description'"),
     ("valid \\u0041 escape has no diagnostic",
      '---\nname: x\ndescription: "Use when \\u0041 appears."\n---\n',
      None, None),
-    ("valid \\U escape with eight digits has no diagnostic",
+    ("an eight-digit \\U escape is diagnosed at line 3 key description",
      '---\nname: x\ndescription: "Use when \\U00000041 appears."\n---\n',
-     None, None),
+     "line 3", "key 'description'"),
 ]
 
 

@@ -6,11 +6,21 @@ Diagnostics go to stderr. Exit 1 on fatal error.
 
 Report shape:
 {
-  "orphans":         [{"file": "...", "severity": "warn"}],
-  "dangling":        [{"entry": "...", "file": "...", "severity": "critical"}],
-  "near_duplicates": [{"a": "...", "b": "...", "similarity": 0.82, "severity": "warn"}],
-  "structural":      [{"file": "...", "issue": "...", "severity": "warn|critical|info"}],
-  "staleness":       [{"file": "...", "evidence": [...], "severity": "warn|critical"}]
+  "orphans":          [{"file": "...", "severity": "warn"}],
+  "dangling":         [{"entry": "...", "file": "...", "severity": "critical"}],
+  "near_duplicates":  [{"a": "...", "b": "...", "similarity": 0.82, "severity": "warn"}],
+  "structural":       [{"file": "...", "issue": "...", "severity": "warn|critical|info"}],
+  "staleness":        [{"file": "...", "evidence": [...], "severity": "warn|critical"}],
+  "session_coverage": {
+    "status":              "complete|partial|no_matches|unavailable|not_provided",
+    "session_glob":        "...",
+    "matched":             0,
+    "readable":            0,
+    "incomplete":          0,
+    "unreadable":          0,
+    "incomplete_sessions": [{"session": "...", "invalid_lines": 1}],
+    "unreadable_sessions": [{"session": "...", "error": "..."}]
+  }
 }
 """
 from __future__ import annotations
@@ -204,9 +214,210 @@ def check_near_duplicates(mem_files: list[Path]) -> list[dict]:
     return entries
 
 
-def check_staleness(mem_files: list[Path], session_glob: str) -> list[dict]:
+def _scan_sessions(
+    session_glob: str,
+    rules: list[dict],
+) -> dict:
+    """Enumerate session_glob once, stream each readable session into all feedback rules."""
+    if not session_glob:
+        return {
+            "status": "not_provided",
+            "session_glob": "",
+            "matched": 0,
+            "readable": 0,
+            "incomplete": 0,
+            "unreadable": 0,
+            "incomplete_sessions": [],
+            "unreadable_sessions": [],
+        }
+
+    session_files = sorted(set(glob_module.glob(session_glob)))
+    if not session_files:
+        return {
+            "status": "no_matches",
+            "session_glob": session_glob,
+            "matched": 0,
+            "readable": 0,
+            "incomplete": 0,
+            "unreadable": 0,
+            "incomplete_sessions": [],
+            "unreadable_sessions": [],
+        }
+
+    readable = 0
+    incomplete_sessions: list[dict] = []
+    unreadable_sessions: list[dict] = []
+
+    for sf in session_files:
+        session_name = os.path.basename(sf)
+        try:
+            assistant_texts: list[str] = []
+            assistant_artifacts: list[str] = []
+            user_texts: list[str] = []
+            invalid_lines = 0
+            with open(sf, encoding="utf-8", errors="replace") as fh:
+                for raw in fh:
+                    raw = raw.strip()
+                    if not raw:
+                        continue
+                    try:
+                        obj = json.loads(raw)
+                    except json.JSONDecodeError:
+                        invalid_lines += 1
+                        continue
+                    if not isinstance(obj, dict):
+                        invalid_lines += 1
+                        continue
+                    if obj.get("type") in ("user", "assistant"):
+                        content = obj.get("message", {}).get("content", "")
+                        text = (
+                            content if isinstance(content, str)
+                            else " ".join(
+                                c.get("text", "") for c in content
+                                if isinstance(c, dict) and c.get("type") == "text"
+                            )
+                        )
+                        if obj.get("type") == "assistant":
+                            assistant_texts.append(text)
+                            assistant_artifacts.extend(_extract_written_artifacts(content))
+                        else:
+                            user_texts.append(text)
+        except Exception as e:
+            unreadable_sessions.append({
+                "session": session_name,
+                "error": str(e),
+            })
+            continue
+
+        readable += 1
+        if invalid_lines:
+            incomplete_sessions.append({
+                "session": session_name,
+                "invalid_lines": invalid_lines,
+            })
+
+        if not rules:
+            continue
+
+        user_text = " ".join(user_texts)
+        if RE_CORRECTION.search(user_text):
+            continue
+
+        assistant_text = " ".join(assistant_texts)
+        artifact_text = "\n".join(assistant_artifacts)
+
+        for rule in rules:
+            forbidden = rule["forbidden_literals"]
+            kw_patterns = rule["kw_patterns"]
+            if forbidden and any(lit in artifact_text for lit in forbidden):
+                rule["contradictions"].append({"session": session_name})
+            elif kw_patterns:
+                matched = sum(1 for pat in kw_patterns if pat.search(assistant_text))
+                if matched >= min(2, len(kw_patterns)):
+                    rule["unverified_candidates"].append({"session": session_name})
+
+    if readable == 0 and unreadable_sessions:
+        status = "unavailable"
+    elif unreadable_sessions or incomplete_sessions:
+        status = "partial"
+    else:
+        status = "complete"
+
+    return {
+        "status": status,
+        "session_glob": session_glob,
+        "matched": len(session_files),
+        "readable": readable,
+        "incomplete": len(incomplete_sessions),
+        "unreadable": len(unreadable_sessions),
+        "incomplete_sessions": incomplete_sessions,
+        "unreadable_sessions": unreadable_sessions,
+    }
+
+
+def _build_feedback_rule(mf: Path, body: str) -> dict | None:
+    rule_section = body.split("**Why:**", 1)[0]
+    first_line = next(
+        (l.strip() for l in rule_section.splitlines() if l.strip() and not l.startswith("#") and not l.startswith("**")),
+        "",
+    )
+    if not first_line:
+        return None
+    forbidden_literals = _extract_forbidden_literals(rule_section)
+    topic_keywords = _extract_topic_keywords(first_line)
+    if not forbidden_literals and not topic_keywords:
+        return None
+    return {
+        "file": mf.name,
+        "forbidden_literals": forbidden_literals,
+        "kw_patterns": [re.compile(rf"\b{re.escape(k)}\b", re.IGNORECASE) for k in topic_keywords],
+        "contradictions": [],
+        "unverified_candidates": [],
+    }
+
+
+def _format_feedback_findings(rule: dict, coverage: dict) -> list[dict]:
+    findings: list[dict] = []
+    contradictions = rule["contradictions"]
+    unverified_candidates = rule["unverified_candidates"]
+    unreadable_sessions = coverage["unreadable_sessions"]
+    incomplete_sessions = coverage["incomplete_sessions"]
+
+    if len(contradictions) >= 3:
+        severity = "critical" if len(contradictions) >= 5 else "warn"
+        entry = {
+            "file": rule["file"],
+            "issue": f"rule may be stale - forbidden pattern emitted without user correction in {len(contradictions)} sessions",
+            "contradiction_count": len(contradictions),
+            "sessions": [c["session"] for c in contradictions[:5]],
+            "severity": severity,
+        }
+        if coverage["status"] != "complete":
+            entry["evidence_complete"] = False
+        findings.append(entry)
+    elif len(unverified_candidates) >= 3:
+        entry = {
+            "file": rule["file"],
+            "issue": f"topic matched in {len(unverified_candidates)} sessions without user correction - unverified candidate; verify manually against STALENESS-RULES.md Step 2",
+            "status": "unverified_candidate",
+            "contradiction_count": 0,
+            "candidate_sessions": [c["session"] for c in unverified_candidates[:5]],
+            "severity": "info",
+        }
+        if coverage["status"] != "complete":
+            entry["evidence_complete"] = False
+        findings.append(entry)
+
+    if coverage["status"] == "no_matches":
+        findings.append({
+            "file": rule["file"],
+            "issue": f"staleness evidence unavailable — no session files matched glob: {coverage['session_glob']}",
+            "severity": "warning",
+            "coverage_status": "no_matches",
+        })
+    if unreadable_sessions:
+        findings.append({
+            "file": rule["file"],
+            "issue": f"staleness evidence unavailable — {len(unreadable_sessions)} session(s) could not be read",
+            "sessions": [s["session"] for s in unreadable_sessions[:5]],
+            "severity": "warning",
+            "unavailable_sessions": unreadable_sessions,
+        })
+    if incomplete_sessions:
+        findings.append({
+            "file": rule["file"],
+            "issue": f"staleness evidence incomplete — {len(incomplete_sessions)} session(s) contained malformed or truncated JSONL record(s)",
+            "sessions": [s["session"] for s in incomplete_sessions[:5]],
+            "severity": "warning",
+            "incomplete_sessions": incomplete_sessions,
+        })
+    return findings
+
+
+def check_staleness(mem_files: list[Path], session_glob: str) -> tuple[list[dict], dict]:
     """Past-date flags for project; dead-path flags for reference; session contradiction for feedback."""
-    entries = []
+    entries: list[dict] = []
+    feedback_rules: list[dict] = []
 
     for mf in mem_files:
         text = mf.read_text(encoding="utf-8", errors="replace")
@@ -244,9 +455,15 @@ def check_staleness(mem_files: list[Path], session_glob: str) -> list[dict]:
                     entries.append({"file": mf.name, "issue": "url target not verified (HTTP checks out of scope)", "severity": "info"})
 
         if ftype == "feedback" and session_glob:
-            entries.extend(_feedback_session_check(mf, body, session_glob))
+            rule = _build_feedback_rule(mf, body)
+            if rule is not None:
+                feedback_rules.append(rule)
 
-    return entries
+    coverage = _scan_sessions(session_glob, feedback_rules)
+    for rule in feedback_rules:
+        entries.extend(_format_feedback_findings(rule, coverage))
+
+    return entries, coverage
 
 
 def _extract_forbidden_literals(text: str) -> list[str]:
@@ -305,100 +522,6 @@ def _extract_written_artifacts(content: object) -> list[str]:
     return artifacts
 
 
-def _feedback_session_check(mf: Path, body: str, session_glob: str):
-    session_files = sorted(glob_module.glob(session_glob))
-    rule_section = body.split("**Why:**", 1)[0]
-    first_line = next(
-        (l.strip() for l in rule_section.splitlines() if l.strip() and not l.startswith("#") and not l.startswith("**")),
-        "",
-    )
-    if not first_line:
-        return []
-    forbidden_literals = _extract_forbidden_literals(rule_section)
-    topic_keywords = _extract_topic_keywords(first_line)
-    if not forbidden_literals and not topic_keywords:
-        return []
-
-    kw_patterns = [re.compile(rf"\b{re.escape(k)}\b", re.IGNORECASE) for k in topic_keywords]
-    contradictions = []
-    unverified_candidates = []
-    unavailable_sessions = []
-
-    for sf in session_files[:50]:
-        try:
-            assistant_texts = []
-            assistant_artifacts = []
-            user_texts = []
-            with open(sf, encoding="utf-8", errors="replace") as fh:
-                for raw in fh:
-                    raw = raw.strip()
-                    if not raw:
-                        continue
-                    try:
-                        obj = json.loads(raw)
-                    except json.JSONDecodeError:
-                        continue
-                    if obj.get("type") in ("user", "assistant"):
-                        content = obj.get("message", {}).get("content", "")
-                        text = (
-                            content if isinstance(content, str)
-                            else " ".join(
-                                c.get("text", "") for c in content
-                                if isinstance(c, dict) and c.get("type") == "text"
-                            )
-                        )
-                        if obj.get("type") == "assistant":
-                            assistant_texts.append(text)
-                            assistant_artifacts.extend(_extract_written_artifacts(content))
-                        else:
-                            user_texts.append(text)
-            assistant_text = " ".join(assistant_texts)
-            artifact_text = "\n".join(assistant_artifacts)
-            user_text = " ".join(user_texts)
-            if RE_CORRECTION.search(user_text):
-                continue
-            if forbidden_literals and any(lit in artifact_text for lit in forbidden_literals):
-                contradictions.append({"session": os.path.basename(sf)})
-            elif kw_patterns:
-                matched = sum(1 for pat in kw_patterns if pat.search(assistant_text))
-                if matched >= min(2, len(kw_patterns)):
-                    unverified_candidates.append({"session": os.path.basename(sf)})
-        except Exception as e:
-            unavailable_sessions.append({
-                "session": os.path.basename(sf),
-                "error": str(e),
-            })
-
-    if unavailable_sessions:
-        return [{
-            "file": mf.name,
-            "issue": f"staleness evidence unavailable — {len(unavailable_sessions)} session(s) could not be read",
-            "sessions": [s["session"] for s in unavailable_sessions[:5]],
-            "severity": "warning",
-            "unavailable_sessions": unavailable_sessions,
-        }]
-
-    if len(contradictions) >= 3:
-        severity = "critical" if len(contradictions) >= 5 else "warn"
-        return [{
-            "file": mf.name,
-            "issue": f"rule may be stale - forbidden pattern emitted without user correction in {len(contradictions)} sessions",
-            "contradiction_count": len(contradictions),
-            "sessions": [c["session"] for c in contradictions[:5]],
-            "severity": severity,
-        }]
-
-    if len(unverified_candidates) >= 3:
-        return [{
-            "file": mf.name,
-            "issue": f"topic matched in {len(unverified_candidates)} sessions without user correction - unverified candidate; verify manually against STALENESS-RULES.md Step 2",
-            "status": "unverified_candidate",
-            "contradiction_count": 0,
-            "candidate_sessions": [c["session"] for c in unverified_candidates[:5]],
-            "severity": "info",
-        }]
-    return []
-
 def main():
     """Walk memory directory and session history, emit JSON audit report to stdout."""
     if len(sys.argv) < 2:
@@ -419,14 +542,15 @@ def main():
     schema    = check_file_schema(mem_files)
     creds     = scan_credentials(mem_files)
     near_dups = check_near_duplicates(mem_files)
-    staleness = check_staleness(mem_files, session_glob)
+    staleness, session_coverage = check_staleness(mem_files, session_glob)
 
     report = {
-        "orphans":         idx["orphans"],
-        "dangling":        idx["dangling"],
-        "near_duplicates": near_dups,
-        "structural":      idx["structural"] + schema + creds,
-        "staleness":       staleness,
+        "orphans":          idx["orphans"],
+        "dangling":         idx["dangling"],
+        "near_duplicates":  near_dups,
+        "structural":       idx["structural"] + schema + creds,
+        "staleness":        staleness,
+        "session_coverage": session_coverage,
     }
     print(json.dumps(report, indent=2))
 

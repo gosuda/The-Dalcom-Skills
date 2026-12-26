@@ -51,7 +51,14 @@ RE_ANCHOR_PHRASE  = re.compile(
     r'\b(as of|since|starting|started|decided on|decided|created|effective|from|began)\b',
     re.IGNORECASE,
 )
-RE_CORRECTION     = re.compile(r"\bstop\b|\bdon'?t\b|\bwrong\b|\bnot that\b", re.IGNORECASE)
+RE_CORRECTION     = re.compile(
+    r"\b(?:stop|don'?t|do\s+not|never|wrong|not\s+that)\b",
+    re.IGNORECASE,
+)
+
+_HISTORICAL_ANCHOR_WINDOW = 5
+_SENTENCE_SPLIT = re.compile(r"[.!?]+(?:\s+|$)|\n+")
+_ANCHOR_TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9'-]*")
 
 VALID_TYPES  = {"user", "feedback", "project", "reference"}
 TODAY        = datetime.date.today()
@@ -204,6 +211,24 @@ def check_near_duplicates(mem_files: list[Path]) -> list[dict]:
     return entries
 
 
+def _has_historical_anchor(body: str, date_start: int) -> bool:
+    """Return True if a historical-anchor phrase appears within 5 tokens before date_start."""
+    prefix = body[:date_start]
+    segment = _SENTENCE_SPLIT.split(prefix)[-1]
+    tokens = _ANCHOR_TOKEN.findall(segment)
+    window = " ".join(tokens[-_HISTORICAL_ANCHOR_WINDOW:])
+    return RE_ANCHOR_PHRASE.search(window) is not None
+
+
+def _mentions_term(text: str, term: str) -> bool:
+    if not text or not term:
+        return False
+    low_term = term.lower()
+    if re.match(r"^[a-z0-9_]+$", low_term):
+        return re.search(rf"\b{re.escape(low_term)}\b", text, re.IGNORECASE) is not None
+    return low_term in text.lower()
+
+
 def check_staleness(mem_files: list[Path], session_glob: str) -> list[dict]:
     """Past-date flags for project; dead-path flags for reference; session contradiction for feedback."""
     entries = []
@@ -223,8 +248,7 @@ def check_staleness(mem_files: list[Path], session_glob: str) -> list[dict]:
                     continue
                 if d >= TODAY:
                     continue
-                prefix = body[max(0, m.start() - 60):m.start()]
-                if RE_ANCHOR_PHRASE.search(prefix):
+                if _has_historical_anchor(body, m.start()):
                     continue
                 entries.append({
                     "file": mf.name,
@@ -326,9 +350,7 @@ def _feedback_session_check(mf: Path, body: str, session_glob: str):
 
     for sf in session_files[:50]:
         try:
-            assistant_texts = []
-            assistant_artifacts = []
-            user_texts = []
+            events: list[dict] = []
             with open(sf, encoding="utf-8", errors="replace") as fh:
                 for raw in fh:
                     raw = raw.strip()
@@ -338,31 +360,104 @@ def _feedback_session_check(mf: Path, body: str, session_glob: str):
                         obj = json.loads(raw)
                     except json.JSONDecodeError:
                         continue
-                    if obj.get("type") in ("user", "assistant"):
-                        content = obj.get("message", {}).get("content", "")
-                        text = (
-                            content if isinstance(content, str)
-                            else " ".join(
-                                c.get("text", "") for c in content
-                                if isinstance(c, dict) and c.get("type") == "text"
-                            )
+                    role = obj.get("type")
+                    if role not in ("user", "assistant"):
+                        continue
+                    content = obj.get("message", {}).get("content", "")
+                    text = (
+                        content if isinstance(content, str)
+                        else " ".join(
+                            c.get("text", "") for c in content
+                            if isinstance(c, dict) and c.get("type") == "text"
                         )
-                        if obj.get("type") == "assistant":
-                            assistant_texts.append(text)
-                            assistant_artifacts.extend(_extract_written_artifacts(content))
-                        else:
-                            user_texts.append(text)
-            assistant_text = " ".join(assistant_texts)
-            artifact_text = "\n".join(assistant_artifacts)
-            user_text = " ".join(user_texts)
-            if RE_CORRECTION.search(user_text):
-                continue
-            if forbidden_literals and any(lit in artifact_text for lit in forbidden_literals):
-                contradictions.append({"session": os.path.basename(sf)})
-            elif kw_patterns:
-                matched = sum(1 for pat in kw_patterns if pat.search(assistant_text))
-                if matched >= min(2, len(kw_patterns)):
-                    unverified_candidates.append({"session": os.path.basename(sf)})
+                    )
+                    events.append({
+                        "role": role,
+                        "text": text,
+                        "artifacts": _extract_written_artifacts(content) if role == "assistant" else [],
+                        "uuid": obj.get("uuid"),
+                        "timestamp": obj.get("timestamp"),
+                    })
+
+            session_name = os.path.basename(sf)
+            accepted_contradiction = None
+            session_unverified = None
+            idx = 0
+            while idx < len(events):
+                if events[idx]["role"] != "assistant":
+                    idx += 1
+                    continue
+                asst_start = idx
+                while idx < len(events) and events[idx]["role"] == "assistant":
+                    idx += 1
+                asst_events = events[asst_start:idx]
+
+                fb_start = idx
+                while idx < len(events) and events[idx]["role"] == "user":
+                    idx += 1
+                fb_text = " ".join(ev["text"] for ev in events[fb_start:idx] if ev["text"]).strip()
+                has_correction = bool(fb_text and RE_CORRECTION.search(fb_text))
+
+                for offset, ev in enumerate(asst_events):
+                    turn_index = asst_start + offset
+                    artifact_text = "\n".join(ev["artifacts"])
+                    matched_literals = (
+                        [lit for lit in forbidden_literals if lit in artifact_text]
+                        if forbidden_literals else []
+                    )
+                    if matched_literals:
+                        directly_rejected = has_correction and any(
+                            _mentions_term(fb_text, lit) for lit in matched_literals
+                        )
+                        if directly_rejected:
+                            continue
+                        evidence: dict[str, object] = {
+                            "session": session_name,
+                            "turn_index": turn_index,
+                            "matched": matched_literals,
+                        }
+                        if ev.get("uuid"):
+                            evidence["uuid"] = ev["uuid"]
+                        if ev.get("timestamp"):
+                            evidence["timestamp"] = ev["timestamp"]
+                        if fb_text:
+                            evidence["feedback"] = fb_text[:120]
+                        if has_correction:
+                            evidence["ambiguous_correction"] = True
+                            if session_unverified is None:
+                                session_unverified = evidence
+                        elif accepted_contradiction is None:
+                            accepted_contradiction = evidence
+                    elif kw_patterns:
+                        matched_kws = [
+                            kw for kw, pat in zip(topic_keywords, kw_patterns) if pat.search(ev["text"])
+                        ]
+                        if len(matched_kws) >= min(2, len(kw_patterns)):
+                            directly_rejected = has_correction and any(
+                                _mentions_term(fb_text, kw) for kw in matched_kws
+                            )
+                            if directly_rejected:
+                                continue
+                            if session_unverified is None:
+                                evidence = {
+                                    "session": session_name,
+                                    "turn_index": turn_index,
+                                    "matched": matched_kws,
+                                }
+                                if ev.get("uuid"):
+                                    evidence["uuid"] = ev["uuid"]
+                                if ev.get("timestamp"):
+                                    evidence["timestamp"] = ev["timestamp"]
+                                if fb_text:
+                                    evidence["feedback"] = fb_text[:120]
+                                if has_correction:
+                                    evidence["ambiguous_correction"] = True
+                                session_unverified = evidence
+
+            if accepted_contradiction is not None:
+                contradictions.append(accepted_contradiction)
+            elif session_unverified is not None:
+                unverified_candidates.append(session_unverified)
         except Exception as e:
             unavailable_sessions.append({
                 "session": os.path.basename(sf),
@@ -385,6 +480,7 @@ def _feedback_session_check(mf: Path, body: str, session_glob: str):
             "issue": f"rule may be stale - forbidden pattern emitted without user correction in {len(contradictions)} sessions",
             "contradiction_count": len(contradictions),
             "sessions": [c["session"] for c in contradictions[:5]],
+            "evidence": contradictions[:5],
             "severity": severity,
         }]
 
@@ -395,6 +491,7 @@ def _feedback_session_check(mf: Path, body: str, session_glob: str):
             "status": "unverified_candidate",
             "contradiction_count": 0,
             "candidate_sessions": [c["session"] for c in unverified_candidates[:5]],
+            "evidence": unverified_candidates[:5],
             "severity": "info",
         }]
     return []

@@ -27,6 +27,15 @@ STARTUP_CHECKS = [
     "plugins/dstack-security/skills/security-model/scripts/resolve_security_model.py",
 ]
 
+CHILD_TIMEOUT_SECONDS = 120
+OFFLINE_TIMEOUT_SECONDS = 120
+
+OFFLINE_SUITES = [
+    ("manifest-policy", ("node", str(ROOT / "scripts/render-skill-manifests.mjs"), "--self-test"), None),
+    ("mcp-handshake-self-test", ("node", str(ROOT / "scripts/check-mcp-handshake.mjs"), "--self-test"), None),
+    ("compound-validator-self-test", (sys.executable, str(ROOT / "plugins/dstack-core/skills/compound/scripts/validate-record.py"), "--self-test"), None),
+]
+
 FP8_SNIPPETS = [
     "plugins/dstack-performance/skills/cpu-kernel-authoring/references/dtype_optimizations.yaml",
     "plugins/dstack-performance/skills/cpu-kernel-authoring/references/quantized_gemm_patterns.yaml",
@@ -74,40 +83,80 @@ def shell_errors(files: list[Path]) -> list[str]:
     return errors
 
 
-def self_check_errors() -> list[str]:
-    errors: list[str] = []
-    for rel, skip_rc in SELF_CHECKS:
-        result = subprocess.run(
-            [sys.executable, str(ROOT / rel), "--self-check"],
-            capture_output=True,
-            text=True,
-            check=False,
-            cwd=ROOT,
-        )
-        if result.returncode == skip_rc:
+def _last_line(result) -> str:
+    tail = (result.stdout + result.stderr).strip().splitlines()
+    return tail[-1] if tail else f"exit {result.returncode}"
+
+
+def _run_checks(named_argv, timeout):
+    results = []
+    for name, argv, skip_rc in named_argv:
+        try:
+            result = subprocess.run(
+                list(argv), capture_output=True, text=True, check=False, cwd=ROOT, timeout=timeout
+            )
+        except subprocess.TimeoutExpired:
+            results.append((name, "timeout", f"timed out after {timeout}s"))
+            continue
+        except OSError as error:
+            results.append((name, "failed", f"failed to start: {error}"))
+            continue
+        if skip_rc is not None and result.returncode == skip_rc:
+            results.append((name, "skipped", _last_line(result)))
+        elif result.returncode == 0:
+            results.append((name, "passed", ""))
+        else:
+            results.append((name, "failed", _last_line(result)))
+    return results
+
+
+def _status_counts(results):
+    counts = {"passed": 0, "skipped": 0, "failed": 0, "timeout": 0}
+    for _name, status, _detail in results:
+        counts[status] += 1
+    executed = counts["passed"] + counts["failed"] + counts["timeout"]
+    return counts, executed
+
+
+def _summary_line(label, results) -> str:
+    counts, executed = _status_counts(results)
+    return (
+        f"{label}: {executed} executed of {len(results)} "
+        f"({counts['passed']} passed, {counts['skipped']} skipped, "
+        f"{counts['failed']} failed, {counts['timeout']} timed out)"
+    )
+
+
+def _self_check_results(checks=SELF_CHECKS, timeout=CHILD_TIMEOUT_SECONDS):
+    return _run_checks(
+        [(rel, (sys.executable, str(ROOT / rel), "--self-check"), skip_rc) for rel, skip_rc in checks],
+        timeout,
+    )
+
+
+def self_check_errors(checks=SELF_CHECKS, timeout=CHILD_TIMEOUT_SECONDS) -> list[str]:
+    errors = []
+    for rel, status, detail in _self_check_results(checks, timeout):
+        if status == "skipped":
             print(f"  self-check skipped (heavyweight import missing): {rel}")
-        elif result.returncode != 0:
-            tail = (result.stdout + result.stderr).strip().splitlines()
-            detail = tail[-1] if tail else f"exit {result.returncode}"
+        elif status != "passed":
             errors.append(f"{rel}: {detail}")
     return errors
 
 
-def startup_errors(scripts: list[Path]) -> list[str]:
-    errors: list[str] = []
-    for path in scripts:
-        result = subprocess.run(
-            [sys.executable, str(path), "--help"],
-            capture_output=True,
-            text=True,
-            check=False,
-            cwd=ROOT,
-        )
-        if result.returncode != 0:
-            tail = (result.stdout + result.stderr).strip().splitlines()
-            detail = tail[-1] if tail else f"exit {result.returncode}"
-            errors.append(f"{_where(path)}: {detail}")
-    return errors
+def _startup_results(scripts, timeout=CHILD_TIMEOUT_SECONDS):
+    return _run_checks(
+        [(_where(path), (sys.executable, str(path), "--help"), None) for path in scripts],
+        timeout,
+    )
+
+
+def startup_errors(scripts, timeout=CHILD_TIMEOUT_SECONDS) -> list[str]:
+    return [
+        f"{name}: {detail}"
+        for name, status, detail in _startup_results(scripts, timeout)
+        if status != "passed"
+    ]
 
 
 def _fp8_to_bf16(b: int) -> int:
@@ -198,18 +247,30 @@ def run_gate() -> int:
     py_files = _python_files()
     sh_files = _shell_files()
 
+    self_results = _self_check_results()
+    self_errors = []
+    for rel, status, detail in self_results:
+        if status == "skipped":
+            print(f"  self-check skipped (heavyweight import missing): {rel}")
+        elif status != "passed":
+            self_errors.append(f"{rel}: {detail}")
+    startup_results = _startup_results([ROOT / rel for rel in STARTUP_CHECKS])
+    startup_check_errors = [
+        f"{name}: {detail}"
+        for name, status, detail in startup_results
+        if status != "passed"
+    ]
     failures = (
         python_errors(py_files)
         + shell_errors(sh_files)
-        + self_check_errors()
-        + startup_errors([ROOT / rel for rel in STARTUP_CHECKS])
+        + self_errors
+        + startup_check_errors
         + fp8_reference_errors()
     )
     for f in failures:
         print(f"  {f}")
     print(
-        f"checked {len(py_files)} python files, {len(sh_files)} shell scripts, "
-        f"{len(SELF_CHECKS)} self-checks, {len(STARTUP_CHECKS)} startup checks"
+        f"checked {len(py_files)} python files, {len(sh_files)} shell scripts, {_summary_line('self-checks', self_results)}, {_summary_line('startup checks', startup_results)}"
     )
     if failures:
         print("FAIL")
@@ -356,9 +417,35 @@ def run_self_test() -> int:
         return 0
 
 
+def offline_suite_results(suites=OFFLINE_SUITES, timeout=OFFLINE_TIMEOUT_SECONDS):
+    named = []
+    for suite in suites:
+        skip_rc = suite[2] if len(suite) > 2 else None
+        named.append((suite[0], suite[1], skip_rc))
+    return _run_checks(named, timeout)
+
+
+def run_offline_verify(suites=OFFLINE_SUITES, timeout=OFFLINE_TIMEOUT_SECONDS) -> int:
+    results = offline_suite_results(suites, timeout)
+    counts, executed = _status_counts(results)
+    for name, status, detail in results:
+        line = f"  {name}: {status}"
+        if detail and status != "passed":
+            line += f": {detail}"
+        print(line)
+    print(_summary_line("offline verification", results))
+    if counts["failed"] or counts["timeout"] or executed == 0:
+        print("FAIL")
+        return 1
+    print("PASS")
+    return 0
+
+
 def main() -> int:
     if "--self-test" in sys.argv:
         return run_self_test()
+    if "--offline-verify" in sys.argv:
+        return run_offline_verify()
     return run_gate()
 
 

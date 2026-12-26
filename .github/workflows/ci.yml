@@ -49,4 +49,62 @@ jobs:
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
 
       - name: Run maintainer verification gates
-        run: just check && node scripts/check-mcp-handshake.mjs && git diff --check && git diff --exit-code
+        run: just check && just check-offline && node scripts/check-mcp-handshake.mjs && git diff --check && git diff --exit-code
+
+  changes:
+    runs-on: depot-ubuntu-24.04-4
+    timeout-minutes: 5
+    outputs:
+      comparator: ${{ steps.detect.outputs.comparator }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Detect whether the CPU comparator changed
+        id: detect
+        shell: bash
+        run: |
+          base="${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'merge_group' && github.event.merge_group.base_sha || github.event_name == 'push' && github.event.before || '' }}"
+          changed=1
+          if [ -n "$base" ] && [ -n "${base//0/}" ] && git cat-file -e "$base^{commit}"; then
+            changed=0
+            if git diff --name-only "$base" HEAD | grep -qx 'plugins/dstack-performance/skills/cpu-kernel-authoring/scripts/benchmark_cpu.py'; then
+              changed=1
+            fi
+          fi
+          echo "comparator=$changed" >> "$GITHUB_OUTPUT"
+
+  comparator:
+    needs: changes
+    if: needs.changes.outputs.comparator == '1'
+    runs-on: depot-ubuntu-24.04-4
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.13"
+          python-version: "3.12"
+          checksum: "f5721ccf97321af0b405ca7d615a830a332848e3dfb293bcd93e95c829ab37a9"
+          require-checksums: true
+          enable-cache: false
+
+      - name: Install Python 3.12
+        run: uv python install 3.12
+
+      - name: Install PyTorch and run CPU comparator self-check
+        run: |
+          uv pip install --system --break-system-packages --index-url https://download.pytorch.org/whl/cpu torch==2.7.1+cpu
+          python3 -c "import torch, sys; print(sys.executable, torch.__version__)"
+          python3 plugins/dstack-performance/skills/cpu-kernel-authoring/scripts/benchmark_cpu.py --self-check

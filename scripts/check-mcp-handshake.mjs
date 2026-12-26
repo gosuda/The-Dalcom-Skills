@@ -1436,7 +1436,7 @@ process.stdin.on("data", (chunk) => {
     }
     writeFileSync(
       join(catalogRoot, "catalog", "plugins.json"),
-      JSON.stringify({ schema: "odin-plugin-catalog/v1", entries: catalogEntries }),
+      JSON.stringify({ schema: "odin-plugin-catalog/v1", releaseVersion: "1.0.0", entries: catalogEntries }),
     );
     const goodProto = `proto-${nonce()}`;
     const goodName = `srv-${nonce()}`;

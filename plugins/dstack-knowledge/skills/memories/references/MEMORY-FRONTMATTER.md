@@ -1,6 +1,6 @@
 # Memory file frontmatter schema
 
-Every memory file must start with YAML frontmatter between `---` delimiters.
+Every memory file must start with YAML frontmatter between exact `---` delimiters (no leading or trailing whitespace on delimiter lines). Accepted YAML subset: spaces only (no tabs); keys at column 0; mapping `:` followed by a space or end of line; no duplicate keys; plain, single-quoted (`''` for apostrophe), or double-quoted scalars; `#` comments only at line start or after whitespace outside quotes. Required fields (`name`, `description`, `type`) must be non-empty.
 
 ```yaml
 ---

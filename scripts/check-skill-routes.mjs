@@ -121,15 +121,17 @@ function routeFrontmatter(text) {
   if (raw === null) return null;
   const entries = [];
   for (const [key, value] of Object.entries(raw)) {
-    const single = /^'((?:[^']|'')*)'(?:[ \t]+#.*)?$/.exec(value);
-    const double = single ? null : /^"((?:[^"\\]|\\.)*)"(?:[ \t]+#.*)?$/.exec(value);
-    if (!single && !double && (value.startsWith("'") || value.startsWith('"'))) return null;
-    const decoded = single ? single[1].replace(/''/g, "'") : double ? double[1].replace(/\\n/g, "\n").replace(/\\"/g, '"').replace(/\\\\/g, "\\") : parseScalar(value);
+    let decoded;
+    try {
+      decoded = parseScalar(value);
+    } catch {
+      return null;
+    }
     entries.push({
       path: key,
       key,
       value: decoded,
-      quote: single ? "'" : double ? '"' : null,
+      quote: value.startsWith("'") ? "'" : value.startsWith('"') ? '"' : null,
       raw: value,
     });
   }
@@ -203,9 +205,19 @@ if (process.argv.includes("--self-test")) {
   const emptyHeaderOk = emptyHeader !== null && emptyHeader.entries.length === 0 && emptyHeader.humanOnly === false;
   const quotedName = routeFrontmatter("---\nname: 'x'\ndescription: Use when details matter.\n---\n")?.entries.find((e) => e.path === "name")?.value;
   const brokenQuoteOk = quotedName === "x" && routeFrontmatter("---\nname: 'x' stray\ndescription: Use when details matter.\n---\n") === null && routeFrontmatter('---\nname: "x" stray\ndescription: Use when details matter.\n---\n') === null;
-  if (!sameCanonical(pointers, wantPointers) || !sameCanonical(mentions, wantMentions) || !policiesOk || !contradictionOk || !emptyHeaderOk || !brokenQuoteOk) {
+  const escText = (raw) => `---\nname: x\ndescription: ${raw}\n---\n`;
+  const escDesc = (raw) => routeFrontmatter(escText(raw))?.entries.find((e) => e.path === "description")?.value;
+  const escapesOk =
+    escDesc('"\\u0041"') === "A" &&
+    escDesc('"\\\\n"') === "\\n" &&
+    escDesc('"\\"quoted\\""') === '"quoted"' &&
+    escDesc("'it''s'") === "it's" &&
+    routeFrontmatter('---\r\nname: x\r\ndescription: "\\u0041"\r\n---\r\n')?.entries.find((e) => e.path === "description")?.value === "A" &&
+    routeFrontmatter(escText('"\\x41"')) === null &&
+    routeFrontmatter(escText('"\\ud800"')) === null;
+  if (!sameCanonical(pointers, wantPointers) || !sameCanonical(mentions, wantMentions) || !policiesOk || !contradictionOk || !emptyHeaderOk || !brokenQuoteOk || !escapesOk) {
     process.stderr.write(
-      `check-skill-routes self-test: dangling pointers ${JSON.stringify(pointers)}, dangling mentions ${JSON.stringify(mentions)} policy=${policiesOk} contradiction=${contradictionOk} emptyHeader=${emptyHeaderOk} brokenQuote=${brokenQuoteOk}\n`,
+      `check-skill-routes self-test: dangling pointers ${JSON.stringify(pointers)}, dangling mentions ${JSON.stringify(mentions)} policy=${policiesOk} contradiction=${contradictionOk} emptyHeader=${emptyHeaderOk} brokenQuote=${brokenQuoteOk} escapes=${escapesOk}\n`,
     );
     process.exit(1);
   }

@@ -90,10 +90,16 @@ function renderManifest(slug) {
   const content = readFileSync(skillPath, "utf8");
   const raw = parseFrontmatterRaw(content);
   if (!raw) throw new Error(`${slug}: missing/invalid frontmatter`);
-  const fm = Object.fromEntries(
-    Object.entries(raw).map(([key, value]) => [key, parseScalar(value)]),
-  );
+  let fm;
+  try {
+    fm = Object.fromEntries(
+      Object.entries(raw).map(([key, value]) => [key, parseScalar(value)]),
+    );
+  } catch (e) {
+    throw new Error(`${slug}: ${e.message}`);
+  }
   if (!fm.name) throw new Error(`${slug}: frontmatter has no name`);
+  if (!fm.description) throw new Error(`${slug}: frontmatter has no description`);
   let disableModelInvocation;
   try {
     disableModelInvocation = parseExplicitBoolean(raw["disable-model-invocation"]);
@@ -124,6 +130,7 @@ function selfTest() {
     mkdirSync(join(root, "catalog"));
     writeFileSync(join(root, "catalog/plugins.json"), JSON.stringify({
       schema: "odin-plugin-catalog/v1",
+      releaseVersion: "1.0.0",
       entries: [{ index: 1, id: "dstack-fixture", directory }],
     }));
     const cases = [
@@ -226,8 +233,7 @@ if (onlyIdx !== -1) {
 }
 
 const errors = [];
-const drifted = [];
-let written = 0;
+const planned = [];
 
 for (const slug of targets) {
   let manifest;
@@ -241,31 +247,42 @@ for (const slug of targets) {
     errors.push(
       `${slug}: short_description under 25 chars (${manifest.short_description.length}): "${manifest.short_description}"`,
     );
+    continue;
   }
-  const dest = join(ROOT, manifest.dir, "agents", "openai.yaml");
-  if (check) {
+  planned.push(manifest);
+}
+
+if (errors.length) {
+  for (const e of errors) console.error(`render-skill-manifests: ${e}`);
+  console.error(`render-skill-manifests: ${errors.length} error(s)`);
+  process.exit(1);
+}
+
+if (check) {
+  const drifted = [];
+  for (const manifest of planned) {
+    const dest = join(ROOT, manifest.dir, "agents", "openai.yaml");
     if (!existsSync(dest)) {
       drifted.push(`${dest.slice(ROOT.length + 1)} (missing)`);
     } else {
       const onDisk = readFileSync(dest, "utf8");
       if (onDisk !== manifest.yaml) drifted.push(dest.slice(ROOT.length + 1));
     }
-  } else {
+  }
+  if (drifted.length) {
+    for (const p of drifted) console.error(`render-skill-manifests: drift ${p}`);
+    console.error(`render-skill-manifests: ${drifted.length} drifted manifest(s)`);
+    process.exit(1);
+  }
+  process.stdout.write(`manifests match (${targets.length})\n`);
+} else {
+  let written = 0;
+  for (const manifest of planned) {
+    const dest = join(ROOT, manifest.dir, "agents", "openai.yaml");
     mkdirSync(dirname(dest), { recursive: true });
     writeFileSync(dest, manifest.yaml);
     process.stdout.write(`${manifest.dir}/agents/openai.yaml\n`);
     written += 1;
   }
+  process.stdout.write(`wrote ${written} manifest(s)\n`);
 }
-
-if (errors.length) {
-  for (const e of errors) console.error(`render-skill-manifests: ${e}`);
-  console.error(`render-skill-manifests: ${errors.length} error(s)`);
-}
-if (check && drifted.length) {
-  for (const p of drifted) console.error(`render-skill-manifests: drift ${p}`);
-  console.error(`render-skill-manifests: ${drifted.length} drifted manifest(s)`);
-}
-if (errors.length || (check && drifted.length)) process.exit(1);
-if (!check) process.stdout.write(`wrote ${written} manifest(s)\n`);
-else process.stdout.write(`manifests match (${targets.length})\n`);

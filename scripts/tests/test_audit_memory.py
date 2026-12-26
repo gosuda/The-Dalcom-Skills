@@ -75,7 +75,8 @@ class TestFeedbackCorrectionMatching(unittest.TestCase):
             )
             for i, events in enumerate(session_events_list):
                 _write_session(sess_dir, f"session-{i}.jsonl", events)
-            return audit_memory.check_staleness([mf], str(sess_dir / "*.jsonl"))
+            findings, _coverage = audit_memory.check_staleness([mf], str(sess_dir / "*.jsonl"))
+            return findings
 
     def test_direct_rejection_with_never_excludes_action(self) -> None:
         sessions = [
@@ -162,7 +163,8 @@ class TestProjectDateAnchorScope(unittest.TestCase):
                 "project",
                 f"{body}\n\n**Why:** track deadlines.\n\n**How to apply:** check dates.",
             )
-            return audit_memory.check_staleness([mf], "")
+            findings, _coverage = audit_memory.check_staleness([mf], "")
+            return findings
 
     def test_flags_only_deadline_in_issue_fixture(self) -> None:
         findings = self._run_project(

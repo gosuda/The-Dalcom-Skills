@@ -38,15 +38,15 @@ Every repair is human-gated by repair group before changing data at rest in `$ME
 
 1. State the scope boundary (`$MEMORY_DIR` only) and take a timestamped recursive snapshot of `$MEMORY_DIR` in `/tmp`, recording its path before any write.
 2. Run `"$SCRIPTS_DIR/audit-memory.py" "$MEMORY_DIR" "$SESSION_HISTORY_GLOB"` and preserve its JSON output regardless of exit status.
-3. Render every finding under one severity (`critical`, `warning`, `informational`) with its evidence, session IDs, and contradiction context; label unavailable session evidence rather than inventing it.
+3. Render every finding under one severity (`critical`, `warning`, `informational`) with its evidence, session IDs, and contradiction context; report `session_coverage` (matched, readable, incomplete, unreadable) and label unavailable or incomplete session evidence alongside any observed findings rather than replacing or inventing them.
 4. Group proposed repairs by mechanism and show an exact preview for each: add orphan to `MEMORY.md`, remove dangling index line, merge near-duplicate pair naming the superseded file and index update, edit structure, or update, archive, or delete a stale memory (showing full file content before proposing deletion). For suspected credentials, report the critical finding and make no redaction.
 5. Obtain separate explicit confirmation per repair group, apply only confirmed groups inside `$MEMORY_DIR`, and on partial failure stop and restore that group's touched files from the snapshot.
-6. Rerun `"$SCRIPTS_DIR/audit-memory.py"` against the same inputs and return the snapshot path, resolved scope, findings, confirmation decisions, applied/restored lists, fresh audit result, and terminal status (`complete` only on zero critical findings, else `blocked` or `non-converged`).
+6. Rerun `"$SCRIPTS_DIR/audit-memory.py"` against the same inputs and return the snapshot path, resolved scope, findings, `session_coverage`, confirmation decisions, applied/restored lists, fresh audit result, and terminal status (`complete` only on zero critical findings and complete session coverage, else `blocked` or `non-converged`).
 
 ## When to stop instead
 
 - Missing or invalid path, git-tracked `$MEMORY_DIR`, snapshot failure, or malformed audit output: stop without mutating `$MEMORY_DIR` and return `blocked`.
-- Missing session evidence during `audit`: complete structural checks, mark session-based staleness unavailable, and return `blocked` rather than claiming freshness.
+- Missing, unmatched, incomplete, or unreadable session evidence during `audit`: deliver structural results and observed findings, mark session-based staleness unavailable or partial, and return `blocked` rather than claiming freshness.
 - Missing or ambiguous user confirmation: leave the affected proposals or repair groups unwritten.
 
 ## Reach for more only when

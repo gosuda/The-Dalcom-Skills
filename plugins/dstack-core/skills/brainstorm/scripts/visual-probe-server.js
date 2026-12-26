@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync, spawn } from "node:child_process"
+import crypto from "node:crypto"
 import fs from "node:fs"
 import http from "node:http"
 import path from "node:path"
@@ -10,6 +11,9 @@ const DEFAULT_HOST = "127.0.0.1"
 const DEFAULT_URL_HOST = "localhost"
 const IDLE_TIMEOUT_MS = Number(process.env.DSTACK_VISUAL_PROBE_IDLE_TIMEOUT_MS) || 30 * 60 * 1000
 const LIFECYCLE_CHECK_MS = Number(process.env.DSTACK_VISUAL_PROBE_LIFECYCLE_CHECK_MS) || 60 * 1000
+const START_WAIT_TIMEOUT_MS = Number(process.env.DSTACK_VISUAL_PROBE_START_TIMEOUT_MS) || 5000
+const POLL_INTERVAL_MS = 50
+const LOCK_EMPTY_GRACE_MS = 2000
 
 function usage() {
   return [
@@ -65,6 +69,7 @@ function parseArgs(argv) {
   options.pidFile = path.join(options.stateDir, "server.pid")
   options.infoFile = path.join(options.stateDir, "display-info.json")
   options.logFile = path.join(options.stateDir, "server.log")
+  options.lockFile = path.join(options.stateDir, "start.lock")
   return options
 }
 
@@ -77,8 +82,32 @@ function jsonOut(value) {
   process.stdout.write(`${JSON.stringify(value)}\n`)
 }
 
-function readJson(filePath) {
-  return JSON.parse(fs.readFileSync(filePath, "utf8"))
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+function writeFileAtomic(filePath, content) {
+  const dir = path.dirname(filePath)
+  const tmpPath = path.join(
+    dir,
+    `.${path.basename(filePath)}.tmp-${process.pid}-${process.hrtime.bigint()}-${crypto.randomBytes(4).toString("hex")}`,
+  )
+  try {
+    fs.writeFileSync(tmpPath, content, { flag: "wx" })
+    fs.renameSync(tmpPath, filePath)
+  } catch (error) {
+    fs.rmSync(tmpPath, { force: true })
+    throw error
+  }
+}
+
+function readJsonSafe(filePath) {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(filePath, "utf8"))
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null
+  } catch {
+    return null
+  }
 }
 
 function processAlive(pid) {
@@ -102,12 +131,24 @@ function processArgs(pid) {
   }
 }
 
+function hasRootArg(args, root) {
+  const marker = `--root ${root}`
+  let start = 0
+  while (true) {
+    const idx = args.indexOf(marker, start)
+    if (idx === -1) return false
+    const end = idx + marker.length
+    if (end === args.length || /\s/.test(args[end])) return true
+    start = idx + 1
+  }
+}
+
 function ownsServerProcess(options, pid) {
   const args = processArgs(pid)
   // Process-command inspection is best-effort; when unavailable, fall back to
   // PID-file behavior so stop still works on platforms without a compatible ps.
   if (args === null) return true
-  return args.includes(scriptPath) && args.includes("serve") && args.includes(options.root)
+  return args.includes(scriptPath) && args.includes("serve") && hasRootArg(args, options.root)
 }
 
 function resolveOwnerPid() {
@@ -126,17 +167,123 @@ function resolveOwnerPid() {
 }
 
 function readPid(options) {
-  if (!fs.existsSync(options.pidFile)) return null
-  const pid = Number(fs.readFileSync(options.pidFile, "utf8").trim())
-  return Number.isInteger(pid) ? pid : null
+  try {
+    const pid = Number(fs.readFileSync(options.pidFile, "utf8").trim())
+    return Number.isInteger(pid) && pid > 1 ? pid : null
+  } catch {
+    return null
+  }
+}
+
+function validateInfo(options, info, expectedPid = null) {
+  if (!info || typeof info !== "object") return null
+  if (!Number.isInteger(info.pid) || info.pid <= 1) return null
+  if (expectedPid !== null && info.pid !== expectedPid) return null
+  if (info.root !== options.root) return null
+  if (!Number.isInteger(info.port) || info.port <= 0 || info.port > 65535) return null
+  if (typeof info.host !== "string" || !info.host) return null
+  if (typeof info.url !== "string" || !info.url) return null
+  if (!processAlive(info.pid)) return null
+  if (!ownsServerProcess(options, info.pid)) return null
+  return info
+}
+
+function readValidatedInfo(options, expectedPid = null) {
+  const pid = readPid(options)
+  if (!pid) return null
+  if (expectedPid !== null && pid !== expectedPid) return null
+  const info = readJsonSafe(options.infoFile)
+  return validateInfo(options, info, pid)
 }
 
 function getRunningInfo(options) {
-  const pid = readPid(options)
-  if (!processAlive(pid)) return null
-  if (!ownsServerProcess(options, pid)) return null
-  if (!fs.existsSync(options.infoFile)) return null
-  return readJson(options.infoFile)
+  return readValidatedInfo(options)
+}
+
+function readLock(options) {
+  const parsed = readJsonSafe(options.lockFile)
+  if (!parsed) return null
+  if (!Number.isInteger(parsed.pid) || parsed.pid <= 0) return null
+  if (typeof parsed.token !== "string" || !parsed.token) return null
+  return parsed
+}
+
+function tryAcquireLock(options, token) {
+  const payload = `${JSON.stringify({
+    pid: process.pid,
+    child_pid: null,
+    token,
+    started_at: Date.now(),
+  })}\n`
+  let fd
+  try {
+    fd = fs.openSync(options.lockFile, "wx")
+  } catch (error) {
+    if (error?.code === "EEXIST") return false
+    throw error
+  }
+  try {
+    fs.writeFileSync(fd, payload)
+  } finally {
+    fs.closeSync(fd)
+  }
+  return true
+}
+
+function updateLockChildPid(options, token, childPid) {
+  const current = readLock(options)
+  if (!current || current.token !== token) return
+  writeFileAtomic(
+    options.lockFile,
+    `${JSON.stringify({ ...current, child_pid: childPid })}\n`,
+  )
+}
+
+function releaseLock(options, token) {
+  const current = readLock(options)
+  if (current && current.token === token) {
+    fs.rmSync(options.lockFile, { force: true })
+  }
+}
+
+function tryReclaimStaleLock(options) {
+  let stat
+  try {
+    stat = fs.statSync(options.lockFile)
+  } catch {
+    return true
+  }
+  const lock = readLock(options)
+  if (!lock) {
+    // Allow a brief grace period in case the lock creator has opened the file
+    // exclusively and has not finished writing the lock payload yet.
+    if (Date.now() - stat.mtimeMs < LOCK_EMPTY_GRACE_MS) return false
+    try {
+      const currentStat = fs.statSync(options.lockFile)
+      if (currentStat.ino === stat.ino && !readLock(options)) {
+        fs.rmSync(options.lockFile, { force: true })
+        return true
+      }
+    } catch {
+      return true
+    }
+    return false
+  }
+  if (processAlive(lock.pid)) return false
+  if (
+    Number.isInteger(lock.child_pid) &&
+    lock.child_pid > 1 &&
+    processAlive(lock.child_pid) &&
+    ownsServerProcess(options, lock.child_pid)
+  ) {
+    return false
+  }
+  const recheck = readLock(options)
+  if (recheck && recheck.token === lock.token) {
+    fs.rmSync(options.lockFile, { force: true })
+    return true
+  }
+  return false
 }
 
 function newestScreen(options) {
@@ -258,55 +405,101 @@ function contentType(filePath) {
 async function start(options) {
   ensureDirs(options)
   options.ownerPid = options.ownerPid ?? resolveOwnerPid()
-  const running = getRunningInfo(options)
-  if (running) {
-    jsonOut({ ...running, status: "running" })
+
+  const existing = getRunningInfo(options)
+  if (existing) {
+    jsonOut({ ...existing, status: "running" })
     return
   }
 
-  fs.rmSync(options.pidFile, { force: true })
-  fs.rmSync(options.infoFile, { force: true })
+  const token = `${process.pid}-${process.hrtime.bigint()}-${crypto.randomBytes(6).toString("hex")}`
+  const deadline = Date.now() + START_WAIT_TIMEOUT_MS + 1000
+  let acquired = false
 
-  if (options.foreground) {
-    await serve(options)
-    return
+  while (Date.now() < deadline) {
+    const running = getRunningInfo(options)
+    if (running) {
+      jsonOut({ ...running, status: "running" })
+      return
+    }
+    if (tryAcquireLock(options, token)) {
+      acquired = true
+      break
+    }
+    if (tryReclaimStaleLock(options)) {
+      continue
+    }
+    await sleep(POLL_INTERVAL_MS)
   }
 
-  const logFd = fs.openSync(options.logFile, "a")
-  const child = spawn(process.execPath, [
-    scriptPath,
-    "serve",
-    "--root",
-    options.root,
-    "--host",
-    options.host,
-    "--port",
-    String(options.port),
-    ...(options.ownerPid ? ["--owner-pid", String(options.ownerPid)] : []),
-  ], {
-    detached: true,
-    stdio: ["ignore", logFd, logFd],
-  })
-  child.unref()
-  fs.closeSync(logFd)
-
-  const started = await waitForInfo(options, child.pid)
-  if (!started) {
-    throw new Error(`Server failed to start. See ${options.logFile}`)
+  if (!acquired) {
+    throw new Error(`Timed out waiting for server startup lock. See ${options.logFile}`)
   }
-  jsonOut({ ...started, status: "started" })
+
+  let lockReleased = false
+  const unlock = () => {
+    if (lockReleased) return
+    lockReleased = true
+    releaseLock(options, token)
+  }
+
+  try {
+    const running = getRunningInfo(options)
+    if (running) {
+      jsonOut({ ...running, status: "running" })
+      return
+    }
+
+    fs.rmSync(options.pidFile, { force: true })
+    fs.rmSync(options.infoFile, { force: true })
+
+    if (options.foreground) {
+      await serve(options, { onReady: unlock })
+      return
+    }
+
+    const logFd = fs.openSync(options.logFile, "a")
+    const child = spawn(process.execPath, [
+      scriptPath,
+      "serve",
+      "--root",
+      options.root,
+      "--host",
+      options.host,
+      "--port",
+      String(options.port),
+      ...(options.ownerPid ? ["--owner-pid", String(options.ownerPid)] : []),
+    ], {
+      detached: true,
+      stdio: ["ignore", logFd, logFd],
+    })
+    child.unref()
+    fs.closeSync(logFd)
+
+    updateLockChildPid(options, token, child.pid)
+
+    const started = await waitForInfo(options, child.pid)
+    if (!started) {
+      throw new Error(`Server failed to start. See ${options.logFile}`)
+    }
+    jsonOut({ ...started, status: "started" })
+  } finally {
+    unlock()
+  }
 }
 
-async function waitForInfo(options, pid) {
-  for (let i = 0; i < 100; i++) {
-    if (fs.existsSync(options.infoFile)) return readJson(options.infoFile)
-    if (pid && !processAlive(pid)) return null
-    await new Promise((resolve) => setTimeout(resolve, 50))
+async function waitForInfo(options, expectedPid, timeoutMs = START_WAIT_TIMEOUT_MS) {
+  const deadline = Date.now() + timeoutMs
+  while (Date.now() < deadline) {
+    const info = readValidatedInfo(options, expectedPid)
+    if (info) return info
+    if (expectedPid && !processAlive(expectedPid)) return null
+    await sleep(POLL_INTERVAL_MS)
   }
   return null
 }
 
-async function serve(options) {
+async function serve(options, { onReady } = {}) {
   ensureDirs(options)
 
   let lastActivity = Date.now()
@@ -339,23 +532,30 @@ async function serve(options) {
     res.end("Not found")
   })
 
-  server.listen(options.port, options.host, () => {
-    const address = server.address()
-    const port = typeof address === "object" && address ? address.port : options.port
-    const info = {
-      status: "running",
-      root: options.root,
-      host: options.host,
-      port,
-      url: `http://${DEFAULT_URL_HOST}:${port}`,
-      screen_dir: options.screensDir,
-      state_dir: options.stateDir,
-      pid: process.pid,
-      owner_pid: options.ownerPid ?? null,
-    }
-    fs.writeFileSync(options.pidFile, `${process.pid}\n`)
-    fs.writeFileSync(options.infoFile, `${JSON.stringify(info, null, 2)}\n`)
-    console.log(JSON.stringify(info))
+  await new Promise((resolve, reject) => {
+    server.once("error", (error) => {
+      reject(error)
+    })
+    server.listen(options.port, options.host, () => {
+      const address = server.address()
+      const port = typeof address === "object" && address ? address.port : options.port
+      const info = {
+        status: "running",
+        root: options.root,
+        host: options.host,
+        port,
+        url: `http://${DEFAULT_URL_HOST}:${port}`,
+        screen_dir: options.screensDir,
+        state_dir: options.stateDir,
+        pid: process.pid,
+        owner_pid: options.ownerPid ?? null,
+      }
+      writeFileAtomic(options.pidFile, `${process.pid}\n`)
+      writeFileAtomic(options.infoFile, `${JSON.stringify(info, null, 2)}\n`)
+      onReady?.()
+      console.log(JSON.stringify(info))
+      resolve()
+    })
   })
 
   const idleTimer = setInterval(() => {
@@ -372,11 +572,13 @@ async function stop(options) {
   const pid = readPid(options)
   if (!processAlive(pid)) {
     fs.rmSync(options.pidFile, { force: true })
+    fs.rmSync(options.infoFile, { force: true })
     jsonOut({ status: "stopped", root: options.root })
     return
   }
   if (!ownsServerProcess(options, pid)) {
     fs.rmSync(options.pidFile, { force: true })
+    fs.rmSync(options.infoFile, { force: true })
     jsonOut({ status: "stopped", root: options.root })
     return
   }
@@ -384,7 +586,7 @@ async function stop(options) {
   process.kill(pid)
   for (let i = 0; i < 20; i++) {
     if (!processAlive(pid)) break
-    await new Promise((resolve) => setTimeout(resolve, 100))
+    await sleep(100)
   }
   if (processAlive(pid)) {
     try {
@@ -395,6 +597,7 @@ async function stop(options) {
   }
 
   fs.rmSync(options.pidFile, { force: true })
+  fs.rmSync(options.infoFile, { force: true })
   jsonOut({ status: "stopped", root: options.root })
 }
 

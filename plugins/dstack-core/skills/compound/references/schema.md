@@ -2,7 +2,7 @@
 
 Sole authored owner: `compound`. The bundled `scripts/validate-record.py` implements this contract and fails closed on anything it cannot parse.
 
-Every canonical record is Markdown with YAML frontmatter between exact `---` lines (UTF-8, no BOM). JSON frontmatter is rejected. The validator proves parser safety and field validity; it does not prove that a learning was worth recording.
+Every canonical record is Markdown with YAML frontmatter between exact `---` lines (UTF-8, no BOM, no leading or trailing whitespace on delimiter lines). JSON frontmatter is rejected. Accepted YAML subset: spaces only (no tabs); top-level keys at column 0; mapping `:` followed by a space or end of line; block sequence `- ` followed by a space with consistent indentation; no duplicate keys; plain, single-quoted (`''` for apostrophe), or double-quoted scalars; `#` comments only at line start or after whitespace outside quotes. The validator proves parser safety and field validity; it does not prove that a learning was worth recording.
 
 ## Common fields
 

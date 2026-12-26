@@ -76,19 +76,166 @@ _PROHIBITION_BACKTICK = re.compile(
 _FENCED_BLOCK = re.compile(r"```[^\n]*\n(.*?)```", re.DOTALL)
 _WRITE_INPUT_KEYS = frozenset({"content", "Content", "new_string", "Replacement", "command", "CommandLine"})
 
-def parse_frontmatter(text: str) -> tuple[dict | None, str]:
-    lines = text.splitlines()
-    if not lines or lines[0].strip() != "---":
-        return None, text
-    fm, body_start = {}, 1
-    for i, line in enumerate(lines[1:], 1):
-        if line.strip() == "---":
-            body_start = i + 1
+_DOUBLE_ESCAPES = frozenset("0abtnvfre \"\\/N_LP")
+_HEX_LEN = {"x": 2, "u": 4, "U": 8}
+
+
+def _strip_yaml_comment(line: str) -> str:
+    if line.lstrip(" ").startswith("#"):
+        return ""
+    out: list[str] = []
+    in_single = False
+    in_double = False
+    i = 0
+    n = len(line)
+    while i < n:
+        ch = line[i]
+        if in_single:
+            out.append(ch)
+            if ch == "'":
+                if i + 1 < n and line[i + 1] == "'":
+                    out.append("'")
+                    i += 2
+                    continue
+                in_single = False
+            i += 1
+            continue
+        if in_double:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(line[i + 1])
+                i += 2
+                continue
+            if ch == '"':
+                in_double = False
+            i += 1
+            continue
+        if ch == "'":
+            if not out or out[-1] in (" ", "\t", ":"):
+                in_single = True
+            out.append(ch)
+            i += 1
+            continue
+        if ch == '"':
+            if not out or out[-1] in (" ", "\t", ":"):
+                in_double = True
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "#" and out and out[-1] in (" ", "\t"):
             break
-        if ":" in line:
-            k, _, v = line.partition(":")
-            fm[k.strip()] = v.strip()
-    return fm, "\n".join(lines[body_start:])
+        out.append(ch)
+        i += 1
+    return "".join(out).rstrip()
+
+
+def _parse_double_quoted(text: str) -> tuple[str | None, str | None]:
+    if len(text) < 2 or not text.endswith('"'):
+        return None, "double-quoted scalar never closes"
+    buf: list[str] = []
+    i = 1
+    n = len(text) - 1
+    while i < n:
+        ch = text[i]
+        if ch == "\\":
+            if i + 1 >= n:
+                return None, "trailing backslash in double-quoted scalar"
+            nxt = text[i + 1]
+            if nxt in _HEX_LEN:
+                need = _HEX_LEN[nxt]
+                hexpart = text[i + 2:i + 2 + need]
+                if len(hexpart) != need or not all(
+                    c in "0123456789abcdefABCDEF" for c in hexpart
+                ):
+                    return None, "bad hex escape in double-quoted scalar"
+                buf.append(chr(int(hexpart, 16)))
+                i += 2 + need
+                continue
+            if nxt not in _DOUBLE_ESCAPES:
+                return None, "unknown escape in double-quoted scalar"
+            conv = {
+                "0": "\0", "a": "\a", "b": "\b", "t": "\t",
+                "n": "\n", "v": "\v", "f": "\f", "r": "\r",
+                "e": "\x1b",
+            }.get(nxt, nxt)
+            buf.append(conv)
+            i += 2
+            continue
+        if ch == '"':
+            return None, "unescaped quote in double-quoted scalar"
+        buf.append(ch)
+        i += 1
+    return "".join(buf), None
+
+
+def _parse_yaml_scalar(token: str, field: str) -> tuple[str | None, str | None]:
+    t = token.strip()
+    if t == "":
+        return "", None
+    if t.startswith("'"):
+        if len(t) < 2 or not t.endswith("'"):
+            return None, f"single-quoted scalar never closes for '{field}'"
+        inner = t[1:-1].replace("''", "\x00")
+        if "'" in inner:
+            return None, f"bare single quote must be doubled for '{field}'"
+        return inner.replace("\x00", "'"), None
+    if t.startswith('"'):
+        val, err = _parse_double_quoted(t)
+        if err is not None:
+            return None, f"{err} for '{field}'"
+        return val, None
+    return t, None
+
+
+def parse_frontmatter_with_errors(text: str) -> tuple[dict[str, str] | None, str, list[str]]:
+    lines = text.splitlines()
+    if not lines or lines[0] != "---":
+        return None, text, ["missing frontmatter"]
+    end_idx: int | None = None
+    for i, line in enumerate(lines[1:], 1):
+        if line == "---":
+            end_idx = i
+            break
+    if end_idx is None:
+        return None, text, ["unclosed frontmatter (missing closing '---' delimiter)"]
+
+    fm: dict[str, str] = {}
+    errors: list[str] = []
+    for lineno, raw in enumerate(lines[1:end_idx], 2):
+        if "\t" in raw:
+            errors.append(f"line {lineno}: tab indentation is not allowed in frontmatter")
+            continue
+        code = _strip_yaml_comment(raw)
+        if code.strip() == "":
+            continue
+        if raw.startswith(" "):
+            errors.append(f"line {lineno}: unexpected leading indentation in frontmatter")
+            continue
+        if ":" not in code:
+            errors.append(f"line {lineno}: expected 'key: value' mapping entry")
+            continue
+        k, _, rest = code.partition(":")
+        key = k.strip()
+        if not key:
+            errors.append(f"line {lineno}: empty frontmatter key")
+            continue
+        if rest != "" and not rest.startswith(" "):
+            errors.append(f"line {lineno}: mapping separator ':' for '{key}' must be followed by a space or end of line")
+            continue
+        if key in fm:
+            errors.append(f"line {lineno}: duplicate frontmatter key '{key}'")
+            continue
+        val, err = _parse_yaml_scalar(rest, key)
+        if err is not None:
+            errors.append(f"line {lineno}: {err}")
+            continue
+        fm[key] = val if val is not None else ""
+    return fm, "\n".join(lines[end_idx + 1:]), errors
+
+
+def parse_frontmatter(text: str) -> tuple[dict | None, str]:
+    fm, body, _ = parse_frontmatter_with_errors(text)
+    return fm, body
 
 
 def body_line_set(mf: Path) -> set[str]:
@@ -148,15 +295,23 @@ def check_file_schema(mem_files: list[Path]) -> list[dict]:
     entries = []
     for mf in mem_files:
         text = mf.read_text(encoding="utf-8", errors="replace")
-        fm, body = parse_frontmatter(text)
+        fm, body, fm_errors = parse_frontmatter_with_errors(text)
 
         if fm is None:
-            entries.append({"file": mf.name, "issue": "missing frontmatter", "severity": "critical"})
+            for err in fm_errors:
+                entries.append({"file": mf.name, "issue": err, "severity": "critical"})
             continue
+
+        for err in fm_errors:
+            entries.append({"file": mf.name, "issue": err, "severity": "critical"})
 
         missing_keys = [k for k in ("name", "description", "type") if k not in fm]
         if missing_keys:
             entries.append({"file": mf.name, "issue": f"missing frontmatter keys: {missing_keys}", "severity": "critical"})
+
+        empty_keys = [k for k in ("name", "description", "type") if k in fm and not fm[k].strip()]
+        if empty_keys:
+            entries.append({"file": mf.name, "issue": f"empty required frontmatter keys: {empty_keys}", "severity": "critical"})
 
         ftype = fm.get("type", "")
         if ftype and ftype not in VALID_TYPES:

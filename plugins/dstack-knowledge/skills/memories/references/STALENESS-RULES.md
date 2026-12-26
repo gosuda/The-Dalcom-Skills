@@ -23,12 +23,13 @@ From the feedback memory body, extract the core rule as a short phrase. Examples
 
 ### Step 2: Search sessions for contradictions
 
-For each session file matching the glob:
+Enumerate `SESSION_HISTORY_GLOB` once and scan every matching session file (do not stop at a fixed count cap):
 1. Load all user and assistant turns
 2. Look for turns where:
    - The assistant produced output that violates the rule (produced `<!--` in a config file after being told not to)
    - AND the user accepted it (no correction, or explicitly affirmed)
 3. Count distinct sessions (not turns) where this pattern occurs
+4. Track matched, readable, incomplete (malformed/truncated JSONL records), and unreadable inputs explicitly; preserve observed findings alongside coverage errors as a lower bound rather than replacing them
 
 ### Step 3: Threshold
 

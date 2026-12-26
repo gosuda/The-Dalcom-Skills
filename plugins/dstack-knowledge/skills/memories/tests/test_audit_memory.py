@@ -281,6 +281,22 @@ class TestAuditMemoryCoverage(unittest.TestCase):
                 "no user or assistant events",
             )
 
+    def test_invalid_utf8_transcript_is_incomplete_evidence(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            mem_dir = root / "mem"
+            mem_dir.mkdir()
+            _write_memory_store(mem_dir)
+            sess_dir = root / "sessions"
+            sess_dir.mkdir()
+            damaged = b'{"type":"assistant","message":{"content":"legacy\xffCSV"}}\n'
+            (sess_dir / "damaged.jsonl").write_bytes(damaged)
+
+            report = _run_audit(mem_dir, str(sess_dir / "*.jsonl"))
+            self.assertEqual(report["session_coverage"]["status"], "partial")
+            self.assertEqual(report["session_coverage"]["incomplete"], 1)
+            self.assertEqual(report["session_coverage"]["incomplete_sessions"][0]["invalid_lines"], 1)
+
     def test_enumerates_glob_once_across_multiple_rules(self):
         mod = _load_module()
         with tempfile.TemporaryDirectory() as td:

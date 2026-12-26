@@ -487,8 +487,13 @@ def _scan_sessions(
         try:
             events: list[dict] = []
             invalid_lines = 0
-            with open(sf, encoding="utf-8", errors="replace") as fh:
-                for raw in fh:
+            with open(sf, "rb") as fh:
+                for raw_bytes in fh:
+                    try:
+                        raw = raw_bytes.decode("utf-8")
+                    except UnicodeDecodeError:
+                        invalid_lines += 1
+                        raw = raw_bytes.decode("utf-8", errors="replace")
                     raw = raw.strip()
                     if not raw:
                         continue

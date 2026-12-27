@@ -37,6 +37,8 @@ Route by the verified forge. GitHub Actions runs go through the bundled script, 
 
 `python3 "<path-to-skill>/scripts/inspect_pr_checks.py" --repo "." --pr "<number-or-url>"` (`--json` for machine output).
 
+With `--json`, read one object from stdout. Check `pr`, `headSha`, `verdict`, `results`, `note`, and `error`. Only `green` (exit 0) proves a complete passing set on a stable head. Exit 1 means `failed` or `unavailable`. Check the verdict before selecting a repair. Exit 2 means `running`, `skipped`, or `missing`. Keep the watch open for those states. Diagnostics go to stderr.
+
 GitLab MRs go through the MR helper, which is read only (never rerun, retry, cancel, or create a pipeline):
 
 `python3 "<path-to-skill>/scripts/inspect_mr_checks.py" --host <HOST> --project <GROUP/PROJECT> --mr <IID>` (`--json` for machine output; `--repo` only sets the subprocess working directory).

@@ -5,6 +5,11 @@ All notable changes to The Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.8] - 2026-12-26
+
+### Fixed
+- `ci-fix` and `watch-and-repair-pr` now distinguish pending, skipped, missing, and unavailable PR checks from failures. The JSON inspector returns one verdict for the inspected head on each path.
+
 ## [3.1.7] - 2026-12-26
 
 ### Fixed

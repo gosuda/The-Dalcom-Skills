@@ -1,0 +1,5 @@
+interface:
+  display_name: "No Check"
+  short_description: "Defer all tests and validation until the complete change is ready, then verify it before delivery."
+policy:
+  allow_implicit_invocation: false

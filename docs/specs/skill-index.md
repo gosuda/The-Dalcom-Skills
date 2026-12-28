@@ -156,6 +156,7 @@
 | modernize | dstack-git | Coding | Use when a human explicitly asks whether an aging pull request should still land, whether an old PR should be rebased, or whether a stale branch should be revived. |
 | mutual-sync | dstack-knowledge | Productivity | Use when the user and agent may hold different pictures of current state after a gap, sync request, or exposed stale claim. |
 | necessary-work | dstack-core | Coding | Use when work is about to grow past the ask, the task may already be done, or the user requests only the minimum. |
+| no-check | dstack-core | Coding | Defer all tests and validation until the complete change is ready, then verify it before delivery. |
 | no-comments | dstack-core | Coding | Use when asked to remove source comments by replacing them with clear code or accessible documentation. |
 | no-excuses | dstack-core | Coding | Use when a material claim rests on missing proof, an untested assumption, or unresolved counterevidence that investigation can still settle. |
 | no-hide | dstack-review | Coding | Use when the user asks to detect clever-concealment patterns that obscure real code structure. |

@@ -1,8 +1,8 @@
 # Keep vs. delete: language-agnostic decision rubric
 
-Always ask what real bug in the production code this test would catch. If no answer survives reading the code, keep the test pending human review. Aggression means investigating the uncertain candidate, not deleting it by assumption.
+First check whether a compiler guarantee or the test's own setup settles the assertion. Otherwise name the real failure it detects. If none of these can be established, keep the test pending review.
 
-Critical scoping rule: the compiler proves types and layouts, not semantic mapping. A constructor that takes `(id, name)` and assigns `self.id = id` and `self.name = name` with no other logic is direct pass-through and the compiler covers it. A constructor that validates, normalizes, defaults, transforms, or deserializes runs real logic; the test of that logic is a real-bug test no matter how trivial the result type looks. Read every Delete row below as conditional on the operation being direct, no-logic pass-through.
+Critical scoping rule: the compiler proves types and layouts, not semantic mapping. A type check can reject a missing field. It cannot reject a swap between two fields of the same type. A constructor that validates, normalizes, defaults, transforms, or deserializes runs real logic; the test of that logic is a real-bug test no matter how trivial the result type looks. Treat every Delete row as a candidate until the named proof holds for each assertion.
 
 ## Decision table with matching proof class
 
@@ -10,7 +10,7 @@ Critical scoping rule: the compiler proves types and layouts, not semantic mappi
 |---|---|---|---|
 | Constructor that only assigns parameters, no logic | Delete | Keep as boundary shape, runtime can drift | A compiler guarantee (static); C subsumption if dynamic and a stronger shape test survives |
 | Constructor that validates, normalizes, defaults, transforms | Keep, testing logic | Keep | No deletion; if duplicated, C subsumption to the stronger test |
-| Identity passthrough (`f(x) == x`, no transform) | Delete; function is dead code, inline it and the test deletes itself | Delete; test the transform if `f` transforms | B demonstrated tautology |
+| Identity passthrough (`f(x) == x`, no transform) | Keep if changing the return value can fail the test | Same | B only if the result follows from the test setup, not the implementation |
 | Function returns the declared type, no logic | Delete | Keep at I/O boundaries; otherwise consider strict typing first | A compiler guarantee (static only) |
 | Mock returns fixture, assert returns fixture | Delete | Delete | B demonstrated tautology |
 | Derived default or generated default | Delete | N/A | A compiler or generator guarantee |
@@ -46,12 +46,14 @@ Protected rows protect meaningful coverage, not every file. A redundant protecte
 
 ## Tiebreakers
 
-1. Can a bug be named that the test catches? If yes after reading code, select the matching class. If no, keep pending human review.
+1. Does the compiler prove the whole assertion, or does the setup force the result? Check class A or B first. Otherwise name a real failure or keep the test pending human review.
 2. Does the test fail only when the test itself changes? Then it pins the test, not behavior; class B candidate.
 3. Is the test the only cover for this behavior? Keep it; prefer writing a stronger test over deleting the only one.
 4. Is the path security-sensitive? Keep even when redundant unless class C proves the same attack path is covered.
 
-## Anti-patterns to delete with class B
+## Candidates for class B
+
+The pattern alone is not proof. If a production change could fail the assertion, class B does not apply. Check for a stronger surviving test before removing a redundant assertion.
 
 | Anti-pattern | Why it is worthless |
 |---|---|

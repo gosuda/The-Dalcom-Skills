@@ -52,6 +52,8 @@ For wording-level checks, load `references/slop-patterns.md` when inspecting pas
 
 Grade certainty independently from severity. Apply an edit only when a deterministic check makes the finding HIGH certainty. Report MEDIUM and LOW findings without changing them. Where deterministic evidence is missing, leave the candidate unchanged, downgrade it to MEDIUM or LOW, and mention it only in the report. This step is done when every HIGH-certainty edit is applied and all MEDIUM and LOW findings remain unedited in the report list.
 
+Before you leave a finding in the report, try to settle it. Follow a claim to the command, configuration, or contract that owns it. Compare repeated passages clause by clause, including conditions, exceptions, and warnings. Preserve the unique clauses at the authoritative location and cut each proven repeat. Delete empty framing rather than paraphrasing it. Reread the surrounding section after each cut. If only a heading or pointer remains, check the anchor map and the whole-file approval rule before removing anything else. Stop when no further high-certainty edit is authorized. Name the fact you could not verify for each remaining candidate.
+
 ## Deleting a whole document takes a separate yes
 
 Treat a whole document as a deletion candidate only when no pointer references it and every section fails at least one evidence test. For each candidate or exact set, preview the exact files, state that no references were found and how that was established, describe the loss including required meaning and links, and ask for a separate explicit yes. A refusal or a missing answer leaves those files unchanged. A changed set or changed consequences need a new approval.

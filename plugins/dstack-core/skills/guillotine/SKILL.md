@@ -51,6 +51,8 @@ Work in dependency-closed slices: move every live consumer to the single survivi
 
 Then regenerate every repository-owned surface the cut touched. If the generator recreates the removed residue, the generator's source selection is the bug; fix it there instead of hand-deleting its output again.
 
+A cut can remove the only consumer of another artifact. For example, removing an obsolete job can leave its script, fixture, and configuration entry without a reader. Trace each newly unused input back to its owner and check for other consumers in every affected artifact class. Add the exposed candidates to the same ledger and apply the original proof, scope, and approval rules. Repeat after each verified slice until no new cut qualifies. Report out-of-scope owners instead of extending the boundary.
+
 ## Prove the boundary held
 
 Exercise every named boundary element and run the repository-native gate. Then re-run the route, import, registration, and source-of-truth searches: the old path must be absent everywhere, and every required consumer must resolve to one live owner. Search the committed tree at the new revision rather than the working copy, and distinguish a move (old path removed, new path added) from a deletion before claiming absence. Verify the post-cut tree against the tested tree; for a merge or integration, verify both sides on that tested tree.

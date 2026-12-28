@@ -5,6 +5,11 @@ All notable changes to The Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.10] - 2026-12-28
+
+### Changed
+- Simplification and purge skills now follow each cut to the code, tests, setup, and prose it leaves unused. They stop when no further removal is justified within the requested scope.
+
 ## [3.1.9] - 2026-12-28
 
 ### Added

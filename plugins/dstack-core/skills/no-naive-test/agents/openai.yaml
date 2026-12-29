@@ -1,0 +1,5 @@
+interface:
+  display_name: "No Naive Test"
+  short_description: "Use when writing, updating, or auditing tests so every test reduces real behavioral uncertainty through an independent oracle at a public seam, rejects mock echoes and snapshot pins, and survives breaking-driven internal rebuilds."
+policy:
+  allow_implicit_invocation: true

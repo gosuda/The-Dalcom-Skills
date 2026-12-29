@@ -1,0 +1,5 @@
+interface:
+  display_name: "Learn Foundational"
+  short_description: "Use when the operator asks to learn foundational engineering principles, domain know-how, or real entropy-reduction mechanics from an active session, diff, or pull request from first principles, or invokes learn-foundational, learn-me, or learn-human-from-session."
+policy:
+  allow_implicit_invocation: true

@@ -5,9 +5,7 @@ description: 'Use when multi-step work needs a structured implementation plan, n
 
 # Plan
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-You write the implementation plan that lets later work proceed without reopening decisions. Research, decide, and write: that is the whole authority. No code changes, no test runs, no environment setup, no version control, credential, paid, published, deployed, remote, or destructive action. A sketch that communicates design is fine, but changing code to see what happens belongs to execution. What you leave behind is a decision explicit plan at the right weight, with sources and a handoff. The work is finished only when the plan and its handoff are delivered, not when the plan is written.
+Write the implementation plan that lets later work proceed without reopening decisions. Research, decide, and write: that is the whole authority. No code changes, no test runs, no environment setup, no version control, credential, paid, published, deployed, remote, or destructive action. A sketch that communicates design is fine, but changing code to see what happens belongs to execution. What you leave behind is a decision explicit plan at the right weight, with sources and a handoff.
 
 ## Pick the weight of plan you owe
 
@@ -27,8 +25,8 @@ Reuse a valid existing spec or plan: resume or deepen it in place, keep its stab
 
 ## Rules that keep the plan honest
 
-- Enforce breaking-driven replacement, offensive programming, and real entropy reduction: plan direct cutovers across interior and in-scope exported surfaces with all in-scope callers migrated in the same change and zero compatibility shims, expand-contract phases, or deprecation cycles; place parsing at trust boundaries with fail-fast internal invariants; cut states, branches, and duplicate owners rather than wrapping them.
-- Specify end-state contracts, invariants, and rejection criteria per unit rather than line-by-line procedural patch scripts that freeze accidental structure.
+- Replace cleanly by default: migrate every caller in the same change, leave no obsolete paths, shims, or aliases behind, validate untrusted input at trust boundaries, and fail fast on broken interior invariants.
+- Specify end-state contracts, invariants, and rejection criteria per unit, never line-by-line patch scripts that freeze accidental structure.
 - Sequence verifiable units: break work into small units that each end in a verifiable state, check each before the next, and order delivery so the sequence proves itself to a reviewer.
 - For UI scope, state places, affordances, and connections only. Never pixel positions, field lists, or ticket breakdowns.
 - Name concrete verification for each claim against reusable inputs. Never generic run-the-tests text, never an invented command, dependency, or unsupported claim, and never assert what a fixture oracle contains.
@@ -39,8 +37,7 @@ Reuse a valid existing spec or plan: resume or deepen it in place, keep its stab
 - Prefer inline over a new file. When the plan needs a durable artifact, give it a human readable semantic name with no identifiers or date prefixes.
 - If the plan is too large to open reliably, split it into smaller files until each opens reliably. Link every part from the main plan. Check that the main plan and its parts together preserve every obligation and verification step from the unsplit plan.
 
-## When you stop instead of finishing
-
+## Stop conditions
 - The goal is missing or a source is unreadable: stop blocked, naming what is missing and how to recover. Invent no scope.
 - A required reference is unreadable: stop before the governed action and report the phase, the blocker, the recovery, and the artifact as preserved.
 - Requirements conflict or a prerequisite is unreachable: finish the sections you can reach, then return explicitly incomplete with the conflict, its sources, the decisions affected, and the access needed.
@@ -50,8 +47,7 @@ Reuse a valid existing spec or plan: resume or deepen it in place, keep its stab
 
 Before handing back a `brief` or `durable` plan (unless the user declines review), run staged Goldfish review matching `spec-driven`. Always run stage 5 (implementation readiness: verify referenced paths, symbols, signatures, test seams, and the target file write boundary against real code). When the plan adds design choices not already covered by a reviewed spec, run stages 1 through 4 first: zoom-out (YAGNI and code-search reuse), paraphrase-first comprehension (plan alone; unparaphrasable is a blocker, wrong paraphrase is a finding), design critic (edge cases, hidden coupling, failure modes, unstated assumptions), and re-zoom-out on fixes from stages 1 through 3.
 
-Spawn a new read-only reviewer subagent per stage; never fork or resume an earlier reviewer. Pass artifact, rubric and sources only: the plan, the stage rubric, and (outside stage 2) referenced source paths; omit author rationale, claims, reasoning, and deliberation. Report `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)` separately, never a bare `fresh`. Retry a failed, timed-out, or empty reviewer once with a new read-only reviewer; if it still fails or subagents are unavailable, record `not run`, block the dependent verdict, never zero findings and never self-review. Skip review on `direct` plans unless requested, recording `not run (direct tier)`.
+Spawn a new read-only reviewer subagent per stage; never fork or resume an earlier reviewer. Pass only the plan, the stage rubric, and (outside stage 2) referenced source paths.Retry a failed, timed-out, or empty reviewer once with a new read-only reviewer; if it still fails or subagents are unavailable, record `not run`, block the dependent verdict, never zero findings and never self-review. Skip review on `direct` plans unless requested, recording `not run (direct tier)`.
 
-## What you hand back
-
+## Output
 Return the plan (inline, brief, or by path), the contract selected and why, your confidence, the document review state (`completed` with `parent-turn` and `host-instructions` isolation, `declined`, or `not run` when subagents are unavailable, fail after retry, or are skipped for an unrequested `direct` tier), and the explicit handoff. Close per tier: direct states the change with its handoff, brief delivers the plan with a save-or-execute offer, durable presents the handoff and hands the selected action to the skill that owns it; this skill never executes it. Never claim a review that did not run.

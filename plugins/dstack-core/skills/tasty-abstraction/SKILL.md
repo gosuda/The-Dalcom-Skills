@@ -5,25 +5,20 @@ description: 'Use when a user wants to design an abstraction boundary that colla
 
 # Tasty abstraction
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+This job designs a boundary that collapses that complexity into one simpler interface, and it documents exactly where the raw surface still shows through. It stops at the design. Nothing here gets implemented.
 
-Some surfaces are too raw to use directly: too many concepts, too many ways to break, too much expert knowledge per call. This job designs a boundary that collapses that complexity into one simpler interface, and it documents exactly where the raw surface still shows through. It stops at the design. Nothing here gets implemented.
-
-This job is read-only. It creates no files, changes no code, and touches no credentials, remotes, or paid systems. Its only product is a specification or a classification delivered as chat output.
+Read-only; output in chat.
 
 Pick one branch by the request. A design request (a new boundary for a named problem) takes the design branch. A classification request (which existing abstractions earn their keep) takes the classification branch. Do not run both unless the user asks for both.
 
 ## Design a new boundary
 
-### What you need from the user
-
+### Inputs
 | Input | Why it matters |
 |---|---|
 | Target problem | The concrete complexity, repetition, or leak the abstraction must address. |
 | Raw form | The current unabstracted surface the user works with directly. |
 | Failure modes | The ways the raw form breaks, surprises, or requires expert knowledge. |
-
-All three are required. Without them there is nothing to design against.
 
 ### Mapping the raw surface
 

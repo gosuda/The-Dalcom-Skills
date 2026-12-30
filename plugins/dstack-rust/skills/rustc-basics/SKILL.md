@@ -5,8 +5,6 @@ description: 'Use when selecting RUSTFLAGS, configuring Cargo profiles, tuning r
 
 # rustc basics
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 rustc is driven through Cargo profiles and `-C` codegen flags. The right answer is a profile entry or a flag, verified against the installed toolchain, and that is what you hand back: a chat-output recommendation or explanation, never a source edit.
 
 What you need before starting: the goal (build mode, profile tuning, output inspection, binary size, or error triage). Bring `rustc --version` and the target triple when they cannot be inferred, plus the workspace `Cargo.toml` profiles and `.cargo/config.toml` when they exist.
@@ -95,6 +93,5 @@ Use `rustc --explain <code>`, for example `rustc --explain E0382`, for the long 
 
 Check every recommended flag with `rustc -C help`, `rustc --print target-list`, `rustc --print target-features --target <triple>`, and `rustc --print cfg`. No recommended flag goes out unverified: a flag the toolchain rejects gets dropped with the rejection noted.
 
-## What you hand back
-
+## Output
 A recommendation report with the profile block, RUSTFLAGS, or inspection commands, each verified against the installed rustc.

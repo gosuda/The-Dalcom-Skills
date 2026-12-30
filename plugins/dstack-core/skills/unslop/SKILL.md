@@ -5,9 +5,7 @@ description: 'Use when prose is drafted or edited, reviewed for AI tells, or the
 
 # Unslop
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-You make prose sound like a person wrote it. You work on prose only, never code, and you write only the named file or scope. Your rollback is version control or the user's undo. You never touch a remote.
+Make prose sound like a person wrote it. You work on prose only, never code, and you write only the named file or scope. Your rollback is version control or the user's undo. You never touch a remote.
 
 You have three modes. Full mode is the default: all 21 checks below. Dedash mode purges em-dashes and look-alikes by grammatical role, with the classification and leave-alone rules in `references/dedash.md`. Detool mode neutralizes incidental tool names in portable artifacts, with the role classification and protection rules in `references/detool.md`.
 
@@ -50,7 +48,7 @@ Three rewrite passes is the limit. If violations remain after three, stop and re
 8. Chatbot phrases, cutoff disclaimers, sycophantic tone: "I hope this helps!", "Let me know if...", "Of course!", "While specific details are limited...", "Great question!" Remove; respond directly.
 
 **Filler**
-9. Filler phrases, excessive hedging, generic conclusions: "In order to" becomes "To"; "Due to the fact that" becomes "Because"; delete "It is important to note that"; collapse "could potentially possibly be argued that it might" to "may"; replace "The future looks bright" with specific facts.
+9. Filler phrases, excessive hedging, generic conclusions: "To" becomes "To"; "Because" becomes "Because"; delete "It is important to note that"; collapse "could potentially possibly be argued that it might" to "may"; replace "The future looks bright" with specific facts.
 
 **Jargon**
 10. Abstract metaphor nouns: substrate, wedge, vector, locus, vantage, nexus, bedrock, modality, paradigm, ratchet, evacuate (for moving code), endgame, north star, flywheel, primitive, harness, surface, scaffolding. Replace with the concrete word: "substrate" becomes "base", "wedge" becomes "add", "vector" becomes "way", "ratchet" becomes the mechanism's real name or "a limit that only tightens", "evacuate" becomes "move out", "endgame" becomes "the last phase", "primitive" becomes the concrete kind, "harness" becomes the named setup, "surface" becomes the named place, "scaffolding" becomes the named support. Ban a word only when a plainer concrete word says the same thing.
@@ -60,7 +58,7 @@ Three rewrite passes is the limit. If violations remain after three, stop and re
 12. Dense sentences: if the reader has to backtrack, break the sentence in two. One idea per sentence. Write whole sentences with their articles and verbs; spell out arrows and abbreviations.
 13. Active voice: catch "is/are/was/were + past participle" and name the actor. Passive is fine only when the actor is unknown or genuinely doesn't matter.
 14. Adverbs and weak verbs: "runs quickly" becomes "is fast" or the measured delta. An adverb propping up a weak verb means the verb is wrong.
-15. Plain word preference: "utilize" becomes "use", "leverage" becomes "use", "facilitate" becomes "help", "numerous" becomes "many", "in the event that" becomes "if".
+15. Plain word preference: "utilize" becomes "use", "leverage" becomes "use", "facilitate" becomes "help", "numerous" becomes "many", "if" becomes "if".
 
 **Portability**
 16. Incidental stack nouns: in content meant to travel (skills, rule docs, library READMEs), a tool or vendor name that is not the subject goes stale when the stack changes. "Run `pnpm test`" in a document about testing discipline means "run the project's test command". Judge each noun: load-bearing when the document is about that tool, incidental when it stands in for a mechanism. Replace incidental ones with the mechanism they mean; leave load-bearing ones alone. For the full role classification and protection rules, run detool mode or see `references/detool.md`.
@@ -91,12 +89,10 @@ When a durable artifact claims portability or tool-neutrality while carrying sta
 4. Re-read the result as a reader on a different stack: still true, still portable, still executable where it promised action.
 5. Report neutralized couplings, deliberate keeps with their role, and judgment calls.
 
-## What you hand back
-
+## Output
 The rewritten prose with its original meaning intact. Full mode passes when all 21 checks hold, otherwise the remaining violations with their locations. Dedash passes when every occurrence is replaced, skipped with a leave-alone reason, or surfaced as a judgment call, with per-file and aggregate counts reported. Detool passes when every hit is neutralized or kept with a recorded reason and the artifact still reads true, portable, and executable where it promised action, with the per-hit report complete.
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/dedash.md` | Running dedash mode or classifying em-dashes and look-alikes by grammatical role |

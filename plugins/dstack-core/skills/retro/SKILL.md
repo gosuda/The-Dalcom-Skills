@@ -5,8 +5,6 @@ description: 'Use when finished work needs an evidence-backed look-back (a sessi
 
 # Look back with evidence, then improve
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 A retro explains finished work: what helped, what hurt, and what to keep. Where the evidence confirms that a skill, an instruction file, or a setup caused the hurt, the retro also repairs it. It edits the skill, writes the missing one, corrects the instruction, or fixes the setting on its own, and lists every change it made.
 
 Of session history, the retro reads only the current session and the history the request names, and it never widens to other sessions on its own. Each mode also reads the sources its row below names. The retro writes two things: improvements, which are local edits to authored skills, instruction files, and local setup files; and a report file, only when the user asks for one. It makes no version-control, credential, paid, published, deployed, or remote change: edits stay uncommitted and unstaged, and nothing is installed. When the user asks in their own words to commit or publish the improvements, finish the report first. Then hand the uncommitted edits to the skill that owns that act. Follow the gates of that skill. It never writes `docs/solutions/` or `CONCEPTS.md`, which belong to compound.
@@ -97,12 +95,10 @@ Missing required scope stops the run before gathering, with what is missing stat
 
 Retro is the sole retrospective entry point and the owner of workflow mining and skill-gap proof, with no aliases and no cycle execution; cycle build and versioning stay with the work owners. Compound owns durable solution and rationale records; retro names those as capture pointers and never writes them. A skill-gap check names the owning skill and stops: it never invokes that skill and never routes the user onward to it.
 
-## What you hand back
-
+## Output
 A report following `templates/retro-report.md`, keeping only the sections of the modes that ran: the scope, sources consulted, sources unavailable, each mode's required sections, the improvements applied with each changed file and how to undo it, the proposals that wait for the user, the ranked recommendations, explicit gaps, and capture pointers naming the owning skill per pointer. A fresh reader can tell what changed, what to keep, what to discard, and what to check first without reading the source sessions.
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/mode-evidence.md` | Gathering evidence or building the verdict for a routed mode (`environment`, `workflows`, `skill-gap`, `engineering`, `learning`, or `next-cycle`) |

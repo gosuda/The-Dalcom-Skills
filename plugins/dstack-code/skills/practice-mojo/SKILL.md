@@ -5,12 +5,9 @@ description: 'Use when writing, reviewing, or refactoring Mojo code, including G
 
 # Mojo practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Write and review Mojo against the `1.3` syntax, standard library paths, and CLI instead of removed pre-`1.0` spellings.
 
-## Before you write
-
+## Pins
 Read the project's pins and config first: `pixi.toml`, `pixi.lock`, `conda.recipe/recipe.yaml` (`mojo-compiler` pin), `uv.lock` or `requirements.txt`, plus any `justfile`, `Makefile`, or `.pre-commit-config.yaml`. The project's pinned version and existing tools win; a project on Mojo `1.0` keeps `1.0` rules where a later release changed them, and you never raise a pin or migrate tools unless asked.
 
 - Keep MAX and Mojo aligned by installing `max-all` (`pixi` or `conda`) or `max[all]` (`uv` or `pip`); MAX and Mojo use separate version numbers.
@@ -30,8 +27,6 @@ Grounded on 2026-12-22 against Mojo `1.3.0` (MAX `26.8.0`).
 | Typed error structs with `raises ParseError` | bare `raises` (`Error` message strings) | callers match the type instead of parsing text |
 | `mojo precompile` to `$PREFIX/lib/mojo/<name>.mojoc` via `rattler-build` | `.mojopkg`, wheels, source-only delivery | `.mojopkg` was removed in `1.1` and `.mojoc` is compiler-locked to a conda pin |
 | `std.benchmark.run()` and the `max` package (`TileTensor`) | hand-rolled timing loops, `std.gpu.*` | `std.benchmark` handles statistics and accelerator APIs left `std` in `26.5` |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -99,8 +94,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 - Errors, interop, and tooling: raise typed error structs in libraries (`def parse(s: String) raises ParseError -> Int:`) and keep plain `raises` for `main` and tests. `.mojoc` files are compiler-version locked; recompile to rename a package. Treat `--experimental-fixit` as unsafe.
 - Testing and packaging: mirror `src/` with `test/test_<module>.mojo`. Pass at most one filter flag per invocation (`--skip`, `--only`, `--skip-all`; unmatched names exit non-zero). In `conda.recipe/recipe.yaml`, `source.rev` must be a full 40-character commit SHA, write to `$PREFIX/lib/mojo/<name>.mojoc`, pin `mojo-compiler` in `requirements.build`, and use `${{ pin_compatible('mojo-compiler') }}` in `requirements.run`.
 
-## Check the work
-
+## Verify
 On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Run each command under `timeout` from the project root inside `pixi shell`. Prefer the project's own recipe, `justfile`, or pre-commit hook when one exists. `mojo format` documents no check-only flag, so format a temporary copy and diff it against the tree.
@@ -114,12 +108,7 @@ timeout 600 mojo run -I src test/test_<module>.mojo
 timeout 900 mojo build --sanitize address -g src/main.mojo -o /tmp/app
 ```
 
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
-
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

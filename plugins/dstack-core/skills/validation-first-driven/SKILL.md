@@ -5,8 +5,6 @@ description: 'Use when protocols, workflows, concurrency, or lifecycle state nee
 
 # Validation-first development
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 You prove a stateful design correct before it gets built. Reach for this when the work involves explicit states, transitions, temporal properties, or lifecycle-heavy state: protocols, workflows, concurrent systems, anything where the wrong state at the wrong time is the failure mode.
 
 Stay out when the work is stateless. A stateless endpoint, a pure data transformation, simple CRUD without lifecycle, a configuration parse, or a stateless batch process comes back unaltered, with no state machine modeling applied. Domain modeling without temporal behavior belongs to type-driven; obligation and permission contracts belong to contract-driven.
@@ -21,10 +19,10 @@ Work the steps in order:
 
 1. Confirm the work is state-heavy. If it turns out stateless, return it unaltered and stop.
 2. Extract every named state, state variable, action, guard, and side effect from the requirements. Catch each temporal property in its own terms: "always eventually", "never", "until", "leads-to".
-3. Split the design into machines and set the budget. This step is mandatory: the state space of one machine multiplies with every concern it holds, so the split and the budget are design inputs, never repairs. Give each concern (a lifecycle, a protocol role, a resource) its own machine with its own states, variables, and invariants, and let machines interact only through named events. Hold each machine to the complexity budget: at most 7 states, 12 transitions, and 4 state variables. A machine over a line is split. For each property, name the machines it involves, a single machine for a local property, and add every machine that produces an event those machines consume, or state the inputs you assume in its place. That group is checked together. Compute the product of the group's state and variable domain sizes, counting the events in flight between the machines, and keep it inside the compute budget: 1,000,000 states and 5 minutes of wall time per check, with at most 3 redesigns per group. A budget the user states replaces a default, and you never raise a line yourself. This step is done when every machine is inside the complexity budget and every checked group has a written estimate inside the compute budget.
+3. Split the design into machines and set the budget. This step is mandatory: the state space of one machine multiplies with every concern it holds, so the split and the budget are design inputs, never repairs. Give each concern (a lifecycle, a protocol role, a resource) its own machine with its own states, variables, and invariants, and let machines interact only through named events. Hold each machine to the complexity budget: at most 7 states, 12 transitions, and 4 state variables. A machine over a line is split. For each property, name the machines it involves, a single machine for a local property, and add every machine that produces an event those machines consume, or state the inputs you assume in its place. That group is checked together. Compute the product of the group's state and variable domain sizes, counting the events in flight between the machines, and keep it inside the compute budget: 1,000,000 states and 5 minutes of wall time per check, with at most 3 redesigns per group. A budget the user states replaces a default, and you never raise a line yourself.
 4. Choose one mechanism level, with a reason, defaulting to the strongest the language supports:
 
-   | Level | Mechanism | Use for |
+| Level | Mechanism | Use for |
    |---|---|---|
    | Typestate | Generic type params, phantom data | Protocol APIs, builder patterns, Rust FFI |
    | Statecharts | Nested states, parallel regions | Game state, multi-modal UI, XState |
@@ -57,12 +55,10 @@ A specification syntax or type error returns exit 12 with the first error locati
 
 When any gate fails, report the highest verification gate that passed with its exit code and evidence. Never claim the work is done while a blocking gate is red. A check that exceeds its compute budget is answered by splitting or abstracting the machines and running again; never weaken a property to fit. A group still over its budget after the redesigns step 3 allows, or whose estimate cannot fit before the first run, returns exit 16 with the open properties named as having no coverage.
 
-## What you hand back
-
+## Output
 The machine split, and for each checked group its budget, estimate, properties, assumptions, actual bounds, elapsed time, result, and open obligations, the state machine specification, the implementation with assertions for every transition and invariant, the test suite covering all states and transitions, the TLA+ or Alloy model for high-risk designs (omitted below threshold), and the exit code: 0, or the blocking gate's code.
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/approaches.md` | Choosing a language mechanism (typestate, enum/ADT, sealed class, or actor state machine) |

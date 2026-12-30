@@ -5,12 +5,9 @@ description: 'Use when writing, reviewing, or refactoring Odin code, or settling
 
 # Odin practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 This skill changes how an agent writes Odin for the dev-2026-12 compiler: the current `core:os`, reflection, container, and sort APIs, and the vet gate that checks the result.
 
-## Before you write
-
+## Pins
 Grounded on 2026-12-12 against Odin dev-2026-12.
 
 Read `ols.json`, `odinfmt.json`, the build scripts (`Makefile`, `justfile`, `build.sh`, `build.bat`), CI workflows, and file-level `#+build`, `#+feature`, and `#+vet` tags. Check `odin version` before editing. The project version and style flags win over this skill: never raise a toolchain pin, change `-collection` paths, or emit an API newer than the pinned Odin release unasked.
@@ -34,8 +31,6 @@ Read `ols.json`, `odinfmt.json`, the build scripts (`Makefile`, `justfile`, `bui
 | Error handling | Typed `enum` or `union #shared_nil` with `or_return` and `@(require_results)` | `bool` status returns | The compiler checks exhaustive switches and flags discarded errors. |
 | Arena allocation | `core:mem/virtual` `Arena`, with `.Single_Thread` when unshared | ad hoc `new` and `free` pairs | Bulk `free_all` per subsystem or frame. |
 | Logging | `core:log` through `context.logger` | `core:fmt` prints in libraries | Callers control the sink and level; `log.error` fails a test. |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -83,8 +78,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 | Exported helpers in a package | `#+private` (package) or `#+private file` above `package`; or `@(private)` or `@(private="file")` on one item | always |
 | Virtual arena in a single-threaded program | `arena.flags += {.Single_Thread}` skips the atomic operations | dev-2026-12 |
 
-## Check the work
-
+## Verify
 On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Run the project's build and test scripts first when they exist. Otherwise run these under `timeout`.
@@ -97,12 +91,7 @@ Run the project's build and test scripts first when they exist. Otherwise run th
 
 Notes: `-sanitize:` takes one value per invocation, and `#must_tail` can interfere with `-sanitize:address`. Replay a failing random test with `-define:ODIN_TEST_RANDOM_SEED=<seed>`. `ODIN_TEST_INLINE=true` runs tests on the main thread. The Odin CI script runs `-vet -vet-tabs -strict-style -vet-style -warnings-as-errors -disallow-do`; add `-strict-style` when the project follows it.
 
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
-
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

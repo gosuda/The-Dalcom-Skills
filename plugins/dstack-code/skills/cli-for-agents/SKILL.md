@@ -5,8 +5,6 @@ description: 'Use when designing, building, or reviewing a command-line interfac
 
 # CLI for agents
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Human-oriented CLIs routinely stall coding agents and automation with interactive menus, giant manuals dumped on every run, and vague error strings. This skill designs, builds, or reviews command-line interfaces so headless callers and pipelines can run them reliably.
 
 Choose one mode from the request. Review mode is read-only and changes no files. Design and build mode edits only the target CLI source, help text, and tests the user names, stays local and reversible through version control, and touches nothing remote, no credentials, and no published releases.
@@ -72,10 +70,9 @@ Use synthetic input and save stdout, stderr and the producer's exit status separ
 ## Stop conditions
 
 - No target CLI path, command tree, or specification named: ask which CLI to design or review instead of inventing one.
-- Breaking change that breaks unmigrated out-of-scope automation or alters stored on-disk state: cut over requested or in-scope CLI flags, exit codes, and output contracts directly while migrating all in-repo callers, scripts, tests, and docs with zero deprecated flag aliases; stop, show an exact preview, and obtain explicit user approval only when an unrequested break affects external consumers you cannot migrate or stored data at rest.
+- Breaking change to existing published flags, exit codes, or machine-readable output: stop, show an exact preview of the old and new contract, and obtain explicit user approval before modifying the public interface.
 
-## What you hand back
-
-In design or build mode, hand back the changed files, confirmation of each of the nine rules per touched command, migrated in-repo callers with zero leftover flag aliases, and the observed `--help`, error, `--dry-run`, and success outputs (or the exact checks left unverified). A touched command counts as done only when all nine rules hold for it and its tests, real state-and-flag entropy is reduced without compat shims, and any external-consumer or stored-data break was ruled out or explicitly approved; where the environment could not build or run the CLI, report that limit instead of claiming runtime verification.
+## Output
+In design or build mode, hand back the changed files, confirmation of each of the nine rules per touched command, and the observed `--help`, error, `--dry-run`, and success outputs (or the exact checks left unverified). A touched command counts as done only when all nine rules hold for it and its tests, and any breaking contract change was ruled out or explicitly approved from an exact preview; where the environment could not build or run the CLI, report that limit instead of claiming runtime verification.
 
 In review mode, after reading the source files for every command in scope, hand back a checklist table across all nine rules with exact file locations, concrete gaps, and minimal fixes, with no files mutated. A command counts as audited only when it carries a pass or gap verdict for each of the nine rules and every gap carries an exact location and the smallest concrete fix.

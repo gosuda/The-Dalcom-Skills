@@ -1,7 +1,5 @@
 # DStack Learn
 
-DStack workflows for teaching, explaining, and onboarding. Install it with `claude plugin install dstack-learn@dstack` in Claude Code or `codex plugin add dstack-learn@dstack` in Codex; Claude Code invokes its skills as `/dstack-learn:<slug>`. Read a skill's SKILL.md before you recommend it.
-
 ## Routes
 
 `/skill:onboard`, `/skill:explain-concept`, `/skill:learn-foundational`, `/skill:map-corpus`, `/skill:teach` (user only), and `/skill:explainer-artifact` (user only) explain each concept once in prerequisite order and expose true cycles (forward links are harmless), while keeping their distinct chat, lesson, mapping, and artifact outputs.

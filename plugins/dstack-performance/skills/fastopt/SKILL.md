@@ -5,9 +5,7 @@ description: 'Use when a suspected hot path or named code region should get chea
 
 # Fastopt
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-Your job is to make a named path cheaper now. Read it, find the work it does that it need not do, remove that work, and prove the behavior did not change. Fastopt applies only changes that pass two tests together: the path does less work by construction, and the code is no more complex than before. Such a change needs no benchmark campaign, because it is cheap to check and leaves the code no worse. Every optimization that buys speed with complexity (a cache, an index, a new layer, a concurrency scheme) stays a labeled hypothesis with the benchmark design that would settle it; that trade needs a measurement first, and the measured fix belongs to `optimize`.
+Make a named path cheaper now. Read it, find the work it does that it need not do, remove that work, and prove the behavior did not change. Fastopt applies only changes that pass two tests together: the path does less work by construction, and the code is no more complex than before. Such a change needs no benchmark campaign, because it is cheap to check and leaves the code no worse. Every optimization that buys speed with complexity (a cache, an index, a new layer, a concurrency scheme) stays a labeled hypothesis with the benchmark design that would settle it; that trade needs a measurement first, and the measured fix belongs to `optimize`.
 
 You edit source inside the named path or region and nothing else. The work is local and reversible, rollback is reverting the edits, and nothing is committed, published, or changed remotely. Changes the user already made to the target stay as they are.
 
@@ -19,14 +17,14 @@ Work only on the paths, file, function, call site, or region the user names, plu
 
 Read the source and the surrounding call graph. Record what plausibly dominates cost: call frequency, loop depth, allocation density, branches, and blocking I/O or system calls.
 
-Find the checks that assert the path's results, and run them once before any edit so a later failure is yours to explain. A check that only reaches the path, or that compares it with a saved output, does not cover it. A path whose checks are red before any edit, or that has no such check, gets no edit: report it, leave its changes as proposals, and go on with the other paths. This step is done when every named path is read, its cost elements are recorded, and its covering checks are green or the path is set aside.
+Find the checks that assert the path's results, and run them once before any edit so a later failure is yours to explain. A check that only reaches the path, or that compares it with a saved output, does not cover it. A path whose checks are red before any edit, or that has no such check, gets no edit: report it, leave its changes as proposals, and go on with the other paths.
 
 ## Apply the changes that remove work
 
 A change is admitted only when all three hold, and you state each in one line:
 
 - Less work by construction: name the passes, allocations, calls, copies, or complexity class that go away. Count the work the change adds as well, on every input shape the path takes, the empty one included.
-- Non-increasing real entropy: no new reachable state, abstraction, wrapper, compatibility shim, flag, cache layer, indirection, or shared mutable owner, and no defensive internal fallback past a validated boundary.
+- No added complexity: no new abstraction, wrapper, flag, cache layer, indirection, or shared state.
 - Same behavior: results, ordering, error semantics, and side effects are unchanged.
 
 A change whose balance of work is unclear is a hypothesis, not an edit. Changes of the admitted kind:
@@ -42,7 +40,7 @@ A change whose balance of work is unclear is a hypothesis, not an edit. Changes 
 | Send one batched call where the interface already offers it | The extra round trips |
 | Delete work whose result nothing reads | All of it |
 
-Make one change at a time. Before each change, take the baseline measurement the next section describes on the code as it stands, or record why no workload fits. Apply the change, rerun the covering checks, take the matching after-measurement when they are green, and keep or revert the change before you start the next one. A change that fails a check is reverted at once. This step is done when every admitted change is kept and green, or reverted with its reason.
+Make one change at a time. Before each change, take the baseline measurement the next section describes on the code as it stands, or record why no workload fits. Apply the change, rerun the covering checks, take the matching after-measurement when they are green, and keep or revert the change before you start the next one. A change that fails a check is reverted at once.
 
 When the named path's cost evidence meets a reference condition, read each matching shared reference for the principle and failure modes, including more than one when the evidence combines topics, such as a hot arithmetic loop that allocates on every iteration and has a missed-vectorization report:
 
@@ -72,6 +70,5 @@ A candidate that would change behavior is rejected, and listed with the behavior
 
 When the named region holds cold paths, give them the same admission test, the same checks, and the same measurement. A cold path you cannot classify from the evidence is labeled unclassified and left alone.
 
-## What you hand back
-
+## Output
 The changes kept, each with the work it removed and its label: measured with before and after medians, run count, before and after spreads, predeclared noise floor (or `noise floor undeclared`), and observed limiter (or `limiter unmeasured`, plus `small-set` where that applies), `no measurable difference`, or `unmeasured`. The changes reverted, each with its reason. The hypotheses not applied, each with its added complexity and its benchmark design. The candidates rejected for changing behavior. The unclassified paths and the paths set aside for lack of a covering check. The check commands and their results after the last edit. A path that stays blocked is reported as blocked with its reason.

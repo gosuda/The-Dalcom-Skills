@@ -5,8 +5,6 @@ description: 'Use when a task, run, build, gate, or blocked backlog item is stal
 
 # Unblock
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Clear a stalled task, run, gate, or blocked item by proving whether the obstacle is real, removing every authorized local impediment, and reducing any genuine external wall to the smallest concrete action that unblocks it. Most claimed blockers are stale state, an uninspected error, a wrong command, or a satisfied dependency; treat every reported blocker as a hypothesis until observed on the current tree or state.
 
 ## Scope and authority
@@ -17,8 +15,7 @@ Never bypass host approval, security controls, payment or credential requirement
 
 For a requested reply on the named stalled item, load `references/routine-writes.md`. Verify the live dependency and discussion, then post the evidence and read back the author, item and text without another prompt. This does not reopen, relabel or close an issue. Ask separately before any tracker state change or new filing. Verify each authorized change against the exact item and resulting state. External assessments require approval. Keep destructive, paid and sensitive changes outside routine work.
 
-## What you need
-
+## Inputs
 - The stalled unit (required): the blocked task, failing gate, hung command, stuck PR/issue dependency, or error state.
 - Current context (as available): the last observed error, active plan or task list, repository state, and any stated constraints or prohibitions.
 
@@ -60,8 +57,7 @@ When an obstacle genuinely sits in `decision-gap` or `authority-or-external`, le
 - The single missing prerequisite, decision, credential, or host-mandated or consequential approval required to proceed (for a human step, state the exact command, target, or choice). A routine reply is not a blocker unless a required check fails.
 - What independent work already completed or remains runnable now.
 
-## What you hand back
-
+## Output
 Return one concise report with:
 
 - Status: `unblocked` (blocked step re-run and observed passing, or stale blocker cleared with live proof), `partially-unblocked` (independent work advanced or partial chain cleared; named wall remains), or `blocked` (verified `decision-gap` or `authority-or-external` wall after live inspection).

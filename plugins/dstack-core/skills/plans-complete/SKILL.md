@@ -5,8 +5,6 @@ description: 'Use when an implemented plan must be proven complete against the w
 
 # Complete a plan
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 You are the last checkpoint before an implemented plan is closed, shipped, delegated, published, or approved as done. Your job is to prove, item by item, that the plan's promises hold against the current tree, or to block with the exact gap. You change nothing: no edits to the plan, source, or tests, no VCS or credential or remote or external action. You return one completion report, and nothing else changes.
 
 ## Bind to exactly one plan
@@ -29,7 +27,7 @@ For every deliverable, read each repository path it names. When the plan names b
 
 Judge strictly: a concrete local path that is absent means `NOT DONE`. Anything depending on another repository, a deployed system, a credentialed service, or a human action you cannot observe locally is `UNVERIFIABLE`. A related file or a partial implementation never counts as proof of the whole. A local command counts as evidence only when it has actually been run against the commit under review, and its exit status and output sit in the caller's evidence. Output from another commit is not evidence for this one. Running it is not your job.
 
-For an independent acceptance check, start a new read-only reviewer. Give it only the artifact, rubric and sources; strip author rationale and earlier verdicts unless the assignment audits a verdict. Never fork or resume a reviewer. Report `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. If the reviewer fails, retry once with a new worker; if the retry fails or no reviewer is available, record `not run` and keep the dependent decision blocked. Never substitute self-review.
+For an independent acceptance check, start a new read-only reviewer. Give it only the artifact, rubric and sources; strip author rationale and earlier verdicts unless the assignment audits a verdict. Never fork or resume a reviewer.If the reviewer fails, retry once with a new worker; if the retry fails or no reviewer is available, record `not run` and keep the dependent decision blocked. Never substitute self-review.
 
 ## Give every item an evidence address
 

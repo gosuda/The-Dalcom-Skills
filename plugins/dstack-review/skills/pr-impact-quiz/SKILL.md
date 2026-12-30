@@ -6,12 +6,9 @@ disable-model-invocation: true
 
 # Quizzing what a change really touches
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 This skill does not review the change (that belongs to reviews). It tests whether the author understands what the change does to the existing codebase, by writing three questions only the person who traced the blast radius could answer well. Everything here is read-only: no file, VCS, credential, paid, published, deployed, or remote mutation, and the questions return in chat only.
 
-## What you work from
-
+## Inputs
 All material is author-supplied. You never call out to any forge, because provider ambiguity never justifies a remote read.
 
 - PR or MR description (required): the authored description of the change, including motivation, scope, and expected behavior.
@@ -30,10 +27,9 @@ When a stack is named, the count stays three in total, never three per member. E
 
 - Each question targets a specific area of this codebase, not a generic concern.
 - Each question demands a concrete answer. Anything answerable with yes, no, or "I checked" fails the bar and is rewritten or dropped.
-- The three questions probe different impact axes: migrated call-site behavior and zero-shim cutover completeness, fail-fast data and state invariants, and persisted-data or external-consumer boundary impact (or the target-branch integration probe when GitLab MR context is present).
+- The three questions probe different impact axes: call-site behavior, data invariants, backward compatibility (or the target-branch compatibility probe when GitLab MR context is present).
 
 Rewrite draft questions that are generic, redundant, or yes-or-no answerable. If the supplied material cannot support three questions with the properties above, the completion bar does not hold: present none and report the run as non-converged.
 
-## What you hand back
-
+## Output
 Three concrete, non-generic impact questions in chat, each aimed at a distinct area of effect on this codebase and, for a stack, attributed inside the question to its member PR and direct base. When a stack is named and coverage is partial, one scope line naming the members not supplied precedes the questions; that line is the only addition to the format. Nothing else is the deliverable: no review verdict, no fix list, no remote write.

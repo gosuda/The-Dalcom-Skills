@@ -6,13 +6,11 @@ disable-model-invocation: true
 
 # Plugin submission review
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Marketplace readiness gets a read-only audit here: a plugin directory goes in, a sectioned pass/fail report with a submission recommendation comes back in chat. Files, version control state, credentials, paid actions, published artifacts, deployed targets, and remote state all stay untouched. No file is written; the report is the sole artifact. Remote reads stay limited to what the audit itself needs.
 
 Reviewing a pull request or code diff belongs to `reviews`, not to this job.
 
-You need `plugin_root` (required), the absolute path to the plugin directory under audit. You can also supply `gate_rules_path` (optional), an absolute path to a gate rules file defining the named gates, each gate's pass condition, and the exact failure message for its fail path. Without it, the audit runs three built-in default gates: manifest-present, manifest-complete, and file-valid, with no allowlist entries.
+Require `plugin_root` (required), the absolute path to the plugin directory under audit. You can also supply `gate_rules_path` (optional), an absolute path to a gate rules file defining the named gates, each gate's pass condition, and the exact failure message for its fail path. Without it, the audit runs three built-in default gates: manifest-present, manifest-complete, and file-valid, with no allowlist entries.
 
 ## Reading the rules and the manifest
 
@@ -32,8 +30,7 @@ An allowlisted violation becomes a warning, not a failure: when a violating file
 
 Mechanical checks (manifest presence and fields, syntactic validity, path-escape and missing-file diagnostics) stay in the parent. Any custom gate, allowlist entry, or subjective judgment (whether a named gate's condition holds, whether a violation is allowlisted, whether a warning applies) goes to a new read-only worker that receives the artifact, rubric and sources only: `plugin_root`, the gate rules and allowlist, and the gate rubric; strip author rationale and the parent's preliminary verdict before dispatch. Record two-axis isolation (`parent-turn`: `verified` or `unverified`; `host-instructions`: `excluded` or `leaked (<carrier>)`). If the worker fails, times out, or returns empty, retry once with a new read-only worker; never fork or resume a reviewer and never self-review; a second failure records that gate as `not run`, which blocks the recommendation for that gate (never PASS, never APPROVE) until it is rechecked. Never grade subjective gates via self-review or same-context substitution.
 
-## What you hand back
-
+## Output
 A chat message carrying the complete sectioned report:
 
 - Summary: one line naming every failing gate and every gate that is `not run`, with the overall recommendation (`APPROVE`, `APPROVE WITH WARNINGS`, or `REJECT`) or a statement that the recommendation is withheld

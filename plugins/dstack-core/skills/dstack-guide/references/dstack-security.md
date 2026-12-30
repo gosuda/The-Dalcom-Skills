@@ -1,7 +1,5 @@
 # DStack Security
 
-DStack workflows for security review, vulnerability triage, and defensive implementation. Install it with `claude plugin install dstack-security@dstack` in Claude Code or `codex plugin add dstack-security@dstack` in Codex; Claude Code invokes its skills as `/dstack-security:<slug>`. Read a skill's SKILL.md before you recommend it.
-
 ## Routes
 
 - Start from core `/skill:security-review` for a diff or a component; define, resolve, or staleness-check repository `SECURITY_MODEL.md` policies with `/skill:security-model`.

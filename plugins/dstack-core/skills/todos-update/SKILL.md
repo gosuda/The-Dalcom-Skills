@@ -5,8 +5,6 @@ description: 'Use when a message contains `TODO ADD: <requirement>` to record on
 
 # Updating the task list three ways
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 This skill has three distinct branches. Add records one requirement in two places and never executes it. Refine rewrites pending coarse items into executable work. Resync reconciles the list with what actually landed and names one next action. All writes stay reversible and local through the todo tool and the one durable source, with rollback through undo or version control and no remote mutation. No implementation happens here.
 
 If one request asks for two or three of these operations at once and they conflict, stop before any write. Name the conflict and ask which branch to run. A single request runs a single branch.
@@ -83,9 +81,9 @@ Classify, prove, and write back:
    - Mark landed items done.
    - Remove overtaken items.
 
-   When the tool can only replace the whole list, take a fresh full snapshot first. Capture the identity, text, completion, and in-progress state of each item. Do not write a replacement that cannot keep a required state. Otherwise write one replacement that carries the reconciled changes.
+When the tool can only replace the whole list, take a fresh full snapshot first. Capture the identity, text, completion, and in-progress state of each item. Do not write a replacement that cannot keep a required state. Otherwise write one replacement that carries the reconciled changes.
 
-   Leave every other item untouched. Retagging does not reopen completed work. Read back the tracker. Verify that every landed item is done and no overtaken item remains. Check that each recovered or new item still required appears exactly once in its phase with the correct text and reconciled state. Verify that unaffected items retain their text and state.
+Leave every other item untouched. Retagging does not reopen completed work. Read back the tracker. Verify that every landed item is done and no overtaken item remains. Check that each recovered or new item still required appears exactly once in its phase with the correct text and reconciled state. Verify that unaffected items retain their text and state.
 7. Record a one-line reason for each overtaken item in the report. Never drop one silently. A dropped item with no recorded reason is indistinguishable from a forgotten item.
 8. Name exactly one next action: the first still-open item whose blockers are all clear, stated as a concrete action rather than a heading. When two items tie, pick the one that unblocks more of the remaining list. When every remaining item is blocked, name the one blocker that has to clear first, one answer rather than a list.
 9. Emit the delta only: what changed classification, and why.

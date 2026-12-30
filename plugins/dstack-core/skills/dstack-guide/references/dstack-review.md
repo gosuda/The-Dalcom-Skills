@@ -1,7 +1,5 @@
 # DStack Review
 
-DStack workflows for reviewing diffs, branches, and implementations against their specs. Install it with `claude plugin install dstack-review@dstack` in Claude Code or `codex plugin add dstack-review@dstack` in Codex; Claude Code invokes its skills as `/dstack-review:<slug>`. Read a skill's SKILL.md before you recommend it.
-
 ## Routes
 
 - One diff, branch, pull request, or merge request review (standard and depth modes): core `/skill:reviews`. One review across all members of an explicitly requested GitHub PR Stack (`stack:N` or a native `/stack/N` URL, docs checked 2026-12-18): core `/skill:parallel-reviews`. Stack `N` is not PR `N`.

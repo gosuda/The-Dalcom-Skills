@@ -5,12 +5,9 @@ description: 'Use when writing, reviewing, or refactoring PHP code. Not for othe
 
 # PHP practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 This skill makes you write PHP 8.6 code and avoid the forms that PHP 8.3 and 8.4 code still uses. You change only the code the task names, plus its tests and config, and nothing remote.
 
-## Before you write
-
+## Pins
 Grounded on 2026-12-12 against PHP 8.6. Use 8.6.1 or later: 8.6.0 has critical security holes, including a shell escaping bypass and a MySQL string escaping bypass, that 8.6.1 fixed on 2026-12-17. The same holes affect older lines and are fixed in 8.5.14, 8.4.29, 8.3.38, and 8.2.37. When an existing project pins an older patch, report it and raise the pin only when asked.
 
 Read `composer.json` and `composer.lock` first, then `phpunit.xml`, `phpstan.neon`, and `.php-cs-fixer.dist.php` before you change tests, types, or style. The project's PHP requirement and tool pins win over this skill. Never raise a PHP requirement or a tool pin unasked. Run checks through the project's Composer scripts when they exist.
@@ -24,8 +21,6 @@ Read `composer.json` and `composer.lock` first, then `phpunit.xml`, `phpstan.neo
 | Formatter: PHP-CS-Fixer 3.95.33 with `@PER-CS` | `PHP_CodeSniffer` 4.0.4 | `@PER-CS` tracks the PER Coding Style (php-fig.org publishes PER Coding Style 3.1; PHP-CS-Fixer 3.95.33 aliases `@PER-CS` to `@PER-CS3x0`, which its rule-set docs call PER 3.0) that replaces PSR-12; `PHP_CodeSniffer` 4.0.4 ships PSR-1, PSR-2, and PSR-12 with no PER standard |
 | Property testing: Eris 1.4.0 | `innmind/black-box` 7.0.1 | 298k monthly downloads against black-box's 28k |
 | Upgrade codemods: Rector 2.9.4; `vendor/bin/rector src --dry-run` first, then drop `--dry-run` to apply | manual version upgrades | automates version upgrades |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -75,8 +70,7 @@ Deprecations and renamed functions:
 | Third argument to `define()` | two-argument `define()` | 8.6 |
 | `is_a()` with string input and `allow_string` false | `class_exists()` with autoload off, then `is_a()` with `allow_string` true | 8.6 |
 
-## Check the work
-
+## Verify
 On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Prefer the project's Composer scripts when they exist. Otherwise run each command under a timeout:
@@ -93,12 +87,7 @@ timeout 600 vendor/bin/phpunit --no-coverage
 - `phpstan analyse -l max src tests` runs the strictest level when the config does not set one.
 - `phpunit` selects subsets with `--testsuite`, `--filter`, and `--group`.
 
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
-
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

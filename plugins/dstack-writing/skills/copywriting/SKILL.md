@@ -5,17 +5,13 @@ description: 'Use when asked to write or fix product/marketing copy, landing pag
 
 # Copywriting
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Write or fix product and marketing copy in one of three modes. Infer the mode from the ask and never ask which one. An explicit mode argument overrides the inference.
 
-| Mode | Route here when the ask is | Writes |
+| Mode | Trigger | Writes |
 |---|---|---|
 | `page` | Anything not listed below: homepages, landing, pricing, feature and about pages, product descriptions, UI and product-state strings, brand voice, AI-tell removal | Copy and voice files in the working tree |
 | `cta` | A call to action at the bottom of an article, essay, or newsletter issue | Nothing outside the conversation |
 | `hook` | A hook, lede, or accroche for long-form content | Nothing outside the conversation |
-
-Page mode is reversible local work. It creates or edits files in the working tree, version control is the rollback, and it never mutates anything remote. In cta and hook modes, recovery means re-running the interview or regenerating in the conversation.
 
 ## Page mode
 
@@ -176,8 +172,7 @@ A hook has one job: make the reader want sentence 2. Read `references/hook-catal
 7. If the user says "more" or "none", write 3 new hooks with different techniques, not new candidates for the same hooks. If the user says "blend 1A and 2B", write one combined hook and check in again before going further.
 8. After the pick, say in one sentence what the hook commits the rest of the article to. A contrarian hook commits paragraphs 2 and 3 to defending the non-consensus claim; a scene opener commits the next section to resolving or deliberately delaying the scene.
 
-## When to stop instead
-
+## Stop conditions
 Never fabricate a number, testimonial, statistic, or quote in any mode. Use `[PLACEHOLDER: add proof: ...]` and let the user supply it. Never present partial results as done.
 
 | Mode | Condition | What to do |
@@ -192,8 +187,7 @@ Never fabricate a number, testimonial, statistic, or quote in any mode. Use `[PL
 | hook | The options collapse into variants of one technique | Regenerate across different levers before presenting |
 | hook | Three distinct hooks cannot be produced | Stop and name the blocker. Never present fewer than 3 options |
 
-## What you get back
-
+## Output
 | Mode | Output |
 |---|---|
 | page, writing | The brief with inferred fields marked, 2 to 3 labeled options, the recommendation, edit notes for the options not picked, and the check result |

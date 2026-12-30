@@ -6,10 +6,6 @@ disable-model-invocation: true
 
 # Check after implementation
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-Use this schedule only when the user selects it for a specific change. It changes timing, not scope or permissions. It does not turn off checks, weaken acceptance criteria, or authorize publication.
-
 ## Before editing
 
 Identify the requested outcome, its edge cases, and the checks that will prove them. Read the relevant source, callers, tests, and project commands. Do not run a baseline. If a binding rule requires a check before the change is complete, name the conflict and stop the affected work. Never bypass a required gate.

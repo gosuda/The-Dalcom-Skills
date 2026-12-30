@@ -5,14 +5,11 @@ description: 'Use when designing an evidence-led offer, alternative, or comparis
 
 # Offer page brief
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Design an evidence-led offer, alternative, or comparison page brief from confirmed facts before final copy is written. You map the offer or comparison completely, formulate one proposition only from what the proof supports, give competitors honest sourced credit, flag legally sensitive passages for human review, and hand over a blueprint a writer or designer can build from. Nothing here invents, builds, or publishes.
 
 This skill is read-only. It produces a blueprint and production requirements in chat for the user or a requested writing or design handoff. It never implements the page, never publishes it, and never delivers final copy. There are no trademark-domain tactics, no keyword bidding, and no unlicensed logo or endorsement implication.
 
-## What you need
-
+## Inputs
 - `offer` (required): category, deliverable, features and mechanisms, price and terms (or `subject`: the product and named alternatives being compared).
 - `audience` (required): one primary audience in one situation. Multiple audiences mean separate briefs.
 - `action` (required): the one principal action the page asks for. Multiple actions mean separate briefs.
@@ -39,6 +36,5 @@ Confirm no testimonial, result, urgency, scarcity, guarantee, price, or competit
 
 Flag legal review triggers (trademarks, trademark-domain tactics, keyword bidding, unlicensed logos, endorsement language, performance claims, dependence on missing upstream pages), naming the exact passage and the question for review. Stop any flagged passage until human legal review clears it.
 
-## What you hand back
-
+## Output
 A page blueprint in chat: the offer map, the internal proposition, the ordered page path with per-block buying questions, sourced comparison table and migration guidance when comparing alternatives, visual evidence requirements, terms and call-to-action specification, update date and recheck triggers, legal review flags, missing-support blockers, and the verification record. Include a requested writing or design handoff in the response without another confirmation. Do not send it to an external recipient.

@@ -5,12 +5,9 @@ description: 'Use when writing, reviewing, or refactoring Vue 3 single-file comp
 
 # Vue practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Applies Vue `3.5` Composition API forms, Nuxt `4` conventions, and `.vue` toolchain overrides on top of the project's TypeScript setup.
 
-## Before you write
-
+## Pins
 Language tooling (package manager, test runner, validation, and non-`.vue` rules) follows the project's TypeScript setup. Read `package.json`, the lockfile, `nuxt.config.ts`, `vite.config.ts`, `tsconfig.json`, `eslint.config.js` or `eslint.config.mjs`, and `.prettierrc` first. The project's pinned version and existing tools win over every row here; never raise a pin or migrate unless asked. Do not pin a Vue `3.6` pre-release (`3.6.0-rc.20` is the newest; `latest` is still `3.5`). `vue-tsc` `3.4` requires TypeScript `5` or `6` (or `typescript@npm:@typescript/typescript6`) because TypeScript `7` (`7.1.2` included) does not export the JS compiler that it loads (`typescript/lib/tsc`); keep the project's `typescript` pin.
 
 Grounded on 2026-12-12 against `vue` `3.5.47` and `nuxt` `4.7.1`.
@@ -25,8 +22,6 @@ Grounded on 2026-12-12 against `vue` `3.5.47` and `nuxt` `4.7.1`.
 | Component tests | `@vue/test-utils` `2.6` | `@testing-library/vue` | Vue docs warn about `Suspense` in `@testing-library/vue` (last released `2024-05-18`) |
 | Nuxt runtime tests | `@nuxt/test-utils` `4.5` with `happy-dom` | Hand-built Nuxt mocks | Runs components inside a Nuxt runtime (`mountSuspended`, `mockNuxtImport`) |
 | State | `Pinia` `4` setup stores | `Vuex` | `Vuex` is superseded and Vue `2` support was dropped in `2025` |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -59,8 +54,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 - Testing setup: Vite DOM tests run Vitest with `environment: 'happy-dom'` and `@vue/test-utils`. A Nuxt test file runs in one environment only (`@nuxt/test-utils/runtime` or `@nuxt/test-utils/e2e`); split them into separate Vitest projects with `await defineVitestProject({ test: { name: 'nuxt', environment: 'nuxt' } })` from `@nuxt/test-utils/config`.
 - Build and declarations: `Vite` never type-checks; a passing build proves nothing about types. Emit `.vue` declarations with `pnpm exec vue-tsc --declaration --emitDeclarationOnly`. Upgrade Nuxt only when asked with `pnpm nuxt upgrade`.
 
-## Check the work
-
+## Verify
 On an untrusted checkout, such as a contributor pull request, read the `package.json` scripts first. Run them only with the user's consent or in a credential-free sandbox: a script runs with your process access, and `timeout` bounds only duration.
 
 Run the project's own scripts first (and its language test command), each under a timeout. Without project scripts, run the `.vue` checks directly:
@@ -77,12 +71,7 @@ In Nuxt projects, also run:
 timeout 600 pnpm exec nuxt build
 ```
 
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
-
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

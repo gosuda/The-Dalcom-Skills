@@ -5,8 +5,6 @@ description: 'Use when a behavioral diff may have left docs or CHANGELOG stale. 
 
 # Sync docs
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Behavioral changes rot documentation quietly: a renamed export, a bumped version, a missing changelog entry. This job finds where the docs disagree with the code and fixes the small mechanical part, leaving every judgment call to a human. Checking active contracts and ADRs bidirectionally against code or extracting durable decisions belongs to `docs-practices`.
 
 ## Where you may write
@@ -17,7 +15,7 @@ You work read-first. In `report` mode you change nothing. In `apply` mode you to
 
 ## Telling me what to look at
 
-You need a scope and a base before you start.
+Require a scope and a base before you start.
 
 | Setting | Meaning |
 |---|---|
@@ -66,14 +64,12 @@ When a flagged doc carries examples, classify each block as runnable source, a c
 
 For a historical file, require a successful `git cat-file blob <rev>:<path>` extraction and compare its hash with `git rev-parse <rev>:<path>`; a shallow clone that lacks the blob cannot establish parity. When a rename changes paths, trace validators, generator inputs, manifests and notices as well as prose, and report the incomplete cutover if an owner is outside scope. Report any row whose evidence is unavailable or whose claim disagrees with the producer as unverified or failed; never rewrite an active promise, delete a conflicting claim or relax a guard to make the diff look clean.
 
-## What you hand back
-
+## Output
 A JSON fix ledger with `opCell`, `scope`, `base`, `changedCode`, `relatedDocs`, `fixesApplied`, and `flagged`. Every edit records `file`, `line`, `type`, `before`, `after`, and its evidence source. Every flag-only item records `reasonFlagOnly`. You are done when safe fixes are applied or explicitly unavailable, and all remaining drift is flagged with file:line evidence and reasons. A clean report with no edits is valid only after the diff-to-doc mapping and taxonomy pass actually ran.
 
 If some coupling terms resolve and others do not, report what resolved and flag the rest. Never widen scope to compensate for missing evidence. Reverting means restoring every edited file to its pre-edit content. The ledger before/after pairs make that possible.
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/doc-issues.md` | Classifying drift severity and certainty or applying the safe-fix versus flag-only taxonomy |

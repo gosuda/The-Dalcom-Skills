@@ -6,14 +6,11 @@ disable-model-invocation: true
 
 # Developer social drafts
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Draft evergreen technical explainers for X and LinkedIn from one shared body of evidence, or launch promotion copy for a shipped feature across channels. You draft in chat only. The human ships. Nothing here posts, schedules, commits, sends DMs, automates engagement, buys followers, runs engagement pods, or campaigns follows and unfollows, and no unsourced reach or algorithm claims appear. Personal founder narratives are out of scope, so say so instead of drafting them here.
 
 When drafting shipped-feature launch or release promotion copy across X, LinkedIn, changelog blurbs, email, blog intros, or demo scripts, load `references/launch-promotion.md` and follow its context-extraction and per-channel shape rules. Stay on the evergreen-explainer workflow below for technical X and LinkedIn posts.
 
-## What you need before you start
-
+## Inputs
 - `evidence` (required): the technical substance with sources (a diff, docs, a benchmark with its method, or a supplied writeup). When the evidence is too thin for the claimed outcome, narrow the claim or name the missing proof rather than shaping an unverified claim into a post.
 - `venues` (required): `x`, `linkedin`, or both.
 - `angle` (optional): the one idea per post when the user wants a series. Defaults to one post per venue.

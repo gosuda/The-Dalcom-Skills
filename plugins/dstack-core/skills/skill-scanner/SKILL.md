@@ -5,14 +5,11 @@ description: 'Use when a user asks to scan, audit, or validate a skill for secur
 
 # Auditing a skill for security risk
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 You give a skill a hostile read and return a risk verdict grounded in its actual files. You run static analysis over the skill directory and report what you found, what you threw out as a false positive, and whether it is safe to install. You change nothing and look at nothing outside the skill directory.
 
 This job is read-only. No file, VCS, credential, paid, published, deployed, or remote mutation.
 
-## What you need before you start
-
+## Inputs
 - `skill_path` (required): path to the skill directory containing `SKILL.md` and any associated files.
 - `risk_threshold` (optional): minimum severity to report. One of `low`, `medium`, `high`, `critical`. Defaults to `low`.
 
@@ -30,7 +27,7 @@ Inventory every file under the skill directory, recording path, extension, and s
 
 Run each of these read-only passes over every file. If analysis of one file fails, record that failure as a `low` finding, keep going through the rest, and note the incomplete coverage in the report.
 
-For an independent hostile scan, start a new read-only reviewer. Give it only the artifact, rubric and sources; strip author rationale and earlier verdicts unless the assignment audits a verdict. Never fork or resume a reviewer. Report `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. If the reviewer fails, retry once with a new worker; if the retry fails or no reviewer is available, record `not run` and keep the dependent decision blocked. Never substitute self-review.
+For an independent hostile scan, start a new read-only reviewer. Give it only the artifact, rubric and sources; strip author rationale and earlier verdicts unless the assignment audits a verdict. Never fork or resume a reviewer.If the reviewer fails, retry once with a new worker; if the retry fails or no reviewer is available, record `not run` and keep the dependent decision blocked. Never substitute self-review.
 
 - Command execution. Shell exec patterns, subprocess spawning, `os.system`, `eval`, `exec`, backtick execution, pipe-to-shell, and `child_process` calls.
 - Network access. HTTP client usage, fetch calls, socket connections, DNS resolution, and outbound URL references outside documentation.

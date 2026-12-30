@@ -5,12 +5,9 @@ description: 'Use when writing, reviewing, or refactoring Swift code, configurin
 
 # Swift practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 This skill makes you write Swift 6.4 code with strict concurrency and the newer memory types, and it lists the forms that Swift 6.0 to 6.2 code still uses. You change only the files and symbols the task names, and nothing remote.
 
-## Before you write
-
+## Pins
 Grounded on 2026-12-12 against Swift 6.4.3.
 
 Read `Package.swift` (`swift-tools-version`, `swiftLanguageModes`, `swiftSettings`), `.swift-version`, `.swift-format`, `.swift-format-ignore` (unconfirmed on 2026-12-12), and `.swiftlint.yml` first. The project's pinned Swift version and settings win over this skill. Never raise a pin unasked.
@@ -26,8 +23,6 @@ Read `Package.swift` (`swift-tools-version`, `swiftLanguageModes`, `swiftSetting
 | Property testing: `@Test(arguments:)` | `SwiftCheck` | `SwiftCheck` is unmaintained (still on Travis CI and Carthage) |
 | Domain errors: typed `throws(MyError)` | untyped `throws` at module edges | callers handle every case at compile time |
 | Subprocesses: `swift-subprocess` 1.0 with the free `run(...)` after `import Subprocess` | `Foundation.Process` | the process lifetime stays inside `run`, and cleanup finishes when it returns |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -89,8 +84,7 @@ func processFile(at url: URL) async throws {
 }
 ```
 
-## Check the work
-
+## Verify
 On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Use the repository's own scripts or Makefile targets when they exist. Otherwise run each command under a timeout:
@@ -105,12 +99,7 @@ timeout 900 swift test --parallel
 - Run `swiftlint` only when `.swiftlint.yml` exists.
 - `swift format format --in-place` rewrites files. It is an edit, not a gate.
 
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
-
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

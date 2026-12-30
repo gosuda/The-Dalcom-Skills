@@ -5,8 +5,6 @@ description: 'Use when a human asks to purge stale docs, clean Markdown, or reor
 
 # Purge slop docs
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 You clean up a documentation tree that has gone stale, wordy, or tangled, and you leave it smaller, truthful, and easy to enter. You edit Markdown prose only, inside the documentation tree the request bounds. Vendored trees, dependency directories, generated API output, and files or regions marked generated or do not modify are excluded. When authorship, generation status, or scope cannot be established for a target, you leave that target alone.
 
 ## What this touches and what it refuses
@@ -25,7 +23,7 @@ Refuse the rest outright:
 
 ## Start with a bounded file list
 
-Your inputs are the repository or directory that bounds the Markdown tree plus an explicit human cleanup request, with an optional narrower path or stated exclusions. Work out which Markdown files are project authored and which entry document anchors the tree. Enumerate the files inside the scope, apply the exclusions, and report the resulting file count before changing anything. Never widen the scope to chase a finding. This step is done when the bounded file list and entry document are recorded and the file count is reported.
+Your inputs are the repository or directory that bounds the Markdown tree plus an explicit human cleanup request, with an optional narrower path or stated exclusions. Work out which Markdown files are project authored and which entry document anchors the tree. Enumerate the files inside the scope, apply the exclusions, and report the resulting file count before changing anything. Never widen the scope to chase a finding.
 
 ## Map before you cut
 
@@ -46,11 +44,11 @@ Inspect the included files and classify each finding by a concrete test:
 - Noise: filler, forced triads, synonym cycling, dense sentences, rhythm crutch dashes, decorative emoji, bullets where two sentences read better, headers over two sentence sections. Rewrite for first read comprehension.
 - Opaque label: a human-facing filename, heading, section, phase, task label, or finding label uses an opaque code or scheme such as `A0`, `DEL1`, `ENG-01`, `DES-02`, `T3`, or an invented letter-number code instead of a short semantic readable name describing the work. Detect these labels by scanning human-facing names and labels for single letters plus digits, capitalized acronym prefixes with sequence counters or hyphens, and synthetic alphanumeric codes lacking descriptive words. Preserve externally fixed machine or standard identifiers (RFCs, CVEs, protocol constants, commit hashes, API symbols), legal notices, and numbered procedure steps. On a hit, replace the opaque code with the semantic name describing the work. When semantic intent cannot be recovered from context or repository evidence, leave the label unchanged, mark the candidate as an unrecovered finding with MEDIUM certainty, and report it without guessing.
 
-For wording-level checks, load `references/slop-patterns.md` when inspecting passages for AI tells, filler, or formatting noise. This step is done when every file in scope has all findings classified by evidence test and certainty.
+For wording-level checks, load `references/slop-patterns.md` when inspecting passages for AI tells, filler, or formatting noise.
 
 ## Edit only what you are sure about
 
-Grade certainty independently from severity. Apply an edit only when a deterministic check makes the finding HIGH certainty. Report MEDIUM and LOW findings without changing them. Where deterministic evidence is missing, leave the candidate unchanged, downgrade it to MEDIUM or LOW, and mention it only in the report. This step is done when every HIGH-certainty edit is applied and all MEDIUM and LOW findings remain unedited in the report list.
+Grade certainty independently from severity. Apply an edit only when a deterministic check makes the finding HIGH certainty. Report MEDIUM and LOW findings without changing them. Where deterministic evidence is missing, leave the candidate unchanged, downgrade it to MEDIUM or LOW, and mention it only in the report.
 
 Before you leave a finding in the report, try to settle it. Follow a claim to the command, configuration, or contract that owns it. Compare repeated passages clause by clause, including conditions, exceptions, and warnings. Preserve the unique clauses at the authoritative location and cut each proven repeat. Delete empty framing rather than paraphrasing it. Reread the surrounding section after each cut. If only a heading or pointer remains, check the anchor map and the whole-file approval rule before removing anything else. Stop when no further high-certainty edit is authorized. Name the fact you could not verify for each remaining candidate.
 
@@ -60,18 +58,16 @@ Treat a whole document as a deletion candidate only when no pointer references i
 
 ## Put each idea in one place
 
-Within a file, co-locate the definition, rules, and caveats of each concept under one heading. Inline material every reader path needs and put branch-specific reference detail behind a direct pointer. Every human-facing filename, heading, section, phase, task label, and finding label must use a short semantic readable name (replacing opaque labels per the Opaque label test above). Before any mass rename, build a link map of every inbound and outbound reference, heading anchor, and filename occurrence across the tree and update them together. Across the tree, let the entry document say what the project is and where to start while detail stays reachable through pointers. Every non-entry document needs an inbound pointer; a document with none must be the entry document or an individually reviewed deletion candidate. This step is done when each concept has one owner, semantic names are consistent, and every non-entry document has a verified inbound pointer.
+Within a file, co-locate the definition, rules, and caveats of each concept under one heading. Inline material every reader path needs and put branch-specific reference detail behind a direct pointer. Every human-facing filename, heading, section, phase, task label, and finding label must use a short semantic readable name (replacing opaque labels per the Opaque label test above). Before any mass rename, build a link map of every inbound and outbound reference, heading anchor, and filename occurrence across the tree and update them together. Across the tree, let the entry document say what the project is and where to start while detail stays reachable through pointers. Every non-entry document needs an inbound pointer; a document with none must be the entry document or an individually reviewed deletion candidate.
 
 ## Prove the pointers still work
 
-After each move, deletion, or pointer rewrite, verify every affected Markdown link and repository path resolves. When a pointer breaks, restore the pre-change arrangement for that operation or repair it from verified repository evidence. If verified cleanup keeps creating new broken references or conflicting ownership, stop, leave the last verified state intact, and return `NON-CONVERGED` with the remaining findings. This step is done when every affected link and repository path resolves cleanly.
+After each move, deletion, or pointer rewrite, verify every affected Markdown link and repository path resolves. When a pointer breaks, restore the pre-change arrangement for that operation or repair it from verified repository evidence. If verified cleanup keeps creating new broken references or conflicting ownership, stop, leave the last verified state intact, and return `NON-CONVERGED` with the remaining findings.
 
-## What you hand back
-
+## Output
 The cleaned documentation tree plus a terminal report with the scope, the file count, per-class finding counts using short semantic names for every finding label, applied edits versus reported-only findings, unrecovered opaque label candidates left unchanged, deletions with their approvals, pointer check results, the move and link map, and one of `DONE`, `BLOCKED`, or `NON-CONVERGED`. When a mutation is interrupted, report exactly which files changed, moved, were deleted, or remain pending. Never infer approval, hide an error, or claim completion. A broken pointer that cannot be repaired returns `BLOCKED` with the unresolved pointer, keeping unrelated already-verified edits as an explicit partial result.
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/slop-patterns.md` | Checking wording-level slop rules, AI vocabulary, formatting noise, or opaque-label terminology during inspection |

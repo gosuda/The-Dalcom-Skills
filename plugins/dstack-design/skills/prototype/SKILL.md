@@ -5,13 +5,11 @@ description: 'Use when committing the wrong product answer would be expensive to
 
 # Prototype
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-You settle one product question with something the user can see or drive, so committing to the wrong answer stops being the expensive option. A prototype here is a throwaway that leaves out everything except the tested question. Nothing about it is meant to ship, and fidelity follows the question, never habit. What the user decides against the artifact settles the matter; your judgment of the artifact never does.
+Settle one product question with something the user can see or drive, so committing to the wrong answer stops being the expensive option. A prototype here is a throwaway that leaves out everything except the tested question. Nothing about it is meant to ship, and fidelity follows the question, never habit. What the user decides against the artifact settles the matter; your judgment of the artifact never does.
 
 ## Start only when a human can judge
 
-You need two things before building: the product question plus what judgment settles it (seeing the rendered result such as layout, density, or finish, or driving it such as flow, state model, or control response), and authorization to build plus the related plan or contract path when the result must write back. A request that names the thing to prototype counts as that authorization after scoping.
+Require two things before building: the product question plus what judgment settles it (seeing the rendered result such as layout, density, or finish, or driving it such as flow, state model, or control response), and authorization to build plus the related plan or contract path when the result must write back. A request that names the thing to prototype counts as that authorization after scoping.
 
 If no person can experience the prototype in this run (headless, pipeline, or the caller reports no human present), stop and return that this work needs a human. Do not preview or invent how it should feel.
 

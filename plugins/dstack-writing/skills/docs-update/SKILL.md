@@ -6,8 +6,6 @@ disable-model-invocation: true
 
 # Docs update
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Bring documentation back in line with a bounded set of code changes, then deliver the result as local commits or as a reviewable PR. To write a single new document, use `docs-writing`. For a read-only report on how far plans and docs have drifted from code, use `drift-detect`. ADRs and architectural rationale are out of scope.
 
 ## Delivery modes and safety
@@ -110,8 +108,7 @@ If no documentation changed, report that the docs are current and stop. Otherwis
 | Secret or PII remains | Exclude the file from delivery and name the redaction decision needed |
 | Partial result | Deliver only files that passed audit, approval, consistency, changelog protection, and redaction; list every unchanged or blocked file |
 
-## What you hand back
-
+## Output
 - A coverage map with Diataxis gaps and diagram drift.
 - A per-file status (Updated, Current, Polished, Skipped, or Blocked) with one factual line each.
 - Either the local commits, unpushed, or the PR URLs, whose descriptions link each update to its repository-qualified source commit.

@@ -5,14 +5,11 @@ description: 'Use when one issue or PR is too large for a worker and partitions 
 
 # Diamond task
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 One issue or pull request is too large or too entangled for a single worker, yet its whole writable surface splits cleanly into pieces no two workers need to touch at once. This skill turns that issue into a small production line: partition the work into disjoint write sets, run one isolated worker per set, union their diffs mechanically, and have an isolated read-only reviewer subagent approve the result. It derives the task DAG itself and works only on the local machine: named local run artifacts and declared target write sets, with the pre-run checkpoint as rollback. Nothing here reaches a remote or makes an irreversible change.
 
 Genuinely independent parallel tasks that share no issue and no writable surface belong outside this skill (`fan-out`).
 
-## What you need before starting
-
+## Inputs
 One issue or pull request with its acceptance criteria; the local target workspace, whose current bytes and metadata are the composition base; the checks each worker and the final composed result must satisfy; named local locations for the checkpoint, the isolated composition, and the run report; and any fixed ordering constraints between units of work (otherwise the partition itself decides which worker nodes are independent). The production task DAG comes from those units of work and their declared ordering constraints only. If required input, a checkpoint, isolation, or a required check is unavailable, return `blocked` without touching the target. When the acceptance criteria or the write-set partition were drafted by the agent rather than supplied by the user, confirm them with the user before dispatching any writer.
 
 ## Checkpointing the base

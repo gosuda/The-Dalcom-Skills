@@ -5,8 +5,6 @@ description: 'Use when the user asks for a council, second opinions, or parallel
 
 # Council
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Call a council when one perspective is not enough: the user wants second opinions, or a question needs investigating from several angles at once. You give each member a distinct stance, let them investigate independently in parallel, then reconcile what they found into a single decision memo.
 
 A council investigates; it never acts. The skill is read-only (no file, VCS, credential, paid, published, deployed, or remote changes), and subagents inherit that posture unless the user explicitly scopes a narrower mutation for them. The deliverable is the memo. Never select or execute a decision unless the user explicitly authorizes further action.
@@ -24,7 +22,7 @@ Pick investigative stances that fit the question, such as an optimist, a skeptic
 1. Spawn one separate read-only worker per stance, never reusing the parent or another stance's worker. Send each a neutral brief, criteria and referenced paths only, and strip author rationale, other members' positions, and any preferred answer. Never fork or resume an earlier member, and never self-review. Each investigates independently from its stance, gathers evidence, and comes back with a position, its supporting evidence, and the risks it sees. If a member fails, times out, returns empty or biased context, or omits the isolation fields: retry once with a new read-only worker for that stance; if the retry still fails or no worker can run, record that stance `not run` and inconclusive, carry on with the rest, and note the gap in the memo. A memo with some inconclusive stances is still valid as long as every gap is written down. Never silently drop a stance.
 2. Collect every position before reconciling any of them. Merging early buries disagreement.
 3. Compare across stances and mark three things: where they agree, where they disagree, and which risks stay unresolved.
-4. Synthesize the decision memo: the recommendation, the consensus behind it, dissenting views, residual risks, and the evidence supporting each point. Record two-axis isolation per member: `parent-turn: verified` or `parent-turn: unverified`, and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`, rather than claiming bare "fresh".
+4. Synthesize the decision memo: the recommendation, the consensus behind it, dissenting views, residual risks, and the evidence supporting each point.
 
 ## When the round wobbles
 

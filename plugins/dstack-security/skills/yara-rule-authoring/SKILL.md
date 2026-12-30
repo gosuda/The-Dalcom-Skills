@@ -6,9 +6,7 @@ disable-model-invocation: true
 
 # YARA-X rule authoring
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-You write malware detection rules that match their family, stay silent on clean files, and scan fast. Static analysis needing disassembly, dynamic sandbox analysis, network IDS rules, memory forensics, and plain hash list detection stay out of scope.
+Write malware detection rules that match their family, stay silent on clean files, and scan fast. Static analysis needing disassembly, dynamic sandbox analysis, network IDS rules, memory forensics, and plain hash list detection stay out of scope.
 
 Only the rule files change on disk. Everything else (sample scans, goodware scans, lint, atom analysis) reads the rule and corpus without altering them. Credential access, publishing, and deployment stay out of bounds. Report syntax, style, atom, match, timing, and skipped validation results as separate signals, never as one verdict.
 
@@ -21,7 +19,7 @@ What you need before starting:
 
 ## Picking the target and pulling candidate strings
 
-Name the malware family and platform, then assemble several variants. Single sample rules stay brittle, so gather more variants when they exist. Packed samples (entropy above 7.0, few readable strings, known packer) call for rules against the unpacked payload or the packer itself, never the packed layer. Extract candidates with yarGen (`yarGen.py -m samples/ --excludegood`) or FLOSS (`floss sample.exe` for obfuscated or stack strings). Most of that output gets discarded in the next pass, so expect roughly four fifths to fail. This step is done when the family, platform, and sample set are fixed and candidates are extracted from every available sample.
+Name the malware family and platform, then assemble several variants. Single sample rules stay brittle, so gather more variants when they exist. Packed samples (entropy above 7.0, few readable strings, known packer) call for rules against the unpacked payload or the packer itself, never the packed layer. Extract candidates with yarGen (`yarGen.py -m samples/ --excludegood`) or FLOSS (`floss sample.exe` for obfuscated or stack strings). Most of that output gets discarded in the next pass, so expect roughly four fifths to fail.
 
 Test every candidate and reject it on the first failure:
 
@@ -34,7 +32,7 @@ Test every candidate and reject it on the first failure:
 | Common path (C:\Windows\, cmd.exe) | Ubiquitous | Find malware specific paths |
 | Appears in other malware families | Not identifying this family | Combine with a family specific marker |
 
-Choose string types from confirmed evidence. Exact ASCII or Unicode text suits known strings (`ascii wide` only with confirmed encoding evidence). Fixed byte sequences suit hex. Variable bytes suit hex wildcards (`??`). Structured patterns like URLs and paths suit bounded regex. Unknown encodings suit the XOR modifier. Never use `nocase` or `wide` speculatively: `nocase` doubles atom generation and `wide` doubles string matching. Fixed bytes belong in hex rather than regex. Rank survivors by value: mutex names rank gold, C2 paths silver, error messages bronze. Stack strings run almost always unique. Needing more than 6 strings signals over fitting. This step is done when every candidate passed all tests or was rejected with its reason, and the survivors are ranked.
+Choose string types from confirmed evidence. Exact ASCII or Unicode text suits known strings (`ascii wide` only with confirmed encoding evidence). Fixed byte sequences suit hex. Variable bytes suit hex wildcards (`??`). Structured patterns like URLs and paths suit bounded regex. Unknown encodings suit the XOR modifier. Never use `nocase` or `wide` speculatively: `nocase` doubles atom generation and `wide` doubles string matching. Fixed bytes belong in hex rather than regex. Rank survivors by value: mutex names rank gold, C2 paths silver, error messages bronze. Stack strings run almost always unique. Needing more than 6 strings signals over fitting.
 
 ## Writing the rule for speed and precision
 
@@ -86,15 +84,13 @@ Audit every string and condition line by hand against the atom, bounding, and or
 - Confirm every regex is anchored to a 4+ byte literal prefix with bounded quantifiers (`.{0,30}`, never `.*`), fixed byte patterns use hex instead of regex, and loops over `#a` carry a `filesize <` bound.
 - Confirm cheap checks short-circuit first (`filesize <`, endianness-verified magic bytes, grouped strings, modules last) in under 5 lines, and judge whether the strings identify this specific family rather than generic code.
 
-Move on once `yr check`, `yr fmt --check`, and the manual atom and structure review all pass.
-
 ```
 time yr scan -s rule.yar corpus/
 ```
 
 Match all target samples. Coverage under 50% of known variants runs too narrow. Then scan the goodware corpus with zero matches required. One or two goodware hits mean investigate and tighten. Three to five mean find different indicators. Six or more mean start over. The corpus step is done when the rule matches every target sample and zero goodware, or the gap is reported with its cause.
 
-Close by reporting each category on its own: syntax and format pass or fail with line numbers; manual lint and atom quality findings per string; positive sample match count and timing; goodware match count; validations skipped plus the reason. Partial results stay partial: report performed and unperformed validations separately. The run is done when every category above is reported on its own.
+Close by reporting each category on its own: syntax and format pass or fail with line numbers; manual lint and atom quality findings per string; positive sample match count and timing; goodware match count; validations skipped plus the reason. Partial results stay partial: report performed and unperformed validations separately.
 
 | Failure | Detection | Recovery |
 |---|---|---|

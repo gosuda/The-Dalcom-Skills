@@ -5,13 +5,11 @@ description: 'Use when an exact symbol, path, entrypoint, or line range can boun
 
 # Answering a focused code question from a bounded slice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Some questions need context but not the whole repository: what this unit does, what can reach that sink, what this entry can trigger, how one unit reaches another. This skill builds one deterministic packet of source ranges that answers exactly that question under a fixed token budget, hands it to a single read-only worker with nothing else, and checks the answer against the packet before reporting it.
 
 This skill never mutates source: it returns proposed edits as read-only output and never applies them. It never does broad or anchorless exploration: every request needs an exact anchor and a focused task. And when the requested traversal needs parser-backed graph analysis that the repository cannot provide, it reports that gap instead of faking the context with lexical search or hand-picked files.
 
-It is read-only throughout. No file, version control, credential, paid, published, deployed, or remote mutation happens here. The only effects are one deterministic slice packet and one constrained worker response, with at most one coordinator-built replacement packet. The work is done when the packet budget and boundaries validate, every worker claim and proposed edit cites included ranges, uncertain edges stay labeled as hypotheses, and the coordinator independently checks every consequential conclusion.
+It is read-only throughout. No file, version control, credential, paid, published, deployed, or remote mutation happens here. The only effects are one deterministic slice packet and one constrained worker response, with at most one coordinator-built replacement packet.
 
 ## What a request carries
 
@@ -74,7 +72,7 @@ Before delegation, verify independently: recompute the fixed-point estimate and 
 
 ## Delegation and checking the answer
 
-Give a new read-only worker the artifact, rubric and sources only: the task string, the packet bytes exactly as serialized, and the worker response schema below; strip author rationale, conversation history, architecture notes, expected conclusions, repository access, and any additional source. Never fork or resume an earlier worker, and never self-review. Report `parent-turn: verified` or `parent-turn: unverified` separately from `host-instructions: excluded` or `host-instructions: leaked (<carrier>)` for each worker pass. If the worker fails, times out, or returns nothing, retry once with a new read-only worker; if the retry fails or no worker can run, record `not run` with the missing capability and return the packet with an incomplete validation report.
+Give a new read-only worker the artifact, rubric and sources only: the task string, the packet bytes exactly as serialized, and the worker response schema below; strip author rationale, conversation history, architecture notes, expected conclusions, repository access, and any additional source. Never fork or resume an earlier worker, and never self-review.If the worker fails, times out, or returns nothing, retry once with a new read-only worker; if the retry fails or no worker can run, record `not run` with the missing capability and return the packet with an incomplete validation report.
 
 The worker returns exactly:
 
@@ -103,4 +101,4 @@ Anchor and traversal failures return deterministically: `symbol_not_found` retur
 
 ## What gets returned
 
-The canonical packet, then the worker response, then a validation report ordered by budget check, citation containment, consequential-claim checks, and proposed-edit disposition. An edit is never applied. The report states `parent-turn: verified` or `parent-turn: unverified` separately from `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`, and names any `not run` pass with the missing capability that prevented it.
+The canonical packet, then the worker response, then a validation report ordered by budget check, citation containment, consequential-claim checks, and proposed-edit disposition. An edit is never applied.

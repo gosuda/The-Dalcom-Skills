@@ -5,8 +5,6 @@ description: 'Use when building Rust binaries for a different target architectur
 
 # Rust cross-compilation
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 You get Rust building for a different CPU, OS, or ABI and prove the output matches. Triples, linkers, runners, and verification all live here.
 
 Authority stays local. This skill edits `.cargo/config.toml`, `Cross.toml`, and `Cargo.toml`, installs `rustup` targets, and writes `target/` build directories (plus Docker images when `cross` is used). Rollback reverts the edited files, runs `rustup target remove <triple>` for targets it added, and removes build artifacts. Nothing mutates a remote.
@@ -51,6 +49,5 @@ Build, then confirm with `file <binary>` or `readelf -h <binary>` (ELF machine t
 | glibc version mismatch with `cargo-zigbuild` | Append the version to the triple, for example `aarch64-unknown-linux-gnu.2.17` |
 | Embedded binary does not run | Verify runner, default target, memory layout, and probe or emulator configuration |
 
-## What you hand back
-
+## Output
 A built artifact for the requested target; updated `.cargo/config.toml` and optionally `Cross.toml` or `Cargo.toml` profiles; and a short report with the build command, verification output, and any extra configuration.

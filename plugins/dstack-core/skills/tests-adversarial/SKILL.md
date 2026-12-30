@@ -5,14 +5,11 @@ description: 'Use when hardening error handling, validating boundary behavior, o
 
 # Adversarial test authoring
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Most suites prove the happy path works. This job proves the sad paths fail loudly. You write tests that attack inputs, ordering, timing, state, resources, and impossible cases, and you fix any silent failure they expose so every failure path produces a descriptive error.
 
-This job is reversible and local. You write only test files, local artifacts, and the minimal production changes needed to make silent failures signal. Rollback is reverting the commit or deleting the added files. There is no remote mutation.
+This job is reversible and local. You write only test files, local artifacts, and the minimal production changes needed to make silent failures signal. There is no remote mutation.
 
-## What you need before starting
-
+## Inputs
 | Input | Why it matters |
 |---|---|
 | Code under test | The source files, modules, or functions to harden. Required. |
@@ -38,7 +35,7 @@ Each assumption becomes a named, executable check with a unique identifier. You 
 
 ## Writing one violation per assumption
 
-Name each test after the violation it proves, such as `test_rejects_negative_quantity` or `test_recovers_from_mid_write_crash`. Test through the public API only. If triggering a failure needs private access, record that as a finding. You are done when every documented assumption has at least one violation test.
+Name each test after the violation it proves, such as `test_rejects_negative_quantity` or `test_recovers_from_mid_write_crash`. Test through the public API only. If triggering a failure needs private access, record that as a finding.
 
 ## Throwing the standard attacks
 
@@ -98,7 +95,7 @@ Pick sanitizers by failure class and language, at most two per run to keep the g
 | Rust unsafe code | Miri |
 | Java | No ThreadSanitizer exists for standard Java toolchains. Record the gap and use the available checks. |
 
-If the project toolchain does not support a selected sanitizer, record the gap and proceed with the available one. Run the full suite under each selected sanitizer, since tests that pass without sanitizers can hide undefined behavior. You are done when everything passes with zero warnings, or the unsupported gaps are recorded.
+If the project toolchain does not support a selected sanitizer, record the gap and proceed with the available one. Run the full suite under each selected sanitizer, since tests that pass without sanitizers can hide undefined behavior.
 
 ## Committing the work
 

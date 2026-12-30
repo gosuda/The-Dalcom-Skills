@@ -5,9 +5,7 @@ description: 'Use when onboarding to a repository, capturing costly conventions,
 
 # Inits
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-You turn costly repository knowledge into a short `AGENTS.md` that tells future agents what they must do, must not do, or must preserve. Only an explicit human request starts this work, and only the resolved `AGENTS.md` ever changes. Nothing here touches remotes, credentials, publishing, deployment, or anything irreversible, and a rollback is always the pre-write contents (or deletion, when you created the file).
+Turn costly repository knowledge into a short `AGENTS.md` that tells future agents what they must do, must not do, or must preserve. Only an explicit human request starts this work, and only the resolved `AGENTS.md` ever changes.
 
 ## Settle the root and the single target
 
@@ -37,8 +35,7 @@ When the user names the section headings, keep those headings in that order and 
 
 Where the environment allows, run the commands the file names. A passing check alone never proves you ran the commands. Otherwise verify each command exists in the manifest, note the limitation, and mark the check unverified rather than passing it.
 
-## Report what changed and how to undo it
-
+## Output
 Report the target path, the evidence files you read, the applied additions or changes, the removals with reasons, and the rollback path (restoration of the pre-write contents, or removal when the target is newly created).
 
 Stop with `blocked` instead of a partial draft whenever the work cannot complete honestly:

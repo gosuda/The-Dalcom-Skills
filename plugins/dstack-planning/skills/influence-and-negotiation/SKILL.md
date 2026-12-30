@@ -3,9 +3,8 @@ name: influence-and-negotiation
 description: 'Use when the user invokes /influence-and-negotiation to prepare for, respond in, or debrief an agreement-seeking interaction.'
 disable-model-invocation: true
 ---
-# Influence and negotiation
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+# Influence and negotiation
 
 This skill prepares you for an agreement-seeking interaction, helps you respond while one is happening, or debriefs one that already happened. It works from interests and evidence, never from tricks. Every tactic it suggests would still work if the other side knew about it.
 
@@ -44,8 +43,7 @@ The skill names the single dimension where the parties' interests overlap most, 
 
 Every tactic is tested before it is suggested: would it still work if the other side understood it was being used? Tactics that pass (shared value, legitimate framing, transparent reasoning) are kept. Tactics that fail (deception, coercion, exploiting cognitive biases for one-sided gain, hoarding information by concealment) are dropped. If you ask for a tactic that fails the test, the skill refuses that tactic, explains which line it crosses, and offers a transparent way to pursue the same goal.
 
-## What you get back
-
+## Output
 The output depends on the moment. Each artifact lists every applicable requirement with a written entry. A conditional requirement that did not apply says why it was skipped, and missing evidence stays marked unknown.
 
 Preparing for an upcoming negotiation, you get a mandate plus a mutual-gains agenda:

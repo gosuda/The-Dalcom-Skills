@@ -5,8 +5,6 @@ description: 'Use when vetting a benchmark number, speedup, regression claim, me
 
 # Benchmark checklist
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Vet a performance number before you report, trust, or act on it: a pull request before-and-after claim, a regression report, a benchmark harness, or a library or configuration comparison. Answer every question from actual run evidence, never from guessing about the code.
 
 Product source code stays untouched. Run local benchmarks and local profilers only. You may add error or work counters to a local measurement harness only when authorized and reversible through version control. Never benchmark against production, shared environments, third-party services, or paid external endpoints. Return the evidence locally. This check does not publish or edit a PR or authorize changes outside the measurement harness. A separate publication request does not require another confirmation of the benchmark.
@@ -33,13 +31,11 @@ This setup step is done once the claim sentence, harness behavior, and host load
 6. Does it matter? Next to any microbenchmark result, measure the end-to-end path a user waits on, with realistic data sizes and concurrency, and report the microbenchmark target as a share of the whole. A helper taking 1 percent of a request can speed up that request by at most 1 percent, however fast the helper gets.
 7. Did it even happen? Confirm the intended work ran inside the timed region: the request reached the server, the rows were written, the bytes were read, and the code consumed the result. Lazy code (generators nobody iterates, promises nobody awaits, results a compiler or JIT discards as dead code) and silent timeouts produce clean timings for work that never executed.
 
-This step is done when all seven checks have recorded run evidence or a named gap (or, for a `one-run ballpark`, one run plus checks 4 and 7 are recorded and the single run did not look wrong).
-
 For a disposable measurement probe, change one mechanism at a time, compare serial and parallel execution or remove one unit of work without changing behavior, measure both stage and total at least three times per variant, and restore the exact pre-probe bytes even on failure. Proceed only with a measured cause and a plausible saving. Reject a local saving that leaves the total flat; keep the measurements, remove losing experiments, verify each retained change independently in its final build, and report remaining costs and unmatched conditions. Historical results under unknown load do not establish a speedup, and no temporary instrumentation or partial rebuild may remain. For a reverted change, read the original behavior and review findings, record each rejected alternative with the source location and invariant it broke, and stop before editing if a new critical or major correctness finding needs a user decision.
 
 ## Independent review of the claim
 
-Dispatch the seven-check audit of a speedup or regression claim to a new read-only reviewer; keep a `one-run ballpark` estimate with the parent. Give the reviewer the artifact, rubric and sources only: the claim, harness, run captures and the referenced source paths. Strip author rationale and exclude author reasoning. Report `parent-turn: verified` or `unverified` separately from `host-instructions: excluded` or `leaked (<carrier>)`. Retry once with a new read-only reviewer when the first fails, times out, returns nothing, or receives biased context; if the retry fails or no reviewer can run, record `not run` and do not issue a verdict. Never self-review and never fork or resume an earlier reviewer. The reviewer reports the audit evidence and gaps; the parent assigns the final verdict and reports the result.
+Dispatch the seven-check audit of a speedup or regression claim to a new read-only reviewer; keep a `one-run ballpark` estimate with the parent. Give the reviewer the artifact, rubric and sources only: the claim, harness, run captures and the referenced source paths. Strip author rationale and exclude author reasoning.Retry once with a new read-only reviewer when the first fails, times out, returns nothing, or receives biased context; if the retry fails or no reviewer can run, record `not run` and do not issue a verdict. Never self-review and never fork or resume an earlier reviewer. The reviewer reports the audit evidence and gaps; the parent assigns the final verdict and reports the result.
 
 ## Verdict rules
 
@@ -59,8 +55,7 @@ Return `inconclusive` and name the exact gap whenever any of these hold:
 - Running the benchmark would hit production, a shared environment, or a paid service: stop without running and ask for a local or disposable target.
 - Instrumenting the harness to count errors or verify work is outside authorization: leave the harness untouched, record the missing check, and return `inconclusive`.
 
-## What you hand back
-
+## Output
 - Lead with the one verdict assigned under "Verdict rules".
 - State the primary number with its unit, run count per side, median, range, and named limiter (for example: `p50 41 ms -> 33 ms, median of 7 alternating runs per side, range 32 to 35 ms after, limited by JSON parsing on one core`).
 - Include the evidence for each checked question, any `one-run ballpark` or host-contention caveat, and every gap that caused or qualified the verdict.

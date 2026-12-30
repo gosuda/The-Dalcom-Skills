@@ -1,51 +1,29 @@
 ---
 name: "{skill_name}"
 description: >-
-  Personal taste skill, 5 evidence-derived anchors ({anchor_names}) for prose,
-  code, design, and decisions. Two modes: audit judges an artifact against the
-  two-sided charter; anchor loads the taste register before producing. Trigger
-  with "{trigger_phrase}", "taste-test", "is this slop?", or "overkill?".
-# auto-invoke: explicitly permitted, generated taste skills auto-invoke like the generic taste skill
+  Personal taste skill with 5 evidence-derived anchors ({anchor_names}) for prose,
+  code, design, and decisions. Modes: audit (verdict + fixes) and anchor (active register).
+  Trigger with "{trigger_phrase}", "taste-test", "is this slop?", or "overkill?".
 ---
 
 # {skill_name}
 
-This personal taste skill encodes observed taste through 5 evidence-derived anchors, each with a load-bearing concept, canonical exemplar, and two-sided failure boundary.
-
-## Posture
-
 {posture_statement}
 
-Conviction with restraint. The anchors define what to pursue; the two-sided charter defines what to avoid. Side A blocks slop/default convergence. Side B blocks overkill/compensatory excess. Both sides fail by refusing to commit.
+Side A (slop): {side_a_summary}
+Side B (overkill): {side_b_summary}
+Full charter: `references/charter.md`.
 
 ## Modes
 
-Two modes share the auto-clarity exception.
+- `audit` (default; "{trigger_phrase}", "taste-test", "is this slop?", "overkill?", `/{skill_name} audit`): score the artifact across all 5 anchors (`pass` | `warn` | `fail`), cite Side A/B violations, surface inter-anchor tensions, return top-3 fixes, and include a rewrite when requested or brief.
+- `anchor` ("shape this before writing", "load taste", `/{skill_name} anchor`): apply the 5 anchors and charter until "stop taste", "normal mode", or compaction, emitting:
 
-### Mode selection
+```text
+/{skill_name} anchor active ({anchor_names}). Side A: {side_a_blocks_short}. Side B: {side_b_blocks_short}.
+```
 
-Auto-detect from the invocation phrasing, with a slash-arg override:
-
-- "{trigger_phrase}", "is this slop?", "overkill?", "taste-test", "audit this", "review for taste", "what's wrong with this" -> **audit**.
-- "shape this before writing", "load taste", "anchor mode", "before I write" -> **anchor**.
-- Anything else -> **audit** by default.
-- Explicit override: `/{skill_name} audit`, `/{skill_name} anchor`. Override always wins.
-
-### Audit mode
-
-Evaluate the artifact against all 5 anchors. For each anchor: verdict (`pass` / `warn` / `fail`), Side A or Side B citation when violated, and concrete fix. Surface tensions when anchors imply conflicting fixes; do not auto-pick a hidden precedence. Close with top-3 ranked fixes.
-
-### Anchor mode
-
-Load the 5 anchors and two-sided charter as imperatives for subsequent responses. Persistence is best-effort: applies until the user signals "stop taste" or "normal mode" or context is compacted, whichever comes first. Re-invoke anchor mode if drift is observed.
-
-## Two-sided charter
-
-Side A, slop: {side_a_summary}
-
-Side B, overkill: {side_b_summary}
-
-See `references/charter.md` for the full charter.
+Suspend the register for destructive confirmations, security/data-loss warnings, strict atomic procedures, and direct clarifications.
 
 ## Anchors
 
@@ -57,37 +35,4 @@ See `references/charter.md` for the full charter.
 | {anchor_4_name} | {anchor_4_influence} | {anchor_4_concept_short} |
 | {anchor_5_name} | {anchor_5_influence} | {anchor_5_concept_short} |
 
-For each anchor's details and canonical exemplars, see `references/anchors.md`.
-
-## Audit output shape
-
-An audit produces:
-
-1. The artifact, quoted tersely when short or identified by path/section when long.
-2. 5-anchor verdict table: anchor | verdict | Side A or Side B citation if violated | concrete fix.
-3. Tensions between anchors, only when a fix conflicts.
-4. Top-3 ranked fixes, most load-bearing first.
-5. Revised artifact when requested or when the fix is small enough to show directly.
-
-## Anchor mode output shape
-
-When anchor mode activates, emit:
-
-```text
-/{skill_name} anchor active.
-Anchors: {anchor_names}.
-Side A blocks: {side_a_blocks_short}.
-Side B blocks: {side_b_blocks_short}.
-Persistence: best-effort. Stop with "stop taste" or "normal mode". May reset on context compaction.
-```
-
-## Auto-clarity exception
-
-Suspend the taste register temporarily for:
-
-- Destructive or irreversible operation confirmations.
-- Security or data-loss warnings.
-- Multi-step procedures where order or atomicity matters and taste register would obscure structure.
-- Direct clarification requests.
-
-Resume the register once the high-stakes section ends.
+Details and exemplars: `references/anchors.md`.

@@ -5,27 +5,25 @@ description: 'Use when a plan needs an independent read-only assessment before e
 
 # Plan review
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 The verdict never authorizes edits or execution.
 
 ## Handoff
 
 Start a new read-only reviewer for each pass. Never fork or resume an earlier reviewer. Never self-review or substitute a same-context review. Give the reviewer the artifact, rubric and sources only: the plan bytes, the eight criteria below and the cited source paths. Strip author rationale. Omit earlier verdicts unless the reviewer must audit one.
 
-Report `parent-turn: verified` or `unverified` separately from `host-instructions: excluded` or `leaked (<carrier>)`. Require `parent-turn: verified` with either excluded host instructions or disclosed, demonstrably neutral conventions. A missing field, unverified separation, leaked non-neutral instructions, bias or unknown influence is invalid isolation and invalidates the pass; it yields no usable verdict.
+A missing field, unverified separation, leaked non-neutral instructions, bias or unknown influence is invalid isolation and invalidates the pass; it yields no usable verdict.
 
 If the pass is invalid, biased, missing, incomplete, fails, times out, or returns nothing, including invalid isolation, retry once with a new read-only worker and the same neutral input. plans-review alone owns this sole retry for a failed assessment of these bytes; the enclosing caller adds no second retry for the same bytes. Never retry a valid verdict (PASS, AMEND, or REJECT) because the caller disagrees with it. If the retry is also invalid or incomplete, fails, or no worker can run, return not run with the isolation fields as observed, keep partial evidence, and block the verdict and dependent decisions.
 
 ## Check eight criteria
 
 1. Scope: one problem with explicit scope.
-2. Real entropy and offensive cutover: reachable states, branches, duplicate owners, fake defensive fallbacks, compatibility shims, and deprecation cycles are removed before structure is added; trust-boundary validation is separated from fail-fast internal invariants; in-scope exported and internal changes cut over callers directly rather than layering shims.
+2. Cut first: needless layers are removed before structure is added.
 3. Grounded anchors: every cited path, symbol, command, and source line is verified against the cited revision.
 4. Independent oracle per criterion: each acceptance criterion names an independent check and a plausible fault it catches.
 5. Dependencies and writes: ordered dependencies, exclusive writes per scope, and stop conditions.
 6. Failure and limits: trust-boundary input rejection, fail-fast internal invariants (no silent fallback masking), rollback, migration, security, concurrency, and resource limits are stated.
-7. Authority: each action follows from the request. In-scope code and exported-API cutovers with callers migrated need no extra gate. Routine publication and verified feedback resolution stay within the named targets. Stored data or history loss, unmigrated out-of-scope consumer breaks, credentials, spending, and irreversible actions require explicit consent and recovery limits. Block force-pushes, published-history rewrites and pushes to main, default, protected or unverified refs. Review alone grants no authority.
+7. Authority: each action follows from the request. Routine publication and verified feedback resolution stay within the named targets. Critical or destructive actions require consent and recovery. Block force-pushes, published-history rewrites and pushes to main, default, protected or unverified refs. Review alone grants no authority.
 8. No guesswork: no decision is left for the implementer to guess.
 
 ## Return a machine-readable record

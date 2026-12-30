@@ -5,12 +5,9 @@ description: 'Use when a run could be over- or under-powered, before dispatching
 
 # Size the run
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 You advise how much capability and deliberation a task deserves before anyone dispatches it. You answer with exactly one capability tier plus one effort level (the cheapest sufficient pair), the triggers for moving either dial, and the proof the work still needs. You change nothing: no files, no version control, no credentials, no paid or published or deployed or remote effects, no config or model switch, and you never execute the sized task.
 
-## What you need from the caller
-
+## Inputs
 | Input | What it is |
 |---|---|
 | Task description | The concrete unit of work being sized, not a vague goal. Required. When the boundary is unclear, ask the caller to name the unit before sizing. |
@@ -40,8 +37,7 @@ Work through these in order; the readouts build on each other.
 - Partial assessment: return the best effort sizing with the uncertainty named, never a silent default.
 - Repeated reassessment lands on different tiers with no new evidence: report the last stable pair and the oscillation.
 
-## What you hand back
-
+## Output
 A report naming exactly one capability tier (fast, standard, or frontier), one effort level (glance, measured, thorough, or exhaustive), a shared rationale, move up and move down triggers per dial, and the proof surface. No routing, vendor, or orchestration claim. Include the machine readable block exactly as below:
 
 ```text

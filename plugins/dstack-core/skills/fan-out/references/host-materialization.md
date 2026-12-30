@@ -25,14 +25,11 @@ A separate checkout, a model switch or an inline persona does not create a worke
 
 Report the two isolation axes separately after launch, including on failure:
 
-- `parent-turn: verified` when the worker started without inherited parent turns, otherwise `parent-turn: unverified`.
-- `host-instructions: excluded` when no host-supplied instructions reached the worker, otherwise `host-instructions: leaked (<carrier>)`.
-
-Carrier-injected `AGENTS.md` or `CLAUDE.md` counts as leaked when the host cannot exclude it. Accept only verified turn separation and neutral inherited instructions. A preferred answer, earlier verdict, author rationale or unknown influence invalidates the pass.
+Carrier-injected `AGENTS.md` or `CLAUDE.md` counts as leaked when the host cannot exclude it. A preferred answer, earlier verdict, author rationale or unknown influence invalidates the pass.
 
 ## Review handoff
 
-Run a final integration review, and any other judgment pass that requires isolation, with a new read-only reviewer: a separate read-only worker started on the active host. Never fork or resume an earlier worker or reuse one between passes. Give the reviewer the artifact, rubric and sources only (a neutral brief, criteria and referenced paths only); exclude author reasoning, earlier verdicts and preferred answers unless the assignment audits a verdict. Never self-review, and do not substitute same-context review for a failed worker. The reviewer's result records `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)` separately.
+Run a final integration review, and any other judgment pass that requires isolation, with a new read-only reviewer: a separate read-only worker started on the active host. Never fork or resume an earlier worker or reuse one between passes. Give the reviewer the artifact, rubric and sources only (a neutral brief, criteria and referenced paths only); exclude author reasoning, earlier verdicts and preferred answers unless the assignment audits a verdict. Never self-review, and do not substitute same-context review for a failed worker.
 
 Retry once with a new worker and the same neutral task when the reviewer fails, times out, returns nothing or receives biased context. If the retry fails or no worker can run, record `not run`, keep partial results and block only the decisions that depend on the pass; do not report zero findings.
 

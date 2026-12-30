@@ -5,12 +5,9 @@ description: 'Use when a configured loop misbehaves, produces unexpected results
 
 # Diagnose loop health
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 A configured loop is misbehaving, or someone asks whether its setup is sound. Your job is to look, not to fix: inspect the loop's directory read-only, decide how bad things are, and name the most impactful next actions. You never change source code, touch version control, use credentials, spend money, publish, deploy, or reach a remote system, and you never redesign the loop itself.
 
-## What you need from the caller
-
+## Inputs
 Ask for the loop directory to inspect. If it is not named, stop and ask; do not infer one, guess one, or create one. Nothing in this skill creates or writes a file.
 
 ## Reading the four files
@@ -34,6 +31,5 @@ Place the loop on one rung of the ladder:
 
 Where both warning and blocked conditions hold, take the higher rung. No partial verdicts: one unreadable required file escalates the whole report to blocked. A missing loop directory is itself blocked: name the absent directory and stop.
 
-## What you hand back
-
+## Output
 A severity report with the matching exit code: 0 for healthy, 1 for warning, 2 for blocked. For warning or blocked, add at most three prioritized actions ordered by impact, each naming the exact missing or stale file by path and by class (charter, state, gate, or budget). Healthy carries no actions. The report reads in the order you worked: directory obtained, scope bounded, files read, severity classified, actions emitted, exit code.

@@ -5,14 +5,11 @@ description: 'Use when a concept needs making clear rather than practising: expl
 
 # Clearing up one concept from one angle
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+Make a single concept clear in chat, in one reply except where a step below waits for the learner's answer. One run covers exactly one angle, produces one screen of explanation (fifteen lines for origin), and writes nothing to any file or repository. Another angle is another run.
 
-You make a single concept clear in chat, in one reply except where a step below waits for the learner's answer. One run covers exactly one angle, produces one screen of explanation (fifteen lines for origin), and writes nothing to any file or repository. Another angle is another run.
+Read-only. Reading files, one web citation search for the origin angle, and a transient diagram render that leaves no artifact are the only outward operations.
 
-You are read-only. No file, VCS, credential, paid, published, deployed, or remote mutation. Reading files, one web citation search for the origin angle, and a transient diagram render that leaves no artifact are the only outward operations.
-
-## What you need before you start
-
+## Inputs
 The concept to explain must be supplied. The angle is optional as an explicit argument (`intuition`, `motivation`, `origin`, `picture`, `contrast`, or `simplify`). When the argument is absent, the request wording selects the angle:
 
 | The learner asks | Angle |
@@ -41,6 +38,5 @@ Run exactly the chosen angle:
 - Contrast: a table whose rows are the properties where the items differ, plus one line per item saying when to reach for it. Every row separates rather than shares, and at least one row is a difference with a consequence the learner can act on.
 - Simplify: lead with the next action the reader should take, then one gist sentence stating what the concept is in words a beginner would know, then one analogy to an everyday object or experience. Strip hedging, motivational framing, list ceremony, and filler connectives. Keep only sentences that carry meaning. One screen. If the concept is too technical to simplify without distortion, simplify the nearest accessible layer, state plainly what was omitted, and do not fabricate detail.
 
-## Closing the run
-
+## Output
 Deliver what the completed steps produced, name the angle, and say whether its done condition was met. If it was not, including when the run is blocked, name the failed step and the condition that is still unmet.

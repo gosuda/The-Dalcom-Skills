@@ -5,16 +5,13 @@ description: 'Use when a Riffrec capture or other screen, voice, or notes artifa
 
 # Turning a capture into evidence
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+Take a Riffrec bundle (the synchronized screen, voice, and event capture from the Riffrec tool) or a related screen, voice, or notes artifact and turn it into evidence the product process can use. Raw capture and interpreted evidence are separate artifacts with an explicit boundary, and every artifact you produce keeps what its consumer needs and nothing more.
 
-You take a Riffrec bundle (the synchronized screen, voice, and event capture from the Riffrec tool) or a related screen, voice, or notes artifact and turn it into evidence the product process can use. Raw capture and interpreted evidence are separate artifacts with an explicit boundary, and every artifact you produce keeps what its consumer needs and nothing more.
-
-You read the supplied capture and write only explicitly requested evidence artifacts. Raw recordings, audio chunks, zip contents, session dumps, and extracted screenshots stay local-only by default and are never committed without explicit privacy-cleared authorization. You perform no publication, remote, credential, paid, or destructive action.
+Read the supplied capture and write only explicitly requested evidence artifacts. Raw recordings, audio chunks, zip contents, session dumps, and extracted screenshots stay local-only by default and are never committed without explicit privacy-cleared authorization. You perform no publication, remote, credential, paid, or destructive action.
 
 Partial interpretation is never claimed as complete evidence.
 
-## What you start with
-
+## Inputs
 | Input | Required |
 |---|---|
 | The input artifact or the setup question | Yes |
@@ -44,6 +41,5 @@ Build the complete evidence set:
 
 Keep text artifacts committable only when needed for traceability and free of sensitive data; privacy-sensitive raw material stays local-only, and cleared text is committed only on explicit authorization. Unless the user asked for extraction only, hand the evidence to product framing as the next owner without executing it here. The route closes with the evidence set plus the framing handoff, or with extraction-only delivery. If a needed capability is missing or fails, or the input cannot be read, the run ends as a blocker with recovery, never a partial success claim.
 
-## What you return
-
+## Output
 The route taken, the setup path or bug report or evidence set with manifest paths, the framing handoff when one applies, and any blocker with recovery. Raw stays local; evidence carries repo-relative references later agents can open.

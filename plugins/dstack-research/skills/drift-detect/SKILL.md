@@ -5,8 +5,6 @@ description: 'Use when roadmap, plans, or docs may have drifted from code, or wh
 
 # Drift detect
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Plans age and code moves on. This skill examines whether the roadmap, plans, and docs still match what is actually built, and produces a Reality Check Report: executive summary, drift analysis, gap analysis, a cross reference table, and a prioritized reconstruction plan, with every item backed by cited evidence.
 
 The scan is read only. It never mutates docs, issues, PRs, or code. If any step would mutate those, stop that step. The only file it may write is an optional local artifact under `.outline/drift-detect/` (delete that directory to roll back). PR doc sync (`sync-docs`) and committed doc updates (user-only `docs-update`) belong outside this scan.
@@ -17,7 +15,7 @@ Apply this to every claim: classify each document claim as current truth describ
 
 ## What to examine
 
-You need a target scope: the whole repo, a named plan file, a named milestone, a release branch, or a feature area. The request must supply one.
+Require a target scope: the whole repo, a named plan file, a named milestone, a release branch, or a feature area. The request must supply one.
 
 Two flags shape the scan. `--sources` takes a comma list from `github,docs,code`; when omitted, examine all three, and drop a source only when it is unavailable or irrelevant. `--depth` takes `quick` or `thorough` (the default): quick samples active surfaces, thorough follows related docs, symbols, and history. When the report is too long for chat, write it to `.outline/drift-detect/reality-check-YYYYMMDD-HHMM.md`.
 
@@ -50,7 +48,7 @@ Collect the native drift signals too: doc drift with zero coupling (doc files wh
 
 ## Making the call
 
-Classify every evidence item using `references/drift-taxonomy.md`, which defines the drift types, gap types, prioritization score and buckets, cross reference matching and certainty levels, native signal interpretation, and synthesis rules. Run the synthesis in a new read-only reviewer pass: never fork or resume an earlier reviewer, and never self-review. Give the reviewer the artifact, rubric and sources only: a neutral brief carrying the evidence bundle, the taxonomy, and paths to referenced sources; strip author rationale, earlier synthesis drafts, and prior verdicts. Report `parent-turn: verified` or `parent-turn: unverified` separately from `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. The reviewer emits the Reality Check Report from that evidence only. If the reviewer fails, times out, or returns nothing, retry once with a new read-only worker; if the retry fails or no worker can run, record `not run` and stop as blocked without emitting a report from this session's own synthesis. Never hardcode model names. Never name or invoke a skill as a dependency.
+Classify every evidence item using `references/drift-taxonomy.md`, which defines the drift types, gap types, prioritization score and buckets, cross reference matching and certainty levels, native signal interpretation, and synthesis rules. Run the synthesis in a new read-only reviewer pass: never fork or resume an earlier reviewer, and never self-review. Give the reviewer the artifact, rubric and sources only: a neutral brief carrying the evidence bundle, the taxonomy, and paths to referenced sources; strip author rationale, earlier synthesis drafts, and prior verdicts.The reviewer emits the Reality Check Report from that evidence only. If the reviewer fails, times out, or returns nothing, retry once with a new read-only worker; if the retry fails or no worker can run, record `not run` and stop as blocked without emitting a report from this session's own synthesis. Never hardcode model names. Never name or invoke a skill as a dependency.
 
 The neutral brief the reviewer receives carries this task:
 
@@ -70,6 +68,5 @@ Rules:
 
 Emit the Reality Check Report with the report template in `references/drift-taxonomy.md`: executive summary, drift analysis, gap analysis, cross reference table, prioritized reconstruction plan, quick wins, and unknowns. When two documents contradict each other, record the conflict naming both documents and quoting or paraphrasing both passages; keep it unresolved in the cross reference table rather than smoothing over it. Reject any synthesis finding that cites no concrete evidence.
 
-## What you hand back
-
+## Output
 The Reality Check Report with executive summary, drift analysis, gap analysis, cross reference table, prioritized reconstruction plan, quick wins, and unknowns, every item evidence cited. When all sources are unavailable, stop and report which sources failed and why instead of emitting a report with fabricated evidence. Include the reviewer isolation fields (`parent-turn`, `host-instructions`) and any `not run` record when the synthesis reviewer could not deliver.

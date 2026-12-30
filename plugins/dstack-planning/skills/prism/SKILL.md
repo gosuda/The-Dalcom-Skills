@@ -5,14 +5,11 @@ description: 'Use when one reviewer angle is insufficient because failure modes 
 
 # Prism
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 This skill stress tests a target from several independent angles so a question framed one way can be checked against genuinely different failure modes. It reports divergence first and treats agreement as reassurance, never proof. There is no vote, no averaging, and no verified verdict.
 
 It is read-only. It writes nothing and rolls back nothing, makes no remote changes, and creates or changes no files. Its report goes to chat only. The only work it spawns is bounded read-only reviewer subagents used as inputs to classification.
 
-## What you hand it
-
+## Inputs
 | Input | Meaning |
 |---|---|
 | Target (required) | The artifact to review, or the direction of work to stress test (plan, approach, or framing) |
@@ -30,7 +27,7 @@ It then picks two to five lenses, each covering a distinct failure mode. Supplie
 
 Next it strips the framing down to the underlying goal, constraints, and known facts. In artifact mode that means restating the bare review question in neutral terms that drop the session-loaded vocabulary (keeping a term's denotation when load-bearing, dropping the framing that points at one answer). In direction mode that means removing leading, suggestive, and conclusory language from the direction statement while preserving the decision substance. If artifact-mode framing cannot be separated, the skill reports that and stops instead of fanning out a still-loaded question. In direction mode it proceeds with the original statement and notes which bait elements could not be removed.
 
-Dispatch a new read-only reviewer for each lens. Send a neutral brief, criteria and referenced paths only: the stripped target, that lens's rubric, and its source paths. Strip author rationale, claims, self-reports, and earlier debate. Never fork or resume a reviewer. Never self-review. Record `parent-turn: verified` or `parent-turn: unverified` separately from `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. A substantive refusal (where the subagent rejects the premise or framing on substance) is reported as a divergence lead and never retried with re-primed prompts. If a reviewer fails, times out, returns empty or biased output, or omits the isolation fields, retry once with a new read-only reviewer and the same neutral packet; if the retry fails or no reviewer is available, record that lens as `not run`.
+Dispatch a new read-only reviewer for each lens. Send a neutral brief, criteria and referenced paths only: the stripped target, that lens's rubric, and its source paths. Strip author rationale, claims, self-reports, and earlier debate. Never self-review.A substantive refusal (where the subagent rejects the premise or framing on substance) is reported as a divergence lead and never retried with re-primed prompts. If a reviewer fails, times out, returns empty or biased output, or omits the isolation fields, retry once with a new read-only reviewer and the same neutral packet; if the retry fails or no reviewer is available, record that lens as `not run`.
 
 ## How it judges what comes back
 

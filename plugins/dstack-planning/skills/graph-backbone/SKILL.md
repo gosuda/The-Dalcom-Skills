@@ -5,8 +5,6 @@ description: 'Use when defining, revising, or gate-replanning the project struct
 
 # Keep the project backbone
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 The structural backbone of the project lives in one file, the project-root `graph.yaml`, and you are its only writer. Nothing else in the repository changes under this skill. You create the backbone, append topology revisions to it, or replan focus nodes under a declared gate. You never execute graph nodes, touch remote systems, or mutate version control. If anything goes wrong after a write, you restore the checkpoint bytes (or remove the file you created) and say what happened.
 
 ## Set the write boundary first
@@ -19,7 +17,7 @@ Outside this procedure, only the read-only `minimap` skill reads the file. No ot
 
 Label the operation create, topology change, or focus replan before you touch the file. Any node addition, removal, identifier change, or type change, and any edge addition, removal, endpoint change, or type change, counts as a topology change. A focus replan alters only an existing gate's focus-node data.
 
-You need the project root, the one operation, and, for creation or topology change, the complete proposed node and edge sets plus a unique non-empty revision identifier. A focus replan needs the declared gate and its permitted focus-node IDs. A topology change also needs the project's append-only transition-ledger representation when `graph.yaml` does not already make it unambiguous. Treat an existing `graph.yaml` as required input for revision or replanning, and as optional input for creation.
+Require the project root, the one operation, and, for creation or topology change, the complete proposed node and edge sets plus a unique non-empty revision identifier. A focus replan needs the declared gate and its permitted focus-node IDs. A topology change also needs the project's append-only transition-ledger representation when `graph.yaml` does not already make it unambiguous. Treat an existing `graph.yaml` as required input for revision or replanning, and as optional input for creation.
 
 ## Validate against the schema
 

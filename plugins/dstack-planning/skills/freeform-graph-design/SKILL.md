@@ -5,13 +5,11 @@ description: 'Use when a user wants a conceptual graph of ideas, questions, and 
 
 # Automatic freeform graphs design
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Some work needs a map, not a plan. This builds a loose conceptual graph of a topic: ideas and questions as nodes, relationships as labeled edges, with unknowns left visible instead of forced into an order. The artifact is one plain-text file a human can read and revise without tooling. It changes nothing else on disk, and deleting or overwriting that one file reverts everything.
 
 ## Start from the topic in front of you
 
-You need an exploratory topic or problem statement (a question, a half-formed idea, a domain, a bundle of concerns) and any existing notes or fragments the graph should absorb. An output path is optional; without one, write into the working directory.
+Require an exploratory topic or problem statement (a question, a half-formed idea, a domain, a bundle of concerns) and any existing notes or fragments the graph should absorb. An output path is optional; without one, write into the working directory.
 
 Read the topic and notes first and name what kind of exploration this is: open-ended question, design-space survey, concept mapping, or unknown-territory scouting. If the topic is too vague to yield nodes, ask the human for one concrete anchor (a question, a constraint, a stakeholder concern) and proceed from there. Never fabricate concepts to fill the graph.
 

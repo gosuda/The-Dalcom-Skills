@@ -5,13 +5,11 @@ description: 'Use when no quality bar is written down, when setting up constrain
 
 # Constraint-driven development
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Write the quality bar down as measurable checks, then implement under it so the delivered change verifiably satisfies every constraint without regressing anything else. Use this when no bar is written down, when setting one up, or when working under non-negotiable budgets, limits, or API rules. It is the wrong tool for one-off spikes, and it never touches remotes, credentials, publishing, or deploys: everything it writes is a local constraints record plus local code, and rollback is undo.
 
 ## What you work with
 
-You need the non-negotiable constraints, each stated as a measurable predicate with a target value and a checkable condition. Prose without a measurable form must be converted to one before any code is written; never proceed on prose and never substitute a self-invented target for a missing number. You may also start from an existing constraints record or from user-supplied target numbers; otherwise measure the current state and hold the line.
+Require the non-negotiable constraints, each stated as a measurable predicate with a target value and a checkable condition. Prose without a measurable form must be converted to one before any code is written; never proceed on prose and never substitute a self-invented target for a missing number. You may also start from an existing constraints record or from user-supplied target numbers; otherwise measure the current state and hold the line.
 
 ## Learn the tree before asking anything
 
@@ -56,6 +54,5 @@ A constraint that cannot be re-measured after the change is unverified: do not t
 
 Run every checked-by command against the complete change plus the project test suite, scoping expensive checks to the touched files. Deliver only the subset of changes for which every constraint verifiably holds and revert the rest; never claim completion for work that was not checked.
 
-## What you leave behind
-
+## Output
 CONSTRAINTS.md naming each invariant with its check and baseline value, the delivered code change in which every constraint holds without regression, and a check-run report stating which constraints passed, which baseline-guard violations were flagged (none on success), and any constraint that could not be checked and why. The record verifies when the file exists, every number has a stated reason, every enforced row names its check, exceptions carry owner and expiry, instructions point at the file, and a trial run on the current branch produces no failures the user disagrees with. When checks outgrow a shell script, escalate from written-only to scripted checks in the edit hook and CI, then to a dedicated runner; a first run may be floor-only with no installs.

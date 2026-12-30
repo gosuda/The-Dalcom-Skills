@@ -6,12 +6,9 @@ disable-model-invocation: true
 
 # Mermaid to ProVerif
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+Turn a cryptographic Mermaid sequence diagram into a ProVerif model that checks what the diagram actually shows, then you run ProVerif and report each result honestly. You never invent cryptographic semantics the diagram does not contain. This skill writes only the named `.pv` model and report files, and rollback is deleting uncommitted files. Not for remote, credential, publish, deploy, or irreversible changes.
 
-You turn a cryptographic Mermaid sequence diagram into a ProVerif model that checks what the diagram actually shows, then you run ProVerif and report each result honestly. You never invent cryptographic semantics the diagram does not contain. This skill writes only the named `.pv` model and report files, and rollback is deleting uncommitted files. Not for remote, credential, publish, deploy, or irreversible changes.
-
-## What to take in
-
+## Inputs
 * Required: a Mermaid `sequenceDiagram` block or file containing at least two named participants and at least one message between them.
 * Optional: the security properties to verify, one or more of `secrecy`, `authentication`, `replay`, `forward_secrecy`. Defaults to all four when not specified.
 * Optional: a ProVerif output filename (`.pv`). Defaults to `<diagram-name>.pv`.
@@ -98,7 +95,6 @@ Write the verification report to `<output>_report.txt` containing type check sta
 * Partial output (crash, timeout, unparsable result): report `verification_inconclusive` with the concrete reason. Claim no success.
 * Rollback: when one of the failures above occurs after the model file was created, delete the uncommitted file before reporting. A security query that ProVerif reports as false is a result, not a failure, so keep the model file with its report.
 
-## What you hand back
-
+## Output
 * The named `.pv` model file with the converted protocol model, Dolev-Yao primitive declarations, assumption block, reachability queries, and security queries.
 * A verification report `<output>_report.txt` with type check status (`SUCCESS` or failure detail), participant correspondence confirmation or mismatch report, each reachability result, each security query result with `RESULT` classification, and the complete assumption list.

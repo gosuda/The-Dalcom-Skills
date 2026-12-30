@@ -5,13 +5,11 @@ description: 'Use when starting or scaffolding a codebase or service, migrating,
 
 # Ground latest
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-Pin what is stable and supported today, with dated evidence a later reader can check. You write the grounded version set into the change itself (a plan, an ADR, or a PR body), so the next reader sees not just what was picked but when, from which source, and why. Nothing here touches anything remote, and rollback is version control or undo.
+Pin what is stable and supported today, with dated evidence a later reader can check. You write the grounded version set into the change itself (a plan, an ADR, or a PR body), so the next reader sees not just what was picked but when, from which source, and why.
 
 ## Assemble the grounding set
 
-List every choice the change pins before grounding any of them: language edition, runtime, each framework and dependency, build and test tooling, and the platform baseline. Nothing is grounded until this list is complete. A request that names no change or choice to ground gets one question asking which, and nothing is looked up before the answer.
+List every choice the change pins before grounding any of them: language edition, runtime, each framework and dependency, build and test tooling, and the platform baseline. A request that names no change or choice to ground gets one question asking which, and nothing is looked up before the answer.
 
 Also collect the existing constraints: repo pins and version floors where they exist.
 
@@ -54,8 +52,7 @@ Pre-release and deprecated choices are dropped, with the maintained stable repla
 
 Write the grounded set into the change as one per entry table with versions, dates, links, and a grounding date, so the next reader sees when it was grounded. Each entry carries its pinned version, stable or LTS status, release date, end of support date, release channel link, support window source, LTS versus latest decision, any repo pin or floor that applied with its kept or raised disposition, the maintenance context with its sources, the API pattern change consulted, and the exact version security applicability with advisory citations. Dropped choices are listed with their named replacement or as dropped without replacement. Write only entries grounded from a release channel today; list the rest as blocked, never filled from recall.
 
-## When an entry blocks
-
+## Stop conditions
 - No release channel reachable: mark that entry ungrounded, report which entry blocked and which channel was tried, and pin nothing from recall.
 - Support window source unreachable: record the release channel facts obtained, mark the support date unconfirmed with the source attempted, and continue the remaining entries without presenting the date as confirmed.
 - Advisory source unreachable: record the release facts obtained, mark security applicability unconfirmed with the source attempted, and never present the version as advisory clear.

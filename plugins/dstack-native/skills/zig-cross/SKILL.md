@@ -5,9 +5,7 @@ description: 'Use when building Zig or C for another platform with Zig: target t
 
 # Zig cross-compilation
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-You build a binary for a different OS or CPU than the build host, from Zig or C sources, using Zig as the cross toolchain. You change nothing outside a scratch directory: you hand the user the triple, the CPU choice, and the exact commands or `build.zig` loop in chat, and they run them in the project. Prove the target format yourself with a cross build in that scratch directory, never in the project's outputs. On each Zig build that you run there, set `ZIG_GLOBAL_CACHE_DIR` and `ZIG_LOCAL_CACHE_DIR` to absolute paths inside the scratch directory, because Zig otherwise writes to the user's own cache, such as `~/.cache/zig`.
+Build a binary for a different OS or CPU than the build host, from Zig or C sources, using Zig as the cross toolchain. You change nothing outside a scratch directory: you hand the user the triple, the CPU choice, and the exact commands or `build.zig` loop in chat, and they run them in the project. Prove the target format yourself with a cross build in that scratch directory, never in the project's outputs. On each Zig build that you run there, set `ZIG_GLOBAL_CACHE_DIR` and `ZIG_LOCAL_CACHE_DIR` to absolute paths inside the scratch directory, because Zig otherwise writes to the user's own cache, such as `~/.cache/zig`.
 
 ## Start with these facts
 
@@ -98,6 +96,5 @@ Either counts when `file` reports a WebAssembly module.
 - An `available architectures:` listing after `-target` means the arch name is not one Zig uses. `thumbv7em` is not an arch; `thumb` plus `-mcpu cortex_m4` is.
 - A build that genuinely needs a system cross toolchain (GCC triplets, sysroots, QEMU) is outside this skill. The Rust equivalent is `rust-cross`. Naming that skill never runs it.
 
-## What you hand back
-
+## Output
 A chat report with the triple and CPU, the build command or `build.zig` loop, the bare-metal or WebAssembly specifics when they apply, and the `file` line from the scratch build proving the target format.

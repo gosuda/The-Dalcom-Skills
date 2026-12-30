@@ -6,13 +6,11 @@ disable-model-invocation: true
 
 # Reviewing one viewpoint until it goes quiet
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-A review that lists findings and stops leaves the author guessing whether the fixes worked. This skill picks one viewpoint (logic, races, panics, vulnerability, or another single perspective the user names), then runs review and fix cycles until a fresh reviewer looking at the current code finds nothing from that seat. This skill writes only the reviewed artifact, its fix patches, a baseline snapshot, and one review report for this viewpoint. Rollback is restoring the recorded baseline. Nothing remote, no VCS history rewrite, no credential, paid, published, or deployed mutation. No file outside the declared review scope is touched, and you never edit an out-of-scope file to make a fix fit.
+A review that lists findings and stops leaves the author guessing whether the fixes worked. This skill picks one viewpoint (logic, races, panics, vulnerability, or another single perspective the user names), then runs review and fix cycles until a fresh reviewer looking at the current code finds nothing from that seat. This skill writes only the reviewed artifact, its fix patches, a baseline snapshot, and one review report for this viewpoint. Nothing remote, no VCS history rewrite, no credential, paid, published, or deployed mutation. No file outside the declared review scope is touched, and you never edit an out-of-scope file to make a fix fit.
 
 ## Set the run up
 
-You need:
+Require:
 
 - Reviewed artifact (required): one local file, diff, or directory. It must exist and be writable before the run starts.
 - Viewpoint (required): exactly one named seat. A run covering two viewpoints is invalid.
@@ -30,7 +28,7 @@ Write the viewpoint charter at the top of the review report: the viewpoint name,
 
 ## Run the cycle
 
-1. Review with a fresh reviewer. Each cycle starts from an isolated context: the reviewer sees only the current artifact, the viewpoint charter serving as rubric, and the cited source paths; strip author rationale, earlier cycle reports, fix justifications, and debate history. When more than one model family is available, run the reviewer on a different family than the one applying fixes. With only one family, keep the isolation and mark the cycle `same-family`. Record which family each cycle used. Record two-axis isolation per cycle as `parent-turn: verified` or `parent-turn: unverified` separately from `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`, never a bare fresh reviewer. If a reviewer fails, times out, or returns empty, retry once with a new read-only worker; if the retry fails or no worker can run, stop the run as `blocked`, record `not run` for that cycle, keep applied check-verified fixes, and never fork or resume a reviewer, never self-review, and never substitute same-context review.
+1. Review with a fresh reviewer. Each cycle starts from an isolated context: the reviewer sees only the current artifact, the viewpoint charter serving as rubric, and the cited source paths; strip author rationale, earlier cycle reports, fix justifications, and debate history. When more than one model family is available, run the reviewer on a different family than the one applying fixes. With only one family, keep the isolation and mark the cycle `same-family`. Record which family each cycle used.If a reviewer fails, times out, or returns empty, retry once with a new read-only worker; if the retry fails or no worker can run, stop the run as `blocked`, record `not run` for that cycle, keep applied check-verified fixes, and never fork or resume a reviewer, never self-review, and never substitute same-context review.
 2. Return each finding as location, concrete defect, evidence, and a minimal fix proposal. Drop findings outside the viewpoint charter or outside the artifact; list the out-of-scope ones under human questions instead of fixing them.
 3. Apply fixes one at a time. For each machine-owned finding inside scope, apply the minimal patch, re-run the acceptance checks, and record the patch (file, location, change, check result) in the report. Revert any fix whose checks fail or whose completion would need edits outside the artifact, and record it as unresolved with the evidence.
 4. Repeat from step 1. The viewpoint is quiet only when a complete fresh-reviewer cycle returns zero findings. Stop with `non-converged` when a supplied cycle budget runs out without a zero-finding cycle, or earlier when the same defect is re-reported after its fix was applied and check-verified. Fingerprint each reported defect by a normalized failure description (defect kind, affected function or component, and triggering condition, with line numbers, timestamps, and incidental line shifts excluded), and record beside it the tree OID or patch ID of the reviewed state. When defect kind and trigger match a defect whose fix was applied and check-verified, compare the new finding against that verified patch: if the patch moved or renamed the faulty code, preserve the original site identity and count the finding as a recurrence rather than a new independent defect. Do not merge independent sites based on kind and trigger alone. A repeated fingerprint after its fix was applied and check-verified stops the run as `non-converged` even when wording differs. A quiet claim comes only from a zero-finding cycle, never from exhausting the budget.
@@ -42,6 +40,5 @@ Write the viewpoint charter at the top of the review report: the viewpoint name,
 - The user rejects the result: restore the baseline so the artifact returns to its pre-run state and mark the report reverted.
 - Nothing is swallowed: every error, revert, and unresolved finding appears in the report, and the terminal classification reflects the state that actually held at stop time.
 
-## What you hand back
-
+## Output
 One review report next to the reviewed artifact (`<artifact-basename>.<viewpoint>-review.md`, or a user-supplied path) holding the viewpoint charter, the per-cycle log with model family, every applied fix patch with its check result, human-owned questions, unresolved findings, and the terminal classification. The artifact itself carries the check-verified fixes, or the restored baseline when the user rejected the result.

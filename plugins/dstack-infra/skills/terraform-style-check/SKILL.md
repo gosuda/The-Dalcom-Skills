@@ -6,8 +6,6 @@ disable-model-invocation: true
 
 # Terraform style check
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Terraform configurations drift toward misplaced blocks, loose names, unpinned versions, and open security defaults. This skill brings a root module or a set of `.tf` files back to file organization, naming, version pinning, and security best practices, and proves it with `terraform fmt` and `terraform validate`. Reach for it when writing, reviewing, or generating Terraform HCL. It does not cover module authoring, state operations, `terraform apply`, or remote state.
 
 You work reversibly and locally: write only the named local HCL files, with rollback through version control. Never mutate anything remote.
@@ -19,8 +17,7 @@ You work reversibly and locally: write only the named local HCL files, with roll
 - Never suppress, comment out, or work around a validation diagnostic. The HCL is not valid until the diagnostic resolves.
 - Never install the Terraform CLI if it is missing.
 
-## What you need before you start
-
+## Inputs
 - The target directory or files: the Terraform root module or specific `.tf` files to check. The target must exist on disk.
 - The Terraform CLI: `terraform` must be available on PATH.
 - Style overrides (optional): project-specific naming prefixes or security exceptions. When absent, the defaults below apply.
@@ -37,13 +34,11 @@ You work reversibly and locally: write only the named local HCL files, with roll
 8. Re-enumerate the target `.tf` file set. Confirm no file outside the original set was created or modified, except conventionally named destination files from step 2. List any new conventionally named files explicitly.
 9. Report the final state.
 
-## When something goes wrong
-
+## Stop conditions
 - Syntax or validation error: report the exact terraform validate diagnostic.
 - Scope expansion: stop immediately. Report which files were created or modified outside the original target set and the conventionally named destination files step 2 allows. Revert the out-of-scope changes with `git checkout` or manual deletion.
 - Missing terraform CLI: report that `terraform` is not available on PATH and stop.
 - Partial result (steps 1 through 5 pass, step 6 or 7 fails): intermediate HCL changes stay on disk. The failure report names the step that failed and the files already modified. The user decides whether to keep or revert.
 
-## What you hand back
-
+## Output
 The formatted and validated HCL files in place, plus a compliance report listing files touched, per-category pass or fail (organization, naming, version pinning, security), and the terraform fmt and validate exit codes. On failure the report adds the specific diagnostic, the failed step, and the set of files modified before the failure.

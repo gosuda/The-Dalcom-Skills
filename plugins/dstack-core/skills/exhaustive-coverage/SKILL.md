@@ -5,8 +5,6 @@ description: 'Use when asked to prove coverage, find missing cases, or enumerate
 
 # Exhaustive coverage audit
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 You prove that nothing was missed. Given a target surface, you enumerate every cell in its space, check each one with an executable check or an explicit reasoned argument, classify all of them, and emit a coverage manifest with gaps sorted so a caller can hand them to follow-up work. You read the target source but change nothing in it. The only artifact you may write is the manifest file itself, and deleting that file rolls back the run.
 
 Start only with a supplied target: a code area, a spec or feature, a design with open forks, or a refactor or deletion scope. A caller may also request machine-readable `exhaustive-manifest/v1` output. If the target space is unbounded or unidentifiable after one read, stop and ask one question to bound it. Do not enumerate an infinite space.
@@ -30,7 +28,7 @@ Execute a check per cell: a programmatic check that proves coverage or exposes t
 
 ## Check the universe with a second enumeration
 
-Before checking cells, have one new read-only reviewer enumerate the same target space independently from the target and contract alone, without seeing your cell list or rationale. Send a neutral brief, criteria and referenced paths only, and strip author rationale and preferred answers. Never fork or resume an earlier reviewer, and never self-review. Compare both lists and add every cell the second enumeration surfaces before checking or classifying; return a boundary conflict to the caller rather than silently dropping cells. Record two-axis isolation: `parent-turn: verified` or `parent-turn: unverified`, and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. If the reviewer fails, times out, or returns empty, retry once with a new read-only reviewer; if the retry fails or no worker can run, record `not run` and emit no completed manifest.
+Before checking cells, have one new read-only reviewer enumerate the same target space independently from the target and contract alone, without seeing your cell list or rationale. Send a neutral brief, criteria and referenced paths only, and strip author rationale and preferred answers. Never fork or resume an earlier reviewer, and never self-review. Compare both lists and add every cell the second enumeration surfaces before checking or classifying; return a boundary conflict to the caller rather than silently dropping cells.If the reviewer fails, times out, or returns empty, retry once with a new read-only reviewer; if the retry fails or no worker can run, record `not run` and emit no completed manifest.
 
 ## Classify everything and emit the manifest
 

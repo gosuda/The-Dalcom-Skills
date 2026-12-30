@@ -5,8 +5,6 @@ description: 'Use when environment-dependent code, templates, or deployment conf
 
 # Environment contract audit
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 When code, templates, or deployment configuration depends on environment variables, something has to check both directions: everything the code consumes must actually be supplied somewhere, everything supplied must actually be consumed, and each variable must sit at the right required/optional and public/secret scope.
 
 ## The two sides you need
@@ -25,13 +23,11 @@ You cannot reconcile with only one side in hand. Gather both before you start:
 
 One permission rule governs step 3: touching a production secret, credential, or remote configuration requires explicit human confirmation first. Without that explicit approval you stay read-only. No file, VCS, credential, paid, published, deployed, or remote mutation is allowed. Prose consent, invocation consent, consent from a prior run, and discoveries made after starting do not count as approval.
 
-## When to stop instead
-
+## Stop conditions
 - You cannot tell where a variable is supplied or consumed from the declared surfaces. Stop and report the exact blocker rather than guessing a resolution.
 - Fixing a mismatch would put a secret or credential into a public scope or another place that leaks it. Stop before the exposure, and report the risk together with the correct secret scope.
 
 Your boundary is the declared code, templates, runtime config, and deployment-config surfaces; do not wander past them looking for extra variables to reconcile.
 
-## What you hand back
-
+## Output
 A bidirectionally reconciled environment-variable contract: the table of every referenced variable with its scopes, supply source, consumption sites, and resolution status. Close with exactly one reading of the situation: `reconciled` when every variable is supplied and documented at the correct scope, `partial` when some mismatches remain but each has a named resolution, `blocked` when an exact blocker prevented reconciliation, or `unsafe-exposure` when a secret would have been exposed and you stopped before mutating anything.

@@ -5,8 +5,6 @@ description: 'Use when a verified fix or closed knowledge-work session yields a 
 
 # Compound
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 This skill decides whether a candidate is a durable generalized invariant worth saving, and saves it cleanly or writes nothing. Zero output is normal: a verified fix is evidence for an invariant, never itself record-worthy, and narrative choices, activity logs, trivia, tiny one-off fixes, and weak-test stories never qualify.
 
 Everything written is reversible and local: `docs/solutions/rationale/<slug>.md` (`record_kind: rationale`), `docs/solutions/<category>/<slug>.md` (`record_kind: solution`), and repo-root `CONCEPTS.md`, unless the target repository uses its own native decision or ADR directory (such as `docs/decisions/` or `docs/adr/`), in which case follow that native structure rather than creating a parallel tree. Version control provides rollback; no remote, publish, deploy, credential, or paid mutation follows from this skill. Retrospective analysis belongs to `retro`; this skill captures only verified, scope-qualified invariants.
@@ -77,12 +75,10 @@ For `mode:refresh [scope]`, load `references/refresh.md`. Scope covers every `.m
 
 For `mode:migration`, require explicit approval for the bound source set, classify per `references/schema.md` (`legacy-compound-v0`, `legacy-autolearn-v0`, `unmigrated`, `ahead-blocked`), preserve original dates and complete `origin_records` SHA-256 digests, enforce all-or-nothing per set (`unmigrated` leaves the whole set unchanged), and rely on version control as the restore point.
 
-## What to hand back
-
+## Output
 Interactive: the complete preview before writing, and after validation passes, the written path, retrieval tags, any `CONCEPTS.md` update, and memory handoff candidates (or the exact rejection gate reason; zero output is valid). Refresh returns `Applied` and `Recommended` lists with per-file classification, evidence, and validator result. Migration returns `current`, `migrated`, `unmigrated`, `deferred`, or `ahead-blocked`.
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/schema.md` | Checking `odin-learning/v1` frontmatter fields, `problem_type` category maps, `origin_records`, or legacy migration rules |

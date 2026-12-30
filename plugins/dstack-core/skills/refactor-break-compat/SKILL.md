@@ -5,8 +5,6 @@ description: 'Use when modernizing APIs, breaking and cutting over exported or i
 
 # Breaking refactors
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Tear out an old API shape and move every in-scope caller to its replacement in one clean cutover, leaving no shim, deprecation alias, expand-contract bridge, flag, or adapter behind. Target real entropy reduction: collapse parallel representations, legacy modes, and defensive fallback branches into one canonical contract with fail-fast invariants. If the old signature itself must stay unchanged, use `simplify` instead. Everything here is local: writes touch only version-tracked targets, rollback is version control, and nothing reaches the network.
 
 Identify the old surface (exported or internal signatures, compat shims, legacy adapters, feature flags, version gates, deprecation wrappers) and the replacement contract every caller will adopt. Derive routine contract details from call-site usage and types; stop and ask one question only when the desired target contract cannot be inferred from the request and repository evidence, or when the cutover crosses a gated boundary below.

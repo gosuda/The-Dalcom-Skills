@@ -5,15 +5,13 @@ description: 'Use when planning an end-to-end fuzzing program, running or triagi
 
 # Fuzzing
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 A fuzzing program turns a parser, deserializer, codec, or API boundary into a machine that tests arbitrary bytes for hours and isolates the exact bytes that break it. Your job covers the whole arc: a harness the fuzzer can trust, an engine built with the right sanitizers, a seeded and minimized corpus, coverage dictionaries and fuzz-only obstacle bypasses when coverage plateaus, reproduced and minimized findings, and a CI or nightly plan that keeps regressions from merging. Sanitizer flag questions belong to `sanitizers`.
 
 This stays local and reversible. You write fuzz binaries, corpora, dictionaries, fuzz-guarded obstacle patches, findings, and logs under the project tree, and rollback is deleting those generated directories or reverting the conditional fuzzing guards. No remote mutation.
 
 Choose the specialized reference when a branch needs depth:
 
-| File | Load when |
+| File | When |
 |---|---|
 | `references/targets.md` | Looking up libFuzzer or AFL++ flag tables, harness templates, OSS-Fuzz layout, or CI patterns |
 | `references/engine-operations.md` | Building, running, or triaging a C/C++ libFuzzer or AFL++ campaign, or mining and validating a token dictionary |
@@ -106,7 +104,7 @@ magic1="\x89PNG"
 afl-fuzz -i corpus/ -o out/ -x parser.dict -- ./prog_afl @@
 ```
 
-For structured formats with checksums or length prefixes, implement `LLVMFuzzerCustomMutator` and repair the invariant after `LLVMFuzzerMutate`. When a checksum, system-seeded RNG, or validation barrier still blocks coverage after improving seeds and dictionaries, load `references/patch-patterns.md` to add a narrowly scoped `FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION` or `cfg!(fuzzing)` guard with a verified coverage delta and risk classification (`LOW`, `MEDIUM`, `HIGH`, or `MITIGATED`), never altering production behavior. Move on when deep paths are reached without human-crafted inputs.
+For structured formats with checksums or length prefixes, implement `LLVMFuzzerCustomMutator` and repair the invariant after `LLVMFuzzerMutate`. When a checksum, system-seeded RNG, or validation barrier still blocks coverage after improving seeds and dictionaries, load `references/patch-patterns.md` to add a narrowly scoped `FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION` or `cfg!(fuzzing)` guard with a verified coverage delta and risk classification (`LOW`, `MEDIUM`, `HIGH`, or `MITIGATED`), never altering production behavior.
 
 ## Reproduce and minimize every finding
 

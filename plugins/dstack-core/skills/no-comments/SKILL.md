@@ -5,13 +5,11 @@ description: 'Use when asked to remove source comments by replacing them with cl
 
 # No comments
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Remove the dependence on comments, then remove the comments. Preserve the knowledge and behavior that still matter. Nothing should remain that the code or its documentation does not already carry. A comment describing a hidden decision moves into the module, its contract, its test, or its design record.
 
 ## What you may touch
 
-You need the target files, directory, or code surface named before you start.
+Require the target files, directory, or code surface named before you start.
 
 An implementation request authorizes reversible local changes to the target code and to the callers, tests, and documentation needed to preserve its contracts. An audit-only or plan-only request authorizes findings and proposed edits, never source changes.
 
@@ -27,7 +25,7 @@ Inventory comments with a language-aware method that keeps comment tokens and so
 
 ## Keeping what the law and the tools require
 
-Preserve license, copyright, attribution, and other required legal notices. Preserve directives consumed by compilers, interpreters, build tools, formatters, linters, coverage tools, documentation generators, and code generators, including placement-sensitive annotations and delimiters. Identify the consumer before judging any directive obsolete. An ordinary explanation of a business rule is not automatically a legal notice. Carry the rule itself into the implementation, its invariants, its tests, or its documentation. Never weaken or disable a lint, and never drop a proof or check, to reach a line-count or percentage goal. This step is complete when every legal and mechanical comment is identified with its consumer and excluded from removal.
+Preserve license, copyright, attribution, and other required legal notices. Preserve directives consumed by compilers, interpreters, build tools, formatters, linters, coverage tools, documentation generators, and code generators, including placement-sensitive annotations and delimiters. Identify the consumer before judging any directive obsolete. An ordinary explanation of a business rule is not automatically a legal notice. Carry the rule itself into the implementation, its invariants, its tests, or its documentation. Never weaken or disable a lint, and never drop a proof or check, to reach a line-count or percentage goal.
 
 ## Moving meaning before deleting words
 
@@ -38,30 +36,26 @@ Read what each remaining comment compensates for, then take the smallest action 
 - A misleading comment gets corrected only by establishing the actual behavior and the intended contract first. Never change working behavior to match an unsupported comment.
 - A comment's category, length, or obscurity is never by itself a reason to keep it.
 
-This step is complete when every removable comment is either deleted under the no-information exception with its justification, or relocated to its destination and then removed.
-
 ## Treating public documentation as a contract
 
-Before relocating API documentation, identify the documentation generator, the packaged output, the symbol association, the examples, the links, and any runtime documentation consumers. Relocate the content only when those consumers can still discover and use equivalent documentation. Update navigation, cross-references, generation inputs, and affected examples together. Keep a mechanically required attachment comment when the established documentation system needs it. Where equivalent discoverability or compatibility cannot be kept, retain the affected documentation and name the exact constraint. Never turn comment removal into an unapproved documentation-system migration. This step is complete when relocated documentation is discoverable through its established consumers, or the blocking constraint is named and the comment retained.
+Before relocating API documentation, identify the documentation generator, the packaged output, the symbol association, the examples, the links, and any runtime documentation consumers. Relocate the content only when those consumers can still discover and use equivalent documentation. Update navigation, cross-references, generation inputs, and affected examples together. Keep a mechanically required attachment comment when the established documentation system needs it. Where equivalent discoverability or compatibility cannot be kept, retain the affected documentation and name the exact constraint. Never turn comment removal into an unapproved documentation-system migration.
 
 After a move, check the retained public documentation itself, not only the source. Confirm the generated or published entry still resolves, its links and anchors still land, and its examples still match their producers. Coverage runs both ways: a public export with no documentation entry and a documentation entry naming no public export are both findings, and either one blocks claiming the relocation preserved the contract. A heading or anchor still linked from outside the authorized scope blocks removing its home comment until that pointer is updated inside an authorized write. Report that blocker instead of widening the scope.
 
 ## Clearing what remains
 
-Delete every remaining removable comment in scope. Keep only explicit user exclusions (a user instruction to keep a comment category, such as contract comments, keeps that category rewritten to its contract content, and the report names the exclusion), legal or mechanical necessities, comments whose useful contract cannot yet be preserved safely, and the narrow evidence floor: a minimum `SAFETY` comment where an actual unsafe block would otherwise fail `undocumented_unsafe_blocks`, a necessary public rustdoc or module invariant with no equivalent type or contract home yet, and a load-bearing clause identifier, evidence row, or measured fact its consumer still needs. Give each retained exception a specific reason tied to a consumer, an invariant, a compatibility mechanism, or an approval; vague helpfulness and bare design-decision claims do not qualify, with no blanket permission for documentation comments and no invented lint requirements. No-information deletions from the previous step stand as completed removals with their justifications without needing destinations. This step is complete when every target comment is removed, relocated with its content preserved, removed under the no-information exception with justification, or retained with a specific reason.
+Delete every remaining removable comment in scope. Keep only explicit user exclusions (a user instruction to keep a comment category, such as contract comments, keeps that category rewritten to its contract content, and the report names the exclusion), legal or mechanical necessities, comments whose useful contract cannot yet be preserved safely, and the narrow evidence floor: a minimum `SAFETY` comment where an actual unsafe block would otherwise fail `undocumented_unsafe_blocks`, a necessary public rustdoc or module invariant with no equivalent type or contract home yet, and a load-bearing clause identifier, evidence row, or measured fact its consumer still needs. Give each retained exception a specific reason tied to a consumer, an invariant, a compatibility mechanism, or an approval; vague helpfulness and bare design-decision claims do not qualify, with no blanket permission for documentation comments and no invented lint requirements. No-information deletions from the previous step stand as completed removals with their justifications without needing destinations.
 
 ## Checking the result honestly
 
-Re-inventory the final source with the same language-aware method. Recheck affected behavior, directive consumers, and documentation discovery wherever they changed. Use the repository's existing checks rather than inventing a parallel verification system. A lower comment count alone proves nothing about correctness. For a comment-only claim, lex before and after with the same method over the whole scope. Compare ordered non-comment tokens. They must match. List any deliberate structural change (rename, extraction, relocation) separately; it ends comment-only status. Any other token difference also ends it. Compare directives and public documentation. Allow a change only where consumer and destination were already justified. Where verification is prohibited or unavailable, state the unproved claims and the precise restriction instead of calling them verified. The work is complete when the final inventory, the behavior evidence, and the documentation evidence all support the reported result.
+Re-inventory the final source with the same language-aware method. Recheck affected behavior, directive consumers, and documentation discovery wherever they changed. Use the repository's existing checks rather than inventing a parallel verification system. A lower comment count alone proves nothing about correctness. For a comment-only claim, lex before and after with the same method over the whole scope. Compare ordered non-comment tokens. They must match. List any deliberate structural change (rename, extraction, relocation) separately; it ends comment-only status. Any other token difference also ends it. Compare directives and public documentation. Allow a change only where consumer and destination were already justified. Where verification is prohibited or unavailable, state the unproved claims and the precise restriction instead of calling them verified.
 
-## When something goes wrong
-
+## Stop conditions
 - A target is unreadable or its syntax uncertain: finish the reachable files independently, preserve the uncertain spans, and report the uncovered scope. Do not claim complete removal.
 - A directive's consumer is unknown: investigate its configuration and use before deleting the directive. Keep it where its necessity cannot be established safely.
 - Useful knowledge has no safe replacement: retain the comment and name the missing invariant, documentation home, compatibility mechanism, or approval.
 - An edit or verification fails: repair the source. Where recovery means undoing one of your own edits, preserve unrelated and intervening user changes. Never restore an entire stale file over them.
 - The work would require changing a public contract: request approval for the exact change before crossing that boundary.
 
-## What to hand back
-
+## Output
 The implemented change, or the requested read-only proposal, with the target coverage and any uncovered files or spans, the structural changes and where useful knowledge went, the no-information deletions with their one-line justifications, the retained comments with their legal, mechanical, contractual, or explicit-exclusion reasons, and the evidence obtained with any remaining blocker. Completion means every target comment is accounted for, every removable comment is removed or relocated, useful contracts are preserved, and the evidence supports the reported result. No persistent ledger and no per-comment approval round is required for authorized local implementation. Audit-only scope, explicit exclusions, and compatibility boundaries keep their approval gates.

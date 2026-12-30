@@ -5,12 +5,9 @@ description: 'Use when writing, reviewing, or refactoring Svelte 5 or SvelteKit 
 
 # Svelte practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Applies Svelte `5` runes mode, SvelteKit `3` APIs and project layout, and `.svelte` toolchain overrides on top of the project's TypeScript setup.
 
-## Before you write
-
+## Pins
 Language tooling (package manager, test runner, validation, and non-`.svelte` rules) follows the project's TypeScript setup. Read `package.json` for `svelte`, `@sveltejs/kit`, `vite`, and `typescript` versions, `vite.config.js` for `sveltekit(...)` options, `tsconfig.json` for `extends: "$app/tsconfig"`, `src/env.ts` and `src/params.ts` for declared variables and matchers, `hooks.server.ts` and `src/app.d.ts` for `handleError` and `App.Error`, and `eslint.config.js` with `.prettierrc` for local conventions. The project's pinned version and existing tools win over every row here; never raise a pin or migrate unless asked. On SvelteKit `2` or Svelte `4`, keep that project's forms; run `npx sv migrate sveltekit-3` or `npx sv migrate svelte-5` only when the task asks for the upgrade.
 
 Grounded on 2026-12-22 against `svelte` `5.63.0` and `@sveltejs/kit` `3.6.0`.
@@ -24,8 +21,6 @@ Grounded on 2026-12-22 against `svelte` `5.63.0` and `@sveltejs/kit` `3.6.0`.
 | Type checker | `svelte-check` `4.8` (via `sv check` or `svelte-check`) | `tsc --noEmit` | Overrides TypeScript practice: checks `.svelte` markup, CSS, and TypeScript in one pass |
 | TypeScript pin | `typescript` `6.0.3` | `typescript` `7.1.2` | Overrides TypeScript practice: `svelte-check` `4.8` switches to its TypeScript `7` mode automatically when the project's `typescript` is `7.1+` (or with `--tsgo` beside TypeScript `6`); that mode needs `@sveltejs/ts-content-mapper`, is experimental and does not implicitly type SvelteKit route files (exports need explicit annotations from `./$types`) |
 | Route errors | `error` and `fail` with `App.Error` in `src/app.d.ts` | `throw new Error` inside `load` | Kit renders the nearest `+error` boundary and types `App.Error` once |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -58,8 +53,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 - Config files: `tsconfig.json` extends `$app/tsconfig` (keep `isolatedModules` and `verbatimModuleSyntax` on, with explicit `include` and `exclude`); service workers use `src/service-worker/tsconfig.json` extending `$app/tsconfig/service-worker`. Flat `eslint.config.js` needs `extraFileExtensions: ['.svelte']` and `projectService: true` for `.svelte` files (`npx sv add eslint prettier vitest playwright` wires configs).
 - Minimum floors and packaging: `@sveltejs/kit` `3.6.0` requires Node `>= 22.17`, TypeScript `6` or `7.1+` (not `7.0`), Vite `>= 8.0.12`, Svelte `>= 5.57.1`, and `@sveltejs/vite-plugin-svelte` `7`. `@sveltejs/package` `4.0.1` runs on Node `^24.22.0 || >= 26.9.0`, brings its own TypeScript `7.1`, writes runtime files to `dist/src` and declarations to `dist/types` (update `package.json` entry points, and use the `svelte` export condition), and no longer runs preprocessors or reads `files.lib` or `alias`.
 
-## Check the work
-
+## Verify
 On an untrusted checkout, such as a contributor pull request, read the `package.json` scripts first. Run them only with the user's consent or in a credential-free sandbox: a script runs with your process access, and `timeout` bounds only duration.
 
 Run the project's own scripts first (and its language test command), each under a timeout. Without project scripts, run the `.svelte` checks directly:
@@ -72,12 +66,7 @@ timeout 180 pnpm exec svelte-check --tsconfig ./tsconfig.json
 
 Pass `--fail-on-warnings` to `svelte-check` when warnings must fail the check, or `--diagnostic-sources js,svelte,css` and `--output machine` for CI output.
 
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
-
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

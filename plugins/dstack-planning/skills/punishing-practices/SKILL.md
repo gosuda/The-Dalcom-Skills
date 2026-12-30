@@ -5,14 +5,11 @@ description: 'Use when a workflow, plan, diff, or completed work cycle must be c
 
 # Punishing practices
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-This skill audits one workflow, plan, diff, or completed work cycle for practices that feel productive now and punish the project later. It names each practice with the exact evidence and a cheaper alternative, or reports the artifact clean with the coverage stated. The report goes to chat only and changes nothing.
+Audit one workflow, plan, diff, or completed work cycle for practices that feel productive now and punish the project later. It names each practice with the exact evidence and a cheaper alternative, or reports the artifact clean with the coverage stated. The report goes to chat only and changes nothing.
 
 It is read-only. It never edits code, branches, credentials, or remote state, and it refuses remote, credential, publish, deploy, or irreversible changes outright. No invented failures: if no practice class matches, the artifact is clean.
 
-## What you hand it
-
+## Inputs
 The artifact to audit is required, supplied concretely (file path, pasted content, committed diff range, workflow definition, or verbal cycle description). The audit stays bounded to that scope and never widens to unreferenced code or history. Two optional inputs sharpen the judgment: the success metric or budget the artifact is meant to serve (used only to tell score chasing or budget burn apart from real progress), and a scope hint bounding the audit to a subsystem, time window, or decision.
 
 ## The five practices it scans

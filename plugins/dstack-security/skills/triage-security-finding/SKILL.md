@@ -5,19 +5,15 @@ description: 'Use when one concrete security finding with a source anchor needs 
 
 # Triage a security finding
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Triage one finding at a time before deep verification or PoC work. Two paths cover the intake: source-anchored triage writes only a local single-candidate evidence packet (with optional graph annotations on the target, reversible by deleting the packet and removing annotations), and report/brocard triage runs read-only in chat over a CVE, bug-bounty submission, or unanchored alert. Neither path mutates anything remote.
 
 Load `references/brocard-triage.md` when triaging a vulnerability report, CVE, bug-bounty submission, or unanchored scanner alert before deep verification; stay on the source-anchored path below when a finding resolves to a file and line range in the working tree.
 
 ## Isolated triage pass
 
-Run the source-anchored triage assessment in a new read-only reviewer pass, before the verdict or evidence packet is written; the report/brocard path likewise runs in a new read-only reviewer pass following `references/brocard-triage.md`. Never fork or resume an earlier reviewer and never self-review. Give the reviewer the artifact, rubric and sources only: on the source-anchored path a neutral brief holding the bindable source anchor, the source paths, the triage rubric, and any graph evidence, with the reporter's narrative account, attribution, and claimed impact withheld; strip author rationale and any claimed impact or severity. Report `parent-turn: verified` or `parent-turn: unverified` separately from `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. The reviewer returns the evidence packet and proposed verdict; the parent writes the packet only after confirming the reporter's account and claimed impact never entered the brief. If the reviewer fails, times out, or returns nothing, retry once with a new read-only worker; if the retry fails or no worker can run, record `not run` and emit `Blocked` with the missing reviewer named, instead of any Promote or Deprioritize verdict.
+Run the source-anchored triage assessment in a new read-only reviewer pass, before the verdict or evidence packet is written; the report/brocard path likewise runs in a new read-only reviewer pass following `references/brocard-triage.md`. Never fork or resume an earlier reviewer and never self-review. Give the reviewer the artifact, rubric and sources only: on the source-anchored path a neutral brief holding the bindable source anchor, the source paths, the triage rubric, and any graph evidence, with the reporter's narrative account, attribution, and claimed impact withheld; strip author rationale and any claimed impact or severity.The reviewer returns the evidence packet and proposed verdict; the parent writes the packet only after confirming the reporter's account and claimed impact never entered the brief. If the reviewer fails, times out, or returns nothing, retry once with a new read-only worker; if the retry fails or no worker can run, record `not run` and emit `Blocked` with the missing reviewer named, instead of any Promote or Deprioritize verdict.
 
 ## Source-anchored triage
-
-You are done when exactly one verdict (`Promote`, `Needs manual review`, `Deprioritize`, or `Blocked`) goes out with its binding, reachability, boundaries, blast radius, manual review targets, and limitations. Every field is derived from the anchored source and graph evidence only: the reporter's narrative account, attribution, and claimed impact are withheld and never enter the evidence packet or verdict.
 
 ### What you hand it
 

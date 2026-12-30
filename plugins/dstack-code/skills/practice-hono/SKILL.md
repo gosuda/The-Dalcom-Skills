@@ -5,12 +5,9 @@ description: 'Use when writing, reviewing, or refactoring Hono web applications,
 
 # Hono practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 This framework skill changes how you write Hono v5 routes, middleware, validators, streaming endpoints, RPC clients, and tests.
 
-## Before you write
-
+## Pins
 Language tooling (package manager, formatter, linter, type checker, test runner) follows the project's language setup, as `practice-typescript` says. Read `package.json`, the lockfile, the runtime config (`wrangler.jsonc`, `cloudflare.config.ts`, or `vite.config.ts`), and `AGENTS.md` first. The project's pinned `hono` major, runtime, and scripts win; never raise a pin unasked.
 
 For a new project, keep the app in `src/app.ts`, exporting the app and `export type AppType = typeof app`, and bind the runtime adapter in `src/index.ts`. Then `vitest` and `@hono/cli` load `src/app.ts` without opening a port.
@@ -26,8 +23,6 @@ Grounded on 2026-12-22 against hono 5.0.5. For new code, use 5.0.5 or later, or 
 | Route tests | `app.request()` or `testClient(app)` from `hono/testing` | live dev servers | runs the middleware chain in process without binding a port |
 | Local inspection | `@hono/cli` (`hono routes`, `hono request`, `hono batch`) | a background dev server plus `curl` | loads the app in process and prints JSON; its Node.js floor is in `references/versions-and-sources.md` |
 | Router | default `SmartRouter` | `hono/quick`, `hono/tiny` | `hono/quick` (LinearRouter) only for one-shot per-request environments; `hono/tiny` (PatternRouter) only under a bundle budget below 15 KB |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -103,8 +98,7 @@ Each row gives the stale or wrong form, the current form, and the version where 
 | `timingSafeEqual(bufA, bufB)`, `bearerAuth({ invalidTokenMessage })`, `toSSG(app, fs, { beforeRequestHook })`, `getColorEnabledAsync()` | `timingSafeEqual(a, b)` with strings; `bearerAuth({ invalidToken: { message } })`; `toSSG(app, fs, { plugins: [{ beforeRequestHook }, defaultPlugin()] })`, since `defaultPlugin()` is skipped once `plugins` is set; `getColorEnabled(c.env)` | 5.0.0 |
 | `hono` and its middleware imported from different registries under Deno | one registry for all of them (`npm:` or `jsr:`) in `deno.json`, so TypeScript sees one copy of the `Hono` types | Always |
 
-## Check the work
-
+## Verify
 On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Smoke-check the routes you changed without a server, each under a timeout:
@@ -116,12 +110,7 @@ timeout 30 pnpm exec hono request /books src/app.ts
 
 Each `@hono/cli` command prints `{ "ok": true, "data": ... }` on exit 0, except `snapshot`, which prints batch JSONL lines; check `ok` in the output, not only the exit code.
 
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
-
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

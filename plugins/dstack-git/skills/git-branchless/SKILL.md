@@ -6,8 +6,6 @@ disable-model-invocation: true
 
 # Edit stacks without branches
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Branchless git treats the commit stack as the unit of work. Commits move, fixups absorb, and restacks propagate, all without juggling branch names. Plain-git commands stay fine wherever they fall outside the classes below.
 
 In repositories where branchless is absent, this skill emits one inert line and yields to plain git. Interactive rebase, hard resets, and force flags are never used here.
@@ -79,12 +77,11 @@ For abandoned (`✕`) or hidden commit recovery, silent speculative-merge skip d
 
 ## References
 
-| File | Load when |
+| File | When |
 |---|---|
 | `references/recipes.md` | Walking step-by-step stack command sequences, test bisecting, feature publish flows (subject to the publish gate), or edit-old-commit trade-offs |
 | `references/routine-writes.md` | Publishing a feature stack or GitLab MR creation |
 | `references/recovery.md` | Recovering abandoned (`✕`) or hidden commits, diagnosing speculative-merge skips in `git sync`/`git move`, or using `git undo`, `git branchless snapshot`, and `git branchless bug-report` |
 
-## What you hand back
-
+## Output
 The applied branchless command sequence and resulting smartlog state; or a publish result (feature stack pushed under the feature-path proofs, or a stopped default-branch publish naming the failed proof); or the explicit inert line `git-branchless not initialized; skill inactive`.

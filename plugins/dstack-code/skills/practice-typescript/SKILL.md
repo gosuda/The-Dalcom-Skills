@@ -5,12 +5,9 @@ description: 'Use when writing, reviewing, or refactoring TypeScript, JavaScript
 
 # TypeScript practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 This skill changes what an agent writes for TypeScript and plain JavaScript on Node.js 26: the TypeScript 6 and 7 defaults and removals, the native compiler, and the Node.js 26 and ES2026 APIs.
 
-## Before you write
-
+## Pins
 Read the project's pins and config first: `package.json` (`engines`, `packageManager`, `type`, `exports`, `scripts`), the lockfile, `tsconfig.json` or `jsconfig.json`, `biome.json`, the oxlint config (`.oxlintrc.json` or `oxlint.config.ts`), and `vitest.config.ts` when present. The project's pinned versions and existing tools win. Never raise a pin unasked, never migrate a project to a pick unless asked, and never emit syntax newer than the project's compiler accepts. TypeScript ships no LTS line, so current stable is the maintained target for new work.
 
 Grounded on 2026-12-22 against TypeScript 7.1.2 and Node.js 26.15.1.
@@ -50,8 +47,6 @@ For a new plain JavaScript project that type-checks with `checkJs`, start from t
 | JSDoc result objects with an `ok` flag, `throw` only for faults | untyped `throw` for expected failures in plain JavaScript | `checkJs` makes callers narrow the flag; wrap a fault with `{ cause }` |
 | built-in `Temporal` | `Date`, `moment`, `date-fns` | immutable and timezone-explicit; on by default in Node.js 26 |
 | `rolldown` 1.5.1 | `webpack`, `rollup` | Rollup-compatible Rust bundler for new bundles; `tsdown` and `esbuild` are pre-1.0, and a project's own builder wins; skip bundling for pure Node.js |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -115,8 +110,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 | `engines.node` unset or on an old line | `">=26.15.1 <27"` for new Node.js 26 projects | Node.js 26 LTS, 2026-10-28 |
 | Node.js 26, 24, or 22 patch older than 26.15.1, 24.24.0, or 22.24.0 | 26.15.1 or later on the 26 line, which fixes the critical `JSON.parse()` memory corruption CVE-2026-143945 (`try`/`catch` does not help; 24 and 22 are not affected); 24.24.0 and 22.24.0 are the 2026-12-09 security releases, which fix `http2`, `tls`, `crypto`, `fs`, `net`, and `permission` CVEs | 2026-12-17 for 26, 2026-12-09 for 24 and 22 |
 
-## Check the work
-
+## Verify
 On an untrusted checkout, such as a contributor pull request, read the `package.json` scripts first. Run them only with the user's consent or in a credential-free sandbox: a script runs with your process access, and `timeout` bounds only duration.
 
 Prefer the project scripts when they exist. Otherwise run each gate under `timeout`:
@@ -132,12 +126,7 @@ For a JavaScript project with `jsconfig.json`, run `timeout 300 pnpm exec tsc -p
 
 - `oxlint --type-aware --type-check` reports TypeScript diagnostics only for files oxlint does not ignore, so `tsc --noEmit` stays the whole-project check.
 
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
-
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/type-repair.md` | the task repairs one concrete `tsc` error or broken inference chain |

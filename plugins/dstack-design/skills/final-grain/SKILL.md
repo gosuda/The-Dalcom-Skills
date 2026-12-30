@@ -6,14 +6,11 @@ disable-model-invocation: true
 
 # Final grain
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+Finish an artifact that already works: its composition, texture, and feel. It never repairs broken behavior and never substitutes for hygiene cleanup.
 
-This skill finishes an artifact that already works: its composition, texture, and feel. It never repairs broken behavior and never substitutes for hygiene cleanup.
+Local-only; no remote writes.
 
-Everything here is local and reversible. Only the named artifact is written, and rollback runs through version control. Nothing touches VCS state, remote systems, credentials, or paid resources. The work is done when the artifact sits at the named path with visible polish applied and its original functionality confirmed intact.
-
-## Confirm the targets before touching the file
-
+## Targets
 Confirm the artifact path and that it is working as delivered. Classify what it is (document, code file, config, spec, report, or other) so the polish fits the form.
 
 When the human named the polish targets, adopt them. Otherwise propose three dimensions (structural coherence, compositional refinement, and presentational polish) and wait. Either way, obtain explicit human confirmation of the targets before mutating any file. When confirmation is withheld or withdrawn, stop without mutation and return a blocked outcome.

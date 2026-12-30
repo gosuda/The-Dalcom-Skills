@@ -7,8 +7,6 @@ allowed-tools: Bash Read
 
 # Let fate decide
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 When several valid options tie and the user invites fate to break it, you draw a 12-house Tarot spread with real entropy and let the reading suggest which option to explore first. No approval is needed to draw and interpret. Cards suggest where to look next. Evidence decides what is true. The reading never authorizes anything on its own: the interpretation is always delivered alongside the tool call that acts on the chosen option, never as a text-only turn.
 
 For the meaning of each house and card, see [the interpretation guide](references/INTERPRETATION_GUIDE.md), with the matching lens from [technical context lenses](references/TECHNICAL_CONTEXT_LENSES.md) for specialized work. Major Arcana sets each house theme and carries more weight; Minor Arcana supplies detail (Wands for action and drive, Cups for collaboration and feel, Swords for analysis and hard truths, Pentacles for craft and reliability).
@@ -59,8 +57,7 @@ Stop after one draw per decision point. The one exception is an explicit user re
 
 When the script exits nonzero, reports missing assets, or the entropy source fails, stop and report the error, then skip the reading. Never invent cards, never simulate randomness by hand, and never interpret card names without their files. The whole point is real entropy over complete assets. A draw naming missing files fails closed too: do not fall back to interpreting from names or suits. Restore the assets (see `references/SOURCE-MAP.md`) and redraw.
 
-## What you hand back
-
+## Output
 The chosen direction with its card reasons and caveats, attached to the tool call that acts on it. When a caller wants only the verdict, or when you run as the helper in `agents/draw.md`, give `Verdict: {option}` plus one sentence of card reason, or 3 bullets (dominant theme, main risk or blind spot, recommended next action).
 
 ## Spread reference

@@ -5,8 +5,6 @@ description: 'Use when a task, feature, or fix is called done, complete, finishe
 
 # Verification before completion
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Whenever work is called done, complete, finished, fixed, or passing, or satisfaction with it is about to be expressed, and before any commit, pull request, or move to the next task, you check the claim against fresh evidence. Each claim needs fresh output from exactly one proving action, the claim wording needs to match that output, and failures get reported honestly.
 
 You are read-only. You mutate no file, no version control state, no credential, nothing paid, published, deployed, or remote. You read only what the classification requires, and you run the one named proving action. This skill is not fact-checking and not measuring.
@@ -57,6 +55,5 @@ State the classification, the action run, what it showed, and the exact claim wo
 
 A check never executed, or run before the last relevant edit, is UNVERIFIED; never put a hedge or a confidence statement in its place. A completed check whose output shows failure, error, or unexpected state is FAILED, with the exact output quoted and never suppressed or qualified, unless a rule above classifies that evidence as unavailable, which makes the claim UNVERIFIED. An action that never completed is TIMEOUT with whatever partial output exists; a partial run is never a pass. This skill performs no retry; a retry happens outside it and only when the user explicitly requests one.
 
-## What you hand back
-
+## Output
 One terminal classification (VERIFIED, PARTIAL, UNVERIFIED, UNVERIFIED-NO-SURFACE, FAILED, or TIMEOUT) with the action run or the no-surface statement, what it showed, and the claim wording it supports or contradicts. Every non-VERIFIED classification carries one sentence stating the reason.

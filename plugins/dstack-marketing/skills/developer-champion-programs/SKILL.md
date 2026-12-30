@@ -6,8 +6,6 @@ disable-model-invocation: true
 
 # Developer champion programs
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Design an advocate, champion, insider, or ambassador program that people want to join, and that never pressures anyone. The result is a program design in chat. No one is contacted or enrolled.
 
 ## Consent is the whole foundation
@@ -16,8 +14,7 @@ Every behavioral claim in the design traces to evidence, and every public use of
 
 Public advocacy appearances themselves belong to `developer-advocacy`; this skill owns the program structure and its consent contract.
 
-## What you need before starting
-
+## Inputs
 - `goal` (required): what the program exists to do.
 - `evidence` (optional): behavioral signals already observed (contributors, helpers, writers), with sources. No signal is ever invented.
 - `constraints` (optional): budget, staffing, and brand limits.
@@ -38,6 +35,5 @@ Work through these in order:
 - No observed behavioral evidence: design the pilot around proposed signals flagged as such. Do not invent current champions.
 - Budget or staffing too small for the ambition: cut benefits to fit and name the cut.
 
-## What you hand back
-
+## Output
 A program design: goal, qualification signals with evidence, benefits with costs, expectations without quotas, recognition and permission rules, contributor routes, referral boundaries, and the opt-in ledger specification. Every behavioral claim carries evidence; every public use carries a permission record.

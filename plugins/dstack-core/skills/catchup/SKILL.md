@@ -5,8 +5,6 @@ description: 'Use when the human returns after a gap, cannot follow the project,
 
 # Catchup
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Returning to a project or resuming an earlier session means the mental model is stale and the details have moved on. This skill rebuilds it in three modes:
 
 - `Briefing` (default): read-only chat briefing of what changed since the human last touched the project.
@@ -47,8 +45,7 @@ This mode mutates nothing (`no file edits, no VCS moves, no credentials, no remo
 
 If no project files exist, report that rather than writing a placeholder. On write failure, stop without opening; on open failure, leave the written file on disk and report the open failure honestly.
 
-## What you hand back
-
+## Output
 - `Briefing`: screen-length decision-order briefing (`Needs you`, `Changed while you were away`, `New words`) with traced sources, inline glosses, and drill-down offers.
 - `Session recovery`: capsule, `session_id`, `records` (action, outcome, status, divergence note), `problems`, `next_move`, and `divergences` in order.
 - `Visual`: `<project-root>/diagrams/project-recap.html` with all 8 labeled evidence-backed sections.

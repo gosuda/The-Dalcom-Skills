@@ -1,7 +1,5 @@
 # DStack Testing
 
-DStack workflows for tests, properties, mutation, and behavioral verification. Install it with `claude plugin install dstack-testing@dstack` in Claude Code or `codex plugin add dstack-testing@dstack` in Codex; Claude Code invokes its skills as `/dstack-testing:<slug>`. Read a skill's SKILL.md before you recommend it.
-
 ## Routes
 
 - Cross-service user journeys through the running stack: `/skill:e2e`.

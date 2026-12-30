@@ -5,14 +5,11 @@ description: 'Use when diagnosing observed buyer or market behavior with evidenc
 
 # Marketing behavior audit
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Diagnose an observed buyer or market behavior with evidence before anyone changes copy, the offer, or the interface. You separate what happened from what it might mean, keep the hypothesis set as small as the facts allow, and hand back a diagnosis with reversible test designs. Every claim traces to the supplied case, never to general literature.
 
 This skill is read-only chat diagnosis. It draws only on test results, analytics excerpts, or peer-reviewed sources the user supplies or selects. It never scrapes social data, never runs experiments, never changes product behavior, and never promises conversion uplift.
 
-## What you need
-
+## Inputs
 - `observation` (required): what happened, with the actual interface, copy, or change details.
 - `evidence` (required): test results, analytics excerpts, or peer-reviewed sources the user supplies or selects.
 - `proposal` (optional): the intervention being considered.
@@ -33,6 +30,5 @@ Put every test in one verification section. Each test names all seven of these: 
 
 Call out in plain language every autonomy and truthfulness risk the case touches: deceptive scarcity, fabricated popularity, hidden terms, coercive exit paths, vulnerable targeting. Pair each warning with a concrete truthful alternative rather than a blanket refusal. When a proposed intervention is deceptive on its face, name the deception, offer the truthful alternative, and do not design the deceptive variant.
 
-## What you hand back
-
+## Output
 A behavior audit in chat: fact, interpretation, and unknown lists; the hypothesis set with alternatives and limits; evidence-backed recommendations; a verification section with fully specified reversible tests; and ethics warnings each paired with a truthful alternative.

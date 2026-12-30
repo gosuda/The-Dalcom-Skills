@@ -5,12 +5,9 @@ description: 'Use when designing a free tool or ungated resource brief for devel
 
 # Developer utility growth
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Design the brief for a free tool, generator, checklist, or other ungated resource that earns developer trust and downstream product trials. You write a brief in chat only. Nothing gets built or deployed, no form collects data, and no hidden gate, forced account, or tracking credential enters through this skill. Lead capture machinery, enrichment, and forced signup funnels are out of scope: any gate in your brief is explicit, minimal, and justified.
 
-## What you need before you start
-
+## Inputs
 - `problem` (required): the developer problem the free resource solves in one session.
 - `product` (required): how the resource relates to the paid or core product without becoming a demo wall.
 - `constraints` (optional): hosting, maintenance, or brand limits the user names. When maintenance cost exceeds them, name the cut that fits or stop.
@@ -24,6 +21,5 @@ Design the brief for a free tool, generator, checklist, or other ungated resourc
 5. Set attribution limits: how far brand and links go without polluting the output.
 6. Define success signals from observable behavior the user can already measure (repeat use, shares, downstream product trials), naming the existing measurement source for each.
 
-## What you hand over
-
+## Output
 A resource brief covering the problem, instant value, shareable unit, product boundary, gate decision with privacy notes, attribution rules, success signals, and open risks.

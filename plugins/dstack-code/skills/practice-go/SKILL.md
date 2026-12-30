@@ -5,14 +5,9 @@ description: 'Use when writing, reviewing, or refactoring Go code, or settling a
 
 # Go practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+This skill replaces the Go 1.25 to 1.27 forms an agent writes from older memory and names the gates that prove a change.
 
-This skill replaces the Go 1.25 to 1.27 forms an agent writes from older memory, enforces offensive programming and breaking-driven cutovers for real entropy reduction, and names the gates that prove a change.
-
-Parse and validate untrusted inputs once at the boundary, trust typed invariants inside, and fail fast on broken internal invariants rather than masking bugs behind silent fallbacks (degraded responses in `references/errors-and-resilience.md` apply only to transient external dependency outages explicitly contracted by the product). For internal and in-scope Go packages, break and cut over exported signatures directly and rewrite all callers in the same change (if migrating via temporary `//go:fix inline` wrappers, run `go fix ./...` to rewrite eligible call sites, confirm zero remaining references, and explicitly delete the wrapper declarations in the same change), leaving zero `Legacy` or `// Deprecated:` shims; apply the Go 1 additive compatibility and `/v2` rules in `references/api-design.md` only when publishing an external module under an explicit non-breaking constraint.
-
-## Before you write
-
+## Pins
 Read the `go` and `toolchain` lines in `go.mod`, `go.work`, `.golangci.yml`, `gglint.toml`, the `Makefile` or `justfile`, and the CI workflows. The project's pins and existing tools win: never raise a `go` line, a tool version, or a dependency unasked, and never use a symbol newer than the file's `go` line. Reference chapters carry older review stamps, so confirm a claim from them with `go version` and the release notes.
 
 Grounded on 2026-12-12 against Go 1.27.5.
@@ -24,8 +19,6 @@ Grounded on 2026-12-12 against Go 1.27.5.
 | Linting | `gglint` | `golangci-lint` v2, or `staticcheck` alone | owner default: it runs its analyzers through `go vet -vettool` and reads `gglint.toml` |
 | Property testing | `rapid` | `testing/quick` | typed generators with shrinking; `testing/quick` has neither |
 | JSON at a new boundary | `encoding/json/v2` | `encoding/json` v1 | v2 rejects invalid UTF-8 and duplicate object names by default |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -55,8 +48,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 | a `go test` that compiles with a symbol newer than the `go` line | `go test` runs the `stdversion` vet check by default, so it fails before the tests run | 1.27 |
 | In a project that already uses golangci-lint: a v1 config with `linters.disable-all` | `version: "2"`, `linters.default: none`, and formatters under `formatters:`; `golangci-lint migrate` converts a v1 file and leaves a `.bck` copy but does not migrate comments | v2 |
 
-## Check the work
-
+## Verify
 On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Prefer the repo scripts (`just check`, `make test`) when they exist. Otherwise run each under a timeout:
@@ -90,12 +82,7 @@ For a module-replacement failure, inventory the graph first, use a module-aware 
 
 `gglint` exits `0` for no findings after configured filtering, `1` for remaining findings, `2` for usage or configuration errors, and `3` for a package-load, analyzer, tool or interruption failure; any other status is reported unchanged. Capture stdout, stderr and the scanner's actual exit status before piping or formatting, and never treat empty output or an empty `findings` array as clean without exit `0`. A package-load failure is not a clean scan. Read `gglint rules -selected` and the effective `gglint.toml` (discovery walks upward to a Git boundary or world-writable directory) and preserve mode, enabled and disabled rules, test coverage, build tags, complexity limits and exclusions during repairs. `typecheck` findings cannot be suppressed; fix the compiler or type error. Use `-fix` only when source edits are authorized and understood, never in a read-only scan; after a repair or approved exception, rerun the original scan with the same package patterns, config, mode and filtering flags.
 
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
-
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/index.md` | the topic is not named in this skill and you need the chapter map for one of 200+ topics |

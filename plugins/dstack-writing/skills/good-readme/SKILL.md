@@ -5,8 +5,6 @@ description: 'Use when the user asks to create, rewrite, review, or polish an op
 
 # Good README
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 A README decides in seconds whether a stranger keeps reading. This skill writes one that says what the project does and why it differs, shows a runnable example, and gets the reader from a clean machine to a working result. Every claim in it comes from the repo, the user, or a measurement.
 
 ## Scope and safety
@@ -99,8 +97,7 @@ Then run the five gates. Each gets pass, fail, or blocked, with a concrete findi
 
 Claiming done while any gate fails or stays blocked is rejected. When only some gates pass, report which passed and which did not.
 
-## What you hand back
-
+## Output
 - The edited `README.md`.
 - The gate table with a finding for each non-pass.
 - A terminal classification: `done` (passed on first check), `done-with-fixes` (passed after fixes), or `non-converged` (a gate still fails or is blocked), or one of the stop codes `no-install-path`, `blocked: unresolvable-intent`, `blocked: unknown-archetype`.

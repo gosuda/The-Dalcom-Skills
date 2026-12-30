@@ -5,12 +5,9 @@ description: 'Use when writing, reviewing, or refactoring Ruby code, from syntax
 
 # Ruby practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 This skill makes you write Ruby 4.0 idioms, prove them with the project's own toolchain, and avoid the forms that Ruby 3.x, Bundler 2, and Minitest 5 still produce. You change only the Ruby source, gemspec, `Gemfile`, and config the task names, and nothing remote.
 
-## Before you write
-
+## Pins
 Grounded on 2026-12-12 against Ruby 4.0.10, Bundler 4.1.2, and Minitest 6.1.0.
 
 Read the `Gemfile`, `Gemfile.lock`, gemspec, `Rakefile`, and `sorbet/config` first. The versions and flags pinned there win over this skill. Never raise a pin or move a version bound unasked. New code targets Ruby 4.0. Code that must still run on 3.4 avoids leading `&&` or `||` continuations, `Ractor::Port`, and any assumption that `Set` is core.
@@ -29,8 +26,6 @@ Read the `Gemfile`, `Gemfile.lock`, gemspec, `Rakefile`, and `sorbet/config` fir
 | DB access: Sequel datasets | interpolated SQL strings | escapes values by default and supports bound variables |
 | HTTP client: `httpx` | `Net::HTTP` without timeouts | per-request timeouts and HTTP/2 |
 | Concurrency: `Ractor::Port` for CPU-parallel work with no shared mutable state; the `async` gem with `Fiber::Scheduler` for IO fan-out | raw `Thread` with `Mutex` | raw threads stay for code that native gems force onto one scheduler; do not mix M:N threads with native gems you have not vetted |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -121,8 +116,7 @@ Runtime flags and typing:
 | Dropping a file to `T.unsafe` to pass `srb tc` | raise strictness file by file with `# typed:` sigils; `srb tc --suggest-unsafe` is the only source of silencing edits, and the Sorbet docs recommend it for version upgrades | Sorbet |
 | RBS comment signatures (`#:`) as the Sorbet type source | experimental in Sorbet; write `sig` blocks with `extend T::Sig` | Sorbet |
 
-## Check the work
-
+## Verify
 On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Prefer the project's `Rakefile` tasks (`rake test`, `rake standard`) when they exist. Otherwise run each command under a timeout:
@@ -137,12 +131,7 @@ timeout 300 bundle exec srb tc
 - Isolate an order-dependent failure with `bundle exec minitest --bisect`.
 - Run focused tests with the `test:fu` task when the `Rakefile` defines it.
 
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
-
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

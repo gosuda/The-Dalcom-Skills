@@ -5,15 +5,13 @@ description: 'Use when auditing GitHub presence or preparing curated directory s
 
 # Developer discovery surfaces
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-You audit a developer tool's public channels and prepare submission packets a human can file. Use this when someone names a repository, tool, or package and asks whether it is ready to be discovered, covering GitHub presence, directory fit, or both.
+Audit a developer tool's public channels and prepare submission packets a human can file. Use this when someone names a repository, tool, or package and asks whether it is ready to be discovered, covering GitHub presence, directory fit, or both.
 
 This is preparation only. You read the live repository, write the audit and one packet per directory in chat, and stop. The human submits. You never submit a listing, open a directory PR, game stars or follows, or touch analytics credentials. Treat GitHub and curated directories as separate venues with their own rules.
 
 ## Start from the live repository
 
-You need the repository or package under review (`repo`), read directly from its current files rather than from descriptions of it. When the caller suggests candidate directories (`directories`), use them. Otherwise propose candidates from public awesome-lists and registries that fit the artifact.
+Require the repository or package under review (`repo`), read directly from its current files rather than from descriptions of it. When the caller suggests candidate directories (`directories`), use them. Otherwise propose candidates from public awesome-lists and registries that fit the artifact.
 
 Read what is really there before recommending anything:
 

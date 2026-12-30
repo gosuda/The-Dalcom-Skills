@@ -6,8 +6,6 @@ disable-model-invocation: true
 
 # Scheduler
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 You set up personal reminders and small local tasks that fire at a confirmed time or interval. Each request creates, pauses, updates, or deletes one named local item. You never touch unrelated system schedules, and you refuse any scheduled action that is itself destructive or irreversible. There is no admin elevation, no credential use, and no remote change. Every mutation rolls back by removing the backend entry and its metadata record. This skill handles explicitly requested timed tasks only, never dependency wave ordering, and never starts implementation by inference.
 
 ## What you need from the request
@@ -51,6 +49,5 @@ For the other operations, follow the matching branch instead of steps 1 to 4.
 - Destructive action: refuse outright under authority. Do not install it. You may ask the user to confirm the exact action if they want to proceed outside this skill, but you do not schedule it.
 - Anything failing before install leaves the system unchanged.
 
-## What you hand back
-
+## Output
 One of: a confirmation block (name, action, human readable trigger in local time, delivery method); a list report (name, type, schedule, delivery, status per item); a state transition (paused, active, updated, deleted) with the updated record; or a terminal `blocked` result naming the exact unresolved question or failing step.

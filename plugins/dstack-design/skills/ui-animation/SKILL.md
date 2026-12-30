@@ -6,9 +6,7 @@ disable-model-invocation: true
 
 # UI animation
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-You build one animation that serves the interface: feedback, transition, continuity, or guidance. If the motion serves none of those, you say so and wait instead of animating. You work only with files under the project directory, with version control as rollback, and you never reach across network, authentication, or non local execution. Curve fitting may run a Python script to extract motion, and that script stays inside the project too.
+Build one animation that serves the interface: feedback, transition, continuity, or guidance. If the motion serves none of those, you say so and wait instead of animating. You work only with files under the project directory, with version control as rollback, and you never reach across network, authentication, or non local execution. Curve fitting may run a Python script to extract motion, and that script stays inside the project too.
 
 Do not audit existing motion or hunt for animation opportunities.
 

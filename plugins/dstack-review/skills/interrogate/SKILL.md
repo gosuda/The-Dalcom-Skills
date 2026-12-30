@@ -6,12 +6,9 @@ disable-model-invocation: true
 
 # Adversarial review across models
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+Fan the same code, the same question, and the same rubric out to at least two distinct models, then forces their agreements and disagreements into one verdict. Read-only; output in chat.
 
-One model reviewing its own kind of output goes easy on it. This skill fans the same code, the same question, and the same rubric out to at least two distinct models, then forces their agreements and disagreements into one verdict. Everything here is read-only: no file, VCS, credential, paid, published, deployed, or remote mutation, and the review output returns in chat only.
-
-## What you need before starting
-
+## Inputs
 - Code artifact (required): the code or document under review, supplied in the conversation as text or a readable file path.
 - Review scope (required): the specific aspect, component, file, or question the review targets.
 - Rubric (required): the shared evaluation criteria every reviewing model uses. It must define concrete criteria.
@@ -41,8 +38,7 @@ Then ask the lead judgment model, and only that model, for a synthesis that does
 
 If the lead synthesis fails, do not block. Skip it and return the individual reviews with the agreement map. Synthesis failure alone never counts as non-convergence.
 
-Then dispatch a new read-only reviewer to audit the synthesis separately. Give it only the agreement map as the artifact, the individual reviews, the rubric, the lead synthesis, and the referenced source paths; strip author rationale and earlier verdicts unless the assignment audits a verdict. Never fork or resume a reviewer, never substitute same-context review, and never self-review. The reviewer checks that the synthesis acknowledges the full agreement map, states a verdict per criterion, marks consensus and dissent accurately, and recommends one action per criterion; it returns confirmed or corrected positions with reasons. Report `parent-turn: verified` or `parent-turn: unverified` separately from `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. If the reviewer fails, times out, or returns empty, retry once with a new worker; if the retry fails or no worker can run, record `not run` for the synthesis audit, keep the lead synthesis and individual reviews, and disclose the missing check rather than reporting an unaudited synthesis as verified.
+Then dispatch a new read-only reviewer to audit the synthesis separately. Give it only the agreement map as the artifact, the individual reviews, the rubric, the lead synthesis, and the referenced source paths; strip author rationale and earlier verdicts unless the assignment audits a verdict. Never fork or resume a reviewer, never substitute same-context review, and never self-review. The reviewer checks that the synthesis acknowledges the full agreement map, states a verdict per criterion, marks consensus and dissent accurately, and recommends one action per criterion; it returns confirmed or corrected positions with reasons.If the reviewer fails, times out, or returns empty, retry once with a new worker; if the retry fails or no worker can run, record `not run` for the synthesis audit, keep the lead synthesis and individual reviews, and disclose the missing check rather than reporting an unaudited synthesis as verified.
 
-## What you hand back
-
+## Output
 One chat report holding the verdict (act, consider, note, or dismiss per criterion), the agreement map with per-model positions, the lead synthesis when one was produced, a failure log naming any model that did not return and what it was assigned, and a final actionable next step drawn from the aggregate verdict.

@@ -5,14 +5,11 @@ description: 'Use when work units carrying declared dependencies must be ordered
 
 # Schedule dependency waves
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-You turn a set of named work units and their declared dependencies into an execution order, so a dispatcher can run each wave knowing everything it needs is already done. You never invent, split, or merge units, and you never dispatch anything yourself. You only produce the order.
+Turn a set of named work units and their declared dependencies into an execution order, so a dispatcher can run each wave knowing everything it needs is already done. You never invent, split, or merge units, and you never dispatch anything yourself. You only produce the order.
 
 This skill is read only on the work tree. Its only write is the named schedule artifact, and its rollback is deleting that artifact. It makes no remote changes.
 
-## What you need from the caller
-
+## Inputs
 | Input | What it is |
 |---|---|
 | Work units | The full set to schedule, named as the caller names them. Schedule exactly these, no more and no fewer. |
@@ -35,6 +32,5 @@ These steps run in order, and each one gates the next.
 - Unreadable or duplicated unit names: ask the caller to disambiguate first. Duplicate names would put one unit in two waves and break the exactly one wave guarantee.
 - Caller repairs and re-runs: on a cycle or a rejected edge, suggest the caller fix the declared edges (supply the missing unit or withdraw the bad edge) and re-run on the corrected set.
 
-## What you hand back
-
+## Output
 On success, the schedule artifact at the named path: waves in topological order, each wave listing its units, each unit annotated with the edges justifying its placement, plus the ready now statement naming wave one. On a cycle, an unknown endpoint edge, or an empty unit set, a failure report naming the problem units or edges, with no schedule artifact written.

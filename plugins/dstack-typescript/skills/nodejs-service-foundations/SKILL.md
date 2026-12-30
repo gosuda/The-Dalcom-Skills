@@ -5,11 +5,9 @@ description: 'Use when asked to set up or harden Node.js service foundations (en
 
 # Node.js service foundations
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 You give a Node.js service a solid base: config that fails fast, logs that never leak secrets, errors middleware can route, startup that runs clean under the compiler, and signal-safe shutdown. When the task asks for full service termination with `SIGTERM`/`SIGINT` draining, `503` health-check signaling, and external handle teardown, load `references/graceful-shutdown.md` and follow its drain and test procedure; for initial service scaffolding, wire the `AbortController` shutdown spine below.
 
-This stays local and reversible. You write only the named local artifacts (env schema, logger, error classes, tsconfig, package scripts, or shutdown handler and companion test) and install declared dependencies when missing. Rollback is version control (`git checkout -- <written files>` or deleting listed untracked files). No remote mutation.
+This stays local and reversible. You write only the named local artifacts (env schema, logger, error classes, tsconfig, package scripts, or shutdown handler and companion test) and install declared dependencies when missing. No remote mutation.
 
 What you need before starting for service scaffolding:
 
@@ -46,6 +44,5 @@ Run these checks and keep every result:
 - Log a record containing a secret field name: the output shows `[REDACTED]`.
 - If a stated logger or required package is missing, install it with the project package manager. If installation fails, stop and report it.
 
-## What you hand back
-
+## Output
 Local named files: `src/env.ts` (validated schema), `src/logger.ts` (structured JSON with redaction), `src/errors.ts` (typed `ServiceError` base and subclasses), `tsconfig.json` (strict type-stripping config), `package.json` (ESM, engines, scripts), or the edited shutdown handler plus passing companion test when running the graceful-shutdown path. All reversible through the stated rollback path, with proof covering startup logs, the invalid-env exit, `tsc`, the `instanceof` check, the HTTP mapping, and redaction (plus `503` flip, clean drain, and exit codes when graceful shutdown was requested).

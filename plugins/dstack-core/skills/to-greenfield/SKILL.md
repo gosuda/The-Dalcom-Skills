@@ -5,17 +5,12 @@ description: 'Use when the user says greenfield this or rescue this codebase, na
 
 # Rescuing a subsystem toward greenfield
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+Diagnose one troubled subsystem and land the first real fix. Read first, mutate once, and report what changed and what comes next.
 
-You diagnose one troubled subsystem and land the first real fix. Read first, mutate once, and report what changed and what comes next.
-
-Use this when the user says "greenfield this", "rescue this codebase", names a field color, or asks for a subsystem diagnosis. Do not use it for writing specs, for remote changes, or for anything irreversible.
-
-## Bound the work before you touch anything
-
+## Scope
 One invocation covers one subsystem: name it and the paths it covers. A larger repository gets one pass per subsystem, never a single undifferentiated sweep. A second subsystem is a second invocation. If no identifiable subsystem or region exists, stop, report the blocker, and change nothing.
 
-Diagnosis is read-only: file reads, symbol and path searches, and the project's own verifier for the scoped subsystem. If the user named a field color, treat it as a hypothesis to confirm or refute with evidence, never as authority. If no verifier command was supplied, read it from the project's configuration or task runner; never invent one. State the rollback path (version control or undo) before any mutation.
+Diagnosis is read-only: file reads, symbol and path searches, and the project's own verifier for the scoped subsystem. If the user named a field color, treat it as a hypothesis to confirm or refute with evidence, never as authority. If no verifier command was supplied, read it from the project's configuration or task runner; never invent one.
 
 ## Name the field from evidence
 
@@ -32,14 +27,14 @@ Greenfield itself needs no action: when a re-diagnosis assigns no color to any s
 
 ## Land one clean replacement
 
-Execute exactly one first corrective action for the diagnosed field, targeting real entropy reduction rather than cosmetic cleanup. Whenever that action replaces code (red repairs, blue consolidations, and covered brown shim cuts), make it a breaking-driven, offensive replacement by default: derive the contract, validate once at trust boundaries, fail fast on broken internal invariants, absorb special cases into the canonical path, break and migrate all in-scope callers and exported surfaces onto the replacement, and delete superseded implementations, compatibility shims, deprecation aliases, and internal defensive fallbacks in the same change. Never break unmigrated out-of-scope consumers, discard stored data or history, or take an irreversible step without explicit user approval; when the replacement needs such an act, stop and propose it instead.
+Execute exactly one first corrective action for the diagnosed field. For red and blue, make it a scoped clean replacement by default: replace the broken structure rather than patching around it, absorb its special cases into the canonical path, migrate all in-scope callers onto the replacement, delete the obsolete mechanism the replacement supersedes, and preserve essential behavior, validation, and proof. Never break live consumers, destroy data, or take a nonreversible step without explicit user approval. When the replacement needs such an act, stop and propose it instead.
 
 - Red: fix the single highest-priority verifier failure with a replacement that turns that check green. A flaky check gets named in the report as quarantined, never silently deleted.
 - Dark: map the subsystem (structure, entry points, dependencies) and write one newcomer doc as a local artifact. Every doc claim must trace to a mapped path.
-- Blue: record the concern's canonical and legacy paths with their remaining callers, then migrate all remaining callers onto the canonical path and delete the superseded legacy path so every migrated caller resolves against the canonical path only.
-- Brown: when existing checks already cover the affected consumer seam, delete the single highest-entropy compatibility shim, legacy adapter, or dead-weight layer and migrate all in-scope callers onto the canonical contract; when that seam lacks behavioral coverage, land one public-seam invariant test with an independent oracle first instead of cutting uncovered code (the new test must pass as written; a failing one refutes the diagnosis as red).
+- Blue: record the concern's canonical and legacy paths with their remaining callers, then migrate all remaining callers onto the canonical path so every migrated caller resolves against the canonical path only.
+- Brown: add one behavior-pinning characterization test where coverage is thinnest. The new test must pass as written. A failing one refutes the diagnosis.
 
-At most one action is ever in flight: one replacement, including every in-scope caller it migrates, or one doc or seam test. Verify the action in the field's own terms: red reruns the single failing verifier and confirms green; dark checks every doc claim against a mapped path; blue confirms all migrated callers resolve canonically with the scoped verifier green; brown confirms either zero remaining references to the removed shim with the scoped verifier green, or that the new seam test passes as written. If the action fails (verifier stays red, a migrated caller breaks, the doc or test cannot be validated), revert the touched change to its prior state completely, report the failure, the unchanged field state, and the next action, and end non-converged. Never swallow the error or claim success.
+At most one action is ever in flight: one replacement, including every in-scope caller it migrates, or one doc or test. Verify the action in the field's own terms: red reruns the single failing verifier and confirms green; dark checks every doc claim against a mapped path; blue confirms all migrated callers resolve canonically; brown requires the new test to pass. If the action fails (verifier stays red, a migrated caller breaks, the doc or test cannot be validated), revert the touched change to its prior state completely, report the failure, the unchanged field state, and the next action, and end non-converged. Never swallow the error or claim success.
 
 ## Report so the next step is obvious
 

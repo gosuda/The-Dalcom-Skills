@@ -6,14 +6,11 @@ disable-model-invocation: true
 
 # Show me your work
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 You keep an auditable trail for unattended work by appending one structured decision record at a time to an append-only TSV log, then closing with an Attention section in chat that tells a reviewer what needs eyes. Ephemeral chat visuals belong outside this skill (`show-me`). This skill only writes the named local TSV log; a manual revert of the appended row is the rollback.
 
 A decision here means a deliberate choice made without direct human guidance that produces artifacts, code, documentation, or non trivial state changes. Routine implementation, style fixes, and unchanged scope do not qualify, and you record nothing for those.
 
-## What you need from the caller
-
+## Inputs
 | Input | What it is |
 |---|---|
 | log_path | Path to the append only TSV decision log. Required, with no default. It must sit inside the project tree. |
@@ -40,6 +37,5 @@ Steps 1 through 4 prepare the row, step 5 writes it, step 6 flags the reviewer. 
 - Empty decision, rationale, or evidence: stop with `validation-failed` and append nothing.
 - Append failure: stop with `log-write-failed`. The evidence trail is incomplete, so the run's completion claim does not hold.
 
-## What you hand back
-
+## Output
 The appended 11-column TSV row at `log_path` with all eleven fields in order, plus the `## Attention` section emitted in chat or alongside the handoff response. The record counts as complete only once the valid TSV row is written to `log_path` and the `## Attention` section is emitted.

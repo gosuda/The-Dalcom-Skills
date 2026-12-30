@@ -5,19 +5,16 @@ description: 'Use when smart-contract source needs a combined property, test, ma
 
 # Smart contract secure workflow
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 A team is about to check in or deploy and wants the same safety pass run the same way every time. You walk their contract source through five stages (properties, tests, manual review, fuzzing, deployment preparation) and hand back one consolidated report. You write only named local artifacts under the working directory: tool outputs, visualizations, documented properties, review notes, the workflow report. Deleting the generated report, tool outputs, and review notes reverses the run. You never deploy, publish, change credentials, or touch a remote system.
 
-## What you need up front
-
+## Inputs
 - The contract source directory, holding at least one Solidity, Vyper, or other smart-contract file. If the directory is missing or empty, stop before writing anything and report `blocked: no contract source`.
 - The deployment target (network name or configuration) when the team has one. Without it, judge deployment readiness against generic mainnet assumptions and say so.
 - The existing test suite when there is one, so new properties can be measured against current coverage gaps.
 
 ## Isolated reviewer passes
 
-Stage 1 property generation and Stage 3 manual review each run in a new read-only reviewer pass. Never fork or resume an earlier reviewer, and never self-review. Give the reviewer the artifact, rubric and sources only: the contract source paths, that stage's checklist, and the existing property or test list for context; strip author rationale, other stages' notes, and prior reviewer reasoning. Report `parent-turn: verified` or `parent-turn: unverified` separately from `host-instructions: excluded` or `host-instructions: leaked (<carrier>)` for each pass. The reviewer returns its artifact for the parent to write under the named local output directory. If a reviewer fails, times out, or returns nothing, retry once with a new read-only worker; if the retry fails or no worker can run, record `not run` for that stage and mark the stage blocked; never treat the missing review as clean.
+Stage 1 property generation and Stage 3 manual review each run in a new read-only reviewer pass. Never fork or resume an earlier reviewer, and never self-review. Give the reviewer the artifact, rubric and sources only: the contract source paths, that stage's checklist, and the existing property or test list for context; strip author rationale, other stages' notes, and prior reviewer reasoning.The reviewer returns its artifact for the parent to write under the named local output directory. If a reviewer fails, times out, or returns nothing, retry once with a new read-only worker; if the retry fails or no worker can run, record `not run` for that stage and mark the stage blocked; never treat the missing review as clean.
 
 ### Reviewer inputs
 

@@ -5,8 +5,6 @@ description: 'Use when tracking heap allocations on Linux with heaptrack: alloca
 
 # heaptrack
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 heaptrack (1.5.0) intercepts `malloc`, `free`, `realloc`, and the C++ allocation operators through `LD_PRELOAD` or injection, records a backtrace per allocation, and compresses the trace to one file. `heaptrack_print` reads that file into four rankings: most calls, peak consumption, most temporary allocations, and leaks. It needs no rebuild and runs far faster than Valgrind's Massif.
 
 ## When this is the right tool
@@ -36,11 +34,11 @@ Everything heaptrack writes is reversible local state: data files (`heaptrack.<p
    total memory leaked: 2.34M
    ```
 
-   Each ranking entry reads `N calls to allocation functions with X peak consumption from` followed by the stack, leaf first. Toggle sections with `-p 0` (peaks), `-a 0` (allocation counts), `-T 0` (temporary), and `-l 1` (leaks, off by default). `-n 20` widens the reported peaks from the default 10; `-s` limits sub-peak backtraces. `-t 1` shortens template identifiers and `-m 1` merges backtraces (both on by default). Merged peak consumption is not correct, so turn merging off with `-m 0` before you quote a per-stack peak. Move on once all four rankings and the summary are captured.
-3. Read each summary line against the code. `calls to allocation functions` high relative to work done means many small allocations, so pool or reserve. `temporary allocations` (freed before the next allocation) as a large share of calls means churn in a hot loop, so hoist the buffer. `peak heap memory consumption` is the live-heap maximum to hold against the memory budget. `peak RSS` includes heaptrack's own overhead and non-heap mappings, so compare peak heap between runs, never RSS. `total memory leaked` is bytes never freed at exit; the `-l 1` ranking names the stacks. Move on once each non-trivial line is tied to a call stack.
-4. Draw the allocation flamegraph: `heaptrack_print -f run1.zst -F stacks.folded --flamegraph-cost-type peak` writes folded stacks (cost types `allocations`, `temporary`, `leaked`, `peak`), then `flamegraph.pl --countname bytes --title "Peak heap" stacks.folded > heap.svg` with the script from https://github.com/brendangregg/FlameGraph. Move on once the SVG opens and the widest frame matches the top ranking entry.
-5. Compare two runs with the built-in diff: `heaptrack_print -f after.zst -d before.zst` prints every ranking as the delta of `after` minus `before`, so a positive peak entry is a regression and a negative one an improvement. Move on once the top positive and top negative deltas are named with their stacks.
-6. Export to Massif format only when a Massif-reading tool is already in the workflow: `heaptrack_print -f run1.zst -M run1.massif`, then `ms_print run1.massif`. Move on once `ms_print` renders the timeline.
+Each ranking entry reads `N calls to allocation functions with X peak consumption from` followed by the stack, leaf first. Toggle sections with `-p 0` (peaks), `-a 0` (allocation counts), `-T 0` (temporary), and `-l 1` (leaks, off by default). `-n 20` widens the reported peaks from the default 10; `-s` limits sub-peak backtraces. `-t 1` shortens template identifiers and `-m 1` merges backtraces (both on by default). Merged peak consumption is not correct, so turn merging off with `-m 0` before you quote a per-stack peak.
+3. Read each summary line against the code. `calls to allocation functions` high relative to work done means many small allocations, so pool or reserve. `temporary allocations` (freed before the next allocation) as a large share of calls means churn in a hot loop, so hoist the buffer. `peak heap memory consumption` is the live-heap maximum to hold against the memory budget. `peak RSS` includes heaptrack's own overhead and non-heap mappings, so compare peak heap between runs, never RSS. `total memory leaked` is bytes never freed at exit; the `-l 1` ranking names the stacks.
+4. Draw the allocation flamegraph: `heaptrack_print -f run1.zst -F stacks.folded --flamegraph-cost-type peak` writes folded stacks (cost types `allocations`, `temporary`, `leaked`, `peak`), then `flamegraph.pl --countname bytes --title "Peak heap" stacks.folded > heap.svg` with the script from https://github.com/brendangregg/FlameGraph.
+5. Compare two runs with the built-in diff: `heaptrack_print -f after.zst -d before.zst` prints every ranking as the delta of `after` minus `before`, so a positive peak entry is a regression and a negative one an improvement.
+6. Export to Massif format only when a Massif-reading tool is already in the workflow: `heaptrack_print -f run1.zst -M run1.massif`, then `ms_print run1.massif`.
 7. Suppress known leaks from third-party code: write a suppression file with one `leak:<function pattern>` line per pattern and pass `--suppressions leaks.supp`. `--print-suppressions 1` lists the matches and the suppressed byte total, and `--disable-builtin-suppressions` reveals what heaptrack hides by default. Stop once the leak ranking holds only owned code.
 
 ## When the output looks wrong
@@ -52,6 +50,5 @@ Everything heaptrack writes is reversible local state: data files (`heaptrack.<p
 - `heaptrack -p` fails to attach: ptrace is restricted. Run as the process owner or propose `CAP_SYS_PTRACE`; otherwise start the program under heaptrack.
 - A comparison shows every stack changed: different workloads, or non-deterministic addresses in symbols. Use identical inputs and `-m 1`, and compare peak heap totals first.
 
-## What you hand back
-
+## Output
 An allocation report with the summary block, the top call stacks by peak bytes, by call count, and by temporary allocations, the leak records with their stacks, the flamegraph path when one was drawn, the per-stack deltas between the two runs when compared, and the data file paths.

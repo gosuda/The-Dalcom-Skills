@@ -5,8 +5,6 @@ description: 'Use when a non-trivial decision sits under uncertainty and correct
 
 # Doubt-driven development
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Some decisions are too important to trust to the person who just made them, including you. This skill sets up a hostile reading of your own work: you state the decision plainly, hand the bare evidence to a critic who has not seen your reasoning, and answer every objection before the decision ships. Everything here is read-only and runs in chat. Suggested fixes come back as recommendations you may apply yourself, never as edits this skill makes.
 
 Use it for a non-trivial decision under uncertainty, for any claim the type system or compiler cannot check, and before committing non-trivial code. Do not use it for patch review. Skip it for trivial edits (typos, comments, a one-line config tweak) and for facts you can check directly yourself; when skipping an expected check, note the skip in one line.
@@ -50,7 +48,7 @@ SOURCES: <referenced source paths, if any>
 
 Send artifact, rubric and sources only: the ARTIFACT, CONTRACT, and SOURCES fields above. Strip author rationale, including the CLAIM, WHY THIS MATTERS, narrative self-report, and on-disk deliberation notes. If a specialized reviewer's default shape cannot be overridden to issues-only, use a generic read-only subagent carrying the same prompt.
 
-If a reviewer subagent fails, times out, returns empty output, receives biased context, or omits the isolation fields, retry once with a new read-only subagent. If the retry fails, times out, returns empty, receives biased context, or omits those fields, or if subagent spawning is unavailable (including inside a nested subagent), stop and report `not run`; never report zero findings. Never self-review. Record isolation per cycle on two separate axes instead of claiming bare "fresh": `parent-turn: verified` or `parent-turn: unverified`, and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`, naming any carrier-injected `AGENTS.md` or `CLAUDE.md` the harness cannot exclude.
+If a reviewer subagent fails, times out, returns empty output, receives biased context, or omits the isolation fields, retry once with a new read-only subagent. If the retry fails, times out, returns empty, receives biased context, or omits those fields, or if subagent spawning is unavailable (including inside a nested subagent), stop and report `not run`; never report zero findings. Never self-review.md` or `CLAUDE.md` the harness cannot exclude.
 
 ## Answer every finding honestly
 
@@ -71,6 +69,5 @@ Stop when the next iteration returns only trivial or already-considered findings
 
 A stopped cycle with every finding classified is a valid partial result. Unclassified or rubber-stamped findings are not.
 
-## What you hand back
-
+## Output
 A report listing each CLAIM, the per-cycle isolation (`parent-turn: verified | unverified` and `host-instructions: excluded | leaked (<carrier>)`), the reviewer findings (or `not run` when spawning failed after one retry or is unavailable), each finding's classification (contract misread / valid + actionable / valid trade-off / noise), and the stop condition met. Actionable findings carry a recommended artifact change, stated as a recommendation, not an applied edit.

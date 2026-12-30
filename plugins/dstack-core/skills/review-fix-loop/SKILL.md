@@ -27,7 +27,7 @@ Delegate hosted open-PR watcher ticks one tick at a time to `watch-and-repair-pr
 
 Assess each review batch with a new read-only reviewer given only the artifact, rubric, and cited source paths. Retry failed or leaked runs once with a new read-only reviewer; if the reviewer fails or is unavailable, record `not run` and block dependent verdicts. Never self-review.
 
-Key failed repair attempts by `(host, project, item_kind, id, full_base_oid, candidate_tree_oid, normalized_cause)` (ignoring idle/pending/readiness-only wakes). On recurrence (including A-to-B-to-A), stop that lane as `non-converged` while independent lanes continue. Track outward mutations as `prepared`, `uncertain`, or `confirmed` via destination read-back; reconcile concurrent remote advances additively without history rewrite.
+Key failed repair attempts by `(host, project, item_kind, id, full_base_oid, normalized_cause)`, retaining attempted candidate tree OIDs inside that group (ignoring idle/pending/readiness-only wakes). A repeated tree never retries, and a different tree is not progress without new cause-relevant evidence. On recurrence (including A-to-B-to-A), stop that lane as `non-converged` while independent lanes continue. Track outward mutations as `prepared`, `uncertain`, or `confirmed` via destination read-back; reconcile concurrent remote advances additively without history rewrite.
 
 ## Output
 

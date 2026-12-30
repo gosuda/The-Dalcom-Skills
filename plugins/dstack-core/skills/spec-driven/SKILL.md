@@ -5,8 +5,6 @@ description: 'Use when starting a project or feature, requirements are unclear, 
 
 # Spec-driven development
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Vague requirements become a reviewed spec, the spec becomes a settled plan and task list, and the tasks get built through tests that attack the acceptance criteria. Nothing gets implemented until a written, saved spec has passed staged review. A spec-only or plan-only request stops at the presented spec or plan and implements nothing. A request to start or build the work authorizes ordinary reversible choices inside the anchored scope after review, with no second routine approval prompt. All writes stay local to the working tree, with version control as the rollback. Remote mutation, credential exposure, and irreversible actions are outside this skill.
 
 Call on this skill for a new project or feature, unclear requirements, a change crossing modules, reviewing a draft spec or plan, or work past roughly 30 minutes.
@@ -36,7 +34,7 @@ Vague requirements get reframed as testable success criteria with confirmed targ
 
 ## Run staged Goldfish review before proceeding
 
-Before relying on a spec or plan for implementation (or when asked to review one), run staged Goldfish review. Spawn a new read-only reviewer subagent per stage; never fork or resume an earlier reviewer. Pass only the artifact, the stage contract or rubric, and referenced source paths (for stage 2 comprehension, pass only the document so self-containment is tested); omit author rationale, claims, reasoning, deliberation, and narrative self-report. Report `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)` separately; never claim a bare `fresh`, and report carrier-injected `AGENTS.md` or `CLAUDE.md` as leaked when the harness cannot exclude it. Retry a failed, timed-out, or empty reviewer once with a new read-only reviewer; if it still fails or subagent spawning is unavailable, record `not run`, block the dependent verdict, never zero findings and never self-review.
+Before relying on a spec or plan for implementation (or when asked to review one), run staged Goldfish review. Spawn a new read-only reviewer subagent per stage; never fork or resume an earlier reviewer. Pass only the artifact, the stage contract or rubric, and referenced source paths (for stage 2 comprehension, pass only the document so self-containment is tested); omit author rationale, claims, reasoning, deliberation, and narrative self-report.md` or `CLAUDE.md` as leaked when the harness cannot exclude it. Retry a failed, timed-out, or empty reviewer once with a new read-only reviewer; if it still fails or subagent spawning is unavailable, record `not run`, block the dependent verdict, never zero findings and never self-review.
 
 1. Zoom-out: evaluate simplicity, YAGNI, and existing-code reuse verified via code search; reject speculative abstractions, premature optimization, and low-level weeds in high-level specs.
 2. Paraphrase-first comprehension: the reviewer paraphrases each section independently before listing findings; an unparaphrasable section is a blocker, and a wrong paraphrase is a finding.

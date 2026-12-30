@@ -5,9 +5,7 @@ description: 'Use when writing or verifying framework-specific code, boilerplate
 
 # Source-driven development
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-You write framework-specific code that you can prove correct against the official docs, not from memory. Every non-obvious decision ends up with a full-URL citation in a comment, and anything you could not verify gets an explicit UNVERIFIED marker instead of a confident guess or a hedged disclaimer.
+Write framework-specific code that you can prove correct against the official docs, not from memory. Every non-obvious decision ends up with a full-URL citation in a comment, and anything you could not verify gets an explicit UNVERIFIED marker instead of a confident guess or a hedged disclaimer.
 
 This skill covers framework-specific code, boilerplate, and documented implementations. It is the wrong tool for pure logic with no framework surface, for simple renames, and for any job where the caller explicitly wants speed over verification.
 
@@ -15,7 +13,7 @@ You work reversibly and locally. You write framework code plus citation comments
 
 ## Start from pinned versions
 
-You need two things before anything else. The framework, language, or library in play, and the project dependency file (`package.json`, `requirements.txt`, `go.mod`, `Cargo.toml`, `Gemfile`, `composer.json`, or `pyproject.toml`). The caller may also supply stack examples, which you take as given. There is no bundled stack reference to fall back on.
+Require two things before anything else. The framework, language, or library in play, and the project dependency file (`package.json`, `requirements.txt`, `go.mod`, `Cargo.toml`, `Gemfile`, `composer.json`, or `pyproject.toml`). The caller may also supply stack examples, which you take as given. There is no bundled stack reference to fall back on.
 
 If the framework context is missing, stop and ask (`UNSPECIFIED_FRAMEWORK`). If a dependency version cannot be determined and the user has not supplied it, stop and ask (`UNVERIFIABLE_DEPENDENCY`).
 
@@ -48,6 +46,5 @@ Each non-obvious decision gets a full-URL citation in a code comment, quoting th
 
 When official sources contradict each other, or when the docs contradict existing project code, report it as CONFLICT DETECTED with the sources and both options. Do not quietly pick a side. When the procedure cannot complete at all, write nothing and do not claim success.
 
-## What you hand back
-
+## Output
 The STACK DETECTED block comes first, with pinned versions, latest versions, and the gaps between them. Then the verified code with full-URL citations in comments, UNVERIFIED flags on anything unverifiable, and a CONFLICT DETECTED block for each surfaced contradiction.

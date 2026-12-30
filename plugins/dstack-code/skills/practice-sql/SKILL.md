@@ -19,7 +19,7 @@ Grounded on 2026-12-12 against Atlas CLI 1.4.0, and on 2026-12-22 against sqlflu
 
 Each rule has a check. A failed check blocks the change.
 
-1. Every value reaches the database as bound parameter. An identifier that must be dynamic is quoted by the driver or checked against a fixed allowlist. Check: search the diff for SQL built with `+`, `%`, `format`, or an f-string, and confirm each value is passed as a parameter.
+1. Every value reaches the database as a bound parameter. An identifier that must be dynamic is quoted by the driver or checked against a fixed allowlist. Check: search the diff for SQL built with `+`, `%`, `format`, or an f-string, and confirm each value is passed as a parameter.
 2. Before any `UPDATE` or `DELETE`, run the same predicate as `SELECT count(*)` and compare the count with the count the user expects. A statement with no `WHERE` runs only when the user says in the request that it should touch every row. Check: the count query and the data statement share the predicate text, and the counts match.
 3. Run data changes inside one explicit transaction. Read the affected-row count from the driver, commit only when it equals the expected count, and roll back otherwise. Check: every path through the script ends in `COMMIT` or `ROLLBACK`, and the commit sits behind a count comparison.
 4. Never run `DROP`, `TRUNCATE`, or a column or table removal without explicit approval of the exact statement text, a named restore path, and the environment named. The restore path is a backup, snapshot, or copy that you confirm exists before the change. Check: the approval quotes the statement, and the restore path is named with its file or snapshot identifier confirmed present.

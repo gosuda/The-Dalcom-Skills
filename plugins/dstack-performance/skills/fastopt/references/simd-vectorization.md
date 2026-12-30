@@ -34,7 +34,7 @@ void add_f32(float *dst, const float *a, const float *b, size_t n) {
     if (n == 0) return;
     if (!ranges_overlap(dst, a, n) && !ranges_overlap(dst, b, n) &&
         !ranges_overlap(a, b, n) && have_avx2())
-        add_avx2(dst, a, n > 0 ? b : b, n);
+        add_avx2(dst, a, b, n);
     else
         add_scalar(dst, a, b, n);
 }

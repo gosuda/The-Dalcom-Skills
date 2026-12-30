@@ -15,6 +15,6 @@ Model and verify stateful protocols, lifecycles, and concurrent workflows before
 | File | Load when |
 |---|---|
 | `references/approaches.md` | Selecting typestate, ADT, sealed, or actor encoding |
-| `references/examples.md` | Worked per-language state-transition patterns |
+| `references/examples.md` | Per-language state-transition patterns |
 | `references/formal-tools.md` | Choosing TLA+, Quint, Alloy, or XState |
 | `references/event-sourcing.md` | Command guards and immutable events in aggregates |

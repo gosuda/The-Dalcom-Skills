@@ -17,7 +17,7 @@ For overview requests, paginate all pages and show three oldest-first buckets (`
 ## 2. Inspect, verify, and sharpen
 
 1. Read full body, comments, labels, diff (for PRs/MRs), prior triage notes, `GLOSSARY.md`, ADRs, existing codebase concepts (flagging already-implemented `wontfix` only on merged closing refs or verified live code), and `.out-of-scope/*.md`. Recommend category + state to the maintainer unless pre-directed.
-2. Reproduce bugs from reporter steps or check out PR/MR diffs (`glab mr checkout <iid>` / isolated worktree) and run relevant tests; classify `confirmed`, `failed`, or `insufficient detail` (`needs-info`).
+2. Reproduce bugs from reporter steps or check out PR/MR diffs (`glab mr checkout <iid>` / isolated worktree) and run relevant tests; execute contributor-controlled code only at a trusted pinned full head SHA or inside a credential-free, network-denied process sandbox, otherwise keep it read-only. Classify `confirmed`, `failed`, or `insufficient detail` (`needs-info`).
 3. When underspecified (and not a quick state override), grill one round at a time without re-asking settled questions, updating `GLOSSARY.md` (`term`, 1-2 sentence definition, `_Avoid_` synonyms) and non-numbered semantic ADRs only for hard-to-reverse tradeoffs.
 
 ## 3. Execute writes one at a time

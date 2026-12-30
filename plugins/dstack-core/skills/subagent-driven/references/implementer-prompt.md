@@ -17,7 +17,7 @@ Subagent:
 
     If requirements are ambiguous, ask before editing. Otherwise:
     1. Implement only what the brief specifies; follow existing file boundaries and patterns.
-    2. Add invariant/behavior tests (TDD when required).
+    2. Add invariant/behavior tests at confirmed public consumer seams (TDD when required), using independent oracles that survive breaking-driven rebuilds rather than mock echoes, snapshots, or private-helper checks.
     3. Run focused checks while iterating, then the full verification command; capture exact command, numeric exit code, and verbatim stdout/stderr.
     4. Commit one concern with conventional prefix (never `--no-verify`; a failing hook is BLOCKED).
     5. Audit completeness, scope, tidiness, and test quality; fix issues and rerun verification.

@@ -36,9 +36,9 @@ Require verified separation and either excluded instructions or disclosed, demon
 Ask the reviewer to act as the implementer on paper. Check each of these against the cited revision:
 
 1. Scope: trace every requirement and constraint from all original inputs, including the pre-edit plan, to the frozen plan. Trace each proposed step back to a requirement. Require an explicit scope decision for every changed or removed obligation. An untraceable requirement blocks PASS.
-2. Simplicity: every change serves a requirement, and an existing owner is reused where it fits.
+2. Simplicity and entropy collapse: every change serves a requirement and reuses an existing owner where it fits; when restructuring or replacing bloated or superseded in-scope paths, the plan reduces reachable invalid states or redundant branches and cuts over callers directly with zero compatibility shims rather than wrapping them.
 3. Grounding: current files, symbols, commands and interfaces exist as claimed. New ones are feasible.
-4. Acceptance: every criterion has a check that would reject a named plausible fault.
+4. Acceptance: every criterion has an independent check (at a confirmed public consumer seam that survives breaking-driven internal rebuilds for code changes) that rejects a named plausible fault.
 5. Sequence: dependencies, intermediate states, write ownership and stop conditions are consistent.
 6. Failure: adverse inputs, recovery, migration and applicable safety and resource limits are covered.
 7. Authority: no step assumes permission outside the request or bypasses a mandatory gate.

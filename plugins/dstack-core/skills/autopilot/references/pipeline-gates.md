@@ -12,6 +12,7 @@ RUN(P) -> CHECK(P): pass -> ADVANCE (bind -> order -> prove -> subtract -> revie
 
 - Convergence: key failed states by `(target, base, candidate_tree_oid_or_byte_digests, normalized_causes)` (never patch IDs). Halt recurring states (including A-to-B-to-A) as `non-converged`.
 - Authority: load `references/routine-writes.md` before hosted writes. Only the parent sends in-scope routine fast-forward pushes (non-default, unprotected), PRs/MRs, and post-read-back replies/resolutions. Classify unperformed remote steps as missing scope (halt full delivery expecting it; never prompt) vs missing permission (keep verified local candidate; halt all host writes on 401, bare 403, 429, or abuse). In `mode:local` or empty `git remote`, make zero remote calls (reject `stack:N`). Commits require plan/invocation commit authority (stacked branches halt at `bind` without it).
+- Implementation: inside permitted files, parse untrusted input once at trust boundaries, fail fast on violated interior invariants, and rebuild bloated owned surfaces from consumer contracts with every in-scope caller migrated and zero compatibility shims. Tests use independent oracles at public consumer seams and survive breaking-driven rebuilds (no mock echoes, snapshots, or test-only production shims).
 - Inherited failures: pre-existing only when recorded in the preflight baseline with identical ID/cause on a path neither touched nor newly reached by the change.
 
 ## Reviewed-plan receipt verification

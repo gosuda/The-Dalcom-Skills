@@ -22,7 +22,7 @@ For overview requests, paginate all pages and show three oldest-first buckets (`
 
 ## 3. Execute writes one at a time
 
-- `ready-for-agent` / `ready-for-human`: post brief per `references/agent-brief.md` (adding why human judgment/access is required for `ready-for-human`).
+- `ready-for-agent` / `ready-for-human`: post the contract-first brief per `references/agent-brief.md`, naming end-state consumer contracts, boundary validation versus fail-fast interior invariants, and zero-shim rejection criteria rather than procedural edit steps (adding why human judgment/access is required for `ready-for-human`).
 - `needs-info`: post `## Triage Notes` covering established facts and concrete questions for `@reporter`.
 - `wontfix` (approved close): post explanatory note (writing/linking `.out-of-scope/` per `references/out-of-scope.md` for rejected enhancements, never for already-built features), then close (`glab mr close <iid>` after posting note on GitLab).
 - State labels (approved): apply mapped labels (`glab mr update -l/-u` or `gh`). Report category, state, verification proof, posted artifacts, and per-write receipts.

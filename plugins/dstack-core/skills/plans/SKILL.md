@@ -25,7 +25,8 @@ Reuse a valid existing spec or plan: resume or deepen it in place, keep its stab
 
 ## Rules that keep the plan honest
 
-- Replace cleanly by default: migrate every caller in the same change and leave no obsolete paths, shims, or aliases behind.
+- Replace cleanly by default: migrate every caller in the same change, leave no obsolete paths, shims, or aliases behind, validate untrusted input at trust boundaries, and fail fast on broken interior invariants.
+- Specify end-state contracts, invariants, and rejection criteria per unit, never line-by-line patch scripts that freeze accidental structure.
 - Sequence verifiable units: break work into small units that each end in a verifiable state, check each before the next, and order delivery so the sequence proves itself to a reviewer.
 - For UI scope, state places, affordances, and connections only. Never pixel positions, field lists, or ticket breakdowns.
 - Name concrete verification for each claim against reusable inputs. Never generic run-the-tests text, never an invented command, dependency, or unsupported claim, and never assert what a fixture oracle contains.

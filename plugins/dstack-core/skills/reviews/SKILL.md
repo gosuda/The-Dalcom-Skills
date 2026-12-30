@@ -16,7 +16,7 @@ Caller-named PRs, MRs, or stack members override local worktree changes. Resolve
 
 ## 2. Standard lenses and structural bar
 
-Check correctness, regressions, tests, and closest-directory repo standards, adding conditional lenses when touched: `Security`, `Concurrency`, `Migration`, `Performance` (measured hot paths), `Control` (irreversible agent actions), `Architecture` (YAGNI, obsolete post-cutover state, ADR alignment, proportional boundary tests), `Devex`, and `Feature gates`. Trace consumers up to 3 hops downstream, label unexecuted claims as unproven, keep real auth/money/data bugs inside flag-guarded paths, and withhold approval on 1000+-line file sprawl, tangled ad-hoc branching, obscuring wrappers/casts, or layer violations unless justified. Grade `Critical`, `High`, `Medium`, `Low`.
+Check correctness, regressions, tests, and closest-directory repo standards, adding conditional lenses when touched: `Security`, `Concurrency`, `Migration`, `Performance` (measured hot paths), `Control` (irreversible agent actions), `Architecture` (YAGNI, obsolete post-cutover state or shims, internal defensive fallbacks past validated boundaries, ADR alignment, proportional consumer-seam tests using independent oracles that survive breaking rebuilds while rejecting mock echoes, snapshot pins, implementation coupling, and test-only production seams), `Devex`, and `Feature gates`. Trace consumers up to 3 hops downstream, label unexecuted claims as unproven, keep real auth/money/data bugs inside flag-guarded paths, and withhold approval on 1000+-line file sprawl, tangled ad-hoc branching, obscuring wrappers/casts, or layer violations unless justified. Grade `Critical`, `High`, `Medium`, `Low`.
 
 ## 3. Isolated dispatch (`standard` and `depth`) and merge
 

@@ -23,7 +23,7 @@ Keep the objective small. Every constraint narrows the state space the agent can
 
 Reread the drafted condition the way a lazy model would: what is the cheapest way to make every check pass without doing the intended work? Close the cheapest outs by pairing existing checks rather than adding constraints, and do not enumerate every conceivable out into a non-goal list. The recurring outs:
 
-- Delete or stub instead of fix: "search prints nothing" also holds when the callers are gone, so pair such a check with one proving the feature still works.
+- Delete, stub, shim, or swallow instead of clean cutover: "search prints nothing" also holds when callers are deleted or hidden behind a forwarding alias, and "tests exit 0" holds when a silent fallback masks a broken invariant or a mock echoes setup. Pair zero-residue checks with consumer-seam behavioral checks proving the migrated contract works and real state entropy dropped.
 - Pass on a subset: running one test file, narrowing the search path, excluding directories from the check.
 - Game the gate: skipping or xfail-ing tests, hardcoding expected outputs, special-casing the test inputs, editing the check itself (covered by the invariants rule).
 - Claim without running: declaring done or blocked with no check output in the transcript (covered by the show-the-output rule).

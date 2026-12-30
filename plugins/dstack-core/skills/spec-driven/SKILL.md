@@ -27,8 +27,8 @@ The spec covers six areas:
 - Commands: full executable build, test, lint, and dev commands with flags, for the stack the project actually uses.
 - Project structure: where source, tests, and docs live.
 - Code style: one real snippet in the project language showing naming and formatting rules.
-- Testing strategy: the seams where the feature gets tested, preferring an existing seam, with framework, locations, coverage expectations, and which level covers each concern.
-- Boundaries in three tiers: always do, ask first, never do.
+- Testing strategy: the confirmed public consumer seams where invariants and fault discrimination get tested with independent oracles that survive breaking-driven internal rebuilds, preferring an existing seam, with framework, locations, and which level covers each concern.
+- Boundaries and offensive invariants: trust-boundary input parsing versus trusted interior fail-fast assertions (zero silent fallback defaults or compatibility shims on superseded in-scope paths), plus authority in three tiers (always do, ask first, never do).
 
 Vague requirements get reframed as testable success criteria with confirmed targets. Where the project already uses an artifact format, keep it. This skill owns clarification, content, and gate settlement rather than any external tool format.
 
@@ -36,7 +36,7 @@ Vague requirements get reframed as testable success criteria with confirmed targ
 
 Before relying on a spec or plan for implementation (or when asked to review one), run staged Goldfish review. Spawn a new read-only reviewer subagent per stage; never fork or resume an earlier reviewer. Pass only the artifact, the stage contract or rubric, and referenced source paths (for stage 2 comprehension, pass only the document so self-containment is tested); omit author rationale, claims, reasoning, deliberation, and narrative self-report.md` or `CLAUDE.md` as leaked when the harness cannot exclude it. Retry a failed, timed-out, or empty reviewer once with a new read-only reviewer; if it still fails or subagent spawning is unavailable, record `not run`, block the dependent verdict, never zero findings and never self-review.
 
-1. Zoom-out: evaluate simplicity, YAGNI, and existing-code reuse verified via code search; reject speculative abstractions, premature optimization, and low-level weeds in high-level specs.
+1. Zoom-out: evaluate real entropy reduction, YAGNI, and existing-code reuse verified via code search; reject speculative abstractions, compatibility shims for in-repo callers, defensive fallback layers past validated boundaries, premature optimization, and low-level weeds in high-level specs.
 2. Paraphrase-first comprehension: the reviewer paraphrases each section independently before listing findings; an unparaphrasable section is a blocker, and a wrong paraphrase is a finding.
 3. Design critic: stress-test edge cases, hidden coupling, missing failure modes, and unstated assumptions against considered alternatives. Compare each new or amended clause under review with all other clauses on the same subject. If changes are unmarked, compare all clauses on each subject under review. Flag contradictions for resolution before proceeding.
 4. Re-zoom-out on review additions: re-check everything added while resolving stages 1 through 3 so review fixes do not bloat the design.

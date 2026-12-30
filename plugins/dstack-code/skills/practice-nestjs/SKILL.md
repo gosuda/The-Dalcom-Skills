@@ -5,12 +5,9 @@ description: 'Use when writing, reviewing, or refactoring NestJS backends built 
 
 # NestJS practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 This framework skill changes how you write NestJS modules, controllers, providers, validation, serialization, and errors.
 
-## Before you write
-
+## Pins
 Language tooling (package manager, formatter, linter, type checker, test runner) follows the project's language setup, as `practice-typescript` says. Read `package.json`, `nest-cli.json`, `tsconfig.json`, the `.env` files, and the `ConfigModule` setup first. The project's `@nestjs/*` pins win; never raise them unasked.
 
 Grounded on 2026-12-12 against NestJS 12.6.3; the 12.7.0 through 12.7.4 release notes were checked on 2026-12-22. On the 12.7 line use 12.7.4 or later: 12.7.0 through 12.7.3 use about 25 to 30% more CPU per request on a plain JSON route.
@@ -29,8 +26,6 @@ Grounded on 2026-12-12 against NestJS 12.6.3; the 12.7.0 through 12.7.4 release 
 | HTTP adapter | `NodeAdapter` from `@nestjs/platform-node`, passed explicitly | the implicit Express default | recommended since 12.3; v13 makes it the default, so pass it to `NestFactory.create()` and to `createNestApplication()` in e2e tests now. Use `FastifyAdapter` when the code needs Fastify plugins or route constraints |
 | Test runner in CommonJS projects | Jest on Node.js 24.24.0 or later, or 26.15.1 or later | Vitest | CommonJS projects load ESM-only v12 packages through Jest only from Node.js 24.9 (older versions fail with `ERR_REQUIRE_ASYNC_MODULE`); releases before 24.24.0 and 26.15.1 have high or critical advisories |
 | E2E driver | `supertest` on `app.getHttpServer()`, or `app.inject()` on the Fastify and Node adapters | a listening port | no server binds, so the test stays in process |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -72,8 +67,7 @@ Each row gives the stale or wrong form, the current form, and the version where 
 | GraphQL subscriptions through the old transport | `graphql-ws`; support for `subscriptions-transport-ws` is removed | 12 |
 | upgrading several majors in one step | one major at a time with `nest upgrade`, with every `@nestjs/*` package on the same major | Always |
 
-## Check the work
-
+## Verify
 On an untrusted checkout, such as a contributor pull request, read the `package.json` scripts first. Run them only with the user's consent or in a credential-free sandbox: a script runs with your process access, and `timeout` bounds only duration.
 
 Run the project's `lint`, `test`, and `test:e2e` scripts when `package.json` defines them. Each command runs under a timeout, with the project's package manager:
@@ -84,12 +78,7 @@ timeout 600 pnpm run test:e2e
 
 Each changed handler needs an e2e case through `supertest` or `app.inject()`.
 
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
-
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

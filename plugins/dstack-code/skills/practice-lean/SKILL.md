@@ -5,12 +5,9 @@ description: 'Use when writing, reviewing, or refactoring Lean 4 definitions, pr
 
 # Lean practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 This skill keeps Lean 4 code on the project's pinned toolchain, replaces deprecated `4.34.0` to `4.37.0` tactics and library forms, and gates completion on warning-free builds and kernel replay.
 
-## Before you write
-
+## Pins
 Grounded on 2026-12-22 against Lean `4.37.1`.
 
 - Read `lean-toolchain`, `lakefile.toml` or `lakefile.lean`, `lake-manifest.json`, and the module header (`import` and `open` lines) before editing.
@@ -28,8 +25,6 @@ Grounded on 2026-12-22 against Lean `4.37.1`.
 | Finite and bit-vector claims | `decide`, and `bv_decide` for `BitVec` | `native_decide`, sampled property tests | kernel evaluation checks the full domain with standard axioms only; `native_decide` adds an axiom `lake check` rejects |
 | Proof automation | `grind`, then `lia [facts]` | long `simp` chains and `omega`-era habits | `grind` ships in core and covers arithmetic, bit vectors, and `Fin` goals since `4.35.0` and `4.36.0` |
 | Program verification | a `theorem` stating the postcondition of a `def` | `vcgen` (experimental), `mvcgen` (deprecated `4.35.0`) | `vcgen` needs `set_option experimental.vcgen true` and warns on each call; a plain `theorem` needs neither |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -69,8 +64,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 | checking for exit code `255` when `IO.Process.spawn` cannot start a command | catch the `IO` error | `4.37.0` | `spawn` now throws if the command cannot be run or the working directory does not exist |
 | assigning an outer `mut` variable in a `finally` block | remove the assignment, or move it after the whole `try` block | `4.37.0` | such assignments were silently lost and are now an error |
 
-## Check the work
-
+## Verify
 On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Run each command under `timeout` from the package root, preferring the project's own `lakefile` targets and scripts. Report any failure with its first error, and a clean run with the command and exit code.
@@ -89,12 +83,7 @@ timeout 300 lake shake
 - Run `lake exe fmt --check -r <Pkg>` only when the project uses `leanfmt`; do not reformat a tree without a formatter unless asked. Run `lake shake` without `--fix` unless the task asks for import edits.
 - Line coverage: Lean `4.37.1` and Lake ship no line-coverage command (verified on the `4.37.0` and `4.37.1` release notes and the Lake CLI reference on 2026-12-22). When running under `proof-driven`, do not invent a coverage percentage; unless the project defines its own coverage harness, report that no Lean line-coverage command exists so exit `14` has an explicit outcome.
 
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
-
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code, designs a public API, or needs to confirm a lemma name, a projection path, or a planned intermediate lemma |

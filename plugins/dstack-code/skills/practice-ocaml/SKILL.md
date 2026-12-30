@@ -5,12 +5,9 @@ description: 'Use when writing, reviewing, or refactoring OCaml code, interfaces
 
 # OCaml practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 This skill changes how an agent writes OCaml against the 5.5 compiler and the current Jane Street, Eio, Cmdliner, Yojson, and QCheck APIs, and checks the result with dune.
 
-## Before you write
-
+## Pins
 Grounded on 2026-12-12 against OCaml 5.5.2 and dune 3.25.0.
 
 Read `dune-project`, the generated `*.opam` files, `.ocamlformat`, the project `dune` files, and `dune-workspace` before changing versions or dependencies. The project compiler and library pins win over this skill. Do not raise a pin unless the task asks for the upgrade.
@@ -41,8 +38,6 @@ Read `dune-project`, the generated `*.opam` files, `.ocamlformat`, the project `
 | CLI | `cmdliner` `2.1.2` with `Cmd.make`, `Cmd.info`, and `Cmd.eval'` | unambiguous prefix matching | Exact names replace prefixes removed in `2.0.0`. |
 | Logging and printing | `logs` `0.10.0` with `Logs_fmt` and `Fmt` `0.11.0` | `print_endline` debugging and string-built messages | It separates log sources from reporters and formats values through `Fmt`. |
 
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
-
 ## What changed
 
 | Stale form | Current form | Since |
@@ -58,8 +53,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 | `QCheck.Gen.opt` and `QCheck2.Gen.opt` | `Gen.option` | 0.90 |
 | New concurrent code on `Lwt` or `Async` | `Eio` with `Eio_main.run`, `Switch.run`, and explicit `Eio.Stdenv` capabilities | eio 1.7 |
 
-## Check the work
-
+## Verify
 On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Run the project's `make`, `just`, or CI wrapper when one exists. Otherwise run these under `timeout`.
@@ -79,12 +73,7 @@ Run one Dune operation per build directory. Wait for a live owner or use a priva
 
 Use the pinned formatter and actual alias (`@fmt` or `@lint`). An ignored file with a syntax error did not pass; inspect proposed diffs before promoting only intended paths. Where `dune promote` rejects `--root`, use `dune build --root . --auto-promote @fmt` with the actual alias in a checkout containing only reviewed corrections. Promotion is an edit, not a successful check: it can print `Promoting` and exit `1`; if copying formatted files back, require unchanged original bytes first, then rerun without auto-promotion and require zero status and no pending corrections. Run the required build and test targets in the hook's profile and order; Dune can reuse completed tests after interruption, so force the relevant alias with `--force` or run the rebuilt test binary directly and match suite names and counts against this run's output. For Alcotest, include each case module, its required interface (`val cases : unit Alcotest.test_case list`) and runner registration together, do not invent exports for pure runners, and check expected against actual after each action. Create unique per-case directories beneath `Filename.get_temp_dir_name ()`, isolate HOME and XDG state, clean up with `Fun.protect`, and run the binary twice outside Dune's sandbox to expose working-directory leaks. Report the checkout, versions, commands, statuses, observed cases, changed products and any blocked checks; never count a missing prerequisite as a pass.
 
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
-
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

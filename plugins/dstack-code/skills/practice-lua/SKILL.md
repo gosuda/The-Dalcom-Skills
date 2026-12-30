@@ -5,12 +5,9 @@ description: 'Use when writing, reviewing, or refactoring Lua code, tests, or ro
 
 # Lua practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 This skill lists the Lua 5.5 changes an agent would miss, marked by version, and the formatter, linter, type checker, and test runner to pick.
 
-## Before you write
-
+## Pins
 Grounded on 2026-12-12 against Lua 5.5.1, StyLua 2.7.0 (checked on 2026-12-22), selene 0.33.0, lua-language-server 3.19.2, busted 2.3.0, and Teal 0.24.8.
 
 Read the required Lua version in `*.rockspec` and the install docs, `runtime.version` in `.luarc.json`, and `stylua.toml`, `selene.toml`, `.busted`, and `luarocks.lock` when they exist. The project pin wins: never raise an interpreter, tool, or rock version unasked, and never emit syntax newer than the pinned interpreter accepts. You change only the `.lua` files and project files the task names, and you touch no remote system. Done means the gates pass or each failure is reported with its output.
@@ -24,8 +21,6 @@ Read the required Lua version in `*.rockspec` and the install docs, `runtime.ver
 | Type checker | `tl` (Teal) | LuaLS diagnostics alone | strict types for `.tl` files and lax checks for `.lua`, and the output is plain Lua; `tl check` takes file arguments; keep LuaLS for editor diagnostics |
 | Test runner | `busted` | hand-rolled assert scripts | finds `*_spec.lua` by default; `--output=TAP` or `--output=json` for CI; tag slow groups with `#tags` and select them with `-t` |
 | Property testing | parameterized `busted` cases | `lua-quickcheck` | `lua-quickcheck` has no release, and its last commit is 2022-01-30 |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -41,8 +36,7 @@ Rows marked 5.5 apply only when the pinned interpreter is Lua 5.5.1 or later. Lu
 | Known-length arrays | `t[#t + 1]` growth in a loop | `local out = table.create(n)` | 5.5 |
 | Finalizer setup (any version) | `setmetatable(t, mt)` and then `mt.__gc = f` | set `mt.__gc = f` first, then call `setmetatable(t, mt)`; a `__gc` field added later never marks the object, a finalizer cannot yield, and an error inside one only produces a warning | all versions |
 
-## Check the work
-
+## Verify
 On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Run each command under `timeout`, preferring the project's test task when one exists. Run them in this order: format, lint, type-check, test.
@@ -55,12 +49,7 @@ timeout 120 sh -c 'find . -name "*.tl" -print0 | xargs -0 -r -n1 tl check'
 timeout 300 busted
 ```
 
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
-
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

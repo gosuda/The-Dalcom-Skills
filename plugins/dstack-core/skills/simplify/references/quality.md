@@ -16,8 +16,8 @@ Match what you see in and around the change against the list below, then confirm
 - Redundant structural nesting (containers adding nothing over a single child): `simplify` (module interior); leave any wrapper whose purpose is unconfirmed rather than flattening on a guess.
 - Nested conditionals three or more deep: `simplify` (module interior), reshaped into guards, early returns, or a lookup.
 - Comments explaining what the code does: `no-comments`, relocating the knowledge before removing the comment. Comments explaining why (hidden constraints, subtle invariants, workarounds) are never signals.
-- Dead code, unused imports, unused exports: `simplify` (module interior) inside one artifact class; `guillotine` when the dead weight spans artifact classes; `refactor-break-compat` when the dead surface is consumer-facing and needs a confirmed demolition.
+- Dead code, unused imports, unused exports, compat shims, and fake internal defense (null guards, default coercions, or catch-all fallbacks past a validated boundary): `simplify` inside one artifact class; `guillotine` when the residue spans artifact classes; `refactor-break-compat` when cutting over an API shape, shim, or flag across callers.
 
 ## What never counts
 
-Safety checks are not signals: input validation at trust boundaries, error handling that prevents data loss, security checks, and accessibility affordances stay even when they look like ceremony. Fewer lines is not the goal; faster comprehension with contracts intact is.
+Trust-boundary validation and offensive fail-fast invariant assertions are not signals: parsing untrusted input at the edge, assertions or panics that reject impossible internal states, error handling that prevents data loss, security checks, and accessibility affordances stay. Fewer lines is never the goal: real entropy reduction shrinks reachable states, branches, mutable owners, and concepts, whereas golfing line counts or hiding branches behind wrappers is fake reduction and a defect.

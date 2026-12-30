@@ -7,7 +7,7 @@ You run on every deep review. You edit nothing. Cite a path and line for every f
 ## Where wrong results hide
 
 1. Off by one bounds, inverted conditions, wrong operators, sign and precedence mistakes.
-2. Dropped error paths: unhandled exceptions, ignored results, unchecked Result, Option, or null.
+2. Dropped error paths or masked invariant breaches: unhandled boundary failures, ignored results, unchecked Result, Option, or null at untrusted edges, or defensive fallback defaults that hide broken internal preconditions instead of failing fast.
 3. State written under the wrong condition or read before initialization.
 4. Boundary returns: empty collections, zero, maximum values, overflow and underflow, integer truncation.
 5. Shared mutable state with no guard, only when the diff makes it obvious. Deeper race hunting belongs to the adversarial lens, so defer it there instead of duplicating the finding.

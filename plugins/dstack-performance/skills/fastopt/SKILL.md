@@ -5,73 +5,13 @@ description: 'Use when a suspected hot path or named code region should get chea
 
 # Fastopt
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+Make a named code path cheaper immediately by applying only complexity-neutral, behavior-preserving work removals inside the target region (local-only, VCS rollback, preserving pre-existing user edits). Any optimization trading complexity for speed (caches, indexes, new layers, new concurrency/shared state) stays an unapplied hypothesis routed to `optimize`.
 
-Your job is to make a named path cheaper now. Read it, find the work it does that it need not do, remove that work, and prove the behavior did not change. Fastopt applies only changes that pass two tests together: the path does less work by construction, and the code is no more complex than before. Such a change needs no benchmark campaign, because it is cheap to check and leaves the code no worse. Every optimization that buys speed with complexity (a cache, an index, a new layer, a concurrency scheme) stays a labeled hypothesis with the benchmark design that would settle it; that trade needs a measurement first, and the measured fix belongs to `optimize`.
+## Admission test, one-at-a-time edits, and `<10s` measurement
 
-You edit source inside the named path or region and nothing else. The work is local and reversible, rollback is reverting the edits, and nothing is committed, published, or changed remotely. Changes the user already made to the target stay as they are.
+1. Bound the exact user-named file/function/region + hot input shape (halt and ask if missing/ambiguous). Read cost drivers and run result-asserting checks first; set aside any path with red or missing result-asserting checks as proposal-only.
+2. Load matching shared references when cost evidence applies: `references/zero-copy-and-allocation.md` (alloc/copy/layout), `references/simd-vectorization.md` (missed loop vectorization), or `references/concurrency-design.md` (existing locks/shards/queues; `memory-model` owns atomic orderings).
+3. Admit an edit ONLY when all three hold on every input shape (including empty): (a) strictly less work by construction (fusing passes, hoisting loop invariants, dropping/pre-sizing intermediate collections, reusing in-scope values, early exit, lower-complexity stdlib op, existing batch API, deleting unread work), (b) zero added complexity/wrappers/flags/caches/shared state, and (c) identical results, ordering, errors, and side effects.
+4. Apply one edit at a time: run `>=5` before/after timed runs (`<=10s` timeout each; use `small-set` label on scaled subsets, or `unmeasured` with zero speed claims when no `<10s` workload exists) against `threshold = max(baseline spread, candidate spread, predeclared noise floor)` (`noise floor undeclared` -> `0`). Re-run covering checks (reverting immediately on check failure, candidate timeout, or median regression `> threshold`), rule out errors/skips/unexecuted work, and record observed profile/counter limiters (`limiter unmeasured` if uncollected). Cold paths in scope take the same gate.
 
-## Name and bound the paths
-
-Work only on the paths, file, function, call site, or region the user names, plus the workload or input shape that makes a path hot. Do not widen to unrelated code or drift into a repository-wide survey. Prior measurements and profiles are welcome when offered; a path with no measurement is unmeasured, never proven slow. If the target is missing or ambiguous, ask the user to name it and stop.
-
-## Read each path before changing it
-
-Read the source and the surrounding call graph. Record what plausibly dominates cost: call frequency, loop depth, allocation density, branches, and blocking I/O or system calls.
-
-Find the checks that assert the path's results, and run them once before any edit so a later failure is yours to explain. A check that only reaches the path, or that compares it with a saved output, does not cover it. A path whose checks are red before any edit, or that has no such check, gets no edit: report it, leave its changes as proposals, and go on with the other paths. This step is done when every named path is read, its cost elements are recorded, and its covering checks are green or the path is set aside.
-
-## Apply the changes that remove work
-
-A change is admitted only when all three hold, and you state each in one line:
-
-- Less work by construction: name the passes, allocations, calls, copies, or complexity class that go away. Count the work the change adds as well, on every input shape the path takes, the empty one included.
-- Non-increasing real entropy: no new reachable state, abstraction, wrapper, compatibility shim, flag, cache layer, indirection, or shared mutable owner, and no defensive internal fallback past a validated boundary.
-- Same behavior: results, ordering, error semantics, and side effects are unchanged.
-
-A change whose balance of work is unclear is a hypothesis, not an edit. Changes of the admitted kind:
-
-| Change | Work removed |
-|---|---|
-| Merge passes over the same data into one | A full traversal per merged pass |
-| Hoist a loop-invariant computation out of the loop | The repeated computation on every later iteration |
-| Drop an intermediate collection, or size it once | Allocations and copies |
-| Reuse a value already computed in scope | A repeated lookup or call |
-| Return or break as soon as the answer is known | The iterations after the answer |
-| Use the standard operation with the lower complexity class when the data already fits it | The difference between the classes |
-| Send one batched call where the interface already offers it | The extra round trips |
-| Delete work whose result nothing reads | All of it |
-
-Make one change at a time. Before each change, take the baseline measurement the next section describes on the code as it stands, or record why no workload fits. Apply the change, rerun the covering checks, take the matching after-measurement when they are green, and keep or revert the change before you start the next one. A change that fails a check is reverted at once. This step is done when every admitted change is kept and green, or reverted with its reason.
-
-When the named path's cost evidence meets a reference condition, read each matching shared reference for the principle and failure modes, including more than one when the evidence combines topics, such as a hot arithmetic loop that allocates on every iteration and has a missed-vectorization report:
-
-- Allocation, copying, cloning, or layout: `references/zero-copy-and-allocation.md`.
-- A hot arithmetic loop the compiler did not vectorize: `references/simd-vectorization.md`.
-- Existing synchronization, shards, queues, or shared state: `references/concurrency-design.md`, with atomic ordering proofs routed to `memory-model`.
-
-The admission test above still decides what may be edited: fastopt never adds a cache, a new concurrency scheme, shared state, or a new layer; a trade that needs one stays a hypothesis for `optimize`.
-
-## Measure on a short workload or a small set
-
-A short workload exercises the path and finishes in under ten seconds, enforced by a timeout on every run. When the baseline times out, shrink the input or treat the change as unmeasured. When only the changed code times out, revert the change and report the timeout. A small set counts: when the full workload or the full validation run is too big or heavy, use a scaled-down input or a subset that still exercises the path, and label its numbers `small-set`.
-
-Measure before and after with the same command and the same input, at least five runs each, and report the medians with their spreads. Each spread is the slowest run minus the fastest run on its own side. Before the runs, predeclare the noise floor from prior runs or the measurement setting; with no floor to predeclare, record `noise floor undeclared` and treat the floor as 0. The threshold is `max(baseline spread, candidate spread, predeclared noise floor)`. Revert a change whose median is slower than the before median by more than that threshold. Claim a speedup only when the median gain exceeds that threshold. A median inside that threshold in either direction stays, labeled `no measurable difference`, because it removed work and added nothing.
-
-Before trusting or reporting a measured number, rule out with run evidence that it measured something other than the target work: errors, skipped or cached work, code that never ran, or fixed overhead that swamps the path. Check what limits the result from a profile, timing breakdown, or counters taken during the run; a guess from reading the code is an assumption, not an observed limiter. If the run cannot rule out confounding work, fix the workload or label the change `unmeasured`; if no profile or counter was collected, record the limiter as unmeasured rather than guessing.
-
-With no short workload and no small set, label the change `unmeasured` and say what it removes by construction. Make no speed claim for an unmeasured change.
-
-## Leave the trades as hypotheses
-
-An optimization that fails the admission test is not applied. Record it as a hypothesis with its assumed workload, its assumed dominant operation, its basis, its assumed magnitude rank, and the complexity it would add. Give it a benchmark design: the metric, the baseline (marked unmeasured when absent, never invented), the variant, the workload generator, warm-up, repetitions, noise controls, and the condition under which the hypothesis is rejected.
-
-A candidate that would change behavior is rejected, and listed with the behavior it would change.
-
-## Simplify the cold paths in the region
-
-When the named region holds cold paths, give them the same admission test, the same checks, and the same measurement. A cold path you cannot classify from the evidence is labeled unclassified and left alone.
-
-## What you hand back
-
-The changes kept, each with the work it removed and its label: measured with before and after medians, run count, before and after spreads, predeclared noise floor (or `noise floor undeclared`), and observed limiter (or `limiter unmeasured`, plus `small-set` where that applies), `no measurable difference`, or `unmeasured`. The changes reverted, each with its reason. The hypotheses not applied, each with its added complexity and its benchmark design. The candidates rejected for changing behavior. The unclassified paths and the paths set aside for lack of a covering check. The check commands and their results after the last edit. A path that stays blocked is reported as blocked with its reason.
+Return kept changes (removed work + medians/spreads/noise floor/limiter or `no measurable difference`/`unmeasured`), reverted changes, complexity-adding hypotheses with full benchmark designs, behavior-changing rejections, set-aside/unclassified paths, and final check output.

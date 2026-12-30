@@ -4,54 +4,19 @@ description: 'Use when Node.js segfaults, addon crashes, leaks, event-loop anoma
 disable-model-invocation: true
 ---
 
-# Node internals diagnosis
+# Node.js internals diagnosis
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+Diagnose Node.js native segfaults/addon crashes, native memory leaks, V8 heap leaks, event-loop handle leaks, libuv thread-pool saturation, V8 deoptimization storms, or `binding.gyp` ABI/build failures to one tool-evidenced root cause without editing source or restarting services (write only local diagnostic artifacts + report; delete to roll back).
 
-This skill traces a native segfault, addon crash, memory leak, event-loop anomaly, thread-pool saturation, deoptimization storm, or binding.gyp failure to one root cause backed by tool evidence.
+## Seven-class evidence capture and root-cause tree
 
-Nothing here edits code or restarts services. The skill runs diagnostic binaries and writes only the diagnosis report plus its diagnostic artifacts; rollback deletes those artifacts. No file, version-control, credential, paid, published, deployed, or remote mutation occurs.
+Require Node.js version, OS/arch, and one supported symptom class (else `blocked: unsupported-failure-class`):
+1. `Segfault / addon crash`: capture GDB/core `thread apply all bt full`, fault address, and DSO; audit N-API/V8 `HandleScope`/`Persistent` and `libuv` close lifetimes (`C++ object lifetime violation`).
+2. `Native memory leak`: run ASan/Valgrind leak trace to earliest addon allocation frame vs missing free/`Persistent` buffer pin (`native allocation leak`).
+3. `V8 heap leak`: diff two `--heapsnapshot-signal=SIGUSR2` / `v8.writeHeapSnapshot()` snapshots to pinpoint growing closure, listener, unbounded cache, or `setInterval` retainers (`V8 retaining-path leak`).
+4. `Event-loop anomaly`: inspect `process.getActiveResourcesInfo()` / `uv_print_active_handles()` for unclosed, re-registered, or mis-ref'd timers/sockets/pipes/`uv_poll_t` (`libuv handle leak` / `event-loop handle leak`).
+5. `Thread-pool saturation`: measure `UV_THREADPOOL_SIZE` (default `4`) queue depth and wait times against blocking crypto/fs/DNS/addon calls (`thread-pool starvation`).
+6. `V8 deoptimization`: parse `--trace-deopt` for inconsistent property insertion orders or divergent constructor shapes (`megamorphic IC` / `hidden-class layout mismatch`).
+7. `binding.gyp failure`: verify `binding.gyp`, `build/`, and `build/config.gypi` include/lib flags, OS conditionals, and `abi_{NODE_MODULE_VERSION}` parity (`ABI mismatch`).
 
-What you need before diagnosing: the symptom class, which is required, and the Node.js version and platform (OS, arch), also required.
-
-Optional evidence sharpens the work: crash signal (such as SIGSEGV or SIGABRT) and process ID, a core dump or minidump path, a heap snapshot (`--heapsnapshot-signal` or `v8.writeHeapSnapshot()` output), a `--trace-deopt` log, active-resource output (`process.getActiveResourcesInfo()`), a gdb or lldb backtrace, and the crashing native addon or module name and version.
-
-## Classify, then collect the evidence for that class
-
-Match the symptom to one class first: segfault or addon crash, native memory leak, heap (V8) leak, event-loop anomaly, thread-pool saturation, V8 deoptimization, or binding.gyp failure. A symptom outside all seven stops the run with `blocked: unsupported-failure-class`.
-
-Gather the minimum evidence for the matched class:
-
-- Segfault or addon crash: run the process under gdb with a catchpoint on the signal, or attach to the core dump. Capture `thread apply all bt full`. Note the crashing instruction address and shared object name.
-- Native memory leak: run AddressSanitizer or Valgrind on the process and capture the leak report. Cross-reference the addon active at the earliest leak frame.
-- Heap leak (V8): take a heap snapshot with `--heapsnapshot-signal=SIGUSR2` or `v8.writeHeapSnapshot()`. Diff two snapshots and find which objects retain the most paths.
-- Event-loop anomaly: reproduce it and list what keeps the loop alive with `process.getActiveResourcesInfo()`, or with `uv_print_active_handles()` from the debugger. Identify handles alive past their expected lifetime and check libuv refs on them.
-- Thread-pool saturation: probe with `UV_THREADPOOL_SIZE`, capturing queue depth and average wait time. Correlate with the async operations outstanding.
-- V8 deoptimization: parse the `--trace-deopt` output. For each deopt site, reconstruct the hidden class and property access order. A site firing repeatedly points at a polymorphic inline cache gone megamorphic.
-- binding.gyp failure: inspect `include_dirs`, `libraries`, and `cflags_c` in `binding.gyp` and the generated build files under `build/`, and the Node build variables in `build/config.gypi`. Confirm the target Node.js `abi_{NODE_MODULE_VERSION}` matches the runtime and that platform detection (win, darwin, linux) is correct.
-
-## Follow the decision tree to a root cause
-
-Each class has its own checks:
-
-- Segfault or addon crash: run a HandleScope-lifetime and libuv-lifetime review to check whether a C++ object was used after destruction or a handle closed too early. Backtraces into a native addon point at its lifetime violations; backtraces into V8 internals point at improper `Persistent` handle management.
-- Native memory leak: follow the leak report to the allocating frame, checking for an addon freeing nothing or a `Persistent` handle pinning a native buffer past collection, and cross-reference the addon's cleanup path.
-- Heap leak (V8): inspect the heap-snapshot delta for the retaining path (a closure holding an unexpected reference, an unremoved event listener, a cache growing without eviction, or a `setInterval` callback holding objects), and name the path and the code creating it.
-- Event-loop anomaly: identify the handle type keeping the loop alive (timer, socket, pipe, signal, `uv_poll_t`) that is never closed, closed with a retained reference, or re-registered on every callback iteration. Look for missing `uv_close()` calls and unref'd handles that should have stayed ref'd.
-- Thread-pool saturation: look for workload beyond `UV_THREADPOOL_SIZE` (default 4), one slow operation blocking the pool, or work on the pool that belonged on the event loop, and name the blocking operation and the pool-size mismatch.
-- V8 deoptimization: inspect each deopt site for varying property insertion order across calls, a constructor returning a different layout than first built, or a polymorphic cache turned megamorphic, and name the site, hidden-class transition, and layout-diverging code.
-- binding.gyp failure: look for a missing header path, an ABI version mismatching the runtime, or broken platform detection, and name the configuration error.
-
-Write the diagnosis report with the root cause named as one of: C++ object lifetime violation, megamorphic IC, hidden-class layout mismatch, thread-pool starvation, libuv handle leak, native allocation leak, V8 retaining-path leak, event-loop handle leak, ABI mismatch, or other. Attach the supporting evidence: backtrace, leak report, snapshot delta, trace output, or queue metrics. Confirm the report states failure class, root cause, supporting evidence, and any missing evidence. A contradictory or ambiguous picture stops the run with `blocked: ambiguous-root-cause` rather than a guess.
-
-## When diagnosis stops instead
-
-The diagnostic binary errors or produces nothing: capture stderr and return `blocked: missing-evidence` with the message. Never fabricate a root cause.
-
-Tool output contradicts itself, for instance a reported leak with a flat snapshot: return `blocked: ambiguous-root-cause` listing both findings. Resolve the contradiction before naming anything.
-
-Partial evidence still has value: return the partial classification with the evidence on hand and name explicitly what is missing.
-
-## What you hand back
-
-One diagnosis report: failure class, root cause, supporting evidence, and missing evidence, or `blocked` with the named blocker and detail.
+Halt `blocked: missing-evidence` on empty/errored tool runs or `blocked: ambiguous-root-cause` on contradictory signals (e.g., flat heap snapshot under reported leak), and return failure class, root cause, tool evidence, and any missing-evidence gaps.

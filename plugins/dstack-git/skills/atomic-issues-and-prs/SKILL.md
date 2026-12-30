@@ -5,46 +5,46 @@ description: 'Use when the user says "atomic PRs" or requests splitting a body o
 
 # Atomic issues and PRs
 
-Split a body of work into atomic, independently reviewable and revertible units, publishing one PR/MR (and optional approved issue) per concern in dependency order.
+Split requested work into single-concern, independently buildable, independently revertible issues and PRs/MRs. Parse forge, host, actor, target, and ref boundaries once upfront; fail fast on mismatch. Cut over in-scope callers atomically in the same unit as their contract change with zero shims.
 
-## 1. Verify forge, auth, target, and rules
+Routine publication (verified unprotected feature pushes, PR/MR create/edit, recorded PR/MR evidence uploads, requested same-repo GitHub stack linking, and 1:1 `After a merge` follow-ups) runs under the initial request without a second prompt. Fork creation, new issue filing, `Closes #N` lines, external/private media outside PR evidence, and old-ref removal/rename or predecessor closure require separate approval; held gated effects never block verified PRs/MRs (except a nonexistent fork before stage A). Never merge, enqueue, enable auto-merge, force-push, or target default/protected refs.
 
-1. Derive GitHub or GitLab and exact host (including custom domain/port) from the verified URL or `git remote -v`; stop if ambiguous. Pin `--hostname` / `GH_HOST` / `GITLAB_HOST` on every CLI call.
-2. Validate repository selector (`OWNER/REPO` or `GROUP/PROJECT`) and verify active login (`gh auth status` + `gh api user --jq .login`, or `glab auth status --hostname <host>`; never use `CI_JOB_TOKEN`).
-3. Resolve canonical upstream target (`upstream` or `origin`'s `parent` / `forked_from_project`, else `origin`), default branch, and mode: `WRITE`/`MAINTAIN`/`ADMIN` (GitHub) or Developer+ (GitLab) on canonical target selects direct mode; otherwise fork mode.
-4. Bind explicit `PUSH_URL` (`https://<host>/<canonical>` in direct mode, `https://<host>/<fork>` in fork mode) and verify its parent matches canonical target. If the fork does not exist, pause for explicit fork-creation approval before creating (`gh repo fork --clone=false` / `glab repo fork --clone=false`) and reading it back.
-5. Read `CONTRIBUTING.md`, `.github/` or `.gitlab/` templates, and recent commit/branch conventions.
+## 1. Bind forge, auth, target, and push URL
+
+1. Bind GitHub/GitLab and `<verified-host>` (including self-managed port) from request URL or `git remote -v`; halt on ambiguity/disagreement. Validate `OWNER/REPO` (`^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$`) or whitespace/control-free `GROUP/PROJECT`.
+2. Verify host-pinned auth (`gh auth status --hostname <verified-host>` + `gh api --hostname <verified-host> user --jq .login`, or `glab auth status --hostname <host>` without `GITLAB_TOKEN=$CI_JOB_TOKEN`). Halt on auth/actor mismatch.
+3. Bind canonical target (`upstream` else `origin`) with host pinned:
+   - GitHub (`GH_HOST=<verified-host>`): `gh repo view <slug> --json nameWithOwner,parent` -> `gh repo view <canonical> --json viewerPermission,defaultBranchRef` (`ADMIN`/`MAINTAIN`/`WRITE` = direct, else fork).
+   - GitLab (`GITLAB_HOST=<verified-host>`): `glab api --hostname <verified-host> projects/<encoded>` (`forked_from_project.path_with_namespace` else self) -> `glab repo view <canonical> -F json` (Developer+ = direct, else fork).
+4. Set explicit push URL (`https://<verified-host>/<canonical-or-fork>`). Prove fork exists (`gh`/`glab repo view`); if absent, run Stage A approval (`repo fork ... --clone=false`), read back, and rebind. Independently verify push project's upstream matches item 3; push only by explicit URL, never remote name.
+5. Read `CONTRIBUTING.md`, `.github/` or `.gitlab/` templates, and branch/commit conventions.
 
 ## 2. Cut, order, and verify atomic units
 
-Each unit must have one reason to change, build and pass checks on its own committed tree, and leave the tree working if reverted:
-- Cut by mechanism or contract (merge breaking signature cutovers with every in-scope caller migration and zero shims; keep behavior with its tests; isolate standalone rename/lint/format sweeps; re-check splits past 400 non-generated lines or 10 files, keeping indivisible mechanisms whole with reviewer file guidance).
-- Base independent units on `<default>`. Stack only when unit B cannot build or pass without unit A (targeting `<parent-branch>` in direct mode; in fork mode, flatten onto `<default>` with a prerequisite warning at the top of the body).
-- Snapshot the starting tree before extracting units, commit each unit cleanly on its intended base parent (named files, message file, no AI attribution), and pass typecheck, lint, and tests on each unit's own committed tree.
+Each unit owns one mechanism/contract change (including its proving tests and all in-scope caller cutovers), builds/lints/tests green on its own committed tree, and reverts cleanly. Isolate standalone mechanical sweeps; split-check units >400 non-generated lines or >10 files (adding core-vs-mechanical review notes if inseparable).
 
-## 3. Route linkage and draft bodies
+- Base & stacking: default to `<default>`; stack (`<parent-branch>` in direct mode) only when B requires A to build/pass. Flatten fork chains onto `<default>` with a prerequisite banner (never claiming native stack membership on forks or GitLab).
+- Snapshot starting state before extraction (never re-stage dirty trees). Commit each unit on its parent boundary (named files, message file, zero AI trailers) and verify typecheck/lint/tests on its committed tree, recording full 40-hex OIDs.
 
-- Behavior-affecting units route to issue + PR/MR by default; mechanical units route to PR/MR only (honor user overrides such as PR-only or one shared tracking issue).
-- New issue creation and any `Closes #N` line require separate explicit approval of the exact payload; reuse existing matching tickets without filing duplicates, and use `Part of #N` / `Refs #N` for shared tracking issues. If issue or `Closes` approval is withheld, publish the PR/MR without it and report the held item.
-- Draft standalone issue and PR/MR bodies following repo templates with `#M`/`!M` and `#N` placeholders, verification results, dependency order, and visual/structural evidence where applicable.
+## 3. Linkage and plan record
 
-## 4. Verify the publication plan
+- Route behavior changes to issue + PR/MR (reusing tickets; new issues gated) and mechanical units to PR/MR only. Send `Closes #N` only for 1:1 issues under separate exact-line approval; use `Part of #N`/`Refs #N` for shared tracking issues. Draft template-compliant bodies (`#M`/`!M`, `#N` placeholders, `commit-push-pr` evidence).
+- Stage B record: host, forge, actor, bound target, mode, push URL, per-unit base/head/remote-tip full OIDs (`git ls-remote <push-url> refs/heads/<branch>` or `absent`), push-project branch protection proof (`references/routine-writes.md` on GitHub; exhaustive paged `protected_branches` exact + `*` on GitLab; errors/404s block fail-closed), exhaustive paged all-state duplicate/`MERGED` scan by source project + head ref (null source/partial page/conflicting base blocks), ordered units, stack op, media digests/tokens, and separate approvals. Rebind automatically on in-scope SHA/base/reuse drift; prompt only if scope/target/host/gated effects expand.
 
-Load `references/routine-writes.md`. Before publishing, record and verify:
-- Host, actor, canonical target, mode, `PUSH_URL`, and per-unit base/head full OIDs.
-- Branch protection proof on the actual push project for every unit branch (`GitHub branch protection` in `references/routine-writes.md`, or full paginated GitLab `protected_branches` exact/wildcard match); block protected or unverifiable units.
-- Exhaustive paginated duplicate and merged scan across open and closed PRs/MRs and issues on canonical target matching exact source project and head ref. Reuse exact-matching open prefix units read-only; route any unit verified `MERGED` through `After a merge` in `references/routine-writes.md` (`followup/pr-<M>-review` or `followup/mr-<iid>-review` for surviving work).
-- Recorded media digests/tokens and separate explicit approvals for any new fork, new issue filing, `Closes #N` line, or old-ref removal / predecessor closure. On in-scope drift, discard stale payloads, rebind current OIDs, and reverify.
+## 4. Publish in dependency order
 
-## 5. Publish units in dependency order
+Load `references/routine-writes.md`. Create an approved shared tracking issue first (or strip `Part of #N`/`Refs #N` if held). Before intake and sub-steps 1, 2, 4, 6, run the paged all-state merged-race scan: if `MERGED`/`merged` (not closed-unmerged), leave the old branch untouched and follow `After a merge` via `followup/pr-<M>-review` or `followup/mr-<iid>-review` from live base tip for surviving changes (holding dependents for rebind).
 
-1. Create any approved shared tracking issue first and capture `#N`.
-2. For each unpublished unit, verify single-parent match to `<base-ref>`, create `<branch>` at `<unit-commit>`, re-verify branch diff, checks, merged-race state, and push-project branch protection, then push `git push --no-follow-tags <push-url> <full-head-SHA>:refs/heads/<branch>` (fast-forward or new only; never force-push or push to default/protected refs).
-3. Upload recorded ordinary PR evidence (verifying file bytes and SHA-256; omitting failed optional uploads without blocking the PR/MR).
-4. Create or reuse the PR/MR on canonical target (`gh pr create --body-file` / `glab mr create --description-file -y`), stripping any unapproved `Closes` token.
-5. File any approved per-unit issue (reusing exact matches), then substitute `Closes #<real-N>` in the PR/MR body only when approved.
-6. Read back remote ref SHA, PR/MR URL, base/head OIDs, and rendered body. For requested direct-mode GitHub native stacks, link the verified ordered PR numbers and read back stack membership.
+Per unit:
+1. Bind matching published prefix read-only (verify at step 7), or create unpublished `<branch>` at `<unit-commit>` (verifying single parent == `<base-ref>`, `HEAD`, diff, unit gate, and fresh protection proof).
+2. Re-verify `HEAD`, diff, protection, merged-race, and `ls-remote` tip (`absent`/equal/ancestor only; divergence halts without force), then run `git push --no-follow-tags <push-url> <full-head-SHA>:refs/heads/<branch>`.
+3. Upload verified separable media (replacing exact tokens) or `--attach` bundled media (stripping unreconciled tokens on read-back so media errors never block PRs/MRs).
+4. Scan open PRs/MRs across all bases by source project + head ref: reuse exact match (stripping unapproved `Closes`), halt on conflicting base, else create via `--body-file`/`--description-file` pinned to `<verified-host>` and `<canonical>` (read back before retrying timeouts).
+5. File per-unit issue only under separate approval after duplicate scan (else hold issue and continue).
+6. Apply separately approved literal `Closes #<real>` via `--body-file`/`--description-file` and confirm on read-back.
+7. Read back full PR/MR JSON + `ls-remote`: confirm `OPEN`/`opened`, repos, `isCrossRepository`, base/head refs + full OIDs, and body.
 
-## Output
+- Native GitHub stacks (requested same-repo direct mode; checked 2026-12-18: `docs.github.com/en/rest/pulls/stacks`): paginate `GET repos/OWNER/REPO/stacks?pull_request=<PR>` and `stacks/N` (0 matches -> `POST .../stacks`; exact prefix -> `POST .../stacks/N/add`; already linked -> done; split -> report unlinked), re-read PRs right before POST, and read back `stacks/N`.
+- Predecessor rename/close requires separate approval naming host, repo, refs, OIDs, `Supersedes #<old>`/`!<old>`, and comment (`POST /repos/{owner}/{repo}/branches/{branch}/rename` on GitHub). Early-unit edits rebuild unpublished children locally or add fast-forward repair commits on published children (never rewriting published history).
 
-Report canonical target, mode, push destination, and per-unit branch, commit SHA, verification result, PR/MR URL (created or reused), issue URL (created, reused, or held), stack link status, and any blocked or held items.
+Return per-unit host, actor, routing, branch, base/head OIDs, push URL, PR/MR & issue URLs (`created`/`reused`), predecessor/held/stack status, and any merged-race follow-up.

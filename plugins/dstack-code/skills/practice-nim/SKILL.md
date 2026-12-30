@@ -5,68 +5,30 @@ description: 'Use when writing, reviewing, or refactoring Nim code and toolchain
 
 # Nim practice
 
-Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
-
-## Pins
-Grounded on 2026-12-12 against Nim 2.4.2.
-
-Read `.nimble`, `nim.cfg`, `config.nims`, the lock file, and `tests/` before changing flags or dependencies. The project pin wins over this skill.
-
-- Refresh pins with `nimble lock --refresh`. `nimble upgrade` is a deprecated alias of it. Synchronize development checkouts with `nimble sync`.
-- Install with `choosenim update self`, then `choosenim update stable`. Check `nim --version` before trusting a gate.
-- Enable SSL socket support with `-d:ssl` only when the deployment needs it.
+Grounded against Nim `2.4.2` (2026-12-12; require `>= 2.2.14` for cross-origin credential stripping, `asyncnet` IP hostname verification, and `xmlMaxDepth`/`htmlMaxDepth`). Check `nim --version`, `*.nimble`, `nim.cfg`, `config.nims`, lockfile, and `tests/` first—never raise pins unasked (`nimble lock` records pins, `nimble lock --refresh` replaces deprecated `nimble upgrade`, `nimble sync` syncs dev checkouts; add `-d:ssl` only when needed). Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Picks for new code
 
-| Job | Pick | Replaces | Why |
-|---|---|---|---|
-| Formatter | `nimpretty` | `nph` | It ships with the compiler, so CI needs no extra formatter. It has no check mode, so the gate diffs its output. |
-| Linter | `nim check --styleCheck:error` | `nimalyzer` | `nimalyzer` documents itself as beta. |
-| Package manager | `nimble` with `nimble lock` | `atlas` | `nimble lock` records resolved dependencies for reproducible installs. |
-| Expected errors | `Result[T, E]` from `results` | exceptions alone | The signature carries the failure; exceptions leave `Defect` untracked. |
-| CLI parsing | `cligen` `dispatch` | `std/parseopt` | Typed proc parameters generate parsing and help at compile time. |
-| Property testing | seeded `std/random` loops in `std/unittest` | `npbt`, `proptest` | No new dependency; `npbt` is work in progress and `proptest` has little adoption. |
+- `nimpretty` (diffed in check gates) over `nph`; `nim check --styleCheck:error` over beta `nimalyzer`; `nimble lock` over `atlas`; `results` `Result[T, E]` + `CatchableError` (let `Defect` crash; `Defect` bypasses `{.raises: [].}`); `cligen` `dispatch` over `std/parseopt`; seeded `std/random` loops in `std/unittest` (use `std/sysrand` `urandom` for secrets, never `std/random`).
 
-## What changed
+## Nim 2.4 changes
 
-| Stale form | Current form | Since |
+| Stale | Current | Since |
 |---|---|---|
-| `case shape.kind of ...` with a separate kind enum | `case shape of Circle(r)` on branch constructors; classic case objects still work and are not deprecated | 2.4 |
-| `addr s[i]` to read a string byte | `readRawData(s, i)` | 2.4 |
-| `addr s[0]` cached across mutation | `readRawDataStable` when a pointer must survive a move | 2.4 |
-| `setLen` plus `addr s[oldLen]` for bulk output | `copyMem(beginStore(s, newLen, start), buf, buflen)`, then `endStore(s)` | 2.4 |
-| `prepareMutation` before indexed assignment | Direct `s[i] = c`, lowered with copy-on-write handling | 2.4 |
-| Assume `refc` is the default memory manager | `--mm:orc` is the default | 2.4.2 docs |
-| Share cyclic graphs across threads under `ORC` | `--mm:yrc`; the release notes measure about twice the time and memory of `ORC` | 2.4 |
-| Silent mutual imports | `import b {.cyclic.}` on both sides of an intentional cycle; compile with `--warning:ImplicitCyclicImport:on` to find the rest | 2.4 |
-| Unannotated `proc` that mutates through `ref` | `func` plus `{.experimental: "strictFuncs".}` in new pure modules, which rejects heap stores through `ref` and `ptr` | experimental since 1.4 |
-| Shared mutable `ref` graph across threads | Send `Isolated[T]` through `Channel[T]`; mark a container `.sendable` only when it encapsulates its references | 2.4 |
-| Catch `Exception` broadly | Catch `CatchableError` and let `Defect` fail fast | 2.4.2 docs |
-| `std/random` for secrets | `std/sysrand` with `urandom`, mindful of its unaudited-code warning | 2.4.2 docs |
-| Follow cross-origin redirects with credentials | Use `2.2.14` or later, which drops `Authorization`, `Cookie`, and `Host` on an origin change | 2.2.14 |
-| Accept any CA-valid certificate for an IP host | Use `2.2.14` or later for `asyncnet` hostname verification | 2.2.14 |
-| Parse untrusted XML without depth limits | Respect `xmlMaxDepth` and `htmlMaxDepth` | 2.2.14 |
-
-`Defect` stays outside `{.raises.}` tracking, so `{.raises: [].}` does not stop a `Defect`. `unsafeIsolate` performs no checks; treat it like a cast.
+| `addr s[i]` / cached `addr s[0]` / `setLen`+`addr` bulk write / `prepareMutation` | `readRawData(s, i)`, `readRawDataStable`, `copyMem(beginStore(s, newLen, start), buf, len)` + `endStore(s)`, direct COW `s[i] = c` | 2.4 |
+| Separate kind enum `case s.kind`; assuming `refc` default; cyclic graphs across threads on ORC; silent cyclic imports | Branch constructor `case shape of Circle(r)` (classic case objects still valid); `--mm:orc` default (`--mm:yrc` for cross-thread cycles at ~2x cost); explicit `import b {.cyclic.}` + `--warning:ImplicitCyclicImport:on` | 2.4 |
+| Unchecked `ref`-mutating pure procs; shared mutable `ref` across threads | `func` + `{.experimental: "strictFuncs".}`; pass `Isolated[T]` over `Channel[T]` + `.sendable` encapsulated containers (`unsafeIsolate` is unchecked) | 1.4 / 2.4 |
 
 ## Verify
-On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
-Run the project's scripts first when they exist. Otherwise run these under `timeout`.
+Consent or credential-free sandbox required on untrusted checkouts (never pass `-d:danger` in verification gates):
 
-- `timeout 60 nimpretty --out:/tmp/practice-nim-fmt.nim src/main.nim && diff -u src/main.nim /tmp/practice-nim-fmt.nim`
-- `timeout 120 nim check --styleCheck:error src/main.nim`
-- `timeout 300 nim c --styleCheck:error --warningAsError:Deprecated:on src/main.nim`
-- `timeout 300 nim c -r tests/tmain.nim`
-
-Never use `-d:danger` in a gate: it disables every runtime check. After changing the requirements in `.nimble`, run `timeout 120 nimble lock`. To move existing pins to newer releases, run `timeout 120 nimble lock --refresh`. Update dependencies in no other way, and review the lock file after either command.
+```sh
+timeout 60 nimpretty --out:/tmp/practice-nim-fmt.nim src/main.nim && diff -u src/main.nim /tmp/practice-nim-fmt.nim
+timeout 120 nim check --styleCheck:error src/main.nim
+timeout 300 nim c --styleCheck:error --warningAsError:Deprecated:on src/main.nim && timeout 300 nim c -r tests/tmain.nim
+```
 
 ## References
-| File | Load when |
-|---|---|
-| `references/practices.md` | the task reviews existing code or designs a public API |
-| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
-| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
-| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
-| `references/performance.md` | the task optimizes a measured hot path |
-| `references/testing.md` | the task writes or repairs tests |
+
+Load `references/{practices,common-failures,security,concurrency,performance,testing}.md` as needed.

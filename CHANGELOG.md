@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Shortened `practice-*` skill headings (`Pins`, `Verify`, `References`) and added a single offensive boundary-parsing and atomic in-scope breaking-cutover rule across all 39 `practice-*` skills.
 - Tightened subagent, review, and skill prompt templates plus single-sentence fresh-context reviewer handoffs across registered skills.
+- Cut remaining prose ceremony, redundant framing, and filler across all 40 `practice-*` skills, large workflow/git/writing skills, `AGENTS.md`, `system-prompt-baseline.md`, output-style preambles, and verbose non-practice `references/*.md` files while preserving routing, CLI contracts, schemas, isolation blocks, and offensive breaking-driven cutover rules.
 
 ## [3.1.12] - 2026-12-30
 

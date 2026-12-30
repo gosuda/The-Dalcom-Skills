@@ -5,83 +5,27 @@ description: 'Use when writing, reviewing, or refactoring NestJS backends built 
 
 # NestJS practice
 
-Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
-
-## Pins
-Language tooling (package manager, formatter, linter, type checker, test runner) follows the project's language setup, as `practice-typescript` says. Read `package.json`, `nest-cli.json`, `tsconfig.json`, the `.env` files, and the `ConfigModule` setup first. The project's `@nestjs/*` pins win; never raise them unasked.
-
-Grounded on 2026-12-12 against NestJS 12.6.3; the 12.7.0 through 12.7.4 release notes were checked on 2026-12-22. On the 12.7 line use 12.7.4 or later: 12.7.0 through 12.7.3 use about 25 to 30% more CPU per request on a plain JSON route.
+Grounded against NestJS `12.6.3` (2026-12-12) and `12.7.0`..`12.7.4` (2026-12-22; require `>= 12.7.4` on 12.7 because `12.7.0`..`12.7.3` add 25..30% CPU overhead on JSON routes). Read `package.json`, `nest-cli.json`, `tsconfig.json`, `.env`, and `ConfigModule` first—never raise `@nestjs/*` pins unasked. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims. Follow `practice-typescript` for language tooling.
 
 ## Picks for new code
 
-| Job | Pick | Replaces | Why |
-|---|---|---|---|
-| Validation | `StandardSchemaValidationPipe` with a Standard Schema, such as Valibot | class-validator DTOs | one schema is both the runtime check and the inferred type |
-| Data access | `@nestjs/drizzle` with `drizzle-orm` | TypeORM entities | table functions infer result types, so no decorator metadata drifts |
-| Auth | `@nestjs/authentication` with the built-in `PasswordHasher` (scrypt) | `@nestjs/passport` with argon2 | typed first-party providers and no native dependency; `@nestjs/passport` stays maintained for teams with Passport strategies |
-| Logging | built-in `ConsoleLogger` with `json: true` | Pino | JSON output with structured params and no new dependency |
-| Tracing | `@nestjs/observe` through its `openTelemetry` option | a generic Node APM agent alone | instruments the Nest lifecycle, so spans name your class and method; joins W3C traces from other services |
-| CSRF | `app.enableCsrfProtection()` | `csurf`, `csrf-csrf` | built in since 12.1 |
-| Security headers | `app.useSecurityHeaders()` | the Helmet package | built in since 12.1 |
-| HTTP adapter | `NodeAdapter` from `@nestjs/platform-node`, passed explicitly | the implicit Express default | recommended since 12.3; v13 makes it the default, so pass it to `NestFactory.create()` and to `createNestApplication()` in e2e tests now. Use `FastifyAdapter` when the code needs Fastify plugins or route constraints |
-| Test runner in CommonJS projects | Jest on Node.js 24.24.0 or later, or 26.15.1 or later | Vitest | CommonJS projects load ESM-only v12 packages through Jest only from Node.js 24.9 (older versions fail with `ERR_REQUIRE_ASYNC_MODULE`); releases before 24.24.0 and 26.15.1 have high or critical advisories |
-| E2E driver | `supertest` on `app.getHttpServer()`, or `app.inject()` on the Fastify and Node adapters | a listening port | no server binds, so the test stays in process |
+- `StandardSchemaValidationPipe` + Valibot (runtime + static types, also works in `ConfigModule` `validationSchema`; Joi requires `>= v18` under `validationOptions.libraryOptions`); `@nestjs/drizzle`; `@nestjs/authentication` (`PasswordHasher` scrypt) over `@nestjs/passport` + argon2; `ConsoleLogger` (`json: true`); `@nestjs/observe` (`openTelemetry` lifecycle spans + W3C trace store across HTTP/GraphQL/gRPC/queues); built-in `app.useSecurityHeaders()` + `app.enableCsrfProtection()` (12.1+, configured before `app.listen()` with cross-origin `trustedOrigins`); explicit `NodeAdapter` (`@nestjs/platform-node`, v13 default) or `FastifyAdapter`; Jest on Node `>= 24.24.0` or `>= 26.15.1` for CJS loading ESM v12 packages (older Node fails with `ERR_REQUIRE_ASYNC_MODULE` or carries high/critical CVEs); in-process e2e via `supertest(app.getHttpServer())` or `app.inject()`.
 
-## What changed
+## NestJS 12 changes and invariants
 
-| Stale or wrong form | Current form | Since |
+| Avoid (stale / wrong) | Write instead | Since |
 |---|---|---|
-| authorizing in an interceptor or pipe | guards authorize, interceptors transform, pipes validate, filters map errors. Requests run middleware, then guards, then interceptors, then pipes, then the handler | Always |
-| field injection or a service locator | `constructor(private readonly users: UsersService) {}` | Always |
-| a `REQUEST`-scoped provider to read the user or tenant | a handler argument, or `tracerService.getAttribute()`, with singleton providers; the v12 Observe store covers HTTP, GraphQL, gRPC, and queues | 12 |
-| a request-scoped controller by choice | `Scope.DEFAULT` singletons; request scope only when the lifetime must follow the request. A request-scoped dependency makes its controller request-scoped too; transient providers do not spread it that way | Always |
-| a custom `AsyncLocalStorage` module and middleware | `ObserveModule` with `ObserveInstrument` for the store, or `nestjs-cls` | 12 |
-| `@Optional()` declared once in a base class | redeclare `@Optional()` in each subclass constructor that needs it; v12 reads markers from the declaring class | 12 |
-| a provider that cannot run, such as an abstract class as an `APP_GUARD` value | fix the provider; v12 fails the application at startup | 12.2 |
-| validation left to each handler | register one global pipe: `app.useGlobalPipes(new StandardSchemaValidationPipe())` | Always |
-| `csurf`, hand-written Helmet config, or calling the built-ins after `app.listen()` | `app.useSecurityHeaders()` then `app.enableCsrfProtection()` in `main.ts` before `app.listen()`; list a cross-origin frontend in `trustedOrigins`; calling them late throws | 12.1 |
-| a DTO as an interface or generic, or `import type` for a DTO (class-validator) | a concrete class, or a schema via `@Body({ schema: createUserSchema })`; type-only imports erase the metadata `ValidationPipe` reads | Always |
-| `@IsOptional()` for a field that must reject `null` (class-validator) | `@ValidateIf((_, value) => value !== undefined)`; `@IsOptional()` skips `null` too | Always |
-| `PartialType()` expected to reject `null` (class-validator) | `PartialType()` with `{ skipNullProperties: false }` as the second argument | 10, still current in 12 |
-| array body typed `CreateUserDto[]` under `ValidationPipe` (class-validator) | `ParseArrayPipe` with `{ items: CreateUserDto }`, or a Standard Schema array | Always |
-| reading `error.target` in `exceptionFactory` (class-validator) | set `validationError: { target: true }`; the default is now `false` | 12.2 |
-| unbounded validation error messages (class-validator) | `maxErrorMessagesLength`, default `1000000`, shared by both validation pipes | 12.2 |
-| `FileTypeValidator` with a string `font/woff` expected to match `font/woff2` | a `RegExp` for a prefix; a string matches to the end of the name | 12.2 |
-| an array or primitive body for a validated class | rejected with 400 | 12.2 |
-| upload field names nested deeper than 5 levels (`a[b][c]` has 2) | rejected with 400 by default (the limit was 32); raise `limits.fieldNestingDepth` for the route that needs it | 12.7 |
-| `FileTypeValidator` without a `fileType` | rejects every file (it accepted every file before); always pass `fileType` | 12.7 |
-| plain objects from a handler behind `ClassSerializerInterceptor` | return entity instances, or `@SerializeOptions({ type: UserEntity })`; plain objects skip `@Exclude()`. Add `excludeExtraneousValues: true` and `@Expose()` when the type class must be the full allowlist | Always |
-| `StandardSchemaSerializerInterceptor` expected to serialize streams | one item schema applies per array element and per streamed line; `null`, `undefined`, primitives, and `StreamableFile` pass through; neither interceptor serializes `StreamableFile` | 12 |
-| clients that branch on message text | `throw new BadRequestException('Password is too weak', { errorCode: 'WEAK_PASSWORD' })` | 12 |
-| `onModuleInit` order assumed root first | v12 runs modules from the most deeply imported module to the root, ordered by hierarchy level | 12 |
-| shutdown hooks assumed on | call `app.enableShutdownHooks()`; without it, SIGTERM skips `onModuleDestroy`, `beforeApplicationShutdown`, and `onApplicationShutdown`. Request-scoped classes never receive lifecycle hooks | Always |
-| `validationSchema` assumed to need Zod | `validationSchema` accepts any Standard Schema object, so the Valibot pick applies here too. Joi needs v18 or later, and its settings move under `validationOptions.libraryOptions` | 12 |
-| a Terminus `HealthCheckError` thrown to report a dependency down | `HealthIndicatorService.check(key)` returns `indicator.up()` or `indicator.down()`, or chains `.attempt(() => ping()).withTimeout(1500)`; the Terminus legacy API is gone | 12 |
-| route order assumed to decide conflicts | `routeConflictPolicy` and `routeResolutionStrategy` are opt-in; the old order-sensitive behavior stays until set | 12 |
-| a forced ESM rewrite at upgrade | stay CommonJS unless the team wants ESM; v12 accepts both through `require(esm)` | 12 |
-| a CommonJS v12 app on AWS Lambda Node runtimes | `NODE_OPTIONS=--experimental-require-module` | 12 |
-| Webpack flags in the build | `--builder rspack`; the Webpack flags are deprecated | 12 |
-| NATS through the `nats` package | `@nats-io/transport-node`; the transporter targets NATS v3: uninstall the legacy `nats` package | 12 |
-| GraphQL subscriptions through the old transport | `graphql-ws`; support for `subscriptions-transport-ws` is removed | 12 |
-| upgrading several majors in one step | one major at a time with `nest upgrade`, with every `@nestjs/*` package on the same major | Always |
+| Auth in pipes/interceptors; field injection; `REQUEST`-scoped providers/controllers; custom `AsyncLocalStorage` | Middleware -> Guards (authz) -> Interceptors (transform) -> Pipes (validate) -> Handler -> Filters (errors); constructor DI; `Scope.DEFAULT` singletons reading handler args or `ObserveModule`/`tracerService.getAttribute()` (`nestjs-cls`) | Always / 12 |
+| Base-only `@Optional()`; uninstantiable `APP_GUARD`; per-handler validation | Redeclare `@Optional()` on subclasses (12); concrete providers (startup fails in 12.2); global `app.useGlobalPipes(new StandardSchemaValidationPipe())` | Always / 12.2 |
+| `class-validator` traps: `import type`/interface DTO, `@IsOptional()` or `PartialType()` when `null` must fail, `Dto[]` body, default `error.target`, string `FileTypeValidator('font/woff')`, missing `fileType`, `>5` upload nesting | Concrete DTO class (or `@Body({ schema })`), `@ValidateIf((_, v) => v !== undefined)`, `PartialType(Dto, { skipNullProperties: false })`, `ParseArrayPipe({ items: Dto })`, `validationError: { target: true }` + `maxErrorMessagesLength` (12.2), `RegExp` prefix + mandatory `fileType` + route `limits.fieldNestingDepth` (12.7; arrays/primitives rejected for class DTOs) | Always / 12.2 / 12.7 |
+| Plain objects behind `ClassSerializerInterceptor`; serializing `StreamableFile`; message-text client branching | Entity instances or `@SerializeOptions({ type, excludeExtraneousValues: true })`; `StandardSchemaSerializerInterceptor` applies per item/stream line (`StreamableFile` passes through); `new BadRequestException(msg, { errorCode })` | Always / 12 |
+| Root-first `onModuleInit` assumption; implicit shutdown hooks; Terminus `HealthCheckError`; implicit route conflict order | Deepest-imported-first `onModuleInit`; explicit `app.enableShutdownHooks()`; `HealthIndicatorService.check(k)` `.up()`/`.down()`/`.attempt().withTimeout()`; opt-in `routeConflictPolicy` & `routeResolutionStrategy` | Always / 12 |
+| Forced ESM rewrite; Lambda CJS `require(esm)` crash; Webpack CLI flags; legacy `nats` / `subscriptions-transport-ws`; multi-major jump | Stay CJS if desired (`NODE_OPTIONS=--experimental-require-module` on Lambda); `--builder rspack`; `@nats-io/transport-node` (NATS v3) & `graphql-ws`; upgrade one major at a time via `nest upgrade` | Always / 12 |
 
 ## Verify
-On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
-Run the project's `lint`, `test`, and `test:e2e` scripts when `package.json` defines them. Each command runs under a timeout, with the project's package manager:
-
-```
-timeout 600 pnpm run test:e2e
-```
-
-Each changed handler needs an e2e case through `supertest` or `app.inject()`.
+Consent or credential-free sandbox required on untrusted checkouts. Run project `lint`, `test`, and `test:e2e` scripts under `timeout` (e.g. `timeout 600 pnpm run test:e2e`), covering every changed handler via `supertest` or `app.inject()`.
 
 ## References
-| File | Load when |
-|---|---|
-| `references/practices.md` | the task reviews existing code or designs a public API |
-| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
-| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
-| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
-| `references/performance.md` | the task optimizes a measured hot path |
-| `references/testing.md` | the task writes or repairs tests |
+
+Load `references/{practices,common-failures,security,concurrency,performance,testing}.md` as needed.

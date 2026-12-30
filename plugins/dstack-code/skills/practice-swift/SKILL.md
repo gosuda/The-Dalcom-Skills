@@ -5,107 +5,31 @@ description: 'Use when writing, reviewing, or refactoring Swift code, configurin
 
 # Swift practice
 
-Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
-
-## Pins
-Grounded on 2026-12-12 against Swift 6.4.3.
-
-Read `Package.swift` (`swift-tools-version`, `swiftLanguageModes`, `swiftSettings`), `.swift-version`, `.swift-format`, `.swift-format-ignore` (unconfirmed on 2026-12-12), and `.swiftlint.yml` first. The project's pinned Swift version and settings win over this skill. Never raise a pin unasked.
+Grounded against Swift `6.4.3` (2026-12-12). Read `Package.swift` (`swift-tools-version`, `swiftLanguageModes`, `swiftSettings`), `.swift-version`, `.swift-format`, and `.swiftlint.yml` first—never raise pins unasked. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Picks for new code
 
-| Pick | Replaces | Why |
+- `swiftly`; bundled `swift format` + `swift format lint --strict` (+ `SwiftLint` when `.swiftlint.yml` exists); Swift Testing (`import Testing`, `@Test`, `#expect`, `#require`, `@Test(arguments:)`) over XCTest and unmaintained `SwiftCheck`; typed `throws(MyError)` at module boundaries; `swift-subprocess` `1.0` (`import Subprocess`, scoped `run(...)`) over `Foundation.Process`.
+
+## Swift 6.0 -> 6.4 changes
+
+| Stale | Current | Since |
 |---|---|---|
-| Toolchain manager: `swiftly` | manual tarball installs | official installer that reads `.swift-version` |
-| Formatter: `swift format` (the toolchain's `swift-format`) | SwiftFormat | bundled in the Swift toolchain and shared with SourceKit-LSP |
-| Linter: `swift format lint --strict` plus `SwiftLint` | `swiftlint` alone | toolchain syntax rules plus stricter semantic and style checks |
-| Test runner: Swift Testing (`import Testing`) | XCTest for unit tests | value-type suites, `#expect`, exit tests, and parameterized `@Test` |
-| Property testing: `@Test(arguments:)` | `SwiftCheck` | `SwiftCheck` is unmaintained (still on Travis CI and Carthage) |
-| Domain errors: typed `throws(MyError)` | untyped `throws` at module edges | callers handle every case at compile time |
-| Subprocesses: `swift-subprocess` 1.0 with the free `run(...)` after `import Subprocess` | `Foundation.Process` | the process lifetime stays inside `run`, and cleanup finishes when it returns |
-
-## What changed
-
-| Stale form | Current form | Since |
-|---|---|---|
-| Relying on `nonisolated async` to hop to the global executor | approachable concurrency (`-default-isolation MainActor`, `NonisolatedNonsendingByDefault` (unconfirmed on 2026-12-12)) with `@concurrent` on work that must run on the thread pool | Swift 6.2 |
-| `UnsafeBufferPointer` for contiguous memory views | `Span` and `RawSpan`; safe loading APIs arrived in 6.4, and `Span` bridges with C++ `std::span` | Swift 6.2 (6.4 for safe loading) |
-| Fixed-size tuples or heap `Array` for a fixed buffer | `InlineArray<N, T>` or `[N of T]` | Swift 6.2 |
-| `NotificationCenter` string names and untyped `userInfo` dictionaries | typed `MainActorMessage` and `AsyncMessage` structs | Swift 6.2 |
-| Manual `withObservationTracking` loops | `Observations` async sequence for transactional `@Observable` updates | Swift 6.2 |
-| `@_cdecl` for C exports | `@c`, and `@c @implementation` for an existing C header | Swift 6.3 |
-| File-level typealiases to work around ambiguous imports | module selectors `ModuleA::Symbol` (also `Swift::Task`) | Swift 6.3 |
-| `(some Protocol)?`, `(any Protocol)?` | `some Protocol?`, `any Protocol?` (SE-0521) | Swift 6.4 |
-| Synchronous-only `defer` blocks | `await` inside `defer` (SE-0493) | Swift 6.4 |
-| Unshielded async cleanup that aborts when the task is cancelled | `await withTaskCancellationShield { ... }` (SE-0504) | Swift 6.4 |
-| Copying elements during iteration, or wrapping `~Copyable` values in classes | `Iterable` borrowing loops, `UniqueBox`, `UniqueArray`, `Ref`, `MutableRef` | Swift 6.4 |
-| Consuming a `~Copyable` value to inspect an `Optional` | inspect or mutate the wrapped value without consuming the optional (SE-0532) | Swift 6.4 |
-| `withUnsafeTemporaryAllocation` for scratch buffers | `withTemporaryAllocation` yielding an `OutputSpan` or `OutputRawSpan` (SE-0524) | Swift 6.4 |
-| Per-file warning flags in build settings only | `@diagnose` source-level warning control (SE-0522) | Swift 6.4 |
-| `XCTestCase` subclass with `test*` methods for new unit tests | `import Testing`, `@Test`, `#expect`, `#require` | Swift 6.0 |
-| ``@Test("square() returns x * x") func squareIsXTimesX()`` | ``@Test func `square() returns x * x`()`` | Swift 6.2 |
-| Untestable `precondition` or `fatalError` paths | exit testing with `#expect(processExitsWith:)` | Swift 6.2 |
-| Ad hoc console dumps for failure diagnostics | `Attachment`, including `Transferable` types on Apple platforms | Swift 6.2 (Transferable in 6.4) |
-| An early `return` to skip one parameterized case | `try Test.cancel()` | Swift 6.3 |
-| Failing a test for a non-fatal diagnostic | `Issue.record("message", severity: .warning)` | Swift 6.3 |
-| Rewriting a whole `XCTest` file at once | mix `XCTAssert` into Swift Testing, or `#expect` into XCTest, during migration (ST-0021) | Swift 6.4 |
-| Repeating a flaky test by hand | test repetition (ST-0024); flags are in `swift test --help` | Swift 6.4 |
-| Warning control through ad hoc `-Xswiftc` flags | `swiftSettings` with `.treatAllWarnings(as: .error)` and `.treatWarning("DeprecatedDeclaration", as: .warning)` | Swift 6.2 |
-| Build engine assumed to be the legacy SwiftPM engine | Swift Build is the default SwiftPM engine on Linux, macOS, and Windows | Swift 6.4 |
-| External SBOM tool | SwiftPM generates SPDX or CycloneDX directly (SE-0509) | Swift 6.4 |
-| Reading traits from `Package.swift` by hand | `swift package show-traits` | Swift 6.3 |
-
-Warning control in `Package.swift`:
-
-```swift
-.target(
-    name: "MyLibrary",
-    swiftSettings: [
-        .treatAllWarnings(as: .error),
-        .treatWarning("DeprecatedDeclaration", as: .warning),
-    ]
-)
-```
-
-Enable `.treatWarning("EmbeddedRestrictions", as: .warning)` for Embedded Swift targets.
-
-Cleanup under cancellation pairs an async `defer` with `withTaskCancellationShield`, so flushes and file closes finish when the parent task is cancelled:
-
-```swift
-func processFile(at url: URL) async throws {
-    let handle = try FileHandle(forReadingFrom: url)
-    defer {
-        await withTaskCancellationShield {
-            await flushMetrics(for: url)
-            try? handle.close()
-        }
-    }
-    try await processContents(of: handle)
-}
-```
+| Implicit background hop on `nonisolated async`; `UnsafeBufferPointer` views; tuple/heap fixed buffers; stringly `NotificationCenter`; manual `withObservationTracking` | `-default-isolation MainActor` (`NonisolatedNonsendingByDefault`) + `@concurrent` for thread-pool hops; `Span`/`RawSpan` (6.4 safe loads + C++ `std::span` bridge); `InlineArray<N, T>` / `[N of T]`; typed `MainActorMessage`/`AsyncMessage`; `Observations` async sequence | 6.2..6.4 |
+| `@_cdecl`; file typealiases for module collisions; `(some P)?` / `(any P)?`; sync-only `defer` & cancellation-aborted cleanup | `@c` / `@c @implementation` & `ModuleA::Symbol` (`Swift::Task`, 6.3); `some P?` / `any P?` (SE-0521); `await` inside `defer` (SE-0493) + `await withTaskCancellationShield { ... }` (SE-0504) | 6.3 / 6.4 |
+| Copying loops or class-wrapped `~Copyable`; consuming `Optional` to inspect `~Copyable`; `withUnsafeTemporaryAllocation`; `-Xswiftc` warning hacks | `Iterable` borrowing loops, `UniqueBox`/`UniqueArray`/`Ref`/`MutableRef`, non-consuming `Optional` access (SE-0532), `withTemporaryAllocation` (`OutputSpan`/`OutputRawSpan`, SE-0524); `@diagnose` (SE-0522) + `swiftSettings: [.treatAllWarnings(as: .error), .treatWarning("DeprecatedDeclaration", as: .warning)]` (`.treatWarning("EmbeddedRestrictions", as: .warning)` for Embedded) | 6.2 / 6.4 |
+| `XCTestCase` / string-titled `@Test("...") func f()`; untestable `fatalError`; console dumps; early `return` to skip param case; wholesale XCTest rewrite; external SBOMs | Backticked ``@Test func `...`()``, `#expect(processExitsWith:)`, `Attachment` (`Transferable` in 6.4), `try Test.cancel()`, `Issue.record(..., severity: .warning)`, mixed `XCTAssert`/`#expect` migration (ST-0021) + test repetition (ST-0024); default Swift Build engine + native SwiftPM SPDX/CycloneDX SBOMs (SE-0509) + `swift package show-traits` | 6.2..6.4 |
 
 ## Verify
-On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
-Use the repository's own scripts or Makefile targets when they exist. Otherwise run each command under a timeout:
+Consent or credential-free sandbox required on untrusted checkouts (`swift format format --in-place` mutates files; run `swiftlint` only when `.swiftlint.yml` exists):
 
 ```sh
 timeout 300 swift format lint --strict --recursive Sources Tests
 timeout 120 swiftlint lint --strict
-timeout 900 swift build
-timeout 900 swift test --parallel
+timeout 900 swift build && timeout 900 swift test --parallel
 ```
 
-- Run `swiftlint` only when `.swiftlint.yml` exists.
-- `swift format format --in-place` rewrites files. It is an edit, not a gate.
-
 ## References
-| File | Load when |
-|---|---|
-| `references/practices.md` | the task reviews existing code or designs a public API |
-| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
-| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
-| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
-| `references/performance.md` | the task optimizes a measured hot path |
-| `references/testing.md` | the task writes or repairs tests |
-| `references/versions-and-sources.md` | refreshing this skill or checking where a fact came from |
+
+Load `references/{practices,common-failures,security,concurrency,performance,testing,versions-and-sources}.md` as needed.

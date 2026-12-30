@@ -5,77 +5,32 @@ description: 'Use when writing, reviewing, or refactoring OCaml code, interfaces
 
 # OCaml practice
 
-Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
-
-## Pins
-Grounded on 2026-12-12 against OCaml 5.5.2 and dune 3.25.0.
-
-Read `dune-project`, the generated `*.opam` files, `.ocamlformat`, the project `dune` files, and `dune-workspace` before changing versions or dependencies. The project compiler and library pins win over this skill. Do not raise a pin unless the task asks for the upgrade.
-
-- `(lang dune X.Y)` must be at or below the installed dune. Formatting setup needs at least `(lang dune 2.0)`.
-- `.ocamlformat` pins `version` (for example `version = 0.30.0`) and `profile`, so every contributor runs one formatter.
-- Configure the `(lint ...)` field only with a real PPX linter; its default is `no_preprocessing`.
-- Install dependencies with test extras: `opam install --deps-only --with-test .`.
-- `dune fmt` is shorthand for `dune build @fmt --auto-promote`. `dune promote` accepts pending formatting.
-- Eio 1.7 needs OCaml 5.4.0 or later.
+Grounded against OCaml `5.5.2` and `dune` `3.25.0` (2026-12-12). Read `dune-project`, `*.opam`, `.ocamlformat`, `dune`, and `dune-workspace` first—never raise pins or switches unasked (`(lang dune X.Y)` `<=` installed dune and `>= 2.0` for `@fmt`; `.ocamlformat` pins `version` + `profile`; set `(lint ...)` only with a real PPX; `opam install --deps-only --with-test .`; Eio `1.7` requires OCaml `>= 5.4.0`). Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Picks for new code
 
-| Job | Pick | Replaces | Why |
-|---|---|---|---|
-| Formatter | `ocamlformat` `0.30.0` with `janestreet` profile | `default` profile | It fixes `margin` at `90` columns for Jane Street style code. |
-| Linter | explicit `-w`, `-warn-error`, and `-alert` settings with `dune build @lint` where configured | style-only check after type checking | It rejects unsound constructs before formatting or tests run. |
-| Type checker | `ocamlc` and `ocamlopt` through `dune build` | `utop` acceptance | It checks each `foo.ml` against `foo.mli` before code runs. |
-| Build | `dune` `3.25.0` | handwritten `ocamlc` commands | It builds, tests, formats, and documents from one model. |
-| Package manager | `opam` `2.6.1` with a project switch | untracked global installs | It isolates the compiler and dependency set for each project. |
-| Unit tests | `alcotest` `1.10.2` with `dune runtest` | ad hoc test executables | It names cases, filters runs, and writes reports. |
-| Property tests | `qcheck` `0.91` with the `QCheck_alcotest` runner | handwritten random loops | It shrinks failures and uses current generator names. |
-| Portable library | `Base` `v0.17.3` | bare `Stdlib` plus helpers | It replaces polymorphic comparison with explicit `compare` functions. |
-| System library | `Core` `v0.17.2`, plus `Core_unix` for Unix code | bare `Stdlib` plus `Unix` helpers | It keeps one maintained alternative across portable and Unix code. |
-| Error handling | `result` with `Result.Syntax` and `Option.Syntax` | `Or_error` for expected failures | Closed error variants stay in the type and compose with `let*`. |
-| Concurrency | `eio` `1.7` with explicit `env` | `lwt` and `async` for new code | Direct-style effects pass only the capabilities a function needs. |
-| JSON | `Yojson.Safe` non-`std` functions, `3.0.0` | `std` variants and `Tuple` or `Variant` values | Version `3.0.0` removed nonstandard values and conforms float output. |
-| CLI | `cmdliner` `2.1.2` with `Cmd.make`, `Cmd.info`, and `Cmd.eval'` | unambiguous prefix matching | Exact names replace prefixes removed in `2.0.0`. |
-| Logging and printing | `logs` `0.10.0` with `Logs_fmt` and `Fmt` `0.11.0` | `print_endline` debugging and string-built messages | It separates log sources from reporters and formats values through `Fmt`. |
+- `ocamlformat` `0.30.0` (`profile = janestreet`, 90 cols); explicit `-w`/`-warn-error`/`-alert` + `dune build` (`.ml` checked against `.mli`); `opam` `2.6.1` project switch; `alcotest` `1.10.2` + `qcheck` `0.91` (`QCheck_alcotest`); `Base` `v0.17.3` / `Core` `v0.17.2` + `Core_unix`; `result` (`Result.Syntax`/`Option.Syntax` `let*`) over `Or_error` for expected failures; `eio` `1.7` (`Eio_main.run`, `Switch.run`, explicit `Eio.Stdenv` capabilities) over `Lwt`/`Async`; `Yojson.Safe` `3.0.0` non-`std` functions; `cmdliner` `2.1.2` (`Cmd.make`, `Cmd.info`, `Cmd.eval'`); `logs` `0.10.0` (`Logs_fmt`) + `Fmt` `0.11.0`.
 
-## What changed
+## OCaml 5.4 -> 5.5 & ecosystem changes
 
-| Stale form | Current form | Since |
+| Stale | Current | Since |
 |---|---|---|
-| `Option.get` on a value that may be `None` | `Option.Syntax` with `let*`, or `Option.value ~default` | 5.5 |
-| Hand loops for search and replace | `String.includes`, `String.replace_first`, `String.split_first` | 5.5 |
-| `List.split (List.map f l)` | `List.split_map f l` | 5.5 |
-| Shared `Array` values for fixed data | Store fixed data in an `'a iarray` after construction | 5.4 |
-| `Stdlib.compare` on complex values in `Base` code | Explicit comparison functions, such as `List.compare String.compare x y` | Base `v0.17.3` |
-| `Yojson` `Tuple` or `Variant` values, and `std` variants | `Yojson.Safe` non-`std` functions with standard objects, arrays, strings, and numbers | 3.0.0 |
-| Abbreviated `Cmdliner` names, restored with `CMDLINER_LEGACY_PREFIXES` | Exact command and option names with `Cmd.make`, `Cmd.info`, and `Cmd.eval'` | 2.0.0 |
-| `QCheck` names `pfloat`, `nfloat`, `pos_float`, `neg_float` | `float_pos`, `float_neg` | 0.90 |
-| `QCheck.Gen.opt` and `QCheck2.Gen.opt` | `Gen.option` | 0.90 |
-| New concurrent code on `Lwt` or `Async` | `Eio` with `Eio_main.run`, `Switch.run`, and explicit `Eio.Stdenv` capabilities | eio 1.7 |
+| `Option.get` on fallible `None`; hand string search/replace loops; `List.split (List.map f l)`; shared `Array` for immutable data | `Option.Syntax` `let*` or `Option.value ~default`; `String.{includes,replace_first,split_first}`; `List.split_map f l`; `'a iarray` (5.4) | 5.4 / 5.5 |
+| `Stdlib.compare` in `Base`; `Yojson` `Tuple`/`Variant`/`std`; abbreviated `Cmdliner` prefixes (`CMDLINER_LEGACY_PREFIXES`); `QCheck` `pfloat`/`nfloat`/`pos_float`/`neg_float`/`Gen.opt` | Explicit comparators (`List.compare String.compare`); standard `Yojson.Safe` JSON; exact `Cmdliner` option names; `QCheck` `float_pos`/`float_neg`/`Gen.option` | Base v0.17.3 / Yojson 3 / Cmdliner 2 / QCheck 0.90 |
 
-## Verify
-On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
+## Verify and workspace failure diagnosis
 
-Run the project's `make`, `just`, or CI wrapper when one exists. Otherwise run these under `timeout`.
+Consent or credential-free sandbox required on untrusted checkouts. Prefer `make`/`just`/CI wrappers, else:
 
-- `timeout 120s opam exec -- dune build`
-- `timeout 120s opam exec -- dune build @fmt` (checks formatting; it does not rewrite)
-- `timeout 120s opam exec -- dune build @check`
-- `timeout 300s opam exec -- dune test --force`
+```sh
+timeout 120s opam exec -- dune build && timeout 120s opam exec -- dune build @fmt
+timeout 120s opam exec -- dune build @check && timeout 300s opam exec -- dune test --force
+```
 
-Name the `dune` alias under test, such as `dune runtest test`, instead of running test binaries by hand. Keep one `Alcotest.run` case per behavior and one `QCheck` property per invariant.
-
-## Diagnosing workspace failures
-
-- Pin switch environment explicitly (`opam exec --switch="$sw" -- dune build --root . <target>`, plus `eval "$(opam env --switch="$sw" --set-switch)"` for nested shells/hooks) and verify `opam switch show`, `ocamlc -vnum`, `dune --version`, `ocamlformat --version`, and `ocamllsp` match (realigning sandbox `.cmi` mismatches without altering pinned switches).
-- Serialize Dune per build dir (or pass private `--build-dir`; never delete live locks; check blocks/inodes/`TMPDIR` on `ENOSPC`). Capture raw exit codes before filtering, never run stale binaries after failed builds, and target `.objs/byte/*.{cmi,cmo}` during partial migrations.
-- `dune promote` / `--auto-promote @fmt` is a file edit (can exit `1` while promoting), never a passing check—rerun `@fmt` without promotion to confirm exit `0`. Force test reruns (`dune test --force`) with per-case temp dirs (`Fun.protect`, isolated `HOME`/XDG) and register every `Alcotest` module + `.mli` signature together.
+- Switch & `.cmi` alignment: run `opam exec --switch="$sw" -- dune build --root . <target>` and `eval "$(opam env --switch="$sw" --set-switch)"` for subshells/hooks (`PATH` alone misses nested `opam exec`); verify `opam switch show`, `ocamlc -vnum`, `dune --version`, `ocamlformat --version`, and `ocamllsp` match.
+- Build locks, storage & promotion: serialize per build dir or pass private `--build-dir` (never delete live locks); check blocks/inodes/quota + `TMPDIR` on `ENOSPC`; target `.objs/byte/*.{cmi,cmo}` during partial migrations. `dune promote` / `--auto-promote` edits files and can exit `1`—inspect diffs, promote only reviewed paths, and re-verify clean `dune build @fmt` exit `0`.
+- Test isolation: pass `--force` so Dune reruns cached aliases; register Alcotest `val cases : unit Alcotest.test_case list` modules cleanly; isolate per-test temp/HOME/XDG dirs under `Filename.get_temp_dir_name ()` with `Fun.protect` cleanup and verify twice outside Dune's sandbox.
 
 ## References
-| File | Load when |
-|---|---|
-| `references/practices.md` | the task reviews existing code or designs a public API |
-| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
-| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
-| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
-| `references/testing.md` | the task writes or repairs tests |
+
+Load `references/{practices,common-failures,security,concurrency,testing}.md` as needed.

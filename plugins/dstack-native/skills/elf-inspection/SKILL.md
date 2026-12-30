@@ -5,8 +5,6 @@ description: 'Use when examining ELF binaries with readelf, objdump, nm, or ldd:
 
 # ELF inspection
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 This skill never modifies anything. It inspects binaries and hands back flag sets and verification commands for you to run. Runtime sanitizer builds belong to `sanitizers`.
 
 Tell me the binary or library (or the build to harden in `binary-hardening` mode) and the question: dependency, symbol, size, hardening, relocation, or build identity. A symbol name or address narrows the query. The default mode answers a question about the binary. In `binary-hardening` mode I also need the toolchain (`gcc --version` or `clang --version`, `ld --version`, `ldd --version` for the libc; grounded channels are GCC 16.x, Clang 23.1.4, binutils 2.47, glibc 2.44), and optionally the target platforms (x86-64, AArch64, or both) and which mitigations the deployment actually needs.
@@ -70,7 +68,7 @@ objdump -s -j .rodata prog   # hex dump of one section
 objdump -p prog              # private headers, DT_NEEDED entries
 ```
 
-`-S` interleaves source when the binary carries `-g`. You are done when the code around the address or symbol shows in the requested syntax.
+`-S` interleaves source when the binary carries `-g`.
 
 ## Measure the hardening that is already there
 
@@ -104,8 +102,6 @@ Rank symbols by size, then sections. For per object contribution, rebuild the li
 size --format=sysv prog | sort -k2 -nr | head
 nm -S --defined-only prog | sort -k2 -nr | head -20
 ```
-
-You are done when the largest contributors are named with numbers. An oversized binary is then a choice between stripping debug info, removing sections, or restructuring data.
 
 ## Quote the build ID before comparing builds
 

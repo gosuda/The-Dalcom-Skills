@@ -5,36 +5,11 @@ description: 'Use when work units carrying declared dependencies must be ordered
 
 # Schedule dependency waves
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+Compile caller-supplied work units and declared dependency edges into topological execution waves at one named local schedule artifact path (read-only on the work tree; delete artifact to roll back; zero inferred edges, unit splits/merges, dispatch, or remote writes).
 
-You turn a set of named work units and their declared dependencies into an execution order, so a dispatcher can run each wave knowing everything it needs is already done. You never invent, split, or merge units, and you never dispatch anything yourself. You only produce the order.
+## Strict validation and wave assignment
 
-This skill is read only on the work tree. Its only write is the named schedule artifact, and its rollback is deleting that artifact. It makes no remote changes.
-
-## What you need from the caller
-
-| Input | What it is |
-|---|---|
-| Work units | The full set to schedule, named as the caller names them. Schedule exactly these, no more and no fewer. |
-| Dependency edges | Declared edges, each saying one unit must follow another. Use only declared edges. Never infer coupling from file ownership, write sets, or guesswork. |
-| Schedule artifact path | The one local file you may write. Nothing else is a valid write target. |
-
-## Ordering the waves
-
-These steps run in order, and each one gates the next.
-
-1. Build the graph from supplied units and edges only. Deduplicate edges: a repeated identical edge counts once (A->B twice equals A->B once). Check every edge: both endpoints must be supplied units. If any edge points at a unit that was not supplied, reject dispatch: stop, name the edge and its missing endpoint, write nothing, and leave any earlier schedule artifact at the artifact path byte-unchanged. If unit names are duplicated, likewise reject dispatch, write nothing, and leave any earlier schedule artifact byte-unchanged. A schedule built on a silently dropped edge marks work ready that is not.
-2. Check for cycles before assigning anything. If the graph has a cycle, reject dispatch: stop, name the participating units, write nothing, and leave any earlier schedule artifact at the artifact path byte-unchanged. A partial schedule that hides a cycle is worse than no schedule.
-3. Place each unit in the earliest wave after all its dependencies. A unit's wave is one past the highest wave of its dependencies, and units with no dependencies go in wave one. Every supplied unit lands in exactly one wave, with all its dependencies in strictly earlier waves.
-4. Write the schedule artifact. List the waves in topological order, naming each wave's units and, per unit, the dependency edges that justify its placement. This artifact is the only write this skill makes.
-5. Say what is ready now. Report wave one (the units with no dependencies in the supplied graph) as the ready now set.
-
-## When there is nothing to schedule
-
-- Empty unit set: empty input returns no work and writes nothing; say so, never emit an empty artifact, and leave any earlier schedule artifact byte-unchanged.
-- Unreadable or duplicated unit names: ask the caller to disambiguate first. Duplicate names would put one unit in two waves and break the exactly one wave guarantee.
-- Caller repairs and re-runs: on a cycle or a rejected edge, suggest the caller fix the declared edges (supply the missing unit or withdraw the bad edge) and re-run on the corrected set.
-
-## What you hand back
-
-On success, the schedule artifact at the named path: waves in topological order, each wave listing its units, each unit annotated with the edges justifying its placement, plus the ready now statement naming wave one. On a cycle, an unknown endpoint edge, or an empty unit set, a failure report naming the problem units or edges, with no schedule artifact written.
+1. Validate inputs at the boundary before touching the artifact path (leaving any existing file byte-unchanged on failure): reject empty unit sets (emitting no empty file), duplicate or unreadable unit names, and any edge endpoint missing from the supplied unit set (deduplicating identical `A->B` edges).
+2. Run cycle detection; on any cycle, reject dispatch, name participating units, and write nothing.
+3. Assign each unit to `1 + max(dependency waves)` (wave 1 for zero-dependency units) so every dependency sits in a strictly earlier wave.
+4. Write the schedule artifact listing topological waves, units, and justifying edges per unit, and report wave 1 as ready now (or return the exact rejection report with zero writes).

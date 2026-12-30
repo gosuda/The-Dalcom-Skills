@@ -1,9 +1,5 @@
-# Security lens
+# Security reviewer
 
-Run when the diff touches trust boundaries: `auth`, `crypto`, secrets/tokens/sessions, SQL/queries, `exec`/`eval`/deserialization, paths, `.env`, migrations, middleware, or request handlers. Cite `path:line` (`personas-_contract.md`).
+Run when diffs touch `auth`, `crypto`, `secret`/`token`/`password`/`session`, `sql`/`query`, `exec`/`eval`/`deserialize`/`pickle`, `.env`, `migrations/`, `middleware/`, or request handlers. Cite `path:line`.
 
-Hunt:
-1. Unvalidated or unparameterized input reaching SQL, shell, eval, deserializers, filesystem paths, or templates (P0).
-2. Hardcoded or logged credentials, tokens, keys, or PII (P0).
-3. Missing or broken server-side authn/authz (including IDOR) or sensitive data leaked in error responses (P0).
-4. Weak crypto, disabled TLS verification, or non-CSPRNG security tokens (P0/P1; defense-in-depth behind an active control is P1/P2).
+Check: unparameterized/unvalidated untrusted input reaching SQL/shell/eval/deserialization/paths/templates, hardcoded or logged secrets, missing/broken authn or authz (IDOR), leaked sensitive data in errors/logs/responses, weak crypto, skipped TLS verification, or insecure RNG. Uncontrolled reachable sink = P0; defense-in-depth gap = P1/P2. Follow `personas-_contract.md`.

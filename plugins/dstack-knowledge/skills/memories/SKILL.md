@@ -6,53 +6,29 @@ disable-model-invocation: true
 
 # Memories
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+Save evidence-backed durable memories (`save`) or audit and repair `$MEMORY_DIR` (`audit`). `$MEMORY_DIR` must remain untracked by git; fail fast (`blocked`) before any write if git tracks it.
 
-Save durable memories and audit or repair the memory store without losing confirmed entries or writing ungrounded claims. Every file under `$MEMORY_DIR` lives outside version control by default; if git would track `$MEMORY_DIR`, stop without mutating anything.
+## 1. Resolve store and scripts at the boundary
 
-Choose the mode from the user's request: `save` writes new `<type>_<slug>.md` entries and `MEMORY.md` index lines from an explicit statement or session history; `audit` scans `$MEMORY_DIR` for orphans, dangling links, schema issues, suspected credentials, near-duplicates, and stale entries.
+Resolve `SCRIPTS_DIR` (honoring `MEMORIES_SKILL_SCRIPTS`) and reject control characters, shell metacharacters, or unsafe whitespace. From the target project's `pwd` (never `cd` into `$SCRIPTS_DIR`, so `scripts/encode-memory-path.sh` hashes the target `pwd`), execute `"$SCRIPTS_DIR/resolve-paths.sh" memory_dir` and `"$SCRIPTS_DIR/resolve-paths.sh" session_history_glob` (via `scripts/resolve-paths.sh`). Reject resolver errors or git-tracked `$MEMORY_DIR` (`blocked: MEMORY_DIR is inside version control`).
 
-## Resolve the store and script paths
+## 2. Save mode
 
-Locate this skill's `scripts/` directory into `SCRIPTS_DIR`, honoring `MEMORIES_SKILL_SCRIPTS` when set; validate that `SCRIPTS_DIR` contains no control characters, shell metacharacters, or unsafe whitespace before running it.
+1. Extract candidates from an explicit user instruction or `"$SCRIPTS_DIR/scan-session.py" "$SESSION_HISTORY_GLOB"` (`scripts/scan-session.py`); fail `blocked` on scanner error or empty match.
+2. Filter to turn-verified durable signals (`references/SIGNAL-HEURISTICS.md`), discarding code patterns, fix recipes, git history, ephemeral task state, path-pinned rules, and ungrounded claims (`blocked: no evidence-backed memory candidate` if none survive).
+3. Validate schema per `references/MEMORY-FRONTMATTER.md`: `type` in `{feedback, project, user, reference}`, `<type>_<slug>.md` (`[a-z0-9-]`, `<=40` chars), required fields (`**Why:**` and `**How to apply:**` on `feedback`/`project`), and single-line `MEMORY.md` index entry (`<=150` chars).
+4. Check near-duplicates in `$MEMORY_DIR`; if matched, require explicit revise-vs-new choice (`blocked: duplicate choice required` otherwise).
+5. Show evidence, full draft, target path, and `MEMORY.md` diff; write only after explicit user approval, verify YAML and index read-back, and roll back touched/created files immediately on any partial failure.
 
-Stay in the target project's working directory (`pwd`) and invoke `"$SCRIPTS_DIR/resolve-paths.sh" memory_dir` and `"$SCRIPTS_DIR/resolve-paths.sh" session_history_glob` by absolute path (never `cd` into `$SCRIPTS_DIR`, so `encode-memory-path.sh` encodes the target project's working directory when env overrides are unset). Reject resolver errors, control characters, forbidden shell metacharacters, and unsafe whitespace rather than interpreting them. If git would track `$MEMORY_DIR`, stop and return `blocked: MEMORY_DIR is inside version control`.
+## 3. Audit and repair mode
 
-This step is done when `$MEMORY_DIR` resolves to an existing untracked directory (plus `$SESSION_HISTORY_GLOB`, or recorded unavailable for `audit`).
+1. Snapshot `$MEMORY_DIR` recursively into timestamped `/tmp` backup before any mutation; fail `blocked` if snapshot fails.
+2. Run `"$SCRIPTS_DIR/audit-memory.py" "$MEMORY_DIR" "$SESSION_HISTORY_GLOB"` (`scripts/audit-memory.py`, applying `references/STALENESS-RULES.md`) and keep full JSON output.
+3. Report findings by severity (`critical`, `warning`, `informational`) with evidence, session IDs, contradictions, and `session_coverage` (marking missing/incomplete session history `blocked` for freshness rather than guessing). Never auto-redact suspected credentials; report critical finding only.
+4. Preview repairs grouped by mechanism (index orphan, drop dangling index line, merge duplicate, fix schema, update/archive/delete stale entry with full file body shown before deletion). Apply only user-confirmed groups, restoring from `/tmp` snapshot on partial error, then rerun `audit-memory.py` and report terminal status (`complete` only on zero critical findings + full session coverage, else `blocked` or `non-converged`).
 
-## Save memories
+## References
 
-You need an explicit user statement of what to remember or readable session-history JSONL files.
-
-1. Find candidates: if the user stated what to remember, draft one proposal from that statement. Otherwise run `"$SCRIPTS_DIR/scan-session.py" "$SESSION_HISTORY_GLOB"` and take its `type`, `slug`, `evidence_turn_ids`, `draft_body`, and `draft_index_entry` fields; if no history matches or the scanner fails, stop and return `blocked` with the scan result.
-2. Keep only evidence-backed proposals: confirm each cited turn supports the claim, and discard code patterns, fix recipes, git history, ephemeral task state, path-pinned rules, and ungrounded claims. If none remain, write nothing and return `blocked: no evidence-backed memory candidate`.
-3. Normalize each proposal against `references/MEMORY-FRONTMATTER.md`: `type` in `feedback`, `project`, `user`, or `reference`; filename `<type>_<slug>.md` (lowercase letters, digits, hyphens, max 40 chars); nonempty `name`, `description`, `type`; `**Why:**` and `**How to apply:**` on `feedback` and `project`; single-line `MEMORY.md` entry max 150 chars.
-4. Search `$MEMORY_DIR` for near-duplicates. If a match exists, show it and obtain an explicit choice to revise the existing file or create a new one; without that choice, return `blocked: duplicate choice required`.
-5. Show the evidence, complete draft, target path, and exact `MEMORY.md` change, and write only after explicit user confirmation. Read back every written file, parse its YAML frontmatter, verify the schema and index line, and on partial failure restore modified files to pre-write bytes and delete newly created files before returning `blocked`.
-
-This mode is done when every confirmed write passes read-back verification (`done`), leaving unconfirmed proposals unwritten.
-
-## Audit and repair the store
-
-Every repair is human-gated by repair group before changing data at rest in `$MEMORY_DIR`.
-
-1. State the scope boundary (`$MEMORY_DIR` only) and take a timestamped recursive snapshot of `$MEMORY_DIR` in `/tmp`, recording its path before any write.
-2. Run `"$SCRIPTS_DIR/audit-memory.py" "$MEMORY_DIR" "$SESSION_HISTORY_GLOB"` and preserve its JSON output regardless of exit status.
-3. Render every finding under one severity (`critical`, `warning`, `informational`) with its evidence, session IDs, and contradiction context; report `session_coverage` (matched, readable, incomplete, unreadable) and label unavailable or incomplete session evidence alongside any observed findings rather than replacing or inventing them.
-4. Group proposed repairs by mechanism and show an exact preview for each: add orphan to `MEMORY.md`, remove dangling index line, merge near-duplicate pair naming the superseded file and index update, edit structure, or update, archive, or delete a stale memory (showing full file content before proposing deletion). For suspected credentials, report the critical finding and make no redaction.
-5. Obtain separate explicit confirmation per repair group, apply only confirmed groups inside `$MEMORY_DIR`, and on partial failure stop and restore that group's touched files from the snapshot.
-6. Rerun `"$SCRIPTS_DIR/audit-memory.py"` against the same inputs and return the snapshot path, resolved scope, findings, `session_coverage`, confirmation decisions, applied/restored lists, fresh audit result, and terminal status (`complete` only on zero critical findings and complete session coverage, else `blocked` or `non-converged`).
-
-## When to stop instead
-
-- Missing or invalid path, git-tracked `$MEMORY_DIR`, snapshot failure, or malformed audit output: stop without mutating `$MEMORY_DIR` and return `blocked`.
-- Missing, unmatched, incomplete, or unreadable session evidence during `audit`: deliver structural results and observed findings, mark session-based staleness unavailable or partial, and return `blocked` rather than claiming freshness.
-- Missing or ambiguous user confirmation: leave the affected proposals or repair groups unwritten.
-
-## Reach for more only when
-
-| File | Load when |
-|---|---|
-| `references/MEMORY-FRONTMATTER.md` | Drafting or validating memory frontmatter, filenames, body sections, or `MEMORY.md` index entries |
-| `references/SIGNAL-HEURISTICS.md` | Interpreting session JSONL signals or deciding whether a transcript turn merits a proposal |
-| `references/STALENESS-RULES.md` | Evaluating session contradictions, past-date commitments, or reference target existence during `audit` |
+- `references/MEMORY-FRONTMATTER.md`: schema, filename, body, and `MEMORY.md` index rules.
+- `references/SIGNAL-HEURISTICS.md`: transcript signal extraction criteria.
+- `references/STALENESS-RULES.md`: contradiction, expiry, and target-existence checks.

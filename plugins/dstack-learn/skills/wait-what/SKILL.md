@@ -5,33 +5,24 @@ description: 'Use when the user says "wait, what", "the explanation is unclear",
 
 # Wait, what
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+Re-pitch the immediately preceding assistant explanation in plain chat prose when it failed to land. Keep the exact claim and conclusions intact without softening or simplifying the truth, and write nothing to disk.
 
-You re-pitch an explanation that did not land. The claim and its conclusions stay exactly the same, and you supply the context the first version assumed. The result is one plain language message in chat. Nothing touches disk, and you never soften the claim into an easier one to make it land.
+## 1. Ground context
 
-The failed explanation is the last assistant message before the trigger. If a `CONTEXT.md` exists, read it. When the project keeps a `CONTEXT-MAP.md`, read the per-context `CONTEXT.md` beside the relevant source instead. When neither exists, use the names already in the code. No external file is required beyond this.
+Target the last assistant message before the trigger (if none exists, stop and say there is nothing to restate; if the user points ambiguously at part of a long reply, ask which part; bare "wait, what" targets the whole message). Read `CONTEXT.md` (or the per-context `CONTEXT.md` via `CONTEXT-MAP.md`), else use existing code identifiers.
 
-## The three ways in
+## 2. Re-pitch by trigger shape
 
-One skill, three entry phrasings, one mechanism:
-
-| The user says | What went wrong | How you respond |
+| Trigger cue | Fault | Action |
 |---|---|---|
-| Wait, what, or say that again | The explanation did not land | Re-pitch the same claim and lead with the context it assumed |
-| The explanation is unclear, or context was omitted | The prior version skipped background, definitions, assumptions, causal links, or prerequisite steps | Re-pitch from scratch in plain language, embedding the missing context where the original jumped ahead |
-| Restate in plain language | Jargon or length got in the way | Restate the last response concisely, preserving its meaning and adding no new claims, opinions, or information |
+| "Wait, what" / "say that again" | Assumed unstated frame | Lead with 1-2 sentences of missing frame, then state the exact claim |
+| "Unclear" / "context omitted" | Skipped definitions, causal links, or steps | Rebuild from scratch with missing prerequisites inline |
+| "Restate in plain language" | Jargon or verbosity | Compress to direct language with zero added claims or opinions |
 
-## How to re-pitch
+Write ISO 24495-1 plain English: short sentences, active voice, direct address, project ubiquitous language, conclusion upfront, zero meta-apologies or references to the failed attempt, and no file paths/symbols/regexes unless required to act or requested.
 
-1. Identify the failed explanation: the last assistant message immediately before the trigger.
-2. Restate the same claim with its substance and conclusions intact, without hedging or substituting a simpler point.
-3. Lead with the missing frame in one or two sentences (where the conversation is and what the message was answering), then give the claim in ISO 24495-1 English: short sentences, active voice, direct address, common words in place of jargon, and the project's own ubiquitous language for its concepts. State what matters and why up front without pre-narration, and leave out file paths, symbol names, and regular expressions unless the reader needs them to act, unless the user asks to go deep or walk the full chain.
+## 3. Hard stops
 
-## When to stop instead
-
-- If the user signals they still do not follow after one re-pitch, stop and report non-converged. The user is the authority on whether the explanation landed, so do not elaborate, restate a third time, or widen scope.
-- User taste vetoes bind: if the user rejects an explanation, phrasing, or framing as wrong or says they dislike it, drop it and change direction immediately without defending or justifying the discarded version.
-- If no prior assistant message exists, stop and say there is nothing to restate. Never invent a prior explanation.
-- If the user points at one part of a longer message and it is unclear which, ask which part before re-pitching. A bare "wait, what" is not ambiguous: re-pitch the whole message.
-- If the re-pitch would require teaching a whole prerequisite topic, state that boundary and offer to cover it separately instead of widening into a tutorial.
-- Leave no caveats, meta-commentary, or references to the original explanation failing in the re-pitch.
+- Non-convergence: after one re-pitch, if the user still does not follow, stop and report `non-converged` (do not try a third restatement).
+- Taste veto: drop rejected framing immediately without defending it.
+- Full prerequisite gap: state the boundary and offer a separate explanation rather than ballooning into a tutorial.

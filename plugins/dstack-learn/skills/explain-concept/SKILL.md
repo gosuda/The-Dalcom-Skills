@@ -3,44 +3,34 @@ name: explain-concept
 description: 'Use when a concept needs making clear rather than practising: explain simply, why does this exist, draw it, or simplify for a beginner. Not for scaffolded practice.'
 ---
 
-# Clearing up one concept from one angle
+# Explain concept
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+Explain one concept from one angle in chat (`<=1` screen; `<=15` lines for `origin`). Read-only: write no files or repo state; allow only local reads, one web citation search for `origin`, and transient SVG rendering.
 
-You make a single concept clear in chat, in one reply except where a step below waits for the learner's answer. One run covers exactly one angle, produces one screen of explanation (fifteen lines for origin), and writes nothing to any file or repository. Another angle is another run.
+## 1. Select angle
 
-You are read-only. No file, VCS, credential, paid, published, deployed, or remote mutation. Reading files, one web citation search for the origin angle, and a transient diagram render that leaves no artifact are the only outward operations.
+Require the target concept. Use explicit angle (`intuition`, `motivation`, `origin`, `picture`, `contrast`, `simplify`) or infer from phrasing, defaulting to `intuition`, and state the chosen angle upfront:
 
-## What you need before you start
-
-The concept to explain must be supplied. The angle is optional as an explicit argument (`intuition`, `motivation`, `origin`, `picture`, `contrast`, or `simplify`). When the argument is absent, the request wording selects the angle:
-
-| The learner asks | Angle |
+| Request cue | Angle |
 |---|---|
-| "what is really going on", "I don't get it", "explain it simply" | intuition |
-| "why does this exist", "what problem does it solve", "why not just X" | motivation |
-| "where did this come from", "who came up with it", "what did it replace" | origin |
-| "draw it", "what does it look like" | picture |
-| "what is the difference", "when do I use X instead of Y" | contrast |
-| "ELI5", "explain like I am five", "simplify this", "plain language" | simplify |
+| "what is really going on", "I don't get it", "explain simply" | `intuition` |
+| "why does this exist", "what problem does it solve", "why not X" | `motivation` |
+| "where did this come from", "who invented it", "what did it replace" | `origin` |
+| "draw it", "what does it look like" | `picture` |
+| "what is the difference", "when X vs Y" | `contrast` |
+| "ELI5", "plain language", "simplify this" | `simplify` |
 
-No match means intuition. State the picked angle before proceeding.
+## 2. Ground claims
 
-## Grounding every claim
+Cite `CORPUS.md` anchors when present; otherwise ask once for a grounding source. Mark any unanchored claim `ungrounded` in the same sentence. State prerequisites in one sentence before use; name genuine mutual-definition cycles explicitly instead of faking linear order (a forward preview is not a cycle). Label every snippet (`runnable source`, `command`, `illustrative output`, or `pseudocode`) with its source, marking unexecuted snippets `unrun`, never `verified`.
 
-When `CORPUS.md` exists, cite its anchor for each claim, and say so in the sentence that makes any claim not in the corpus. With no `CORPUS.md`, ask once which source to ground in, then proceed the same way. If there is no grounding source and no answer to that question, proceed anyway with every unanchored claim marked ungrounded in its own sentence. Name any prerequisite the explanation needs before using it, in one sentence, rather than assuming it. When a definition genuinely depends on a term that depends back on it, say the cycle plainly and explain each term by its role in the cycle; a preview mention of a later idea is not a cycle. Label any snippet as runnable source, command, illustrative output, or pseudocode, with its source, and mark an unrun snippet unrun, never verified.
+## 3. Execute chosen angle
 
-## Running the chosen angle
+- `intuition`: one analogy from something the learner already knows, minimal concrete example, and one takeaway sentence. Before revealing why the key step works, ask "why do you think the next step is done this way?" and wait. Afterward ask for a restatement in their own words; if missing, re-analogize once, then stop with done condition unmet rather than claiming completion.
+- `motivation`: prior approach, exact failure mode, what this buys, and what it costs (no history).
+- `origin`: who, when, what it displaced, plus one primary citation via `references/ORIGIN-SEARCH.md` (`<=3` candidate rows; write nothing until accepted; report absence if none exists, or mark model-only fallback `unverified` if all declined).
+- `picture`: one high-contrast diagram (`nomnoml` for structure/flow, `D2` for architecture). Require exit code `0` before embedding SVG with alt text and caption; retry render once on failure, then fail fast without embedding broken output (or state in one line if the concept has no drawable structure).
+- `contrast`: table of separating properties only (at least one actionable consequence) plus one "reach for this when" line per item.
+- `simplify`: next reader action first, one beginner-vocabulary gist sentence, one everyday analogy, zero filler; if full simplification distorts technical truth, simplify the nearest accessible layer and state what was omitted.
 
-Run exactly the chosen angle:
-
-- Intuition: one analogy drawn from something the learner already owns, the smallest example showing the behaviour, and the one sentence that survives when they forget the rest. One screen. Before revealing the reason for the next step, pose "why do you think the next step is done this way?", wait for the learner's answer, then continue. Afterwards, ask the learner to restate the concept in their own words and confirm or correct the restatement. If no restatement comes, re-analogize once from a different thing the learner owns. If there is still none, end the run with the done condition explicitly unmet and never claim it met.
-- Motivation: what people did before this existed, where that broke, what this buys, what it costs. Leave history to the origin angle. One screen.
-- Origin: who, when, what it displaced, plus one citation the learner can go read. Follow `references/ORIGIN-SEARCH.md` for the search query, the candidate table (at most three rows), and the acceptance rules. Nothing is written until the user accepts a candidate. Fifteen lines. If no usable citation turns up, state the absence on the page, which satisfies the angle. If the learner declines all candidates, give the origin from model knowledge explicitly marked unverified.
-- Picture: one diagram, nomnoml for structure and flow, D2 for architecture, high-contrast readable colors. Render it, require the render to exit zero, and place the SVG in the reply with alt text and a caption. A concept with no structure, flow, or architecture worth drawing gets one line saying so instead. If the render exits nonzero, fix the diagram source and re-render once. If it still fails, end the angle stating the render failed and never embed a diagram whose render did not succeed.
-- Contrast: a table whose rows are the properties where the items differ, plus one line per item saying when to reach for it. Every row separates rather than shares, and at least one row is a difference with a consequence the learner can act on.
-- Simplify: lead with the next action the reader should take, then one gist sentence stating what the concept is in words a beginner would know, then one analogy to an everyday object or experience. Strip hedging, motivational framing, list ceremony, and filler connectives. Keep only sentences that carry meaning. One screen. If the concept is too technical to simplify without distortion, simplify the nearest accessible layer, state plainly what was omitted, and do not fabricate detail.
-
-## Closing the run
-
-Deliver what the completed steps produced, name the angle, and say whether its done condition was met. If it was not, including when the run is blocked, name the failed step and the condition that is still unmet.
+Close by naming the angle and whether its done condition passed or which step blocked it.

@@ -7,7 +7,7 @@ Rules for humans and agents who change this repository. Agent-behavior rules liv
 
 Make persona and doctrine changes in `system-prompt-baseline.md`, not in the generated output-style tails. [Tony Hoare]
 
-Keep one `Autonomy:` line in the baseline. Run `just render` to copy it below each skill title. Edit the skill's own limits in its body, not in the generated line. [Tony Hoare]
+Keep one `Autonomy:` line in the baseline and do not repeat it in skills; `just render` strips duplicate per-skill `Autonomy:` lines. [Tony Hoare]
 
 Replace the embedded span in each output style by running `python3 scripts/sync-baseline.py`, which replaces each style from its second `<role>` through EOF while preserving the persona preamble above it; stage and commit the canonical file and all six styles together. [Tony Hoare]
 
@@ -79,7 +79,7 @@ Change generated output through its generator or catalog input, regenerate with 
 
 Declare only harness components that defaults do not resolve: Kimi needs inline `mcpServers` and `skills`, and Claude Code, Codex, Grok, Antigravity, omp, and Devin need `mcpServers` where a plugin ships dotless `mcp.json`. [Tony Hoare]
 
-Keep every plugin and marketplace version aligned with `releaseVersion` in `catalog/plugins.json`, currently `3.1.11`. [Tony Hoare]
+Keep every plugin and marketplace version aligned with `releaseVersion` in `catalog/plugins.json`, currently `3.1.12`. [Tony Hoare]
 
 Bump `releaseVersion` by one patch when shipping a skill, output style, manifest, or attribution change; bump the minor version only on explicit request. [Tony Hoare]
 

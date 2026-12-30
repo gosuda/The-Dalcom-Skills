@@ -1,5 +1,5 @@
 interface:
   display_name: "Tasty Abstraction"
-  short_description: "Use when a user wants to design an abstraction boundary that collapses a complex implementation into a simpler interface without leaking internal state, classify abstractions as useful, bad, or busy, or keep one shallow level."
+  short_description: "Use when designing a single shallow abstraction boundary that collapses raw concepts while preserving escape hatches and documenting leaks, or classifying existing wrappers in chat as useful, bad, busy, or unclassified."
 policy:
   allow_implicit_invocation: true

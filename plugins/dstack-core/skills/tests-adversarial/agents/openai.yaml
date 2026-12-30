@@ -1,5 +1,5 @@
 interface:
   display_name: "Tests Adversarial"
-  short_description: "Use when hardening error handling, validating boundary behavior, or hunting silent failures."
+  short_description: "Use when hardening error handling, boundary rejection, concurrency/subprocess containment, and sanitizer cleanliness by attacking silent failures at public seams."
 policy:
   allow_implicit_invocation: true

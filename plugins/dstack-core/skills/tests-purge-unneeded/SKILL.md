@@ -1,61 +1,28 @@
 ---
 name: tests-purge-unneeded
-description: 'Use when a legacy, slow, or duplicate test suite needs purging, a post-refactor sweep is due, or types cover a contract. Not for writing tests: use tests-practices. Not for hardening error paths: use tests-adversarial. Not for making tests faster without deleting them: use reduce-testing-time.'
+description: 'Use when purging redundant, tautological, type-proven, or implementation-coupled tests and orphaned test setup with matched deletion proofs. Not for authoring tests (use tests-practices), hardening error paths (use tests-adversarial), or speed tuning without deletion (use reduce-testing-time).'
 ---
 
 # Purge unneeded tests
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+Delete tests that add maintenance and coupling entropy without catching distinct consumer-visible faults, proving every cut within the declared VCS-tracked audit scope. Zero remote writes; preserve exact pre-probe bytes around any temporary Class D mutation.
 
-Test suites accumulate verification entropy: stale pins on demolished compatibility shims or removed flags, tautologies that assert what they just constructed, and duplicates that cover the same state space twice. This job reduces real test-suite entropy by deleting tests and test-only scaffolding that prove nothing while keeping every load-bearing invariant and fail-fast boundary proof, never chasing raw test-count or line-count quotas. Aggression here means investigating the uncertain candidate, never deleting by assumption.
+## Proof classes & boundary guard
 
-This job is reversible and local. You delete only VCS-tracked test files, and you mutate production code only temporarily, only inside the enumerated VCS-tracked production files, reverting each mutation before the next step or before reporting. Rollback is version control recovery. The batch commits and their reverts are the only version control writes. There is no history rewrite and no remote, credential, paid, published, or deployed mutation. You show the exact deletion set before cutting.
+Never delete a test whose matched proof fails, whose static guarantee is diluted by `any`/unchecked dynamic paths, or whose production seam is reachable via dynamic dispatch/config/exports.
 
-## What you need before starting
-
-| Input | Why it matters |
+| Class | Required deletion proof |
 |---|---|
-| Test suite root | The directory or glob identifying the test files to audit. Required. |
-| Language or framework | Omitted when detectable from project config files (package.json, Cargo.toml, pyproject.toml, go.mod, pom.xml, build.gradle). Optional. |
-| Scope constraint | Limits the audit to specific directories, file patterns, or changed-files-only mode. Optional. |
-| Production sources under test | The files the tests exercise must be readable. If they are not readable, stop as blocked instead of guessing. Required for cold execution. |
+| `A` Compiler guarantee | Cite the exact type/exhaustiveness check rejecting the invalid state (zero production edits). |
+| `B` Tautology | Show the assertion follows purely from test setup/mocks regardless of SUT behavior. |
+| `C` Subsumption | Run surviving tests green and map every deleted assertion to a surviving check. Required for protected boundary tests (protocol, error, security, real I/O, concurrency, `unsafe`, property invariants), confirmed by an isolated map review below. |
+| `D` Survived mutant | Save exact pre-probe production file bytes, plant one plausible behavioral bug, observe the candidate test pass (compile/setup errors do not count; caught mutant keeps the test), immediately restore exact saved bytes, and re-verify green. |
 
-## What you never delete
+For every Class C protected-boundary cut (unless running in read-only proposal mode), dispatch a new read-only reviewer given only the neutral brief, criteria, and source paths (candidate test, per-assertion map, surviving tests, and required cases); strip author rationale and mapping justifications, never fork or resume, and never self-review. Record `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`; retry once with a new read-only reviewer on empty, timed-out, or failed output, and record `not run` (retaining the test) if the retry fails or no reviewer is available.
 
-A test whose matched proof failed is load-bearing: keep it. If you can neither name a failure mode nor prove a compiler guarantee or a tautology, keep the test pending human review. A protected boundary test (protocol compliance, error semantics, security invariants, real I/O integration, concurrency semantics, `unsafe` contracts, property invariants) leaves only through class C proved subsumption, where surviving coverage demonstrably preserves its required cases and detects the relevant defects and an independent map reviewer confirms the mapping; otherwise retain the test. Redundant security coverage stays unless the same attack path is proved covered elsewhere. Meaningful coverage is protected, not every existing file. You never invent a mutant per deletion, never infer worthlessness from one missed mutant, never let a mutation persist past its proof step, never write strategy documents or marketing copy as part of a purge, and never expand scope beyond the declared root or constraint to resolve a finding. The proof class must match the case.
+## Execution
 
-## Auditing the suite
+1. Inventory all test files in scope (`blocked` if runner or production sources are unreadable), inspect production code/callers (`references/keep-vs-delete-table.md`, `references/{rust,typescript,python}.md`), and assign candidate proof classes (stopping after classification if read-only audit was requested). Keep same-type field-swap, parsing, and normalization checks unless Class C holds.
+2. Execute matched proofs, delete proven-useless tests in atomic commits (updating in-scope references), run the full suite after each batch (reverting on regression), and cascade to newly orphaned fixtures, builders, and setup hooks until no proven cut remains.
 
-1. Bound the scope. List every test file path under the audit root. Do not expand scope beyond the declared constraint. You are done when every path in the audit set is listed and reported.
-2. Investigate each test aggressively. Read the production code it exercises and its direct callers. Check for stale claims (the asserted flag, symbol, behavior, or error path no longer exists), empty ceremony (tautology, mock-only, coverage-driven, trivial snapshot, just-in-case with no named bug), duplicated ownership (two tests cover the same case, so map them to the stronger owner), and noise (implementation-coupled private-method assertions that pin internals rather than behavior). Classify with reasons using `references/keep-vs-delete-table.md` and the language reference (`references/rust.md`, `references/typescript.md`, `references/python.md`). The compiler can prove shape, not the mapping of two inputs of the same type. Keep tests that distinguish swapped fields, validation, normalization, defaults, transformation, or deserialization unless stronger tests cover those cases. Before classifying any production seam test-only inspect dynamic use, configuration, and package exports (entrypoint re-exports, named exports, config reaching seam without static caller); seam reachable by any is production until proved otherwise; surviving mutation prefilter is a lead not deletion proof because import-time/module-load execution can escape a probe arming after import, survivor still needs matched proof class. You are done when every test is classified as candidate or not, with a reason.
-3. Pick the proof class. For a compiler guarantee (A), name the invalid state the compiler rejects. For a tautology (B), show why the assertion follows from its setup regardless of production behavior. Neither needs an invented bug. For subsumption (C) or a meaningful mutation (D), complete "this test fails when ___ goes wrong" with a plausible failure and name the independent oracle. If no class fits after inspection, keep the test pending review and state the missing evidence. Finish when every candidate has a proof to attempt or a reason to keep it.
-4. Guard the protected boundary. If a candidate verifies protocol compliance, error semantics, security enforcement, real I/O behavior, concurrency semantics, an `unsafe` contract, or a property invariant, retain the test unless class C holds with both an independent map review and matched proof. Name the surviving tests, map every required case and assertion to a surviving check, and require the survivors to detect the relevant defect class. Give a new read-only reviewer a neutral brief, criteria and referenced paths only: the candidate test, the per-assertion map, the surviving tests, and the required cases; strip author rationale and your mapping rationale. Never fork or resume an earlier reviewer, and never self-review. Return disputed or incomplete entries to extension or keep. Record two-axis isolation: `parent-turn: verified` or `parent-turn: unverified`, and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. If the reviewer fails, times out, or returns empty, retry once with a new read-only reviewer; if the retry fails or no worker can run, record `not run` and retain the test.
-5. Prove each case with its matched class only.
-
-   | Class | Proof |
-   |---|---|
-   | A compiler guarantee | Cite the enforcing check and the language reference. No production edit. |
-   | B demonstrated tautology | Show the outcome follows from the test itself and record the evidence. No production edit. |
-   | C proved subsumption | Run the named surviving tests on current code (they must pass) and record a per-assertion table mapping every assertion in the deleted test to a specific surviving check. Extend the surviving suite or keep the test for anything unmatched. |
-   | D meaningful mutation | Modify the VCS-tracked production file to introduce exactly the named bug, run the candidate test, record caught or survived, then revert immediately before the next step. If caught, keep and record. Never leave a mutation in the tree. Never use a second mutant to overrule a settled class A, B, or C verdict. |
-
-   Mutation hygiene is strict. Before mutating an enumerated production file, preserve its actual pre-probe content, including uncommitted work. Apply one attributable mutation and verify it landed. Run the intended test and record the selected test population, the producer status, and the specific behavioral result. A compilation or setup failure does not show the test catches the claimed bug. Restore from the preserved pre-probe content before the next mutation or any deletion. Verify content identity against that preserved state, not merely against HEAD, and confirm the relevant tests again. Isolate or invalidate runtime artifacts when needed so the run exercises the intended source rather than stale mutant code. Do not delete unrelated caches. A caught mutation keeps the test. A survived mutation is only a deletion witness for that specific candidate, still subject to the boundary and language protections. A restoration failure stops the purge and reports the affected files; it must not be hidden by a passing suite.
-6. Delete in batches. Delete only tests whose matched proof records uselessness (compiler guarantee holds, tautology demonstrated, subsumption proved, or named mutation survived). Before committing each batch, search the declared audit root and constraint for live references to each deleted path and update or remove them; annotate historical records instead of rewriting them, and stop the batch on unresolved dangling references. Each batch is an atomic commit with a rationale naming the proof class and evidence. Run the full suite after each batch. On regression, revert the batch and investigate. You are done when all proved-useless tests are deleted in atomic commits and the suite passes after each batch.
-7. Recheck what the batch exposed. Trace fixtures, builders, table rows, and setup hooks back to surviving assertions. Check dynamic discovery, setup side effects, and teardown before deleting an unused part. Keep one independent oracle for each distinct failure. A test selected as the surviving proof for another test cannot itself go unless the final survivors still cover every mapped assertion. Reapply the protected boundary review to the final map. Repeat the batch checks until no proven cut remains in scope. Do not try another mutation to overturn a keep decision.
-
-## What stops the purge
-
-| Condition | Response |
-|---|---|
-| Framework not detected (no test runner or language identified) | Abort and report that manual identification is needed. No classification attempted. |
-| Production sources unreadable | Block and report. No classification attempted. |
-| Caller requests classification only or a read-only audit without proof runs | Stop after step 4. Keep all tests. Instead of a deletion report, return each proposed cut with its file path, test name, proposed proof class, and the failure, guarantee, or tautology to check. List the remaining tests with reasons to keep them. A proposal is not proof. |
-| No failure can be named and neither a compiler guarantee nor a tautology is proved | Keep the test pending human review. |
-| Static guarantee unclear (mixed codebase, `any` or `unknown`, unchecked-parse leaks, untyped mode) | Keep the test; the boundary shape may be a real-bug test. |
-| Matched proof failed (mutant caught, subsumption gap found, tautology or compiler claim false) | Revert any mutation and keep the test as load-bearing. |
-| Suite regressed after a batch deletion | Revert the batch via VCS. Successful batches stand; rolled-back batches do not invalidate them. |
-| Suspected test-only seam reachable via dynamic use, configuration, or package exports | Keep seam and asserting test, classify only after reach check clears. |
-
-## What you hand back
-
-A deletion report ordering deleted tests first (file path, test name, proof class, evidence summary, batch commit hash), then kept tests (file path, test name, reason kept), then the final full suite pass/fail status. Each class C deletion also records the map reviewer's two-axis isolation or `not run`.
+Report deleted tests (`path`, `test`, `class`, evidence, commit SHA, plus Class C isolation status), kept tests with reasons, and final full-suite output.

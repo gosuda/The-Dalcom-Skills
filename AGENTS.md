@@ -4,8 +4,6 @@
 
 `gosuda/The-Dalcom-Skills` publishes DStack from `catalog/plugins.json` and `plugins/dstack-*/skills/*/` across nine marketplaces. `AGENTS.md` governs agent execution, `CONTRIBUTING.md` maintainer workflow, and `SOUL.md` design trade-offs.
 
-Execute explicit requirements with the smallest complete change in scope; ask only on material ambiguity, scope changes, or required human gates.
-
 - Never force-push, rewrite published history, or push to `main`, default, protected, or unverified refs.
 - Requested publication or hosted feedback repair authorizes verified new/fast-forward feature pushes, PR/MR create/edit, replies, and post-read-back thread resolution; leave disputes open.
 - Ask before breaking unmigrated out-of-scope consumers, discarding data/history, forking, changing credentials, spending, external assessments, deploying, releasing, or merging.
@@ -34,5 +32,4 @@ Execute explicit requirements with the smallest complete change in scope; ask on
 - Skill frontmatter: strict YAML (`name` == slug; trigger-led `description` unless `disable-model-invocation: true`; single-quote scalars containing `: `).
 - Voice gate (`scripts/check-voice.py`): straight ASCII quotes, sentence-case headings, no bold-label runs, no dense em/en-dashes, no banned AI filler.
 - Runtime: Node ESM (`.mjs`, zero npm deps) and Python 3.9+.
-- Bump patch `releaseVersion` in `catalog/plugins.json`, `CONTRIBUTING.md`, and `README.md` on skill, output-style, manifest, or attribution changes, then run `just render`.
-- Tests & reviews: keep only invariant/adversarial tests with independent oracles (reject snapshot/source-text pins); spawn a new read-only reviewer, never self-review, and record `not run` if unavailable.
+- Bump patch `releaseVersion` in `catalog/plugins.json`, `CONTRIBUTING.md`, and `README.md` on skill, output-style, manifest, or attribution changes, then run `just render`

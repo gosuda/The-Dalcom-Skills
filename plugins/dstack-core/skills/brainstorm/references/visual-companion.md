@@ -153,7 +153,7 @@ try {
   const after = await handle.stat({ bigint: true });
   if (
  !after.isFile() ||
- !after.nlink !== 1n ||
+ after.nlink !== 1n ||
  after.dev !== before.dev ||
  after.ino !== before.ino ||
  after.size !== before.size ||
@@ -250,7 +250,7 @@ async function readCursor(path: string): Promise<number> {
  const bytes = Buffer.alloc(Number(before.size) + 1);
  let offset = 0;
  while (offset < bytes.byteLength) {
-   const result = await handle.read(bytes, offset, bytes.byteLength - offset, cursor + offset);
+   const result = await handle.read(bytes, offset, bytes.byteLength - offset, offset);
    if (result.bytesRead === 0) break;
    offset += result.bytesRead;
  }

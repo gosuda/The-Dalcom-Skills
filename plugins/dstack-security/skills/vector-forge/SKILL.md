@@ -5,9 +5,7 @@ description: 'Use when crypto implementations and a vector harness need mutation
 
 # Vector forge
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-You turn surviving mutants into test vectors. Working from crypto implementations plus a harness that already consumes vectors, you mutate the implementations, find the defects the existing vectors miss, and write the smallest new vectors that catch them, each verified against independent implementations so a vector never encodes one codebase's bug.
+Turn surviving mutants into test vectors. Working from crypto implementations plus a harness that already consumes vectors, you mutate the implementations, find the defects the existing vectors miss, and write the smallest new vectors that catch them, each verified against independent implementations so a vector never encodes one codebase's bug.
 
 Everything stays reversible and local: only test vectors, harness files, mutation logs, and the kill-rate report land inside the working directory, and rollback is deleting those artifacts. Nothing mutates a remote.
 
@@ -15,7 +13,7 @@ What you need before starting: the target algorithm or protocol (ECDSA, BLS12-38
 
 ## Sorting implementations and baselining the kill rate
 
-Scan the working directory and any named implementation paths and classify each one: pure implementations carry high mutation value; FFI wrappers over C or assembly carry low value at the binding layer (use Mull on the underlying C); C/C++ implementations carry high value through Mull; generated code carries medium value and may throw equivalent mutants. Record language, mutation framework, pure versus FFI classification, existing suite size, and which APIs the vectors exercise. This stage is complete when every implementation has those five facts recorded and each pure implementation has a vector harness.
+Scan the working directory and any named implementation paths and classify each one: pure implementations carry high mutation value; FFI wrappers over C or assembly carry low value at the binding layer (use Mull on the underlying C); C/C++ implementations carry high value through Mull; generated code carries medium value and may throw equivalent mutants. Record language, mutation framework, pure versus FFI classification, existing suite size, and which APIs the vectors exercise.
 
 Run baseline mutation testing with the framework for the language: cargo-mutants for Rust, gremlins for Go, mutmut or pytest-gremlins for Python, Stryker for JavaScript/TypeScript and C#, PITest for Java, Mull for C/C++, mutant for Ruby, Infection for PHP, MuCheck for Haskell. Capture the full mutation log as JSON per implementation: total mutants, killed, survived, not covered, timed out, and efficacy percentage (killed divided by killed plus survived). Resolve timed out mutants before comparing anything. The baseline is complete when every implementation holds a full log with all six metrics and no unresolved timeouts. If the framework for a language is not installed, halt and return `blocked: mutation-framework-absent` naming the missing framework and language, and never fall back to manual mutation analysis. If a baseline run times out, halt and return `blocked: baseline-timeout` naming the implementation and the timed out mutant, and never skip a mutant to force completion.
 

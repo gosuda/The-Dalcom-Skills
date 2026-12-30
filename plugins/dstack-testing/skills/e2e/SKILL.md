@@ -5,14 +5,11 @@ description: 'Use when user journeys must be proven end to end through the real 
 
 # End-to-end testing
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 An end-to-end test proves a user journey through the real system: the real entry point, the real services behind it, and the real data store, with nothing faked inside the boundary the user crosses. You pick the journeys that matter, give each one a verdict the system itself supplies, run them against a stack you started, and report what held and what broke.
 
-You write e2e test files, their seed data, and harness configuration in the project's e2e location, plus local evidence such as traces, screenshots, and logs. Product source stays untouched: a product defect that a journey exposes is a finding with a reproduction, never a patch. Use only a local or disposable stack and data that belong to this run. Never touch production, a shared environment, or a real credential. When the run ends, stop what you started and dispose of the run's data. Identify what you started by the port, data directory, or handle you launched it with, never by process name. Rollback is deleting the files you added and restoring your edits to existing files.
+Write e2e test files, their seed data, and harness configuration in the project's e2e location, plus local evidence such as traces, screenshots, and logs. Product source stays untouched: a product defect that a journey exposes is a finding with a reproduction, never a patch. Use only a local or disposable stack and data that belong to this run. Never touch production, a shared environment, or a real credential. When the run ends, stop what you started and dispose of the run's data. Identify what you started by the port, data directory, or handle you launched it with, never by process name.
 
-## What you need before starting
-
+## Inputs
 | Input | Requirement |
 |---|---|
 | A runnable system | The commands that start the application and its dependencies locally, or a disposable environment the user names. If it cannot start, stop as `environment-blocked` with the exact failure. |
@@ -34,7 +31,7 @@ When a line is spent with work outstanding, stop, leave the tree runnable, and r
 
 ## Pick the journeys
 
-Rank candidate journeys by what a user loses when one breaks: money and data first, then sign-in and the main path to value, then settings and edge screens. Take the top of the ranking up to the journey budget and list the journeys left out. Write each chosen journey as a starting state, the steps through the real entry point, and the final observable outcome. This step is done when every budgeted journey has those three parts and the left-out list exists.
+Rank candidate journeys by what a user loses when one breaks: money and data first, then sign-in and the main path to value, then settings and edge screens. Take the top of the ranking up to the journey budget and list the journeys left out. Write each chosen journey as a starting state, the steps through the real entry point, and the final observable outcome.
 
 ## Give each journey an honest verdict
 
@@ -44,7 +41,7 @@ A saved page or response used as the expected output is not a verdict. Neither i
 
 ## Start the real stack
 
-Before the first start, run a read-only environment check: the runtime and toolchain versions the project pins are present, the port is free, and the required services are reachable. Repair what it reports before starting anything. Start the system the way a deployment does: real services, the real database engine, migrations applied, and a fresh data set that belongs to this run alone. Replace only what sits outside the system boundary and cannot run locally, such as a payment provider or an SMS gateway, with a fake that obeys the real wire contract, and list every replacement. Wait for readiness by polling a health signal for at most two minutes; a stack that is not ready by then is `environment-blocked`. This step is done when the system answers its health check and the replacement list is written.
+Before the first start, run a read-only environment check: the runtime and toolchain versions the project pins are present, the port is free, and the required services are reachable. Repair what it reports before starting anything. Start the system the way a deployment does: real services, the real database engine, migrations applied, and a fresh data set that belongs to this run alone. Replace only what sits outside the system boundary and cannot run locally, such as a payment provider or an SMS gateway, with a fake that obeys the real wire contract, and list every replacement. Wait for readiness by polling a health signal for at most two minutes; a stack that is not ready by then is `environment-blocked`.
 
 ## Write and run the journeys
 
@@ -55,8 +52,6 @@ Before the first start, run a read-only environment check: the runtime and toolc
 5. Wait on conditions with a timeout, never on fixed sleeps.
 6. See each journey fail once before trusting it. Drop its decisive step, for example do not submit the order, and confirm the verdict assertion fails for that reason. A journey that still passes proves nothing: sharpen its verdict inside the repair budget, or cut it.
 7. Run each new journey alone as you write it. When all of them are written, spend one full-suite run; a later full-suite run follows only a repair.
-
-This step is done when every budgeted journey is passing with its failing-once evidence, classified below, or cut.
 
 ## Classify each failure
 
@@ -73,6 +68,5 @@ This step is done when every budgeted journey is passing with its failing-once e
 - The stack cannot start or stay up: `environment-blocked`, with the command and its output.
 - The run would need a real credential, production, or a shared environment: stop and name the need.
 
-## What you hand back
-
+## Output
 The budget, allowed against spent. One row per journey: status (`pass`, `product-defect`, `flake-suspect`, `test-defect` for a journey whose test or harness still needs repair, `cut`, or `not-reached`), its oracle, the fault it catches, and its failing-once result. The replaced dependencies, the test files written, the commands that rerun them, the product findings, and the journeys left out. One overall result: `pass` when every budgeted journey passed, `defects-found`, `partial` when a journey was cut or stayed `flake-suspect` or `test-defect` and nothing failed, `budget-spent`, or `environment-blocked`. A journey that did not run is never reported as passing.

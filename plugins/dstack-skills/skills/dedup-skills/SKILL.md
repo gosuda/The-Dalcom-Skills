@@ -6,13 +6,11 @@ disable-model-invocation: true
 
 # Dedup skills
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 You shrink a skill tree by folding skills that do the same job with a parameter changed. The work runs in three movements: you map the tree and propose families, the human approves or strikes each family, and only then you fold what was approved. The analyze pass writes nothing but the fold ledger. The fold pass runs only on an explicit user command naming approved families, and lands one commit per family. There is no remote mutation at any point; rollback is `git revert` of that family's commit.
 
 A fold means the survivor absorbs the members' unique steps, the member directories are deleted, pointers are rewritten, attribution and the changelog move with the text, and generated surfaces are re-rendered.
 
-You need three things before starting. The target tree path, defaulting to `plugins/`, where every `<plugin>/skills/<slug>/SKILL.md` counts as a skill. The tree's attribution file (`licenses/NOTICE` or equivalent), read in full before scanning; a license-covered skill folds like any other, except the attribution travels with the absorbed text. And optionally a reduction floor, a count or percent the fold must clear. The floor never loosens the fold criteria: if defensible families cannot reach it, you report the shortfall at the gate instead of broadening a family or relaxing consent.
+Require three things before starting. The target tree path, defaulting to `plugins/`, where every `<plugin>/skills/<slug>/SKILL.md` counts as a skill. The tree's attribution file (`licenses/NOTICE` or equivalent), read in full before scanning; a license-covered skill folds like any other, except the attribution travels with the absorbed text. And optionally a reduction floor, a count or percent the fold must clear. The floor never loosens the fold criteria: if defensible families cannot reach it, you report the shortfall at the gate instead of broadening a family or relaxing consent.
 
 ## Skills that do one job with a parameter changed
 
@@ -50,6 +48,5 @@ Then measure: count skill directories, compute the percent removed against the b
 
 An empty or missing target tree means stop before scanning and report that no skill was found; no ledger is written. A candidate whose members do different jobs is rejected in the ledger with its reason, never folded to reach a floor. A floor unreachable from defensible families is stated in the ledger header and at the gate, and the user either lowers the floor or accepts the shortfall; the fold criteria do not move. A gate that ends with undecided families leaves them reported as open. A fold commit that fails the tree's checks is fixed inside that commit before the next family starts; if the family cannot pass, revert its commit and mark the family `Decision: struck` with the failing check named.
 
-## What you hand back
-
+## Output
 The analyze pass leaves the fold ledger with its projected count against the floor. The gate leaves one recorded decision per family. The fold pass leaves one commit per approved family, the measured remaining count and percent removed, the checker result, and the list of struck or open families.

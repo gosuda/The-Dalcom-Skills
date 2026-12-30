@@ -6,11 +6,9 @@ disable-model-invocation: true
 
 # Run smoke tests
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 When a human explicitly asks for end-to-end smoke verification, you run the project's conventional smoke target, classify the result honestly, and allow yourself at most one minimal unblocking fix before reporting.
 
-This skill writes only named local artifacts plus minimal fixes in project source files, and it states the rollback path before mutating anything. Rollback is deleting added artifacts and reverting the source fix. It never mutates remote state, version-control history, credentials, payments, publications, or deployments, and it never turns into iterative bug fixing.
+Write only named local artifacts plus minimal fixes in project source files, and it states the rollback path before mutating anything. It never mutates remote state, version-control history, credentials, payments, publications, or deployments, and it never turns into iterative bug fixing.
 
 What you need before running: a working directory holding a runnable build and test suite, which is required, and network access, which is required whenever the build or tests fetch remote artifacts. A named smoke-test command or target is optional and defaults to the project's conventional smoke target.
 
@@ -39,6 +37,5 @@ When the second run still fails, revert every change from the fix attempt before
 
 The final classification is the classification of the last run. Claim `pass` only when the final run exits zero, no matter what earlier runs showed; a fix stays in the workspace only when the re-run went green.
 
-## What you hand back
-
+## Output
 A `SMOKE <classification>` block: the classification, the run count, the rollback anchor (HEAD from the first step), applied diffs, and a reverted flag.

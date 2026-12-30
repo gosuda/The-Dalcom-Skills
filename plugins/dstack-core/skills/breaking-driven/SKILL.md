@@ -5,8 +5,6 @@ description: 'Use when bloated or high-entropy code needs breaking-driven re-der
 
 # Breaking-driven development
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Some modules are past patching: layers of buildup, compatibility flags, defensive fallbacks, and indirection that multiply reachable states. This skill rebuilds such a module from its consumer contract instead of refactoring its old shape, targeting real entropy reduction: fewer live states, branches, concepts, and owners, never cosmetic line shortening or wrapper reshuffling. It works one target at a time, breaks and cuts over both interior and in-scope exported code surfaces directly, migrates all in-scope callers atomically, deletes everything the contract does not require, and verifies essential behaviors and fail-fast invariants.
 
 It runs only where version control can undo it: every mutation touches VCS-tracked targets, and nothing is pushed remotely. Before the first deletion, the target paths must have no uncommitted changes; if they do, stop and report those paths, because reverting to the last green commit would discard them.

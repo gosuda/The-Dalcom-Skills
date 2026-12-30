@@ -1,20 +1,16 @@
 # Assumption failure record
 
-Load this file only when evidence against an approved assumption surfaces during a run. The parent checks the evidence against one approved premise in `spec_path` at the exact `spec_revision`. Do not rewrite the approved spec from this record.
-
-If the code violates a valid premise, treat it as a code defect and leave the plan unchanged. Missing or inconclusive evidence does not disprove the premise. A plain code defect or uncertain claim emits no record and makes no spec edit.
-
-Fill out and return the record only if the evidence disproves that premise. Quote the premise verbatim in `stated_premise` and cite the contradiction in `disproving_evidence`. Trace all direct and transitive dependents into `affected_dependent_clauses`. List a clause in `unaffected_runnable_clauses` only if it has no such dependency and can run now.
+Emit only when evidence disproves an approved premise in `spec_path` at `spec_revision` (never edit the spec; code violating a valid premise is an ordinary code defect):
 
 ```yaml
 spec_path: <path>
 spec_revision: <revision>
 clause_id: <id>
-stated_premise: <text>
-disproving_evidence: <text>
-affected_dependent_clauses: [<ids>]
-unaffected_runnable_clauses: [<ids>]
+stated_premise: <verbatim premise>
+disproving_evidence: <contradiction>
+affected_dependent_clauses: [<direct and transitive dependents>]
+unaffected_runnable_clauses: [<independent runnable clauses>]
 handoff_target: spec-driven
 ```
 
-Pause only `affected_dependent_clauses` and continue `unaffected_runnable_clauses`. A disproved premise pauses its dependents. It never invalidates unrelated clauses.
+Pause only `affected_dependent_clauses`; continue `unaffected_runnable_clauses`.

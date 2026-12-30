@@ -5,8 +5,6 @@ description: 'Use when capturing or refining notes, a transcript, a brain dump, 
 
 # Knowledge brainstorm
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Keep the supplied material recognizable, report prior evidence or its absence, make tensions and gaps explicit, and offer one reasoned direction. Saving or handing to planning needs the origin file first. This skill never implements the direction; planning and execution stay separate requests.
 
 Research here is read-only. On save or planning handoff, the single permitted write is `plans/brainstorm-{descriptive-name}.md` (or `plans/brainstorm-{descriptive-name}.html` when an HTML artifact is chosen). Visual work may also create disposable probe files or a fresh project-local companion session and run its bundled server. No implementation, VCS, credential, paid, published, deployed, or remote mutation happens.
@@ -39,7 +37,7 @@ Resolve only load-bearing intent questions: scope, audience, priority, timeline,
 
 ## Verify before recommending or saving
 
-The parent keeps `dump` and `refine`; only this one check leaves it. Before a final recommendation or a save, ask one new read-only reviewer to look for omissions and unsupported claims. Send a neutral brief, criteria and referenced paths only: the captured material, extracted elements, prior findings, themes, tensions, and gaps; strip author rationale and preferred answers from the packet so the check stays blind to your recommendation. Never fork or resume an earlier reviewer, and never self-review. Record two-axis isolation: `parent-turn: verified` or `parent-turn: unverified`, and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. If the reviewer fails, times out, or returns empty, retry once with a new read-only reviewer; if the retry fails or no worker can run, record `not run`, keep partial results, and withhold the final recommendation or save.
+The parent keeps `dump` and `refine`; only this one check leaves it. Before a final recommendation or a save, ask one new read-only reviewer to look for omissions and unsupported claims. Send a neutral brief, criteria and referenced paths only: the captured material, extracted elements, prior findings, themes, tensions, and gaps; strip author rationale and preferred answers from the packet so the check stays blind to your recommendation. Never fork or resume an earlier reviewer, and never self-review.If the reviewer fails, times out, or returns empty, retry once with a new read-only reviewer; if the retry fails or no worker can run, record `not run`, keep partial results, and withhold the final recommendation or save.
 
 Run the check once per direction, not on every turn or on an unchanged save whose content was already checked. Skip quick visual-only probes and report the skip in one line.
 
@@ -68,16 +66,14 @@ The interactive companion creates a fresh `.dstack/brainstorm/session-<24-hex>/`
 
 Resolve the question or state what remains unresolved. Stop an interactive companion through the same managed-process primitive, or explicitly leave it to the bounded idle timeout. Never replace managed stop with PID signaling or another background mechanism. Report the display helper's status through its supported control path.
 
-## When the run stops instead
-
+## Stop conditions
 Missing material means asking for it, then stopping if none arrives. Missing prior context means reporting what was searched and continuing from the supplied material. Unavailable external research is marked not performed; findings are never invented. An unanswered load-bearing intent question stays open, and the direction is never described as settled. An origin-file collision or write failure reports the exact target and failure without overwriting unrelated material or beginning planning. A display helper that is unavailable, or a browser that cannot be reached, gets a brief explanation and the text path. An unavailable interactive runtime means creating no session and reporting the missing prerequisite. Interactive setup, readiness, health, fragment, publish, event-read, event-log, or stop failure follows the matching failure procedure in `references/visual-companion.md`, with process status and retained data kept explicit. A rejected event read supplies no validated browser choice: the terminal answer stands rather than hand-parsing rejected bytes. Stop or rollback covers only artifacts and processes this run created. Interactive session retention is intentional, so never recursively delete the session as generic cleanup.
 
 ## What comes back
 
 Capture or refinement returns the structured understanding, prior findings or their explicit absence, themes, tensions, evidence gaps, settled and open intent questions, and one reasoned direction when the check completes; when the check is `not run`, the direction stays withheld and only the check's two-axis isolation or `not run` status is reported. A save or planning handoff also returns the written origin path, without which the planning handoff is never claimed ready. Visual work also returns the resolved or unresolved question, the feedback basis, process stop or timeout status, and any retained paths. Display-only feedback is chat-based; interactive feedback holds only validated current-screen events.
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/visual-probes.md` | Running `visual` mode with display-only sketches and chat feedback |

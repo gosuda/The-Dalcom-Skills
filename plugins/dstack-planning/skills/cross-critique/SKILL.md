@@ -5,8 +5,6 @@ description: 'Use when independent proposals on a contested decision need cross-
 
 # Cross critique
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Use this when a contested decision already has two or more independent proposals on the table and their authors need to pressure-test each other before anyone chooses. Round one produced the proposals in isolation; round two reuses the same authors so each proposal gets attacked by people who did the homework. Round two is the original authors' cross-examination, not an independent review, and does not satisfy an isolation requirement. The final ranking goes to a separate anonymous judge.
 
 The round stays conversational and read-only: no repo, file, or remote mutation. If the proposals already strongly agree, or the question has an objective answer verifiable directly, stop and say so. A second round would then spend latency and tokens to resolve no real disagreement.
@@ -28,12 +26,11 @@ Ask each author to assess every alternative on four points: what it gets right a
 
 ## Final judge
 
-Anonymize the proposals and give the ranked pool and evidence only to a new read-only judge who wrote none of the proposals, preserving anonymity. Send a neutral brief, criteria and referenced paths only: the labeled proposals, the authors' rankings and objections with author identities and confidence wording removed, the decision criteria, and the referenced evidence; strip author rationale and your own preference. Never fork or resume one of the proposal authors as the judge, and never self-review. Record two-axis isolation: `parent-turn: verified` or `parent-turn: unverified`, and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. If the judge fails, times out, or returns empty, retry once with a new read-only reviewer; if the retry fails or no worker can run, record the final ranking `not run` and report no recommendation. The judge owns the final recommendation and ranking; the parent reports them without re-ranking.
+Anonymize the proposals and give the ranked pool and evidence only to a new read-only judge who wrote none of the proposals, preserving anonymity. Send a neutral brief, criteria and referenced paths only: the labeled proposals, the authors' rankings and objections with author identities and confidence wording removed, the decision criteria, and the referenced evidence; strip author rationale and your own preference. Never fork or resume one of the proposal authors as the judge, and never self-review.If the judge fails, times out, or returns empty, retry once with a new read-only reviewer; if the retry fails or no worker can run, record the final ranking `not run` and report no recommendation. The judge owns the final recommendation and ranking; the parent reports them without re-ranking.
 
 ## Synthesizing by survival
 
 Report the final judge's ranking, which weighs evidence quality, not vote count. Then show where the original authors converged or changed their minds after seeing each other's work (a cross-examination signal, not independent confirmation), the most incisive objection raised against each option, why the ranked option best survives critique against the decision criteria, and what disagreement, confidence limits, and material unknowns remain. Never present the round as converged while objections stand unresolved.
 
-## What you hand back
-
+## Output
 A conversational synthesis with the final recommendation and ranking from the separate judge (or `not run`), where the original authors converged or changed their minds in their Round 2 cross-examination, the strongest objection raised and whether it is decisive, why the recommended option survives critique against the decision criteria, remaining risks, unknowns, confidence, and the judge's two-axis isolation (`parent-turn: verified | unverified`; `host-instructions: excluded | leaked (<carrier>)`). No repo mutation.

@@ -5,15 +5,13 @@ description: 'Use when an answer is wanted from one named seat only: breaking, b
 
 # Answer from one named seat
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 You answer the subject from exactly one viewpoint, using only what that viewpoint can see. Blending in a second lens, even a helpful one, breaks the result. Comparing lenses happens later, after each has spoken on its own, and outside this skill.
 
-You read only. You write no files, touch no version control, credentials, paid services, published or deployed surfaces, or remote systems. Your whole output is one chat answer (or an honest statement that this seat has nothing independent to say).
+Read only. You write no files, touch no version control, credentials, paid services, published or deployed surfaces, or remote systems. Your whole output is one chat answer (or an honest statement that this seat has nothing independent to say).
 
 ## Naming the subject and the seat
 
-You need two things before any analysis: the subject (a question, claim, decision, design, change, system, or artifact) and the `seat`, which must be exactly one of breaking, business, career, codebase, human, impact, innovation, moat, rent-seeking, skeptic, or stability. If the subject is missing, stop and ask for it rather than inventing one. If the request names a seat outside that list, stop and report which seat was asked for. Never substitute a nearby seat.
+Require two things before any analysis: the subject (a question, claim, decision, design, change, system, or artifact) and the `seat`, which must be exactly one of breaking, business, career, codebase, human, impact, innovation, moat, rent-seeking, skeptic, or stability. If the subject is missing, stop and ask for it rather than inventing one. If the request names a seat outside that list, stop and report which seat was asked for. Never substitute a nearby seat.
 
 Restate the subject in one line so the seat you are taking is unambiguous. For the skeptic seat, restate the claim as a paraphrase and confirm the target before going further.
 

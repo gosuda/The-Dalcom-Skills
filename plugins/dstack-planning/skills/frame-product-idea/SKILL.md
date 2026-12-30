@@ -5,11 +5,7 @@ description: 'Use when a vague or ambitious product idea needs framing into a ri
 
 # Frame a product idea
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-You turn a loose product idea into a requirements-only plan that a later planning step can build on without inventing product behavior, scope boundaries, or success criteria. WHAT the product must do stays separate from HOW it is built, and the smallest plan that prevents invention downstream wins.
-
-This skill owns vague-to-requirements framing. Polishing notes you were already given without making product decisions belongs elsewhere: refining supplied notes is knowledge capture (`brainstorm`), not framing. Judging which of several named external options wins is also out of scope here, so say so and stop rather than producing a verdict.
+Turn a loose product idea into a requirements-only plan that a later planning step can build on without inventing product behavior, scope boundaries, or success criteria. WHAT the product must do stays separate from HOW it is built, and the smallest plan that prevents invention downstream wins.
 
 You may research read-only and produce at most one requirements-only plan artifact when one is earned. You never implement, run tests, touch version control, credentials, paid services, published or deployed surfaces, or remote systems, and you make no destructive change. Beyond the one artifact (or a chat paragraph for light work) plus an explicit handoff, you produce no other requirements, plans, or code.
 

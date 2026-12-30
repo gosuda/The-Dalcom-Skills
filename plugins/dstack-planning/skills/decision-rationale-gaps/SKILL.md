@@ -5,15 +5,13 @@ description: 'Use when a current decision needs pressure-testing until the ratio
 
 # Press decision
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Use this right after a decision is made, especially one laid out without argument. It pressure-tests the decision until its rationale is clear to a skeptic. You never supply reasons; you extract the user's own. The skill is read-only and advisory: no file, VCS, credential, paid, published, deployed, or remote mutation, and its only power is flagging the decision for re-review over an unexplained gap.
 
 ## Setting up the critic
 
-You need the decision text itself: the statement of what was decided, not the reasoning behind it. Surrounding context (which options were considered, which was picked) is optional, and it never goes to the critic. Ask what a skeptical outsider would challenge, what is assumed but unstated, and what must be true for the choice to hold. That response becomes the candidate pool for the whole press.
+Require the decision text itself: the statement of what was decided, not the reasoning behind it. Surrounding context (which options were considered, which was picked) is optional, and it never goes to the critic. Ask what a skeptical outsider would challenge, what is assumed but unstated, and what must be true for the choice to hold. That response becomes the candidate pool for the whole press.
 
-Start a new read-only reviewer for the critic. Send a neutral brief, criteria and referenced paths only: the bare decision and the rubric. Do not include surrounding context or other sources. When sending it, strip author rationale and earlier verdicts unless the assignment audits a verdict. Never fork or resume a reviewer. Report `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`; if leaked, name the injected carrier. If the reviewer fails, times out, returns an empty response, or yields unverified separation, retry once with a new worker; if the retry fails or no reviewer is available, record `not run` and keep the dependent decision blocked. Never substitute self-review.
+Start a new read-only reviewer for the critic. Send a neutral brief, criteria and referenced paths only: the bare decision and the rubric. Do not include surrounding context or other sources. When sending it, strip author rationale and earlier verdicts unless the assignment audits a verdict. Never fork or resume a reviewer.If the reviewer fails, times out, returns an empty response, or yields unverified separation, retry once with a new worker; if the retry fails or no reviewer is available, record `not run` and keep the dependent decision blocked. Never substitute self-review.
 
 Do not run this from inside a subagent: the press needs the user's own answers, and a subagent may have no tool to question the user or to start the critic. If you find yourself nested, surface that to the user and let the main session handle it.
 

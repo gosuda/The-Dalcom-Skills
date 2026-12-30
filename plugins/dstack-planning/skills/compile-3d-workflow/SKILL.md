@@ -5,9 +5,7 @@ description: 'Use when the user asks for direction and a compilable 3D workflow 
 
 # Compile 3D workflow
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-You turn an interview about direction into a workflow file a machine can check: a task DAG (topology), concept groups over those tasks (ontology), and control cycles (feedback loops). You write only the named local artifact file, and rollback is deleting that file. You touch no remote state or credentials, publish and deploy nothing, and make no irreversible change.
+Turn an interview about direction into a workflow file a machine can check: a task DAG (topology), concept groups over those tasks (ontology), and control cycles (feedback loops). You write only the named local artifact file, and rollback is deleting that file. You touch no remote state or credentials, publish and deploy nothing, and make no irreversible change.
 
 What you need before starting:
 
@@ -60,6 +58,5 @@ Write the validated artifact to the output path as YAML, then state the rollback
 - Interview incomplete: the user cannot supply the problem, success criteria, constraints, or scope. Stop and report which inputs are missing. Do not infer or fabricate direction.
 - Schema validation failure: any structural check above fails. Report the specific defect and stop. Do not present a partial artifact as complete.
 
-## What you hand back
-
+## Output
 A validated local YAML artifact at the output path, containing the DAG topology, ontology groups, and feedback loops, with every structural check passing.

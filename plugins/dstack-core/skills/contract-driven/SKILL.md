@@ -5,12 +5,9 @@ description: 'Use when crossing a public API boundary, guarding complex invarian
 
 # Contract-driven
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+Put explicit, testable guarantees at the boundary where two pieces of code meet, so bad input and bad state fail loudly at the edge instead of corrupting the interior. Use this whenever you cross a public API boundary, guard a complex invariant, or harden untrusted input and integration seams. It does not cover remote or irreversible changes: everything you write is local types, assertions, validators, and tests at the boundary, and rollback is deleting the added code or reverting the boundary change.
 
-Enforce offensive programming and real state-space entropy reduction through explicit, testable guarantees: validate untrusted input once at the trust boundary so bad input fails loudly at the edge, trust validated types inside, and assert non-trivial internal invariants fail-fast with zero silent fallbacks or redundant defensive checks. Use this whenever you cross an API boundary, guard a complex invariant, or harden untrusted input and integration seams. It does not cover remote or irreversible changes: everything you write is local types, assertions, validators, and tests at the boundary, and rollback is deleting the added code or reverting the boundary change.
-
-## What you need before you start
-
+## Inputs
 You need the requirements or specification for the operation being contracted, and the target source file or module holding the boundary, invariant, or untrusted seam. Existing tests that must keep passing come along when there are any. If a requirement you need is missing, stop and report it; never invent contracts or widen scope to fill the gap.
 
 ## Name boundary contracts before coding
@@ -47,12 +44,10 @@ Freeze the plan before any paid generation and record a pending hash for each bi
 
 For a checkpoint or engine image (such as RocksDB), a digest over only the data files does not protect it: a changed manifest, pointer or write-ahead log can alter recovered data. Record the relative path, byte length and SHA-256 of every file, including `CURRENT`, `MANIFEST-*`, `OPTIONS-*`, `IDENTITY`, SST files and numbered `*.log`; exclude only `LOCK`, `LOG` and `LOG.old*`. Keep the digest manifest outside the image and protect it independently. Verify the immutable snapshot before the engine opens it, reject a changed or missing file and any unexpected file with a typed error, and require recovery from a trusted source. A failed check never authorizes deleting or replacing stored data. Open a private full copy or a verified copy-on-write clone of the same bytes (not a writable hard link), verify the copy before opening it, and re-verify the original after recovery rolls a manifest or replays a log. Use the same inventory and digest rules for every writer, including offline converters.
 
-## What you leave behind
-
+## Output
 Local code with each needed contract enforced at its strongest verification layer and active at runtime where required, selective boundary violation tests covering distinct plausible faults at the real owner or cross-module seam, and explicit boundary failures on invalid input or state.
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/examples.md` | Writing language-specific PRE, POST, and INV annotations or runtime assertions |

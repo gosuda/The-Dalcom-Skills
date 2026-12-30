@@ -5,15 +5,7 @@ description: 'Use when asked to commit working-tree changes as typed atomic loca
 
 # Git commit
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Shape messages to repository conventions. Two jobs share this skill. `create` stages working-tree changes and commits them as typed atomic local commits. `rewrite` rewords the messages of `HEAD` or a short unpushed range while the tree stays byte-identical.
-
-## Yours and not yours
-
-This skill owns local commits, local branch placement, and message shape. It does not push, open or edit a PR or MR, compose a PR or MR body, watch CI, or resolve review threads. Push and PR or MR publication belong to `commit-push-pr` (which also owns title and body composition, including the `## Demo` / `## Screenshots` / `## Architecture` / `## Validation` section and preserved `Related:` / `Fixes` trailers). A push to the checked-out non-default branch with no pull request belongs to `commit-push-current-branch`. Watching belongs to `watch-and-repair-pr`.
-
-Everything here is reversible and local. `create` writes only the local index, one local feature branch, and local commits. `rewrite` writes only local commit messages. Rollbacks are `git reset --hard <prior-HEAD>`, `git branch -D <created-branch>`, and the reflog with original refs. No remote mutation happens in this skill.
 
 ## Read the tree first
 
@@ -77,8 +69,7 @@ Before changing a shared index, establish exclusive ownership and record existin
 
 Run `git status` after the commit and report hash and subject.
 
-## When it goes wrong
-
+## Stop conditions
 - Clean tree: report nothing to commit. No mutation.
 - Gate failure: that group stays unstaged. Committed groups remain; report the failing gate.
 - Sensitive or unrelated file in scope: exclude by naming files. Never broaden to `add -A`.
@@ -89,6 +80,5 @@ Run `git status` after the commit and report hash and subject.
 
 Preserve recoverable original content before reconstruction, including tracked, staged, unstaged, and relevant untracked files. A failed split remains uncommitted; that is not permission for blanket restore, reset, or force publication.
 
-## What you hand back
-
+## Output
 For `create`: local commits on a typed branch, each logical concern committed with an explicit named file list and a value-communicating message, plus a report of hashes, subjects, and excluded paths, where `git status` confirms success. For `rewrite`: rewritten messages over the exact range where `git diff <old>..<new>` is empty, dates are preserved by position, and each message explains its change without the diff, plus verification results.

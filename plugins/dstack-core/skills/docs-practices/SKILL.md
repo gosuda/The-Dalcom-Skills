@@ -5,12 +5,9 @@ description: 'Use when deciding whether a durable document, ADR, plan, or spec i
 
 # Docs practices
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Decide whether a durable record is warranted, hold kept records to invariant quality and semantic naming, extract lasting cross-boundary contracts or ADRs from work, and verify active contracts and ADRs bidirectionally against code. The default is read-only inspection and no new document. General prose drafting, ghostwriting, or restructuring agent-consumed documents is out of scope.
 
-## What you need
-
+## Inputs
 For record judgment or cleanup, you need the proposed or existing document path, or the claim seeking a durable home, plus the invariant stated in one sentence and any existing sources with their enforcement and proof. For contract/ADR extraction or active docs-to-code verification, you need the active branch, pull request, or target scope plus the repository's existing doc, decision, or ADR paths.
 
 ## Keep a record only for a material invariant
@@ -46,7 +43,7 @@ When verifying active docs and code in the same shared investigation, run both d
 
 Separate observed source evidence from executed checks, and never claim execution or proof from reading source alone. Run coverage both ways in that pass: an active doc entry that names no active guarantee, and an active guarantee with no doc entry, are both findings to report, not silently dropped.
 
-For an independent contract or ADR judgment, start a new read-only reviewer. Give it only the artifact, rubric and sources; strip author rationale and earlier verdicts unless the assignment audits a verdict. Never fork or resume a reviewer. Report `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. If the reviewer fails, retry once with a new worker; if the retry fails or no reviewer is available, record `not run` and keep the dependent decision blocked. Never substitute self-review.
+For an independent contract or ADR judgment, start a new read-only reviewer. Give it only the artifact, rubric and sources; strip author rationale and earlier verdicts unless the assignment audits a verdict. Never fork or resume a reviewer.If the reviewer fails, retry once with a new worker; if the retry fails or no reviewer is available, record `not run` and keep the dependent decision blocked. Never substitute self-review.
 
 Classify bounded findings with `VIOLATION` (code breaks an active contract or check fails), `DRIFT` (active doc disagrees with intentional code, duplicates an invariant, or retains obsolete compatibility paths), `UNVERIFIED` (source-only read, unexecuted check, or incomplete proof), `CONSISTENT` (active record and observed/executed code match), or `NO-OP` (nothing durable needs recording or updating), citing exact doc, code, consumer, and test evidence plus the smallest next step.
 

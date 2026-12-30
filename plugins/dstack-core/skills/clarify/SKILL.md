@@ -5,8 +5,6 @@ description: 'Use when the user says "clarify", "what is ambiguous here", or whe
 
 # Clarify
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 This skill scans a prompt or spec for ambiguity before anyone plans against it, looks up everything the repo itself can settle, and brings back only the questions a human genuinely needs to answer. It reads everything and writes nothing: the deliverable is chat text, and no file, credential, deployment, or remote state changes.
 
 ## Pick the target
@@ -25,10 +23,10 @@ Pre scan the facts before surfacing anything to the user. Resolve every ambiguit
 
 Give each remaining finding exactly one tier:
 
-*   `auto`: an unambiguous project convention resolves it. Record the resolution and basis, then proceed.
-*   `gated`: a reasonable default exists. Surface it as a recommendation that locks unless the user overrides it.
-*   `manual`: evidence cannot settle genuine intent. Surface a non locking recommendation based on the least irreversible standard choice, then ask.
-*   `fyi`: worth noting, never worth blocking on. List it and never ask about it.
+* `auto`: an unambiguous project convention resolves it. Record the resolution and basis, then proceed.
+* `gated`: a reasonable default exists. Surface it as a recommendation that locks unless the user overrides it.
+* `manual`: evidence cannot settle genuine intent. Surface a non locking recommendation based on the least irreversible standard choice, then ask.
+* `fyi`: worth noting, never worth blocking on. List it and never ask about it.
 
 Then enforce MECE over the set: merge or drop findings that ask the same thing as, or overlap, another finding, so nothing asks twice.
 
@@ -36,11 +34,11 @@ Then enforce MECE over the set: merge or drop findings that ask the same thing a
 
 Emit a findings report grouped by tier with `manual` last. Each finding carries one block with these fields:
 
-*   `id`
-*   `quote` (the exact ambiguous span)
-*   `tier`
-*   `recommendation` (an em dash for `fyi`)
-*   `basis` (the fact or convention supporting it)
+* `id`
+* `quote` (the exact ambiguous span)
+* `tier`
+* `recommendation` (an em dash for `fyi`)
+* `basis` (the fact or convention supporting it)
 
 `gated` recommendations are marked locked unless overridden; `manual` ones are non locking; `auto` resolutions appear compactly with their basis. On explicit request for structured output, follow the report with one fenced `clarify-findings/v1` block holding a YAML list of the per finding fields.
 

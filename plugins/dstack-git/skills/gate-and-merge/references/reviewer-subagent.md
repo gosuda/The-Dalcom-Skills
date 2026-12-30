@@ -74,7 +74,7 @@ what actually breaks:
    read and its dependent write.
 5. Contract drift or shim residue: a changed signature, error string, config key, or wire field
    with an unmigrated caller left behind, or a compatibility shim, forwarding adapter, or alias
-   kept when every caller lives in-tree. Clean internal breaking cutovers that migrate every
+   kept when every caller lives in-tree. Clean in-tree breaking cutovers that migrate every
    in-tree caller pass. This class must search rather than read: `grep` the old name tree-wide,
    and a surviving caller or dead shim is a finding.
 6. Convention: the diff introduces a second way to do what the repo already does one way.

@@ -35,7 +35,7 @@ Subagent:
 
     Once requirements are clear:
     1. Implement exactly what the task specifies with minimal real entropy (fewest states, branches, concepts, and mutable owners; never golf line counts or hide branches in wrappers). Enforce offensive programming (validate once at trust boundaries, trust types inside, fail fast on broken internal invariants with zero defensive fallbacks or swallowed errors) and breaking-driven cutovers within your task scope (migrate callers directly, leaving no compatibility shims, aliases, or deprecation wrappers).
-    2. Write invariant or adversarial tests (TDD if the task says so).
+    2. Write invariant or adversarial tests at confirmed public consumer seams (TDD if the task says so), using independent oracles that survive breaking-driven internal rebuilds rather than mock echoes, snapshots, or private-helper checks.
     3. Run the verification command, confirm it passes, and capture the exact
        command invocation, numeric exit code, and complete stdout/stderr.
     4. Commit your work. One concern, one commit. Conventional prefix.

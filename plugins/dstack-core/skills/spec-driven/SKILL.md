@@ -30,7 +30,7 @@ The spec covers six areas:
 - Project structure: where source, tests, and docs live.
 - Code style: one real snippet in the project language showing naming and formatting rules.
 - Testing strategy: the confirmed public consumer seams where invariants and fault discrimination get tested with independent oracles that survive breaking-driven internal rebuilds, preferring an existing seam, with framework, locations, and which level covers each concern.
-- Boundaries and offensive invariants: trust-boundary input parsing versus trusted interior fail-fast assertions (zero silent fallback defaults or compatibility shims on superseded internal paths), plus authority in three tiers (always do, ask first, never do).
+- Boundaries and offensive invariants: trust-boundary input parsing versus trusted interior fail-fast assertions (zero silent fallback defaults or compatibility shims on superseded in-scope paths), plus authority in three tiers (always do, ask first, never do).
 
 Vague requirements get reframed as testable success criteria with confirmed targets. Where the project already uses an artifact format, keep it. This skill owns clarification, content, and gate settlement rather than any external tool format.
 

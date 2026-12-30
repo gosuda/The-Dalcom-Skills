@@ -17,7 +17,7 @@ Before dispatching anyone, confirm each named scope touches disjoint file sets, 
 
 Adopt the user's DAG or war map as the execution skeleton when one is supplied; otherwise derive a flat map from the stated scopes, one node per scope with no ordering edges. The map is the source of truth for what each subagent must do.
 
-Write one self-contained contract brief per scope (never a line-by-line procedural patch script): the one-sentence end-state goal, the exact files or directories in scope, the constraints and offensive invariants from the parent task (parse once at trust boundaries, fail fast inside, demolish bloated owned interiors with zero compatibility shims or silent fallbacks), cross-scope caller migrations that belong to this scope (so workers never repair foreign files), dependencies, non-goals, permitted consumer-seam verification, the report location, and the observable completion predicate. Briefs carry paths, not pasted content.
+Write one self-contained contract brief per scope (never a line-by-line procedural patch script): the one-sentence end-state goal, the exact files or directories in scope, the constraints and offensive invariants from the parent task (parse once at trust boundaries, fail fast inside, demolish bloated owned paths and in-scope surfaces with zero compatibility shims or silent fallbacks), cross-scope caller migrations that belong to this scope (so workers never repair foreign files), dependencies, non-goals, permitted consumer-seam verification, the report location, and the observable completion predicate. Briefs carry paths, not pasted content.
 
 ## Implement, review in isolation, then fix
 

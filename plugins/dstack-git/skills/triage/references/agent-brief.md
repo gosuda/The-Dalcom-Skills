@@ -6,7 +6,7 @@ An agent brief is the authoritative specification an agent works from when an it
 
 Durability over precision. The item may sit in `ready-for-agent` for days or weeks while the codebase changes, so write the brief to stay useful: describe interfaces, types, and behavioral contracts; name the types, function signatures, or configuration shapes the agent should look for or change. Never reference file paths or line numbers; they go stale.
 
-Behavioral and invariant-driven, never procedural. Describe the end-state consumer contract, what untrusted inputs are parsed at the trust boundary, and which interior invariants must fail fast rather than degrade silently, never line-by-line patch steps. Good: parse the schedule at config load into a validated type, panic on impossible unvalidated interior states, and migrate all internal schedule callers cleanly with no legacy shim. Bad: open a named file, edit a named line, and add a fallback default.
+Behavioral and invariant-driven, never procedural. Describe the end-state consumer contract, what untrusted inputs are parsed at the trust boundary, and which interior invariants must fail fast rather than degrade silently, never line-by-line patch steps. Good: parse the schedule at config load into a validated type, panic on impossible unvalidated interior states, and migrate all in-scope schedule callers cleanly with no legacy shim. Bad: open a named file, edit a named line, and add a fallback default.
 
 Complete acceptance and rejection criteria. Every brief carries concrete, consumer-seam criteria with independent oracles that survive breaking-driven internal rebuilds, plus explicit rejection of compatibility shims, silent fallbacks, or mock-echo tests. Good: the list command with a stated flag returns well-formed output on success and typed rejection on invalid input with unchanged exit codes, and zero callers of the superseded shape remain. Bad: the feature works correctly.
 
@@ -37,7 +37,7 @@ What happens after the work is complete. Specific edge cases and error condition
 
 **Acceptance criteria:**
 - [ ] Specific consumer-seam criterion 1 with independent oracle
-- [ ] Specific consumer-seam criterion 2 (and zero legacy callers or shims remaining when replacing an internal shape)
+- [ ] Specific consumer-seam criterion 2 (and zero legacy callers or shims remaining when replacing an in-scope shape)
 
 **Out of scope:**
 - Thing that must not be changed or addressed here

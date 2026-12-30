@@ -28,7 +28,7 @@ Apply every applicable form to every file. Work through all forms across all lin
 
 | Form | What to flag |
 |---|---|
-| Abstraction layering and shim residue | Indirection, compatibility shims, forwarding adapters, or deprecated aliases that add no behavior and force the reader to reconstruct what a direct breaking cutover would look like. One justified delegation layer on a call chain is allowed; two or more, or any compatibility wrapper with no external consumer, is concealment. |
+| Abstraction layering and shim residue | Indirection, compatibility shims, forwarding adapters, or deprecated aliases that add no behavior and force the reader to reconstruct what a direct breaking cutover would look like. One justified delegation layer on a call chain is allowed; two or more, or any compatibility wrapper whose callers all migrated in scope, is concealment. |
 | Obscured naming | Names that describe the implementation technique instead of the domain concept, or names with inverted polarity (for example `disableSecurity()` that enables it, or `close()` that opens a resource). |
 | Implicit control flow and fake defense | Branching encoded in naming conventions, comment conventions, ordering, or silent fallback defaults and catch-alls past validated boundaries that mask broken invariants instead of failing fast. Loops whose termination depends on mutable global state or a side effect invisible at the call site. |
 | Indirection masking dependencies | Static calls, eager imports, or compile-time instantiation that hide the runtime dependency graph. Singleton accessors that bypass injection. Global mutable state reached without an explicit reference. |

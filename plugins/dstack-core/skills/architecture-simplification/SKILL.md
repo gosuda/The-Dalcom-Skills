@@ -7,7 +7,7 @@ description: 'Use when the user explicitly asks to simplify an architecture, col
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-This skill performs the cut. The user names a subsystem and the direction it should go, directly or through a layout already approved via `architect`, and this skill re-derives the interior so fewer modules, crates, and dependency edges remain, with every in-scope caller migrated in the same motion and the product boundary preserved. It plans nothing from nothing: without an approved direction, the layout question belongs to `architect` first.
+This skill performs the structural cut for real entropy reduction. The user names a subsystem and the direction it should go, directly or through a layout approved via `architect`, and this skill re-derives the modules, crates, and dependency edges so fewer state owners, concepts, and coupling edges remain, enforcing offensive boundary validation with trusted fail-fast interiors and migrating every in-scope caller and exported module surface in the same motion with zero re-export shims. It plans nothing from nothing: without an approved direction, the layout question belongs to `architect` first.
 
 It runs only on an explicit user request to simplify, collapse, or re-derive a subsystem layout. It never starts itself from a smaller cleanup, and routing or handoff here grants no permission. Only the approved scope and recorded yeses authorize the work.
 
@@ -42,9 +42,9 @@ How a merged module gets tested depends on what sits behind its seam:
 
 One adapter means a hypothetical seam; two justified adapters, typically production plus test, make a real one. Never introduce a port for a hypothetical variation (a single-adapter seam is just indirection). Internal seams used only by the module's own tests stay private; never widen the external interface just because tests use them.
 
-## Never cross the product boundary on silence
+## Gate persisted data and out-of-scope consumers
 
-Interior layout (every caller in-tree, nothing persisted, shipped, externally configured, or version-promised) is re-derived without further asking. Boundary surfaces (a public API, a crate-root re-export an external example or downstream crate imports, a wire or on-disk format, live configuration, a plugin point, a version promise) need a recorded yes immediately before removal, relocation, or migration. Pause before each such cut and ask the user; proceed only on an explicit yes for that surface. On silence or no, keep the surface permanently as contract and record the unapproved compatibility cut with file, line, evidence, and reason as deferred. A boundary cut attempted on silence is restored from version control, with the surface, the missing yes, and the deferred record noted. Routing, prior approval of the interior, or a handoff from another skill never substitutes for that yes.
+In-scope modules, crate boundaries, and exported code APIs whose callers all live inside the authorized scope are cut over and migrated directly without re-export shims, deprecation cycles, or extra confirmation pauses. Gated boundaries (a wire or on-disk format holding stored data at rest, live external deployment configuration, or an external consumer outside the repository that cannot be migrated in this change) need a recorded yes immediately before removal or incompatible change. Pause before each such gated boundary and ask the user; proceed only on an explicit yes for that surface. On silence or no, keep that external or persisted contract intact at the outer edge and record the deferred boundary cut with file, line, evidence, and reason. A gated boundary cut attempted on silence is restored from version control.
 
 ## Collapse, move, and migrate in the same cut
 

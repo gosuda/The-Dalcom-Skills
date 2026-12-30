@@ -5,8 +5,6 @@ description: 'Use when creating or editing a skill (its SKILL.md, directory, con
 
 # Writing for agents
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 One property decides whether a document works: a cold agent takes the same process every run. The packaging differs across a skill, an AGENTS.md, and a pointer-reached doc; the writing does not. The theory behind the craft lives in `references/authoring-levers.md`; reach for it when a claim below is not enough to act on.
 
 ## The job
@@ -77,16 +75,13 @@ Hand back the decision in this order: diagnosis of triggering versus disclosure 
 
 The finished document restates each safety, authority, execution, and proof rule its workflow needs. It never sends the agent elsewhere for missing runtime behaviour: no pointer to AGENTS.md, a system prompt, a rule file, another skill, or an optional peer step. An orchestration handoff may invoke a peer skill only when the document itself states the trigger, the exact subject and constraints handed over, the authority boundary, and the failure behaviour.
 
-## When it goes wrong
-
+## Stop conditions
 Sprawl means the document is too long even with every line live: disclose reference behind pointers and divide by branch or sequence so each path carries only what it needs. Duplication means one meaning in two places: collapse to the single home. A dangling pointer means its target moved or vanished: update or remove it the same run. Premature completion means the agent ends steps early: sharpen the finish line before restructuring. When the document cannot be made predictable, return the lever that failed with the evidence instead of weakening any check.
 
-## What to hand back
-
+## Output
 For a document or skill reshape, return the authored document with every line earning its place by changing routing, authority, reads and writes, procedure, success proof, failure handling, or attribution, with no stale duplication, no unreachable pointers, and no undocumented runtime routing into peer skills. For a written skill directory, add the changed paths, the user job each skill now owns, merge or deletion decisions, attribution changes, and the exact validation evidence. For a disclosure question, return the decision record in the order named above. Use the request's own semantic names for documents, phases, and tasks throughout, and open no new record beyond these returns except a generalized invariant the work genuinely uncovered.
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/authoring-levers.md` | A claim above is not enough to act on and you need the reasoning behind it |

@@ -5,9 +5,7 @@ description: 'Use when modeling a domain, encoding a state machine, hardening AP
 
 # Making invalid states unbuildable
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-Domain mistakes should fail at compile time, not hide behind runtime defensive checks. This skill reduces real state entropy by collapsing illegal state combinations out of the type representation, parsing untrusted input once at the trust boundary, trusting types inside with fail-fast assertions where types cannot reach, and matching state transitions exhaustively.
+Domain mistakes should fail at compile time, not in production. This skill encodes the domain as types, parses untrusted input once at the boundary, and matches state transitions exhaustively.
 
 It fits modeling a domain, encoding a state machine, hardening an API boundary, making invalid states unrepresentable, or parsing instead of validating. Reach for it when writing stateful logic, when a feature keeps growing a conditional chain or repeating a shape assumption across files, or when two booleans must stay in sync. For TypeScript style and strictness specifics, use practice-typescript instead. When the language lacks sum types (ADTs, sealed hierarchies, or an equivalent), as Go does, apply the distinct types and boundary parsers, encode states with the closest shape that references/patterns.md lists, and report that the compiler cannot check state exhaustiveness.
 
@@ -21,8 +19,7 @@ It fits modeling a domain, encoding a state machine, hardening an API boundary, 
 
 Local reversible writes only: domain types, public signatures, and affected callers and tests, with rollback through version control or undo. No remote mutation. Finished work means every algebraic constructor is present, invalid states are unconstructible, matches are exhaustive, boundaries parse, and the target build passes. In a language without sum types, a passing build does not show that states are valid or matches are exhaustive. Instead, tests must cover every pair of state and operation from step 1 and assert the listed transition or an explicit rejection, and must show that constructors reject the invalid states. Report that the compiler cannot check state exhaustiveness.
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/patterns.md` | Looking up per-language algebraic types, type checkers, or hole patterns |

@@ -5,8 +5,6 @@ description: 'Use when a greenfield project or large feature build will not fit 
 
 # Wayfinder
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 You chart the route before anyone builds. When a greenfield project or a large feature build will not fit in a single agent session, you turn it into decision tickets first so the route is clear: no decision left unmade before someone builds. The map is done when nothing remains to decide. When the next step would be implementation, stop and hand off, unless the map's `Notes` section explicitly overrides that.
 
 This skill never implements, never touches remote credentials, and never takes on work that fits in one session.
@@ -53,6 +51,5 @@ No writable local filesystem and no chosen remote tracker (`no-storage`) means s
 
 Whatever fails, the map and the completed tickets are kept. Never claim the route is clear while open decisions remain.
 
-## What you hand back
-
+## Output
 A map (local `.outline/wayfinder/map.md` by default, or the chosen `wayfinder:map` tracker issue) with destination, notes, decisions so far, fog, and out-of-scope sections; decision tickets with type, question, blocking edges, claim state, and resolution; research findings linked from their tickets; the frontier stop reason; and a handoff artifact when the route is clear.

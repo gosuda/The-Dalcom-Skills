@@ -27,10 +27,11 @@ Reuse a valid existing spec or plan: resume or deepen it in place, keep its stab
 
 ## Rules that keep the plan honest
 
-- Replace cleanly by default: migrate every caller in the same change and leave no obsolete paths, shims, or aliases behind.
+- Enforce offensive programming and breaking-driven replacement by default: demolish bloated interiors and re-derive them from consumer contracts rather than layering patches, parse untrusted inputs once at trust boundaries, assert or panic fail-fast on violated internal invariants with no silent fallbacks, migrate every in-scope caller in the same change, and leave no obsolete paths, compatibility shims, forwarding adapters, or aliases behind.
+- Specify end-state contracts, invariants, and rejection criteria per unit rather than line-by-line procedural patch scripts that freeze accidental structure.
 - Sequence verifiable units: break work into small units that each end in a verifiable state, check each before the next, and order delivery so the sequence proves itself to a reviewer.
 - For UI scope, state places, affordances, and connections only. Never pixel positions, field lists, or ticket breakdowns.
-- Name concrete verification for each claim against reusable inputs. Never generic run-the-tests text, never an invented command, dependency, or unsupported claim, and never assert what a fixture oracle contains.
+- Name concrete consumer-seam verification with an independent oracle for each claim against reusable inputs so checks survive breaking-driven internal rebuilds. Never generic run-the-tests text, never an invented command, dependency, or unsupported claim, and never assert what a fixture oracle or mock echo contains.
 - Allow no deferred scope: no TODO, future work, or placeholder counts as complete. Unfinished work goes back as incomplete with its blocker and recovery.
 - A missing or unreadable required reference stops the governed action. Report the blocker with its recovery and never reconstruct the reference from memory.
 - Evidence that invalidates a settled decision stops the write. Return the invalidation with its reason instead of quietly resolving it.

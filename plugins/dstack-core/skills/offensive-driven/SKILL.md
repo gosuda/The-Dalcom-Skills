@@ -1,6 +1,6 @@
 ---
 name: offensive-driven
-description: 'Use when the user explicitly asks for a replacement-first pass such as "rebuild it clean", "replace-first", or "offensive pass on <target>" spanning code, docs, plans, or research. Not for code-only restructuring (existing code skills already own that and stay offensive by default); not for root-cause repair or thin-slice additions.'
+description: 'Use when enforcing offensive programming (parse once at trust boundaries, fail fast on interior invariants, purge fake defense) and replacement-first entropy collapse on a target or as an active stance across code, architecture, docs, plans, or research. Not for blind module-interior demolition alone: use breaking-driven. Not for root-cause bug diagnosis: use grill-core.'
 ---
 
 # Offensive driven
@@ -11,7 +11,7 @@ The user names a target and asks for a replacement-first pass. State the contrac
 
 ## When this applies
 
-Only on explicit user request for a replacement-first pass on a named target (phrases like "rebuild it clean", "replace-first", or "offensive pass on <target>"). Never self-initiate it, and never infer it from bloat, duplication, or trigger phrasing alone. Code-only or architecture-only restructuring already has owners that stay fully offensive by default. This skill adds nothing to them and gates none of them. Root-cause repair and thin-slice additions belong elsewhere too.
+Apply when the user invokes an offensive or replacement-first pass on a named target ("rebuild it clean", "replace-first", "enforce offensive programming", or "offensive pass on <target>") across code, architecture, docs, plans, or research, or stacks `offensive-driven` as an active stance on bounded work. Never escalate a narrow request into an unasked repository-wide sweep, and never rewrite sound minimal structure that already honors its contract without fake defense. Blind module-interior demolition from a consumer contract belongs to `breaking-driven`, and unknown-cause defect diagnosis belongs to `grill-core`.
 
 ## What you may touch
 

@@ -17,7 +17,7 @@ State the outcome, non-goals, affected users, permitted files and the behavior t
 
 ## Close the decisions
 
-Trace each requirement from input to result. Specify what happens on the normal path, at the boundary, on failure and on retry. For each real choice, record the selected behavior, the evidence or constraint that decides it, the affected steps and the observation that would disprove it. Resolve routine details from the existing project. Do not hand the implementer a menu.
+Trace each requirement from input to result. Separate trust-boundary parsing and typed external rejection from offensive fail-fast interior invariants (assert or panic on impossible internal states with zero silent fallback defaults), and specify normal, boundary, failure, and retry behavior. Prefer breaking-driven re-derivation of bloated interiors from their consumer contracts with atomic in-scope caller migration and zero compatibility shims over incremental patch layering. For each real choice, record the selected behavior, the evidence or constraint that decides it, the affected steps and the observation that would disprove it. Resolve routine details from the existing project. Do not hand the implementer a menu.
 
 For example, "retry failed uploads" leaves a choice after a lost response. Specify which record proves acceptance, when to send again, and when to stop. A test that sees one successful response cannot rule out two stored copies. Check the stored result too.
 
@@ -38,9 +38,9 @@ Report `parent-turn: verified` or `unverified` separately from `host-instruction
 Ask the reviewer to act as the implementer on paper. Check each of these against the cited revision:
 
 1. Scope: trace every requirement and constraint from all original inputs, including the pre-edit plan, to the frozen plan. Trace each proposed step back to a requirement. Require an explicit scope decision for every changed or removed obligation. An untraceable requirement blocks PASS.
-2. Simplicity: every change serves a requirement, and an existing owner is reused where it fits.
+2. Simplicity and entropy collapse: every change reduces representable invalid states or redundant branches, reuses an existing owner where it fits, and demolishes superseded interior paths with zero compatibility shims rather than wrapping them.
 3. Grounding: current files, symbols, commands and interfaces exist as claimed. New ones are feasible.
-4. Acceptance: every criterion has a check that would reject a named plausible fault.
+4. Acceptance: every criterion has an independent consumer-seam check that rejects a named plausible fault and survives breaking-driven internal rebuilds.
 5. Sequence: dependencies, intermediate states, write ownership and stop conditions are consistent.
 6. Failure: adverse inputs, recovery, migration and applicable safety and resource limits are covered.
 7. Authority: no step assumes permission outside the request or bypasses a mandatory gate.

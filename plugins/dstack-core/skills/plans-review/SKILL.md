@@ -20,11 +20,11 @@ If the pass is invalid, biased, missing, incomplete, fails, times out, or return
 ## Check eight criteria
 
 1. Scope: one problem with explicit scope.
-2. Cut first: needless layers are removed before structure is added.
+2. Cut first and breaking-driven replacement: needless layers, compatibility shims, and defensive interior fallbacks are removed before structure is added, and bloated interiors are re-derived from consumer contracts with callers migrated in the same change rather than patched around.
 3. Grounded anchors: every cited path, symbol, command, and source line is verified against the cited revision.
-4. Independent oracle per criterion: each acceptance criterion names an independent check and a plausible fault it catches.
+4. Independent oracle per criterion: each acceptance criterion names an independent check at a confirmed consumer seam and a plausible fault it catches, surviving breaking-driven internal rebuilds.
 5. Dependencies and writes: ordered dependencies, exclusive writes per scope, and stop conditions.
-6. Failure and limits: failure, rollback, migration, security, concurrency, and resource limits are stated.
+6. Failure, boundary parsing, and offensive invariants: trust-boundary input rejection, fail-fast interior invariants (no silent fallback masking), rollback, migration, security, concurrency, and resource limits are stated.
 7. Authority: each action follows from the request. Routine publication and verified feedback resolution stay within the named targets. Critical or destructive actions require consent and recovery. Block force-pushes, published-history rewrites and pushes to main, default, protected or unverified refs. Review alone grants no authority.
 8. No guesswork: no decision is left for the implementer to guess.
 

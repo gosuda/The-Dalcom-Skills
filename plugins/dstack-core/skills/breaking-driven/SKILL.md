@@ -1,6 +1,6 @@
 ---
 name: breaking-driven
-description: 'Use when bloated code needs clean re-derivation, or the user says "this module is bloated" or "break it and rebuild". Not for untracked data or changes without VCS rollback.'
+description: 'Use when bloated or defensive-patchwork code needs clean breaking-driven re-derivation from its consumer contract to collapse structural entropy and enforce offensive interior invariants, or the user says "this module is bloated" or "break it and rebuild". Not for untracked data or changes without VCS rollback. Not for consumer-surface migrations across approved blast-radius manifests: use refactor-break-compat.'
 ---
 
 # Breaking-driven development

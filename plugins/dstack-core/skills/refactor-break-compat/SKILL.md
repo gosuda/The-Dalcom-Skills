@@ -1,6 +1,6 @@
 ---
 name: refactor-break-compat
-description: 'Use when modernizing APIs, removing compat shims, killing feature flags, or rewriting a subsystem cleanly. Not for additive refactors that must preserve the old path.'
+description: 'Use when modernizing APIs, demolishing compat shims, killing feature flags, or cutting callers over to a breaking replacement contract with offensive invariants and zero residue. Not for additive refactors that must preserve the old path.'
 ---
 
 # Breaking refactors
@@ -13,7 +13,7 @@ You need the old surface (compat shims, legacy adapters, feature flags, version 
 
 ## Name the replacement contract and its proof
 
-Before touching code, write down the consumer contract the replacement must satisfy and the behavior proof suited to this target (a test, a check, whatever actually exercises it). If that proof does not exist, stop and name the missing proof in the blocked result. Also confirm there is no known behavior the old shape covers that the replacement cannot reproduce; if such a gap is known, stop before destroying anything and name the consumer plus the unreproduced behavior.
+Before touching code, write down the consumer contract the replacement must satisfy, its offensive boundary-versus-interior invariants (parse untrusted external input once at the boundary, encode invariants in types and data layout, and fail fast with assert or panic on impossible internal states rather than carrying forward old defensive fallbacks), and the consumer-seam behavior proof suited to this target. If that proof does not exist, stop and name the missing proof in the blocked result. Also confirm there is no known behavior the old shape covers that the replacement cannot reproduce; if such a gap is known, stop before destroying anything and name the consumer plus the unreproduced behavior.
 
 ## Map everything the old shape touches
 
@@ -27,13 +27,13 @@ Present the manifest and its consequences to the human and wait for explicit con
 
 Remove the compat layers, adapters, legacy branches, and flags used only by the old path. Delete means delete, never comment out. Spare any flag that also controls the replacement or another live path. Treat this deletion and the caller migration below as one atomic unit: if a gap surfaces mid-cutover, either finish inside the approved scope or restore the whole affected cutover to the pre-change baseline. A half-migrated tree is never shipped and never reported as success.
 
-Converge directly on the target architecture instead of adding throwaway compatibility code to keep every intermediate step green. During a planned, scoped, reversible migration with explicit phase boundaries, temporary breakage between phases is acceptable when declared in the manifest; keep high-signal checks on actively touched areas while migrating, and require full static and runtime verification once the cutover finishes.
+Converge directly on the target architecture instead of adding throwaway compatibility code, silent fallback defaults, dual writes, or forwarding wrappers to keep intermediate steps green. During a planned, scoped, reversible migration with explicit phase boundaries, temporary breakage between phases is acceptable when declared in the manifest; keep high-signal checks on actively touched areas while migrating, and require full static and runtime verification once the cutover finishes.
 
 Migrate every reference from the manifest to the new contract. After each batch, run the strongest static enumerator the project has (compiler or typechecker, including opt-in `mypy`, `pyright`, `tsc --checkJs`, Sorbet). A clean static pass is never sufficient on its own, because no static pass sees reflective, dynamically dispatched, string-constructed, or generated references, nor code excluded from the build. Enumerate those by hand and name them in the report.
 
 ## Rewrite the tests to the new truth
 
-Update assertions to the new behavior and delete tests whose entire purpose was the old behavior. Where the new contract is now thinly covered, add tests that prove its independent behavior rather than snapshotting output. A suppressed check or a zero-matched selection counts as no proof at all.
+Update assertions to the new consumer contract and delete tests whose entire purpose was the demolished shape or its private helpers. Where the new contract is thinly covered, add invariant or adversarial tests at the confirmed public consumer seam with independent oracles that survive breaking-driven internal rebuilds, never snapshots, mock echoes, or test-only production shims. A suppressed check or a zero-matched selection counts as no proof at all.
 
 ## Remove leftover references and code only the old path needed
 

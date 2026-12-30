@@ -1,5 +1,5 @@
 interface:
   display_name: "Refactor Break Compat"
-  short_description: "Use when modernizing APIs, removing compat shims, killing feature flags, or rewriting a subsystem cleanly."
+  short_description: "Use when modernizing APIs, demolishing compat shims, killing feature flags, or cutting callers over to a breaking replacement contract with offensive invariants and zero residue."
 policy:
   allow_implicit_invocation: true

@@ -9,10 +9,10 @@ Triage exactly one security finding per invocation before deep verification or P
 
 ## Cold triage pass and nine-step source-anchored packet
 
-For each independent review pass, dispatch a new read-only reviewer given only the artifact, rubric, and source paths; omit author rationale and prior verdicts, never fork or resume, and never self-review. Record `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`; retry once with a new read-only reviewer on invalid, empty, timed-out, or failed output, and record `not run` if the retry fails or no reviewer is available. Emit `Blocked` (never `Promote` or `Deprioritize`) if `not run`.
+For each independent review pass, dispatch a new read-only reviewer with only the artifact, rubric, and source paths (no author rationale or prior verdicts); never fork or resume, never self-review, and record `not run` if unavailable or failed after one retry. Emit `Blocked` (never `Promote` or `Deprioritize`) if `not run`.
 
 1. Resolve single source anchor (`file`, `line range`, `function`): halt `Blocked` (`unresolvable-anchor` or `ambiguous-anchor` listing candidates) without guessing or widening, and never promote beyond source status.
 2. Bound enclosing function/block (expanding only along explicit taint/call-chain references) and record exact code, signature, module, and same-file callers/callees.
 3. Trace external input reachability (`reachable` path vs `internal-only`), touched trust boundaries (validation, authn/authz, serde, file/net I/O, privilege), and blast radius (`function | module | service | system`).
 4. List specific human-judgment review targets (with exact questions) and analysis limitations (unread code, dynamic unknowns; `Needs manual review` / `incomplete-analysis` if interrupted post-binding, or `Blocked` / `insufficient-evidence`).
-5. Emit the packet in exact order: `Verdict` (`Promote`, `Needs manual review`, `Deprioritize`, or `Blocked`), `Binding`, `Reachability`, `Boundaries`, `Blast radius`, `Review targets`, `Limitations`, and two-axis isolation (or `not run`).
+5. Emit the packet in exact order: `Verdict` (`Promote`, `Needs manual review`, `Deprioritize`, or `Blocked`), `Binding`, `Reachability`, `Boundaries`, `Blast radius`, `Review targets`, `Limitations` (or `not run`).

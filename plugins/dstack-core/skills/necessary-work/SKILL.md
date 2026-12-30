@@ -7,7 +7,7 @@ description: 'Use when work is about to grow past the ask, the task may already 
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-Decide what work is actually needed before anyone does it. Write down the outcome and the smallest proof that would show it, admit only actions that close a real gap, and stop once the minimum set is identified. This skill classifies scope. It changes nothing.
+Decide what work actually closes the contract gap and reduces or bounds real entropy before anyone writes code. Write down the outcome and the smallest proof that shows it, admit only actions that close a real gap or cut obsolete paths in scope (rejecting compatibility shims, deprecation cycles, defensive internal fallbacks past validated boundaries, and speculative flags), and stop once the minimum set is identified. This skill classifies scope. It changes nothing.
 
 ## Authority you have here
 

@@ -7,8 +7,7 @@ description: 'Use when writing, reviewing, or refactoring TypeScript, JavaScript
 
 Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Before you write
-
+## Pins
 Read the project's pins and config first: `package.json` (`engines`, `packageManager`, `type`, `exports`, `scripts`), the lockfile, `tsconfig.json` or `jsconfig.json`, `biome.json`, the oxlint config (`.oxlintrc.json` or `oxlint.config.ts`), and `vitest.config.ts` when present. The project's pinned versions and existing tools win. Never raise a pin unasked, never migrate a project to a pick unless asked, and never emit syntax newer than the project's compiler accepts. TypeScript ships no LTS line, so current stable is the maintained target for new work.
 
 Grounded on 2026-12-22 against TypeScript 7.1.2 and Node.js 26.15.1.
@@ -111,8 +110,7 @@ For a new plain JavaScript project that type-checks with `checkJs`, start from t
 | `engines.node` unset or on an old line | `">=26.15.1 <27"` for new Node.js 26 projects | Node.js 26 LTS, 2026-10-28 |
 | Node.js 26, 24, or 22 patch older than 26.15.1, 24.24.0, or 22.24.0 | 26.15.1 or later on the 26 line, which fixes the critical `JSON.parse()` memory corruption CVE-2026-143945 (`try`/`catch` does not help; 24 and 22 are not affected); 24.24.0 and 22.24.0 are the 2026-12-09 security releases, which fix `http2`, `tls`, `crypto`, `fs`, `net`, and `permission` CVEs | 2026-12-17 for 26, 2026-12-09 for 24 and 22 |
 
-## Check the work
-
+## Verify
 On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Prefer the project scripts when they exist. Otherwise run each gate under `timeout`:
@@ -128,8 +126,7 @@ For a JavaScript project with `jsconfig.json`, run `timeout 300 pnpm exec tsc -p
 
 - `oxlint --type-aware --type-check` reports TypeScript diagnostics only for files oxlint does not ignore, so `tsc --noEmit` stays the whole-project check.
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/type-repair.md` | the task repairs one concrete `tsc` error or broken inference chain |

@@ -15,7 +15,7 @@ Extract the one-sentence problem, open decisions, questions, constraints, stakeh
 
 ## 2. Independent check, recommendation, and save
 
-Before final recommendation or save (once per direction; skip with a one-line note on quick visual probes), run an omissions-and-claims check. For each independent review pass, dispatch a new read-only reviewer given only the artifact, rubric, and source paths; omit author rationale and prior verdicts, never fork or resume, and never self-review. Record `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`; retry once with a new read-only reviewer on invalid, empty, timed-out, or failed output, and record `not run` if the retry fails or no reviewer is available. If `not run`, withhold the direction and save.
+Before final recommendation or save (once per direction; skip with a one-line note on quick visual probes), run an omissions-and-claims check. For each independent review pass, dispatch a new read-only reviewer with only the artifact, rubric, and source paths (no author rationale or prior verdicts); never fork or resume, never self-review, and record `not run` if unavailable or failed after one retry. If `not run`, withhold the direction and save.
 
 Present core question, main tension, recommendation, reason, caveat, and next action (explore, refine, save, or plan). On save or planning handoff, write `plans/brainstorm-{descriptive-name}.md` (or `.html`) without sensitive data, raw recordings, or overwriting unrelated files; a failed write blocks planning handoff.
 

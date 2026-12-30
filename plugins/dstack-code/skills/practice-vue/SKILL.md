@@ -7,8 +7,7 @@ description: 'Use when writing, reviewing, or refactoring Vue 3 single-file comp
 
 Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Before you write
-
+## Pins
 Language tooling (package manager, test runner, validation, and non-`.vue` rules) follows the project's TypeScript setup. Read `package.json`, the lockfile, `nuxt.config.ts`, `vite.config.ts`, `tsconfig.json`, `eslint.config.js` or `eslint.config.mjs`, and `.prettierrc` first. The project's pinned version and existing tools win over every row here; never raise a pin or migrate unless asked. Do not pin a Vue `3.6` pre-release (`3.6.0-rc.20` is the newest; `latest` is still `3.5`). `vue-tsc` `3.4` requires TypeScript `5` or `6` (or `typescript@npm:@typescript/typescript6`) because TypeScript `7` (`7.1.2` included) does not export the JS compiler that it loads (`typescript/lib/tsc`); keep the project's `typescript` pin.
 
 Grounded on 2026-12-12 against `vue` `3.5.47` and `nuxt` `4.7.1`.
@@ -55,8 +54,7 @@ Grounded on 2026-12-12 against `vue` `3.5.47` and `nuxt` `4.7.1`.
 - Testing setup: Vite DOM tests run Vitest with `environment: 'happy-dom'` and `@vue/test-utils`. A Nuxt test file runs in one environment only (`@nuxt/test-utils/runtime` or `@nuxt/test-utils/e2e`); split them into separate Vitest projects with `await defineVitestProject({ test: { name: 'nuxt', environment: 'nuxt' } })` from `@nuxt/test-utils/config`.
 - Build and declarations: `Vite` never type-checks; a passing build proves nothing about types. Emit `.vue` declarations with `pnpm exec vue-tsc --declaration --emitDeclarationOnly`. Upgrade Nuxt only when asked with `pnpm nuxt upgrade`.
 
-## Check the work
-
+## Verify
 On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the project's own scripts first (and its language test command), each under a timeout. Without project scripts, run the `.vue` checks directly:
@@ -73,8 +71,7 @@ In Nuxt projects, also run:
 timeout 600 pnpm exec nuxt build
 ```
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

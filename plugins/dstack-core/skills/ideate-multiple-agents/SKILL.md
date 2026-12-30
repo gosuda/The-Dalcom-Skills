@@ -15,7 +15,7 @@ Dispatch `>=2` concurrent read-only generators across distinct topic axes/frames
 
 ## 2. Isolated critic, reviewer, direction cards, and output
 
-For each independent review pass, dispatch a new read-only reviewer given only the artifact, rubric, and source paths; omit author rationale and prior verdicts, never fork or resume, and never self-review. Record `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`; retry once with a new read-only reviewer on invalid, empty, timed-out, or failed output, and record `not run` if the retry fails or no reviewer is available.
+For each independent review pass, dispatch a new read-only reviewer with only the artifact, rubric, and source paths (no author rationale or prior verdicts); never fork or resume, never self-review, and record `not run` if unavailable or failed after one retry.
 
 - Critic sees grounding, assignments, worker outcomes, and full raw pool, returning `survive` or `reject` + reason per ID (naming retained ID on duplicates).
 - Separate reviewer (the sole non-coordinator role seeing critic verdicts) audits independence, citations, consistency, and complete accounting (`raw == survive + reject`, returning `non-converged: incomplete-adjudication` on any ID/reason gap). For raw pools `>40`, slice into `<=25`-item sub-batches and merge via a separate read-only synthesizer/adjudicator.

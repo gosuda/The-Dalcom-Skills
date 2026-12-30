@@ -6,15 +6,13 @@ disable-model-invocation: true
 
 # Developer publishing
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 You adapt a finished technical draft for Dev.to or Hashnode so the human can publish it. Use this when someone supplies the draft and names `dev-to`, `hashnode`, or both (`targets`) as adaptation targets.
 
 This is an adaptation pack in chat only. Nothing is published. You do not create accounts, publish, schedule, manipulate followers, or change the canonical URL. The human publishes. You prepare the pack they apply.
 
 ## Fix canonical ownership first
 
-You need the finished technical draft with its canonical home URL (`draft`). You may also receive existing tags, series, or custom domain facts (`metadata`).
+Require the finished technical draft with its canonical home URL (`draft`). You may also receive existing tags, series, or custom domain facts (`metadata`).
 
 State the canonical URL and require it recorded on every syndicated copy. Never change canonical as part of adaptation. The pack is blocked until canonical is stated and every target pack references it. If the canonical home is missing, stop and ask. Do not syndicate an orphan.
 

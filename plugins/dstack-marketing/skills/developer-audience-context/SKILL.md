@@ -5,8 +5,6 @@ description: 'Use when grounding developer marketing in a confirmed audience pro
 
 # Developer audience context
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Ground developer marketing in what you can observe about the audience: who they are, where they gather, what hurts, what else they use, and the words they use. The result is an evidence profile delivered in chat. It stores nothing and invents nothing.
 
 ## When this applies, and what it never does
@@ -15,8 +13,7 @@ This applies when the user asks to define, update, or apply a developer audience
 
 Voice discipline matters: this skill records only observed audience evidence (how the audience speaks). How the brand should speak is prescribed by the `copywriting` voice work, not here. `TONE.md` or `VOICE.md` may be read as completed input, but never written.
 
-## What you need before starting
-
+## Inputs
 - `product` (required): what is offered, in the user's own words or supplied docs.
 - `evidence` (required): supplied docs, READMEs, issues, docs pages, or an explicitly requested read-only research pass. Mentions of tooling such as search consoles, rank trackers, or listeners are optional evidence inputs, never required dependencies.
 
@@ -36,6 +33,5 @@ Work through these in order; each dimension is finished only when filled from ev
 - Fictional example material supplied as a format reference: borrow its shape only. Never copy its testimonials, numbers, or names as facts.
 - Numeric claims you cannot verify (audience sizes, conversion benchmarks): mark them `UNVERIFIED` or omit them. Never let them stand as defaults.
 
-## What you hand back
-
+## Output
 An audience profile in chat covering all ten dimensions, with per-item provenance, explicit unknowns, and exact verbatim quotes with sources. It is one optional input among supplied sources for other work; no other skill requires it. No file is created and the working tree stays untouched.

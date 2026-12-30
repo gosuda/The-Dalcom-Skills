@@ -6,12 +6,9 @@ disable-model-invocation: true
 
 # Developer content
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Prepare a developer content package (tutorial, guide, comparison, troubleshooting piece, or technical announcement) that a reader can run and an author can trust. Preparation only: nothing is published, and drafting a piece never implies it was executed.
 
-## What you need before starting
-
+## Inputs
 - `audience` (required): who the piece serves and their starting point.
 - `goal` (required): the one thing the reader can do afterward.
 - `material` (required): supplied code, docs, or an explicitly requested read-only research pass.
@@ -34,6 +31,5 @@ Work through these in order:
 
 - Material too thin for the goal: narrow the goal or name the missing material.
 
-## What you hand back
-
+## Output
 A content package ready for the author to use: audience and goal, prerequisites, outline, runnable examples with expected output and error paths, tradeoff notes, source list, next steps, verification marks on every code block, and the accuracy checklist result. No fabricated result, fictional case study, or unverified speedup claim remains.

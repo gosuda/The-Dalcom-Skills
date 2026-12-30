@@ -6,14 +6,11 @@ disable-model-invocation: true
 
 # Developer community posting
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Prepare a Hacker News or Reddit post so a human can post it well, or decide not to post at all. This skill only prepares; the human posts, replies, and votes. Nothing here ever posts, replies, votes, asks for upvotes, creates accounts, runs alternate accounts or rings, astroturfs, or circumvents moderators.
 
 Hacker News and Reddit are separate internal profiles with different rules. Never flatten them into one set of advice.
 
-## What you need before starting
-
+## Inputs
 - `venue` (required): `hacker-news` or `reddit:<subreddit>`.
 - `material` (required): the technical substance (launch, Show-style demo, question, or technical writeup), with sources.
 - `standing` (optional): the poster account history the user discloses, such as age and prior participation. It informs eligibility risk only; automation is never used to improve it.
@@ -37,6 +34,5 @@ Draft the title, body, and first-comment substance (what to add beyond the link,
 
 Write guidance covering which questions the human answers and which to decline, plus how to handle corrections, hostile threads, and moderator edits. Then write the disclosure line the human uses, placed where the venue requires affiliation to appear.
 
-## What you hand back
-
+## Output
 A preparation package: the eligibility verdict with cited rules, title, body, first-comment guidance, response guidance, the disclosure line, do-not-post conditions, and a human-action checklist naming who posts, from which standing account, with the human deciding when, plus the explicit reminder that no agent action posts.

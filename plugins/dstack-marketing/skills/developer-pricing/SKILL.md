@@ -5,12 +5,9 @@ description: 'Use when designing developer-tool usage-based pricing, free-tier l
 
 # Developer pricing
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Design predictable, transparent pricing models and free tiers for developer tools. Developers evaluate unit economics directly, resent surprise bills and artificial gates, and adopt tools they can run on real projects before paying. Every recommendation here stays read-only in chat, touches no billing or repository state, and invents no competitor figures or savings percentages.
 
-## What you need
-
+## Inputs
 - `product` (required): what the tool does, its unit cost drivers (compute, storage, bandwidth, support), and delivery model (managed SaaS, self-hosted, or open core).
 - `audience` (required): primary adopter and buyer segment (solo/hobbyist, startup team, or enterprise).
 - `alternatives` (optional): confirmed competitor pricing or build-it-yourself baseline supplied by the user.
@@ -60,6 +57,5 @@ Design upgrade triggers around natural growth or maturity events (approaching qu
 
 Specify the pricing-breakdown requirements clearly (per-unit rates, typical workload cost example, concise tier comparison table, and FAQ answers on overages, spending caps, commercial use on free tier, and credit-card requirements), leaving final page layout and marketing copy to a dedicated page brief.
 
-## What you hand back
-
+## Output
 A pricing model specification in chat containing: chosen commercial model and primary usage metrics (with rejected metric traps), free-tier limits and feature/open-core boundary, cost predictability controls (visibility, alerts, cap behavior, itemized invoice structure), contextual upgrade triggers, tier-table and FAQ requirements, and any missing unit-cost or competitor inputs needed to finalize rates.

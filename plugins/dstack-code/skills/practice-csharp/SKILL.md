@@ -5,12 +5,9 @@ description: 'Use when writing, reviewing, or refactoring C# and .NET code, proj
 
 # C# practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 This skill makes you write C# for .NET 10 and C# 14 by default, and it lists the forms that older code and older training still produce. You change only the C#, project, and test files the task names, and nothing remote.
 
-## Before you write
-
+## Pins
 Grounded on 2026-12-12 against .NET 11.0.1 and .NET 10.0.16.
 
 Read the project's pins first: `global.json` (SDK version and `test.runner`), `*.csproj` (`TargetFramework`, `LangVersion`, `Nullable`, `AnalysisMode`), `Directory.Build.props`, `Directory.Packages.props`, `.editorconfig`, `nuget.config`, and `.config/dotnet-tools.json`. The project's pinned version and existing tools win over this skill. Never migrate a project to a pick unless the task asks, and never raise a target or package version unasked. Do not start new code on `net8.0` or `net9.0`; both are out of support since 2026-11-10.
@@ -26,8 +23,6 @@ Read the project's pins first: `global.json` (SDK version and `test.runner`), `*
 | Expected failures: `ErrorOr` 2.1.1 | exceptions | the failure is in the return type, so a caller cannot skip it; throw only for programmer errors and broken invariants |
 | Package commands: `dotnet package add` and `dotnet package list` | `dotnet add package` | Microsoft recommends the noun-first form |
 | Dependency audit: NuGet Audit plus `dotnet package list --vulnerable --include-transitive` | no dependency scan | `NuGetAuditMode` defaults to `all` on `net10.0` |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -77,8 +72,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 | `System.Text.Json` without union support or JSON Lines | union support and JSON Lines output | .NET 11 |
 | `EnablePreviewFeatures` for Runtime Async | not needed on `net11.0` | .NET 11 |
 
-## Check the work
-
+## Verify
 On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Run each command under a timeout, through the project's own scripts or CI targets when they exist:
@@ -94,12 +88,7 @@ timeout 300s dotnet package list --vulnerable --include-transitive
 - In MTP mode, pass `--solution`, `--project`, or `--test-modules`; arguments after `--` go to the test application. Filter flags differ by framework: xUnit uses `--filter-trait`, MSTest uses `--filter`.
 - Silence one analyzer rule in `.editorconfig` with `dotnet_diagnostic.<ID>.severity = none`.
 
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
-
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

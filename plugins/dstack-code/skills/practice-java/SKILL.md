@@ -5,12 +5,9 @@ description: 'Use when writing, reviewing, or refactoring Java code, from record
 
 # Java practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 This skill moves Java code to JDK 25 and 27 forms and to checks the compiler runs before tests, and it changes only the code the task names.
 
-## Before you write
-
+## Pins
 Read the project pins first: `pom.xml`, or the Gradle build scripts with `settings.gradle.kts` and `gradle.properties`, plus the wrapper properties and the CI workflows. The project version wins over this skill, so never raise a pin unasked. Grounded on 2026-12-12 against JDK 27.
 
 ## Picks for new code
@@ -24,8 +21,6 @@ Read the project pins first: `pom.xml`, or the Gradle build scripts with `settin
 | Test stack | JUnit 6.1.3 with Mockito 5.25.0 and AssertJ 3.27.7 | JUnit 4 with Hamcrest | JUnit 6 needs Java 17 or newer |
 | Property testing | ph-unittest-property 12.9.1: `new PropertyChecker().forAll(generator, property)` inside a JUnit test | jqwik 1.10 or newer, and hand-rolled random loops | jqwik 1.10 or newer is banned: its guide says the project is not meant for any AI coding agent, and each run prints instruction text aimed at AI agents to stdout. `PropertyChecker.forAll` shrinks failures and throws `PropertyFailedError`, which extends `AssertionError` |
 | JSON | Jackson 3.3.0 (`tools.jackson`) | Jackson 2 (`com.fasterxml.jackson`) and `org.json` | the maintained databind; 3.1 is the LTS line |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -54,8 +49,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 | ASM for reading or generating class files | the first-party Class-File API, which tracks the class file version for you | 24 (JEP 484) |
 | HTTP/2 as the newest protocol in `java.net.http` | HTTP/3 support in the first-party `HttpClient` | 26 (JEP 517) |
 
-## Check the work
-
+## Verify
 On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Run each step under a timeout, through the project wrapper or scripts when they exist:
@@ -68,12 +62,7 @@ timeout 900 ./gradlew test
 
 Maven: `timeout 300 mvn spotless:check`, `timeout 600 mvn -B compile`, `timeout 900 mvn -B test`. Compilation runs Error Prone and NullAway, so their findings stop the build before tests run. To fix format drift, run `spotlessApply` (or `spotless:apply`) and then the check again.
 
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
-
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

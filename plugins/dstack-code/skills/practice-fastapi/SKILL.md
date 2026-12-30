@@ -5,12 +5,9 @@ description: 'Use when writing, reviewing, or refactoring FastAPI code. Not for 
 
 # FastAPI practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 This skill changes the FastAPI forms an agent writes from memory: dependency declaration, lifespan, sync and async paths, request limits, and auth.
 
-## Before you write
-
+## Pins
 Read `pyproject.toml`, `uv.lock`, `.python-version`, and the `[tool.ruff]` section. The project's FastAPI and Python pins win; never raise a pin unasked and never hand-edit `uv.lock`. Python tooling (`uv`, `ruff`, `ty`, `pytest`) follows the project's Python setup and `practice-python`.
 
 FastAPI `0.162.6` dropped Python 3.10, so its minimum is `requires-python = ">=3.11"`. That is only FastAPI's floor. A new project takes its Python floor from `practice-python`, which is higher; on `>=3.11` the newer syntax forms there do not apply.
@@ -26,8 +23,6 @@ Grounded on 2026-12-22 against FastAPI 0.168.4, Starlette 1.11.2, Pydantic 2.14.
 | `SQLModel` | Raw SQL, hand-rolled sessions | One typed model family serves the table, the request, and the response. |
 | `pydantic-settings` | Inline `os.environ` reads | Typed `BaseSettings` with validation, `.env` support, and test overrides. |
 | `HTTPException` with `fastapi.status` | Ad hoc `JSONResponse` errors | Stable codes, and `WWW-Authenticate` where auth fails. |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -62,18 +57,12 @@ Rules without a table row:
 - Middleware that reads the body before routing forces the app-level limit to be the largest upload; prefer limits per path operation.
 - `fastapi[standard]` ships OpenTelemetry tracing, metrics, and logs by default; configure a monitoring service to receive them.
 
-## Check the work
-
+## Verify
 On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 FastAPI adds no gate of its own. Run the gates in `practice-python`, including its type check, unchanged.
 
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
-
-## Reach for more only when
-
+## References
 | File | Load when |
 | --- | --- |
 | `references/practices.md` | the task reviews existing code or designs a public API |

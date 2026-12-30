@@ -5,12 +5,9 @@ description: 'Use when writing, reviewing, or refactoring Haskell code with GHC 
 
 # Haskell practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Write and review Haskell against GHC `9.14` and `cabal-install` `3.18` changes instead of GHC `9.4` to `9.8` habits.
 
-## Before you write
-
+## Pins
 Read the project's pins and config first: `<name>.cabal` (`cabal-version`, `build-depends`, `default-extensions`, `ghc-options`), `cabal.project`, `cabal.project.freeze`, `cabal.project.local`, `hie.yaml`, and `fourmolu.yaml` or `.ormolu`. The project's pinned GHC and package versions win; never raise a pin or migrate tools unless asked. Resolve every imported module against `build-depends`, and put extensions and `-Wall -Wcompat` in the `.cabal` file or module `LANGUAGE` pragmas rather than CLI flags only so Fourmolu and GHC agree. Commit `cabal.project.freeze` for executables, not for libraries.
 
 Grounded on 2026-12-22 against GHC `9.14.2` (`base` `4.22.1.0`) and `cabal-install` `3.18.2.0`.
@@ -23,8 +20,6 @@ Grounded on 2026-12-22 against GHC `9.14.2` (`base` `4.22.1.0`) and `cabal-insta
 | `Fourmolu` | `Ormolu` | added GHC `9.14.2` and `Cabal-syntax-3.18` support seven days after release, and HLS formats with it |
 | `HLint` | GHC warnings alone | flags refactorings that the compiler does not report |
 | `Hspec` | `Tasty` | runs QuickCheck properties, parallel tests, and test discovery in one package |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -59,8 +54,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 - GHC `9.14.2` fixes miscompilations in CorePrep, demand analysis, the specialiser, and strict fields; when an older `9.14` patch gives a wrong result, reproduce it under `9.14.2` before debugging the code, and change the project's pin only when asked.
 - Fourmolu outputs LF line endings, fails `--mode check` on CRLF input, and exits `100` on unformatted files; CPP support is experimental.
 
-## Check the work
-
+## Verify
 On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Run each command under `timeout` from the project root. Prefer the project's own script or `Makefile` target when one exists. Add `timeout 300 cabal check` when editing `.cabal` metadata.
@@ -72,12 +66,7 @@ timeout 600 cabal build all
 timeout 600 cabal test all:tests
 ```
 
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
-
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

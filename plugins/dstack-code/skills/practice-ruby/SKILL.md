@@ -5,9 +5,7 @@ description: 'Use when writing, reviewing, or refactoring Ruby code, from syntax
 
 # Ruby practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-This skill makes you write Ruby 4.0 idioms, prove them with the project's own toolchain, and avoid the forms that Ruby 3.x, Bundler 2, and Minitest 5 still produce. You change only the Ruby source, gemspec, `Gemfile`, and config the task names, and nothing remote.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Before you write
 
@@ -29,8 +27,6 @@ Read the `Gemfile`, `Gemfile.lock`, gemspec, `Rakefile`, and `sorbet/config` fir
 | DB access: Sequel datasets | interpolated SQL strings | escapes values by default and supports bound variables |
 | HTTP client: `httpx` | `Net::HTTP` without timeouts | per-request timeouts and HTTP/2 |
 | Concurrency: `Ractor::Port` for CPU-parallel work with no shared mutable state; the `async` gem with `Fiber::Scheduler` for IO fan-out | raw `Thread` with `Mutex` | raw threads stay for code that native gems force onto one scheduler; do not mix M:N threads with native gems you have not vetted |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -123,7 +119,7 @@ Runtime flags and typing:
 
 ## Check the work
 
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Prefer the project's `Rakefile` tasks (`rake test`, `rake standard`) when they exist. Otherwise run each command under a timeout:
 
@@ -136,10 +132,6 @@ timeout 300 bundle exec srb tc
 
 - Isolate an order-dependent failure with `bundle exec minitest --bisect`.
 - Run focused tests with the `test:fu` task when the `Rakefile` defines it.
-
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

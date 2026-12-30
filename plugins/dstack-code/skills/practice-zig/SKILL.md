@@ -5,9 +5,7 @@ description: 'Use when writing, reviewing, or refactoring Zig code against the c
 
 # Zig practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-This skill changes how an agent writes Zig for the 0.17 toolchain: the `Init`, `Io`, unmanaged container, and builtin forms that replaced the 0.14 APIs, and the gates that prove the result.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Before you write
 
@@ -28,8 +26,6 @@ Read `build.zig`, `build.zig.zon`, and `src/root.zig` first. The `.minimum_zig_v
 | Property testing | `std.testing.fuzz` with `std.testing.Smith` | `minish`, `zigcheck` | Part of the standard library, and the init template teaches it. Both others are third-party packages. |
 | CLI parsing | `zig-clap` (the version in `references/versions-and-sources.md`) | hand-rolled argument loops | The standard library ships no argument parser. |
 | C interop | The official ZSF `translate-c` package | `@cImport`, `b.addTranslateC` | `@cImport` was removed and `std.Build.Step.TranslateC` is deprecated in 0.17. |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -67,7 +63,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 
 ## Check the work
 
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the project's own steps when they exist. Otherwise run each line under `timeout`.
 
@@ -78,10 +74,6 @@ Run the project's own steps when they exist. Otherwise run each line under `time
 - `timeout 900 zig build test --fuzz=10K -Doptimize=fast`
 
 Notes: `--fuzz` with no limit runs forever and turns on the web interface, so a gate always passes a limit (suffixes and the target list: see `references/testing.md`).
-
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

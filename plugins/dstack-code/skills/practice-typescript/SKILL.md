@@ -5,9 +5,7 @@ description: 'Use when writing, reviewing, or refactoring TypeScript, JavaScript
 
 # TypeScript practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-This skill changes what an agent writes for TypeScript and plain JavaScript on Node.js 26: the TypeScript 6 and 7 defaults and removals, the native compiler, and the Node.js 26 and ES2026 APIs.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Before you write
 
@@ -50,8 +48,6 @@ For a new plain JavaScript project that type-checks with `checkJs`, start from t
 | JSDoc result objects with an `ok` flag, `throw` only for faults | untyped `throw` for expected failures in plain JavaScript | `checkJs` makes callers narrow the flag; wrap a fault with `{ cause }` |
 | built-in `Temporal` | `Date`, `moment`, `date-fns` | immutable and timezone-explicit; on by default in Node.js 26 |
 | `rolldown` 1.5.1 | `webpack`, `rollup` | Rollup-compatible Rust bundler for new bundles; `tsdown` and `esbuild` are pre-1.0, and a project's own builder wins; skip bundling for pure Node.js |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -117,7 +113,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 
 ## Check the work
 
-On an untrusted checkout, such as a contributor pull request, read the `package.json` scripts first. Run them only with the user's consent or in a credential-free sandbox: a script runs with your process access, and `timeout` bounds only duration.
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Prefer the project scripts when they exist. Otherwise run each gate under `timeout`:
 
@@ -131,10 +127,6 @@ timeout 600 pnpm exec vitest run
 For a JavaScript project with `jsconfig.json`, run `timeout 300 pnpm exec tsc -p jsconfig.json --noEmit`. For a `node:test` suite, run `timeout 120 node --test --test-forbid-only`; the flag (added in Node.js 26.14.0) fails the run when a committed `test.only()` would skip the rest of the suite.
 
 - `oxlint --type-aware --type-check` reports TypeScript diagnostics only for files oxlint does not ignore, so `tsc --noEmit` stays the whole-project check.
-
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

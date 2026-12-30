@@ -4,9 +4,7 @@ description: 'Use when writing, reviewing, or refactoring Tauri 2 desktop and mo
 ---
 # Tauri practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-This skill supplies the Tauri 2 changes: capabilities deny first, commands stay typed and registered, events stay small, and updates stay signed.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Before you write
 
@@ -25,8 +23,6 @@ Scaffold with `create-tauri-app` (`pnpm create tauri-app`, or `forge install cre
 | A `thiserror` 2.0.21 enum with a manual `Serialize` impl | untyped errors, `anyhow` | `invoke` accepts only errors that serialize. This is the typed boundary `practice-rust` names, so its `anyhow` pick does not reach the command |
 | `tokio` 1.55.0 (`tokio::fs`) in commands | blocking std IO | the official streaming example reads files with `tokio::fs`, so large transfers do not stall the main thread |
 | `serde` 1.0.230 derive, `tauri::ipc::Response` for bytes | manual JSON parsing, blobs inside JSON | `Response` skips JSON overhead |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -60,13 +56,9 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 
 ## Check the work
 
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the `practice-rust` checks from `src-tauri` and the `practice-typescript` checks from the frontend root, each under its timeout, preferring `package.json` scripts when they exist. The Rust mock-runtime tests and the frontend IPC mocks are listed in references/testing.md. Then run the release gate: `timeout 900 pnpm tauri build`.
-
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

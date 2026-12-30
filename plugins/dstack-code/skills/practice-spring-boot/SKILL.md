@@ -5,9 +5,7 @@ description: 'Use when writing, reviewing, or refactoring Spring Boot code, conf
 
 # Spring Boot practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-This skill moves Spring Boot 4 code off the Boot 3 and Boot 4.0 forms that no longer compile or no longer take effect, and it changes only the code the task names inside the project.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Before you write
 
@@ -24,8 +22,6 @@ Read the project pins and configuration first: `build.gradle.kts`, `build.gradle
 | Errors | RFC 9457 `ProblemDetail` | hand-built error maps | one error shape for every endpoint |
 | Observability and resilience | `spring-boot-starter-opentelemetry` with Actuator; Framework `@Retryable` | hand-wired exporters, Spring Retry | Boot 4.0 dropped Spring Retry dependency management |
 | Integration tests | Testcontainers with `@ServiceConnection` and `spring-boot-testcontainers` | H2 in memory | the real engine behind the same code |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -118,7 +114,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 
 ## Check the work
 
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the practice-java checks first. Spring adds one check that can fail on its own:
 
@@ -127,10 +123,6 @@ timeout 15m ./gradlew processTestAot
 ```
 
 Maven: `-DskipTests` no longer skips AOT test processing (4.1); use `-Dmaven.test.skip=true` only when no test may run.
-
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

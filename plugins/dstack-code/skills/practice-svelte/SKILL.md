@@ -5,9 +5,7 @@ description: 'Use when writing, reviewing, or refactoring Svelte 5 or SvelteKit 
 
 # Svelte practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-Applies Svelte `5` runes mode, SvelteKit `3` APIs and project layout, and `.svelte` toolchain overrides on top of the project's TypeScript setup.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Before you write
 
@@ -24,8 +22,6 @@ Grounded on 2026-12-22 against `svelte` `5.63.0` and `@sveltejs/kit` `3.6.0`.
 | Type checker | `svelte-check` `4.8` (via `sv check` or `svelte-check`) | `tsc --noEmit` | Overrides TypeScript practice: checks `.svelte` markup, CSS, and TypeScript in one pass |
 | TypeScript pin | `typescript` `6.0.3` | `typescript` `7.1.2` | Overrides TypeScript practice: `svelte-check` `4.8` switches to its TypeScript `7` mode automatically when the project's `typescript` is `7.1+` (or with `--tsgo` beside TypeScript `6`); that mode needs `@sveltejs/ts-content-mapper`, is experimental and does not implicitly type SvelteKit route files (exports need explicit annotations from `./$types`) |
 | Route errors | `error` and `fail` with `App.Error` in `src/app.d.ts` | `throw new Error` inside `load` | Kit renders the nearest `+error` boundary and types `App.Error` once |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -60,7 +56,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 
 ## Check the work
 
-On an untrusted checkout, such as a contributor pull request, read the `package.json` scripts first. Run them only with the user's consent or in a credential-free sandbox: a script runs with your process access, and `timeout` bounds only duration.
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the project's own scripts first (and its language test command), each under a timeout. Without project scripts, run the `.svelte` checks directly:
 
@@ -71,10 +67,6 @@ timeout 180 pnpm exec svelte-check --tsconfig ./tsconfig.json
 ```
 
 Pass `--fail-on-warnings` to `svelte-check` when warnings must fail the check, or `--diagnostic-sources js,svelte,css` and `--output machine` for CI output.
-
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

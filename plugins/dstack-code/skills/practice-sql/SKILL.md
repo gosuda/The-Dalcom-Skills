@@ -5,9 +5,7 @@ description: 'Use when writing, reviewing, or migrating SQL, schema, or migratio
 
 # SQL practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-This skill holds the rules that apply to every SQL engine, the safeguards for statements that lose data or block a live database, and the picks for new code. Engine facts live in one file per engine under `references/`; load the one that matches the project. The skill changes no server, pin, or schema by itself.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Before you write
 
@@ -21,7 +19,7 @@ Grounded on 2026-12-12 against Atlas CLI 1.4.0, and on 2026-12-22 against sqlflu
 
 Each rule has a check. A failed check blocks the change.
 
-1. Every value reaches the database as a bound parameter. An identifier that must be dynamic is quoted by the driver or checked against a fixed allowlist. Check: search the diff for SQL built with `+`, `%`, `format`, or an f-string, and confirm each value is passed as a parameter.
+1. Every value reaches the database as bound parameter. An identifier that must be dynamic is quoted by the driver or checked against a fixed allowlist. Check: search the diff for SQL built with `+`, `%`, `format`, or an f-string, and confirm each value is passed as a parameter.
 2. Before any `UPDATE` or `DELETE`, run the same predicate as `SELECT count(*)` and compare the count with the count the user expects. A statement with no `WHERE` runs only when the user says in the request that it should touch every row. Check: the count query and the data statement share the predicate text, and the counts match.
 3. Run data changes inside one explicit transaction. Read the affected-row count from the driver, commit only when it equals the expected count, and roll back otherwise. Check: every path through the script ends in `COMMIT` or `ROLLBACK`, and the commit sits behind a count comparison.
 4. Never run `DROP`, `TRUNCATE`, or a column or table removal without explicit approval of the exact statement text, a named restore path, and the environment named. The restore path is a backup, snapshot, or copy that you confirm exists before the change. Check: the approval quotes the statement, and the restore path is named with its file or snapshot identifier confirmed present.
@@ -43,8 +41,6 @@ Each rule has a check. A failed check blocks the change.
 | Migration linter and planner | Atlas CLI: `atlas migrate lint` and `atlas schema diff` | a migration file reviewed by eye with no analyzer | the built-in analyzers run by default and flag destructive changes, backward-incompatible changes, table locks, table rewrites, and full table scans; custom rules, `force` on a check, and the declarative review policy require Atlas Pro (`atlas login`); the Atlas docs list PostgreSQL, MySQL, MariaDB, SQL Server, and SQLite; community binaries are Apache-2.0, and the default binaries ship under the Atlas MSA |
 | Data diff before and after a backfill | `reladiff`, MIT | `datafold/data-diff` | Datafold stopped developing and supporting open-source data-diff on 2024-05-17. On 2026-12-12 reladiff's newest release was v0.6.0 (2025-03-04, GitHub API) and its last commit on master was 2025-08-18, so check its commit log before a large use |
 
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
-
 ## What changed
 
 Standard-level and cross-engine facts only. Each row names the engine versions it was checked against.
@@ -63,7 +59,7 @@ Standard-level and cross-engine facts only. Each row names the engine versions i
 
 ## Check the work
 
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Each command runs under a time bound. A non-zero exit ends the check as failed.
 
@@ -78,10 +74,6 @@ Dialect labels: `postgres`, `mysql`, `mariadb`, `sqlite`, and `tsql` for SQL Ser
 `atlas migrate lint` exits non-zero when a check that the project config sets as an error fails, for example `lint { non_linear { error = true } }` in `atlas.hcl`.
 
 `<scratch-url>` names an empty scratch database and never the live database. Forms from the Atlas dev-database page: `sqlite://dev?mode=memory` (no Docker), `docker://postgres/17/dev`, `docker://mysql/8/dev`, and `docker://sqlserver/2022-latest/dev`. The `docker://` forms need Docker running.
-
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

@@ -15,7 +15,7 @@ Read the project pins first: `pom.xml`, or the Gradle build scripts with `settin
 
 | Job | Pick | Replaces | Why |
 |---|---|---|---|
-| New project JDK | JDK 25 LTS | JDK 21 LTS, or non-LTS JDK 27 | Oracle premier support for the 25 line runs to September 2030; JDK 26 left premier support in September 2030 |
+| New project JDK | JDK 25 LTS | JDK 21 LTS, or non-LTS JDK 27 | Oracle premier support for the 25 line runs to September 2030; JDK 26 left premier support in September 2026 |
 | Formatter | Spotless 8.12.0 (Gradle) or 3.12.0 (Maven), with palantir-java-format 2.103.0 | editor-only formatting | `spotlessCheck` and `spotless:check` fail the build on drift, with one config for both build tools |
 | Static analysis | Error Prone 2.54.0 with NullAway 0.14.4 | `javac -Xlint` warnings | findings become compile errors that block the build instead of warnings nobody reads |
 | Nullness | JSpecify 1.0.1 (`@NullMarked`, `@Nullable`), checked by NullAway | `javax.annotation` and Checker Framework annotations | the consensus annotations that NullAway reads in JSpecify mode |

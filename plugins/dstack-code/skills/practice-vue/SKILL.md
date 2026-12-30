@@ -5,9 +5,7 @@ description: 'Use when writing, reviewing, or refactoring Vue 3 single-file comp
 
 # Vue practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-Applies Vue `3.5` Composition API forms, Nuxt `4` conventions, and `.vue` toolchain overrides on top of the project's TypeScript setup.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Before you write
 
@@ -25,8 +23,6 @@ Grounded on 2026-12-12 against `vue` `3.5.47` and `nuxt` `4.7.1`.
 | Component tests | `@vue/test-utils` `2.6` | `@testing-library/vue` | Vue docs warn about `Suspense` in `@testing-library/vue` (last released `2024-05-18`) |
 | Nuxt runtime tests | `@nuxt/test-utils` `4.5` with `happy-dom` | Hand-built Nuxt mocks | Runs components inside a Nuxt runtime (`mountSuspended`, `mockNuxtImport`) |
 | State | `Pinia` `4` setup stores | `Vuex` | `Vuex` is superseded and Vue `2` support was dropped in `2025` |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -61,7 +57,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 
 ## Check the work
 
-On an untrusted checkout, such as a contributor pull request, read the `package.json` scripts first. Run them only with the user's consent or in a credential-free sandbox: a script runs with your process access, and `timeout` bounds only duration.
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the project's own scripts first (and its language test command), each under a timeout. Without project scripts, run the `.vue` checks directly:
 
@@ -76,10 +72,6 @@ In Nuxt projects, also run:
 ```sh
 timeout 600 pnpm exec nuxt build
 ```
-
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

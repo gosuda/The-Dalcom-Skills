@@ -1,18 +1,8 @@
 # Hook catalog
 
-Read this in hook mode before generating. It holds the five levers, the type-fit table, the 18 hooks, the anti-pattern cull, language handling, and the output format.
+Load in hook mode. Every hook pulls 1-2 of five levers to earn sentence 2: (1) Open a gap, (2) Break a prediction, (3) Drop into a scene, (4) Promise a payoff, (5) Borrow weight.
 
-## The five levers
-
-A hook's only job is to make the reader want sentence 2. It does that through one of five levers, and a strong hook usually pulls two at once:
-
-1. Open a gap: pose something incomplete the reader needs to close (curiosity gap, question, open loop).
-2. Break a prediction: state something that violates the reader's prior (contrarian, definition reversal, surprising statistic).
-3. Drop into a scene: load sensory or specific detail that builds a vivid frame (in medias res, concrete detail, time anchor).
-4. Promise a payoff: name an outcome the reader wants (benefit, conditional, direct problem).
-5. Borrow weight: lean on a name, number, or quote that carries embedded authority (authority hook, statistic, quote with disagreement).
-
-## Type-fit table
+## 1. Type-fit matrix
 
 | Article type | Strong hooks | Avoid |
 |---|---|---|
@@ -25,76 +15,42 @@ A hook's only job is to make the reader want sentence 2. It does that through on
 | Longform analysis | historical analogy, statistic, contrarian | direct problem |
 | Newsletter issue | personal confession + open loop, conditional, curiosity gap | dictionary opener |
 
-## The 18-hook catalog
+## 2. The 18 hooks
 
-Each entry says what the hook does, gives one example (EN or FR), and says when to use or avoid it. The lever each hook pulls is listed under "The five levers".
+1. Curiosity Gap: honest gap closed in 2-3 sentences (*"How does Shen Yun make any money? Short answer: they don't."* — never clickbait *"You won't believe..."*).
+2. Contrarian: challenge consensus with 200-400 words of real proof (*"Prevailing wisdom claims the best way to achieve what we want in life is to set specific, actionable goals."* — no strawmen).
+3. Bold Claim / Promise: concrete verifiable outcome upfront (*"At 60 miles an hour the loudest noise in this new Rolls-Royce comes from the electric clock."* — never overpromise).
+4. Scene Opener / In Medias Res: drop straight into sensory moment for longform/profiles (*"Frank Sinatra, holding a glass of bourbon in one hand..."* — skip on short tech docs).
+5. Surprising Statistic: citable prior-breaking number (*"You have five seconds to get people's attention."* — no unsourced *"90% of people"*).
+6. Question: question the reader already carries (*"If you collected lists of techniques for doing great work... what would the intersection look like?"* — ban *"Have you ever wondered / Did you know / What if I told you"*).
+7. Quote + Disagreement: real quote twisted (*"Steve Jobs said people don't know what they want until you show it to them. For SaaS, this is exactly backwards."* — zero fake Einstein/Seneca/Confucius/Buddha quotes).
+8. Personal Confession: real vulnerability universalized for personal essays/newsletters (*"I cheated on my husband."* — ban corporate bylines and *"I almost didn't write this"*).
+9. Concrete Specific Detail: thesis-advancing vivid detail (*"John Laroche is a tall guy, skinny as a stick... missing all his front teeth."*).
+10. Pattern Interrupt: rhythm-breaking fragment (*"This is not an article about productivity. It's an article about identity."* — use sparingly).
+11. Direct Problem (PAS): real pain + stakes + twist (*"Vos articles ne sont pas lus. 80% des lecteurs décrochent dès le deuxième paragraphe. Et la solution n'est pas celle que vous croyez."*).
+12. Promise / Benefit: bounded tutorial payoff (*"By the end of this article, you'll know exactly when to use goroutines and when not to."*).
+13. Historical Analogy: dated historical pivot for essays/analysis (*"In 1965, Robert Lucas wrote a four-page paper that broke macroeconomics."* — skip in tutorials/news).
+14. Definition Reversal: substantive reframe (*"Procrastination isn't laziness. It's a fight between two parts of your brain."*).
+15. Authority Borrow: named figure + concrete action (*"When Steve Jobs returned to Apple in 1997, he killed 70% of the product line in his first year."*).
+16. Time Anchor: exact date/place (*"Octobre 2005, Bondy. Trois journalistes installent un blog..."* — ban vague *"recently"*).
+17. Conditional: sharp reader self-segmentation (*"If you write for a living, you've probably been taught to start with context. Don't."* — ban broad *"If you've ever felt stuck"*).
+18. Open Loop: action with withheld payoff resolved later (*"He pressed Send and waited. Forty-seven seconds later, the company was worth 4 billion dollars less."*).
 
-1. Curiosity Gap: open an information gap the reader wants closed. EN: "How does Shen Yun make any money? Short answer: they don't." Use when the gap can honestly be closed in 2-3 sentences and the reader cares about it. Avoid vague gaps ("You won't believe what happened next") the reader cannot even guess at.
-2. Contrarian: knock down a consensus belief the reader holds. EN: "Prevailing wisdom claims the best way to achieve what we want in life is to set specific, actionable goals." Use when a defensible non-consensus view exists and 200-400 words are available to defend it. Avoid strawmen and contrarianism for its own sake.
-3. Bold Claim / Promise: state the outcome upfront, before the proof. EN: "At 60 miles an hour the loudest noise in this new Rolls-Royce comes from the electric clock." Use when the promise can be delivered concretely. Avoid promises larger than the payoff; they destroy trust permanently.
-4. Scene Opener / In Medias Res: drop the reader inside a specific moment, no setup. EN: "Frank Sinatra, holding a glass of bourbon in one hand and a cigarette in the other, stood in a dark corner of the bar between two attractive but fading blondes who sat waiting for him to say something." Use for longform, profile, reported piece, essay. Avoid short technical pieces where the reader has not earned the scene.
-5. Surprising Statistic: lead with a number that violates the prior. EN: "You have five seconds to get people's attention." Use when the number is genuinely surprising and citable accurately. Avoid vague stats ("studies show 90%...") and stats that confirm the reader's prior.
-6. Question: pose a question the reader actually wants answered. EN: "If you collected lists of techniques for doing great work in a lot of different fields, what would the intersection look like?" Use when the reader was implicitly carrying the question. Avoid "Have you ever wondered...?", "Did you know...?", and "What if I told you...?"; they presuppose curiosity the reader does not have yet.
-7. Quote + Disagreement: borrow weight, then twist. EN: "Steve Jobs said people don't know what they want until you show it to them. For SaaS, this is exactly backwards." Use when a real quote exists that supports or genuinely contrasts the point. Avoid misattributed Einstein, Seneca, Confucius, or Buddha platitudes.
-8. Personal Confession: admit something vulnerable, then universalize. EN: "I cheated on my husband." Use for personal byline, essay, newsletter. Avoid corporate byline, technical articles, and performative vulnerability ("I almost didn't write this...").
-9. Concrete Specific Detail: replace abstraction with a single vivid detail. EN: "John Laroche is a tall guy, skinny as a stick, pale-eyed, slouch-shouldered, and sharply handsome, despite the fact that he is missing all his front teeth." Use for profile, reported piece, contrarian biographical setup. Avoid specificity that does not advance the thesis (clutter).
-10. Pattern Interrupt: break expected rhythm with a fragment. EN: "This is not an article about productivity. It's an article about identity." Use for rhythm-driven content and opinion pieces. Avoid using it every article; it becomes its own pattern fast.
-11. Direct Problem (PAS): name the pain, sharpen it, hint at solution. FR: "Vos articles ne sont pas lus. 80% des lecteurs décrochent dès le deuxième paragraphe. Et la solution n'est pas celle que vous croyez." Use for tutorial, how-to, sales-adjacent content. Avoid manufactured problems; the pain must be real and recognizable.
-12. Promise / Benefit: state a specific, bounded outcome. EN: "By the end of this article, you'll know exactly when to use goroutines and when not to." Use for tutorial, how-to. Avoid vague promises ("Learn how to be more productive"); add a time bound or a number to anchor it.
-13. Historical Analogy: open with a vignette from history, pivot to the present. EN: "In 1965, Robert Lucas wrote a four-page paper that broke macroeconomics." Use for longform analysis, opinion piece, idea essay. Avoid tutorials and news pieces; reads as indulgent.
-14. Definition Reversal: "X is not what you think. It's Y." EN: "Procrastination isn't laziness. It's a fight between two parts of your brain." Use for opinion piece, contrarian deep dive. Avoid when the reframe is just a slight angle; sounds gimmicky.
-15. Authority Borrow: lead with a name plus a specific action. EN: "When Steve Jobs returned to Apple in 1997, he killed 70% of the product line in his first year." Use for business piece, profile, analytical essay. Avoid name-dropping without payoff; the action must be specific and relevant.
-16. Time Anchor: lead with a specific date, hour, or moment. FR: "Octobre 2005, Bondy. Trois journalistes installent un blog dans un appartement de la cité Blanqui." Use for reported piece, retrospective, "why now" framing. Avoid vague anchors ("recently", "these past few years"); use a specific date or cut the framing.
-17. Conditional ("If you... then this"): self-segment the reader. EN: "If you write for a living, you've probably been taught to start with context. Don't." Use for tutorial, advice piece, segmented audience. Avoid conditions too broad ("If you've ever felt stuck...") that segment nobody.
-18. Open Loop: start something, withhold the resolution. EN: "He pressed Send and waited. Forty-seven seconds later, the company was worth 4 billion dollars less." Use for longform where the journey matters as much as the answer. Avoid unresolved loops; they create disproportionate betrayal when the article ends without paying off.
+## 3. Anti-pattern cull, language register, and output format
 
-## Anti-pattern cull
+Rewrite (never show) any candidate matching: *"In today's fast-paced world"* / *"À l'heure du tout-numérique"* / *"À l'ère de l'IA"* / *"Dans un monde en constante évolution"*; *"Have you ever wondered"* / *"Vous êtes-vous déjà demandé"*; straight dictionary definitions; *"In this article, I'll discuss"* / *"Dans cet article, nous allons voir"*; unsourced stats or misattributed quotes; *"I'm not an expert, but..."*; 3 stacked rhetorical questions; vague *"Imagine waking up..."*; *"Hot take:"* / *"Unpopular opinion:"* / *"Voici la vérité..."*; *"At [Company], we believe..."*; undated *"Recently,"*; *"You're not alone."*; EN AI tells (*"It's not just X, it's Y"*, *"Picture this:"*, *"Whether you're a seasoned X..."*, *"In the realm of"*, *"Navigating the landscape"*, *"Unlock the power"*, *"Let's dive in"*, *"Buckle up"*, opener *"Crucially/Notably/Importantly/Essentially"*); FR AI tells (*"Plongez dans"*, *"Découvrez comment"*, *"Par ailleurs,"*, *"Notamment,"*, *"Il est crucial de"*).
 
-Run every candidate through this list before presenting. A candidate that matches is rewritten, never shown.
-
-- "In today's fast-paced world..." / "À l'heure du tout-numérique" / "À l'ère de l'IA" / "Dans un monde où..."
-- "Have you ever wondered...?" / "Vous êtes-vous déjà demandé...?"
-- Dictionary opener played straight ("Productivity, defined as...")
-- "In this article, I'll discuss..." / "Dans cet article, nous allons voir..."
-- Generic stats without source ("90% of people...", "Les études montrent...")
-- Misattributed Einstein / Seneca / Confucius / Buddha (Bouddha) quotes
-- "I'm not an expert, but..." / "Je ne suis pas spécialiste mais..."
-- Three rhetorical questions in a row
-- "Imagine waking up..." without a specific scene
-- "Hot take:", "Unpopular opinion:", "Voici la vérité que personne ne veut entendre..."
-- "At [Company], we believe..." / "Chez [Entreprise], nous pensons..."
-- "Recently,..." / "Récemment,..." without a specific date
-- "You're not alone."
-- AI tells in English: "It's not just X, it's Y", "Picture this:", "Imagine a world where...", "What if I told you...", "Whether you're a seasoned X or a curious newcomer...", "In the realm of...", "Navigating the landscape of...", "Unlock the power of...", "Dive into...", "Buckle up,", "Let's dive in", "Crucially,/Notably,/Importantly,/Essentially," as sentence openers.
-- AI tells in French: "Dans un monde en constante évolution", "Plongez dans...", "Découvrez comment...", "Par ailleurs,...", "Notamment,...", "Il est crucial de...".
-
-## Language handling
-
-Write in the target language from the brief.
-
-If the audience is French, write in French and apply the _attaque journalistique_ register: concrete scene-setting, restrained tone, dated anchors, formal "vous" or restrained tutoiement. Do not translate American hype tropes literally ("You'll never believe..." becomes "Vous n'allez pas en croire vos yeux", which reads as scam in French); French marketing-skepticism is higher and high promises trigger _réactance_ faster. If English, default to direct-response register for marketing or tutorial content and longform register for essays and reported pieces. If bilingual, produce hooks in both languages and label each one with its language.
-
-## Output format
-
-Present the options in this shape, then ask the user to pick.
+Language: match brief language (EN: direct-response for marketing/tutorials, longform for essays/reporting; FR: restrained *attaque journalistique* with dated scenes and *vous*/measured *tu*, never literal US hype translations that trigger *réactance*; bilingual: emit and label both).
 
 ```markdown
 Working title: [title]
 
-0. Your draft (only if one was supplied)
-   > [the user's opening, unchanged]
+0. Your draft (only if supplied)
+   > [unchanged draft]
 
-1. [Hook name] ([lever or levers])
+1..3. [Hook name] ([lever(s)])
    A. > [candidate]
-   B. > [candidate, different angle]
+   B. > [distinct-angle candidate]
 
-2. [Hook name] ([lever or levers])
-   A. > [candidate]
-   B. > [candidate, different angle]
-
-3. [Hook name] ([lever or levers])
-   A. > [candidate]
-   B. > [candidate, different angle]
-
-Which one? Pick a candidate (for example 2B), ask to blend two (for example "blend 1A and 2B"), or say "more" for different hooks.
+Which one? Pick a candidate (e.g. 2B), blend two (e.g. "blend 1A and 2B"), or say "more" for different hooks.
 ```

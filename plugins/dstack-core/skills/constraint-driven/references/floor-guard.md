@@ -1,16 +1,8 @@
 # Floor guard: reference implementation
 
-Every numbered dimension in `CONSTRAINTS.md` maps to a de facto tool. The floor does not: it is a diff-scoped check for the five bar-weakening moves, and without a shipped reference every agent invents its own. This is the reference. Adapt the patterns to the stack; keep the contract identical.
+Diff-scoped guard enforcing the `CONSTRAINTS.md` floor against the five bar-lowering moves across `merge-base..working-tree` plus untracked files: (1) loosened/removed `CONSTRAINTS.md` thresholds or rules, (2) weakened/skipped/deleted tests or removed assertions, (3) newly added checker suppressions, (4) unfinished stubs/empty `catch`/`TODO`, and (5) new `W*/E*` exception rows.
 
-## Contract
-
-- Input: the diff between the merge base and the working tree (added and removed lines, plus untracked files). A guard that reads only `git diff` misses new files and staged-but-uncommitted work.
-- Detects the five moves: a weakened threshold in `CONSTRAINTS.md`, a test made easier (skip, deleted test file, assertion removed from a test that stayed), a silenced checker (a new suppression comment), unfinished work (a stub or empty `catch`), a new Exceptions row.
-- Exit codes: 0 clean, 1 at least one floor violation (block the change), 2 the guard could not run (no merge base, not a git repo). Never let a 2 read as a 0.
-- Reports the rule and the location, never the matched secret value. Redaction is not optional.
-- Tightening is silent, loosening is loud: only surfaces moves that lower the bar.
-
-## Reference (Node, stack-agnostic patterns)
+Contract: exit `0` clean, `1` floor violation (blocks change), `2` guard could not run (missing git/merge-base; never treat `2` as `0`). Print `[rule] file` only—never print matched secret values. Tightening stays silent; optional `.constraintsignore` globs exempt tracked exception paths without loosening rules. Extend `SUPPRESSIONS`, `STUBS`, and `SKIPS` regexes for stack-specific syntax while keeping diff plumbing and exit codes identical:
 
 ```js
 #!/usr/bin/env node
@@ -148,9 +140,3 @@ if (findings.some((f) => f.rule === 'threshold-removed')) {
 console.error('\nEach is a move that lowers the bar. Fix the code, or route it through a tracked exception.');
 process.exit(1);
 ```
-
-## Adapting it
-
-- Patterns are the only stack-specific part. Add the language suppression and stub forms to the three regexes; the diff plumbing, the CONSTRAINTS.md checks, and the exit codes stay as-is.
-- A `.constraintsignore` file with one glob per line lets you exempt a path the guard would otherwise flag; check each added line file against it before flagging, so a genuine exception is a tracked file rather than a loosened rule.
-- This is a starting point, not a finished tool. It is deliberately regex-shallow: it catches the cheap road to green moves agents actually make, not a determined human hiding a change. That is the right trade for a check that runs on every diff. Once it is outgrown, move to a real runner.

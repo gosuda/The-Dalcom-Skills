@@ -5,81 +5,26 @@ description: 'Use when writing, reviewing, or refactoring Express code on Node.j
 
 # Express practice
 
-Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
-
-## Before you write
-
-Language tooling (package manager, formatter, linter, type checker, test runner) follows the project's language setup, as `practice-typescript` says. Read the pinned `express` version in `package.json` and the route layout first. The project pin wins; never raise it unasked.
-
-Grounded on 2026-12-12 against Express 5.3.0.
+Grounded against Express `5.3.0` (2026-12-12). Read `package.json` `express` pin and route layout first—never raise pins unasked. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims. Follow `practice-typescript` for language tooling.
 
 ## Picks for new code
 
-| Job | Pick | Replaces | Why |
-|---|---|---|---|
-| HTTP tests | `supertest` on the exported `app` | calling handlers by hand | drives the full middleware chain in process, with no listening port |
-| Error channel | `http-errors` | plain `Error` strings | a status code on the error maps to `res` in one place |
-| Security headers | `helmet` | hand-set headers | tested defaults for each header value |
-| CORS | `cors` | manual `Access-Control-*` headers | origin allowlist in one middleware |
-| Rate limiting | `express-rate-limit` | ad hoc counters | validates `trust proxy`; set `standardHeaders: 'draft-8'` for `RateLimit` headers |
-| Request logging | `pino-http` | `morgan` | async JSON logs keep the event loop free |
-| Sessions | `express-session` with a real store | `cookie-session` | `cookie-session` data stays visible to the client and under about 4093 bytes per domain; the default memory store is not for production |
+- In-process `supertest(app)`; `http-errors`; `helmet` (or `app.disable('x-powered-by')`); `cors` with explicit origin allowlist; `express-rate-limit` (`standardHeaders: 'draft-8'`); `pino-http` over `morgan`; `express-session` backed by an external store (never prod memory store or client-exposed `cookie-session`).
 
-## What changed
+## Express 4 -> 5 changes & invariants
 
-| Stale or wrong form | Current form | Since |
+| Stale / wrong | Current | Since |
 |---|---|---|
-| `app.del(path, fn)` | `app.delete(path, fn)` | 5.0.0 |
-| `app.param(fn)` | `app.param(name, fn)` | 5.0.0 |
-| `req.param(name)` | `req.params`, `req.body`, or `req.query`, named by the source | 5.0.0 |
-| `req.acceptsCharset()`, `req.acceptsEncoding()`, `req.acceptsLanguage()` | `req.acceptsCharsets()`, `req.acceptsEncodings()`, `req.acceptsLanguages()` | 5.0.0 |
-| `res.json(obj, status)`, `res.jsonp(obj, status)`, `res.send(body, status)` (status ignored, sends 200) | `res.status(status).json(obj)`, `res.status(status).jsonp(obj)`, `res.status(status).send(body)` | 5.0.0 |
-| `res.send(200)` | `res.sendStatus(200)` | 5.0.0 |
-| `res.redirect(url, status)` | `res.redirect(status, url)` | 5.0.0 |
-| `res.redirect('back')` | `res.redirect(req.get('Referrer') \|\| '/')` | 5.0.0 |
-| `res.sendfile()` | `res.sendFile()` | 5.0.0 |
-| `express.static.mime` | the `mime-types` package | 5.0.0 |
-| `res.status(n)` with any number | integers 100 to 999 only | 5.0.0 |
-| `res.vary()` with no field (warns in 4) | always pass a field; with none, 5 throws | 5.0.0 |
-| `res.clearCookie(name, { maxAge })` expecting `maxAge` or `expires` to apply | both are ignored | 5.0.0 |
-| `app.listen(port, cb)` expecting listen errors to be thrown | errors arrive as the callback argument | 5.0.0 |
-| `express.urlencoded()` with `extended` true by default | `extended` is false by default; set it when you need nested objects | 5.0.0 |
-| `req.query` as writable, with the extended parser | read-only getter with the simple parser; never assign to `req.query` | 5.0.0 |
-| `req.body` read as `{}` when no parser ran | `undefined`; check `req.body === undefined` before reading | 5.0.0 |
-| `req.params` as a plain object with missing keys present | null prototype; missing keys are omitted | 5.0.0 |
-| bare `*` or `?` in a path | named wildcards: `/*splat`, or `/{*splat}` to match the root too; optional braces: `/:file{.:ext}` | 5.0.0 |
-| regex syntax inside a path string | an array of path strings; escape `()[]?+!` with `\` to match literally; quote names that are not identifiers, such as `:"user-name"` | 5.0.0 |
-| `async` handler with no catch, or a `.catch(next)` wrapper on each route | plain `async` handler; Express 5 forwards rejections to error middleware | 5.0.0 |
-| floating promise in a handler | return it, or end the chain with `.catch(next)`; a floating promise crashes the process | Always |
-| callback API error (such as `fs.readFile`) left to throw | pass it to `next(err)` yourself | Always |
-| error middleware with fewer than four args | four args `(err, req, res, next)`, registered last | Always |
-| error middleware that sends after `res.headersSent` | `if (res.headersSent) return next(err)` to delegate to the default handler | Always |
-| upstream work keeps running after client disconnect | cancel on `req.signal`; return without rethrowing when `req.signal.aborted` is true | Node.js 24.20.0 on the 24 line, or 26.7.0 on the 26 line; run 24.24.0 or newer, or 26.15.1 or newer, because earlier releases have high or critical advisories |
-| `app.set('trust proxy', true)` | `'loopback'` or explicit subnets, unless the last proxy strips `X-Forwarded-For`, `X-Forwarded-Host`, and `X-Forwarded-Proto` | Always |
-| `res.redirect(userInput)` | check the target against an allowlist first; open redirects send users to hostile hosts | Always |
-| `express.static` serving dotfiles | dotfiles are ignored by default | 5.0.0 |
-| `DEBUG=express:router` | the `router` and `router:*` namespaces | 5.0.0 |
-| `X-Powered-By` left on | `helmet()` or `app.disable('x-powered-by')` | Always |
+| `app.del`; `app.param(fn)`; `req.param(k)`; singular `req.acceptsCharset/Encoding/Language` | `app.delete`; `app.param(name, fn)`; `req.params`/`req.body`/`req.query`; plural `req.acceptsCharsets/Encodings/Languages` | 5.0.0 |
+| `res.json(o, code)` / `res.send(b, code)` / `res.send(200)`; `res.redirect(url, code)` / `redirect('back')` / unallowlisted `redirect(input)`; `res.sendfile` | `res.status(code).json(o)` / `.send(b)` (`status` takes integers `100..999`); `res.sendStatus(200)`; `res.redirect(code, allowlistedUrl)` & `req.get('Referrer') \|\| '/'`; `res.sendFile` | Always / 5.0.0 |
+| `express.static.mime` / dotfile serving; argless `res.vary()`; `clearCookie` `maxAge`/`expires`; thrown `app.listen` errors; `DEBUG=express:router` | `mime-types` package (dotfiles ignored by default); `res.vary(field)` (argless throws); `clearCookie` ignores expiry options; handle `app.listen(port, (err) => ...)`; `DEBUG=router,router:*` | 5.0.0 |
+| Default `urlencoded({ extended: true })`; mutating `req.query`; assuming unparsed `req.body` is `{}` or `req.params` has `Object.prototype`; bare `*`/`?` or inline regex paths | `urlencoded` defaults `extended: false`; read-only simple `req.query`; `req.body` is `undefined` without parser; null-prototype `req.params`; named `/*splat` / `/{*splat}` & `/:file{.:ext}` + string-array routes (escape literal `()[]?+!`, quote `:"user-name"`) | 5.0.0 |
+| `.catch(next)` wrappers on `async` routes; floating promises / unforwarded callback `err`; `<4`-arg error middleware or writing after `res.headersSent`; ignoring client abort; `trust proxy: true` | Express 5 forwards `async` rejections automatically (still return/catch inner promises and pass callback errors to `next(err)`); trailing `(err, req, res, next)` checking `if (res.headersSent) return next(err)`; abort upstream work on `req.signal` (Node `>=24.24.0` or `>=26.15.1` to clear high/critical CVEs); narrow `trust proxy` to `'loopback'`/explicit subnets | Always / 5.0.0 |
 
-## Check the work
+## Verify
 
-On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
+Consent or credential-free sandbox required on untrusted checkouts. Run project `check` and `test` scripts under `timeout` (e.g. `timeout 300 pnpm test`), covering every changed route via in-process `supertest(app)`.
 
-Run the project's `check` script when `package.json` defines one, then the test script. Each command runs under a timeout:
+## References
 
-```
-timeout 300 pnpm test
-```
-
-Each changed route needs a `supertest` case against the exported `app`, not a listening server.
-
-## Reach for more only when
-
-| File | Load when |
-|---|---|
-| `references/practices.md` | the task reviews existing code or designs a public API |
-| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
-| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
-| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
-| `references/performance.md` | the task optimizes a measured hot path |
-| `references/testing.md` | the task writes or repairs tests |
+Load `references/{practices,common-failures,security,concurrency,performance,testing}.md` as needed.

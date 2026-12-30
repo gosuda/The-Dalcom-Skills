@@ -2,10 +2,9 @@
 
 When a second implementation of the same behavior exists, it is an oracle: feed both the same input, and any difference in what they produce is a question someone must answer. You pin both sides, decide exactly what counts as the same, run a corpus through both, and sort every difference by cause. The result is a count you can defend, never a claim of parity wider than the corpus.
 
-You write the comparison harness, the corpus list, and result files. Neither implementation changes: a difference is a finding, never a patch. Everything is local and reversible.
+Write the comparison harness, the corpus list, and result files. Neither implementation changes: a difference is a finding, never a patch. Everything is local and reversible.
 
-## What you need before starting
-
+## Inputs
 | Input | Requirement |
 |---|---|
 | The subject | The implementation under test, at a named commit and build. |
@@ -27,7 +26,7 @@ When a line is spent with work outstanding, stop and report `budget-spent`: the 
 
 ## Pin both sides
 
-Record for each side the version or commit, the build command, and the flags used for every run. Then prove each binary is the build you think it is: rebuild it from its pinned source with the recorded flags, or check a build identity that carries the commit, and record the path of the executable each run invokes. A stale binary gives a confident, wrong result, and it is the most common false finding in this work. This step is done when both sides are pinned and proven fresh.
+Record for each side the version or commit, the build command, and the flags used for every run. Then prove each binary is the build you think it is: rebuild it from its pinned source with the recorded flags, or check a build identity that carries the commit, and record the path of the executable each run invokes. A stale binary gives a confident, wrong result, and it is the most common false finding in this work.
 
 Record source, fixture and executable digests, including the backend the runner actually starts. Rule out self-comparison. Use separate private caches and output directories and reject evidence from a moving tree. Keep originals read-only. Run third-party programs only in an approved, resource-bounded sandbox without network access or credentials.
 
@@ -67,9 +66,9 @@ Keep separate guest logs, stderr and exit statuses. A successful launcher exit i
 
 Group the differing inputs by what differs (the field and the error class), as a first sorting. A cluster gets one cause only for the inputs the same evidence explains; split the rest into their own clusters, and keep unexplained inputs as untriaged with a sample. Take clusters largest first, up to the triage budget. For each, shrink one input while the same difference stays, keep the smallest input found and send it for classification.
 
-Start a new read-only reviewer to classify the minimized differences. Send the artifact, rubric and sources only: the minimized inputs, paired observations, comparison contract, specification and documented exceptions. Strip author rationale, preferred causes and debate. Omit prior verdicts unless auditing that verdict. Never fork or resume a conversation. Never self-review. External sends need separate authorization.
+Start a new read-only reviewer to classify the minimized differences. Send the artifact, rubric and sources only: the minimized inputs, paired observations, comparison contract, specification and documented exceptions. Strip author rationale, preferred causes and debate. Omit prior verdicts unless auditing that verdict. Never self-review. External sends need separate authorization.
 
-Check the launch settings and inherited instructions. Report `parent-turn: verified` or `parent-turn: unverified` separately from `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. Accept only verified separation and at most neutral conventions. If dispatch fails, times out, returns nothing or shows unverified separation, bias or unknown influence, retry once with a new reviewer and the same neutral input. If the retry fails or no reviewer is available, record `not run`, preserve the paired observations and block classification and any dependent verdict. Never retry a disagreement or count unclassified differences as agreement.
+Check the launch settings and inherited instructions.If dispatch fails, times out, returns nothing or shows unverified separation, bias or unknown influence, retry once with a new reviewer and the same neutral input. If the retry fails or no reviewer is available, record `not run`, preserve the paired observations and block classification and any dependent verdict. Never retry a disagreement or count unclassified differences as agreement.
 
 | Class | Meaning |
 |---|---|
@@ -81,6 +80,5 @@ Check the launch settings and inherited instructions. Report `parent-turn: verif
 
 Require the reviewer to cite the specification or documented behavior that distinguishes a subject defect from a reference defect. With no specification to cite, the class is `undecided` and goes to the user.
 
-## What you hand back
-
+## Output
 The budget, allowed against spent. Both pins with the freshness proof. The comparison contract and the comparator's mismatch proof. The counts: inputs compared, identical accepted outputs, agreeing rejections, and differences, which include unequal rejections. The three add up to the inputs compared. List unpaired or unexecuted keys separately. With any required key missing, report incomplete coverage and withhold a clean verdict. One row per triaged cluster: its size, the minimized input, both outputs, its class, and the evidence for the class. The clusters not triaged, each with a sample. One overall result: `no-difference-found`, `differences-found`, or `budget-spent`. State the agreement as "identical on N of M corpus inputs" and never as parity.

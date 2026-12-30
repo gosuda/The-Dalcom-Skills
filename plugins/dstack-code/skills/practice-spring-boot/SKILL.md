@@ -5,12 +5,9 @@ description: 'Use when writing, reviewing, or refactoring Spring Boot code, conf
 
 # Spring Boot practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 This skill moves Spring Boot 4 code off the Boot 3 and Boot 4.0 forms that no longer compile or no longer take effect, and it changes only the code the task names inside the project.
 
-## Before you write
-
+## Pins
 Read the project pins and configuration first: `build.gradle.kts`, `build.gradle`, or `pom.xml`, the Boot version or `spring-boot-starter-parent`, `gradle/libs.versions.toml` or the BOM, `application.properties` or `application.yaml` with its per-profile files, and the files under `src/test`. The project version wins over this skill; never raise a pin unasked. Language tooling (format, static analysis, nullness, test libraries, and property tests) follows the project's language setup, as practice-java describes. Versions that the Boot BOM manages, such as Mockito, Jackson, JUnit, AssertJ, and Flyway, take the BOM's version when the project imports it, so never pin them over it. Grounded on 2026-12-22 against Spring Boot 4.2.1. Use 4.2.1 or later for new projects: the 4.2.0 BOM pins Tomcat 11.0.27, which CVE-2026-118028 (critical) affects.
 
 ## Picks for new code
@@ -24,8 +21,6 @@ Read the project pins and configuration first: `build.gradle.kts`, `build.gradle
 | Errors | RFC 9457 `ProblemDetail` | hand-built error maps | one error shape for every endpoint |
 | Observability and resilience | `spring-boot-starter-opentelemetry` with Actuator; Framework `@Retryable` | hand-wired exporters, Spring Retry | Boot 4.0 dropped Spring Retry dependency management |
 | Integration tests | Testcontainers with `@ServiceConnection` and `spring-boot-testcontainers` | H2 in memory | the real engine behind the same code |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -116,8 +111,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 | Build | `org.springframework.boot.BootstrapRegistry` | `org.springframework.boot.bootstrap` | Boot 4.0 |
 | Build | a run image left to the builder default | set `runImage` to a fixed tag for a reproducible image; Boot 4.2 defaults to `paketobuildpacks/ubuntu-resolute-run-tiny:latest` | 4.2 |
 
-## Check the work
-
+## Verify
 On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Run the practice-java checks first. Spring adds one check that can fail on its own:
@@ -128,12 +122,7 @@ timeout 15m ./gradlew processTestAot
 
 Maven: `-DskipTests` no longer skips AOT test processing (4.1); use `-Dmaven.test.skip=true` only when no test may run.
 
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
-
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

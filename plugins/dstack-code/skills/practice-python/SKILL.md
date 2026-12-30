@@ -5,12 +5,9 @@ description: 'Use when writing, reviewing, or refactoring Python code. Not for a
 
 # Python practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 This skill changes the Python forms an agent writes from memory and the tools it checks them with.
 
-## Before you write
-
+## Pins
 Read `pyproject.toml`, `uv.lock`, `.python-version`, `ty.toml`, and the `[tool.ruff]` section. The project's pinned version and existing tools win. `requires-python` sets the syntax ceiling: every form in this skill is gated on that floor, not on the interpreter you happen to run.
 
 Project settings that are easy to get wrong:
@@ -31,8 +28,6 @@ Grounded on 2026-12-22 against Python 3.15.3, `uv` 0.14.0, `ruff` 0.17.8, `ty` 1
 | `ruff format` and `ruff check` | `black`, `flake8`, `isort`, `pyupgrade` | Formatter and linter from one binary. |
 | `ty check` | `mypy`, `pyright` | Stable since 1.0.0, released 2026-12-01. It checks typed and untyped code and takes the Python version from `requires-python`. |
 | `polars` | `pandas` | Active upkeep; `pandas` stays only in projects that already use it. |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -57,8 +52,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 
 Removed in 3.13: `aifc`, `audioop`, `cgi`, `cgitb`, `chunk`, `crypt`, `imghdr`, `mailcap`, `msilib`, `nis`, `nntplib`, `ossaudiodev`, `pipes`, `sndhdr`, `spwd`, `sunau`, `telnetlib`, `uu`, `xdrlib`, plus `lib2to3`, `tkinter.tix`, `typing.io`, `typing.re`, and chained `classmethod` descriptors.
 
-## Check the work
-
+## Verify
 On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Run each gate under `timeout`. The project's own scripts win when they define the same gate.
@@ -77,12 +71,7 @@ For a missing released symbol or overlapping installed packages, resolve the act
 
 A threaded HTTP request can outlive its deadline when a trickle of bytes resets each socket timeout, and a worker may keep running after a wait on its future times out. For a deadline on connected I/O, use one absolute `time.monotonic()` deadline across requests. Subclass `HTTPConnection` and `HTTPSConnection`; after `super().connect()`, register `self.sock` under a lock, using the wrapped TLS socket rather than the detached raw socket, install the factories through `HTTPHandler` and `HTTPSHandler` with `do_open` and `build_opener`, and reject late registrations once expired. Start a daemon `threading.Timer` for the remaining time and cancel it in `finally`; at expiry mark the tracker expired under the lock and interrupt each registered socket with `socket.socket.shutdown(sock, socket.SHUT_RDWR)`, tolerating `OSError` for an already closed socket. Never call `sock.shutdown()`, `unwrap()` or `close()` from the timer, because clearing TLS state during concurrent I/O can expose plaintext or break the reader; leave cleanup to the worker. On `OSError`, `http.client.HTTPException` or `ValueError`, check expiry before classifying the error, preserve unrelated failures, and check the flag and clock again after reading the body, even on apparent success; never accept a truncated response after expiry. Test with a `socketpair()` and a socket subclass that counts `shutdown` calls, requiring zero override calls and EOF at the peer, and use a bounded loopback trickle for both status line and body. The timer cannot interrupt DNS, TCP connection, proxy negotiation or the TLS handshake because the socket registers only after setup, so if the caller requires an end-to-end bound including setup, stop and report that this method alone cannot provide it.
 
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
-
-## Reach for more only when
-
+## References
 | File | Load when |
 | --- | --- |
 | `references/practices.md` | the task reviews existing code or designs a public API |

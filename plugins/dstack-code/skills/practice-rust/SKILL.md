@@ -2,14 +2,10 @@
 name: practice-rust
 description: 'Use when writing, reviewing, or refactoring Rust code under edition 2024 and current stable pins. Not for build tooling outside Cargo or for other languages.'
 ---
+
 # Rust practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-This skill supplies the Rust facts newer than an agent writes from memory: the 1.96 to 1.100 stabilizations, the edition 2024 hard errors, and where typed errors replace `anyhow`.
-
-## Before you write
-
+## Pins
 Read the project's pins first: `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, and `.cargo/config.toml`. The pinned toolchain and edition win: never raise either unasked, and work inside the pinned behavior.
 
 Grounded on 2026-12-12 against Rust 1.100.1, Edition 2024, cargo-nextest 0.9.152. Forge 0.2.0 grounded on 2026-12-13.
@@ -31,8 +27,6 @@ Commands you run and commands you write into new scripts follow this default. An
 | `forge nextest run` plus `forge test --doc` | `forge test` alone | per-test processes with timeout tracking; `nextest` does not run doc tests |
 | `serde` derive with `sonic-rs` | `serde_json`, hand-rolled parsers | owner default: `sonic-rs` keeps the `serde` derive types and the `from_str`, `to_string`, and `json!` shapes, so write `sonic_rs::` paths and never `serde_json::` in new code |
 
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
-
 ## What changed
 
 | Stale form | Current form | Since |
@@ -52,8 +46,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 | `#[no_mangle]` | `#[unsafe(no_mangle)]` | edition 2024 |
 | `let gen = 1;` | `let r#gen = 1;` or rename. Run `forge fix --edition` first; `keyword_idents_2024` rewrites `gen` for both editions | edition 2024 reserves `gen` |
 
-## Check the work
-
+## Verify
 On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Run the project scripts (`just`, `xtask`) when they exist. Otherwise each command must pass before the work is called done:
@@ -72,12 +65,7 @@ On an implausibly fast pass or a repeated old failure, save both output streams 
 
 For a changed return type, error, enum or moved method, enumerate references across the workspace including tests and gated consumers, migrate callers together, recheck trait bounds such as `Send` and `Serialize`, preserve required wire bytes and layout with round trips or size assertions, and run the workspace type check with the relevant configurations. Run the required checks on the final candidate in repository order, including separate `forge test --doc` where required. For an unexpected failure, inspect nearby edits, changed backend versions in the lockfile, fixture availability, symlinks crossing the permitted root and scratch permissions, then run the exact failing case on an isolated unchanged base with matched conditions; a matching failure establishes a baseline symptom, not its cause, and a test that fails in parallel but passes in isolation may still be a race. Report the tree, effective tools, options, executable, selected and skipped tests, statuses and logs per check, and keep evidence outside volatile scratch.
 
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
-
-## Reach for more only when
-
+## References
 | File | Load when the task is |
 |---|---|
 | `references/coding-styles-and-idioms.md` | deciding between clone and borrow, whether to implement `Copy`, or iterator against loop |

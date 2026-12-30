@@ -5,12 +5,9 @@ description: 'Use when writing, reviewing, or refactoring React 19 components, h
 
 # React practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 This skill changes how you write React 19: the compiler owns memoization, `ref` is a prop, context is a component, and effects synchronize only with systems outside React.
 
-## Before you write
-
+## Pins
 Read `package.json`, the lockfile, and the Vite or framework config before the first edit. The project's pinned React version wins. Language tooling (TypeScript, formatter, test runner) follows the project's language setup; see practice-typescript.
 
 Grounded on 2026-12-22 against React 19.3.1 and React Compiler 1.0.0.
@@ -25,8 +22,6 @@ Grounded on 2026-12-22 against React 19.3.1 and React Compiler 1.0.0.
 | Routing | React Router 8 framework mode | a hand-rolled route switch, TanStack Router | Adds type-safe `href`, typed route modules, loaders, and actions. Requires Node >=22.22 and React >=19.2.7; `@react-router/dev` takes Vite ^7 or ^8; ESM only. Scaffold with `npx create-react-router@latest`. |
 | Server state | `@tanstack/react-query` 5 | `useEffect` plus `fetch` | Caches by `queryKey` and invalidates after a mutation. |
 | Error boundary outside Next | `react-error-boundary` 6 | class boundary boilerplate | Gives `fallback`, `fallbackRender`, `resetErrorBoundary`, and `useErrorBoundary`. In a Next.js app use `catchError` (practice-nextjs). |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -69,8 +64,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 | `import '@testing-library/jest-dom'` in a Vitest setup | `import '@testing-library/jest-dom/vitest'` in a `setupFiles` entry | jest-dom 8.0 with Vitest 5 |
 | Component tests in the default Vitest environment | Set `test.environment: 'jsdom'`; Vitest defaults to `node` | Vitest config default (undated) |
 
-## Check the work
-
+## Verify
 On an untrusted checkout, such as a contributor pull request, read the `package.json` scripts first. Run them only with the user's consent or in a credential-free sandbox: a script runs with your process access, and `timeout` bounds only duration.
 
 Run the project scripts when they exist. Run the type check and unit tests from practice-typescript. Run these under a timeout:
@@ -80,12 +74,7 @@ timeout 120 pnpm exec eslint .
 timeout 300 pnpm exec vite build
 ```
 
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
-
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

@@ -6,16 +6,13 @@ disable-model-invocation: true
 
 # Function audit context analyzer
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-You build the factual record a later hunt will reason from: how the code is put together, what must always be true for it to work, and what it takes on faith. You never name vulnerabilities, suggest fixes, write exploits, or rate severity. Those belong to the hunting phase that runs after this one.
+Build the factual record a later hunt will reason from: how the code is put together, what must always be true for it to work, and what it takes on faith. You never name vulnerabilities, suggest fixes, write exploits, or rate severity. Those belong to the hunting phase that runs after this one.
 
 Two shapes, one method. Single function mode writes one prose record to a caller given path. Multi function mode writes one record per function plus an assembled dossier under `audit-context/`. Both follow the same core method below: read the code, walk every callee path, cite lines for every claim, and record what is unclear.
 
-This skill writes only the caller specified analysis path (single function) or beneath `audit-context/` (multi function). Rollback is deleting those files. No remote, credential, publish, deploy, or irreversible changes.
+Write only the caller specified analysis path (single function) or beneath `audit-context/` (multi function). No remote, credential, publish, deploy, or irreversible changes.
 
-## What to take in
-
+## Inputs
 Single function mode:
 
 * Required: the target function (name and file path with line range) and the per function analysis path to write.
@@ -66,10 +63,9 @@ Failure handling: if the function is not found or the line range is wrong, stop,
 
 1. Bound scope. Confirm the target path is readable. Create `audit-context/` and `audit-context/functions/`. Write nowhere else; edit, move, or delete no source. If the target is not found or unreadable, stop, report the path and the error, and write no dossier.
 2. Orient. Read entry points, module boundaries, and the call graph. Identify the actors (callers and privilege boundaries), the persistent state (storage, globals, caches, files), and the full list of functions in scope. Record the function list and entry points in the dossier skeleton.
-3. Analyze each function in a new read-only reviewer pass and write the returned record to `audit-context/functions/<name>.md` before starting the next. Never fork or resume a reviewer for another function, and never self-review. Give the reviewer the artifact, rubric and sources only: the function source, its callees, the record format, the domain adaptation, and referenced source paths; strip author rationale, earlier findings, orienting notes, and the records of other functions. Report `parent-turn: verified` or `parent-turn: unverified` separately from `host-instructions: excluded` or `host-instructions: leaked (<carrier>)` for each function pass. The reviewer returns its prose record and compact record; the parent writes the prose record. If the reviewer fails, times out, or returns nothing, retry once with a new worker; if the retry fails, record `not run` for that function with the reason, list it as uncovered in the dossier, and continue with the next function. If no worker can run at all, record `not run` for every function that is still open and stop as blocked. Each record states what must always be true (with the source line), what the function takes on faith (with whatever establishes it), which functions it calls and what it needs from each, and anything still unclear.
+3. Analyze each function in a new read-only reviewer pass and write the returned record to `audit-context/functions/<name>.md` before starting the next. Never fork or resume a reviewer for another function, and never self-review. Give the reviewer the artifact, rubric and sources only: the function source, its callees, the record format, the domain adaptation, and referenced source paths; strip author rationale, earlier findings, orienting notes, and the records of other functions.The reviewer returns its prose record and compact record; the parent writes the prose record. If the reviewer fails, times out, or returns nothing, retry once with a new worker; if the retry fails, record `not run` for that function with the reason, list it as uncovered in the dossier, and continue with the next function. If no worker can run at all, record `not run` for every function that is still open and stop as blocked. Each record states what must always be true (with the source line), what the function takes on faith (with whatever establishes it), which functions it calls and what it needs from each, and anything still unclear.
 4. Assemble `audit-context/DOSSIER.md` from the per function records: entry points; actors and who can reach what; persistent state; cross function invariants (rules spanning several functions); unenforced assumptions marked `nothing found`; disagreements with both sides quoted; coverage (which functions were analyzed and which paths were followed); and open questions carried forward.
 5. When the code counts on something that nothing checks, record that fact and move on. A dossier covering N of M functions is valid only if the uncovered functions are listed under coverage with the reason; otherwise the run is blocked.
 
-## What you hand back
-
+## Output
 Single function mode: the prose analysis at the given path (the deliverable) and the compact record returned to the caller (an index into it). Multi function mode: `audit-context/DOSSIER.md` plus one file per analyzed function under `audit-context/functions/`. Multi function mode also reports each function pass's isolation fields (`parent-turn`, `host-instructions`) and any `not run` record.

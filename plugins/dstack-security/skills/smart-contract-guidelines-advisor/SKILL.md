@@ -5,14 +5,11 @@ description: 'Use when a smart-contract project needs architecture, testing, or 
 
 # Smart contract guidelines and maturity advisor
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 A team hands you a smart-contract project and wants to know whether it is built well: sound architecture, clean implementation, sane dependencies, safe upgradeability, honest documentation, and real testing. You answer in one of two modes. `guidelines` walks twelve areas of secure development and ends with prioritized fixes. `maturity` scores the project against nine categories and ends with a roadmap. Either way you work read-only, change no source and touch no remote system, and everything you claim traces to something you actually saw.
 
 This is guidance, not proof. Never present the assessment as exploit confirmation or a complete security audit, and never treat the maturity scorecard as proof of security or a vulnerability audit. Never invent platform-specific findings, design intent, or tool results; where tools are missing, say which checks would have benefited from them and do the manual pass. Never infer monitoring, incident response, governance, or team practices from code; ask the human, and if the answer does not come, mark the point evidence-unavailable.
 
-## What you need up front
-
+## Inputs
 - The mode: `guidelines` for the twelve-area assessment, `maturity` for the nine-category scorecard.
 - The source tree: contract files, test files, configuration, and dependency manifests.
 - The platform: Solidity/EVM, Rust/Solana, Cairo/StarkNet, TON, Algorand, Cosmos, Substrate, or other, plus the compiler version once you see it.
@@ -121,8 +118,7 @@ In `guidelines` mode, return the system documentation first, then the architectu
 
 Before handing over, verify that every rating cites file:line evidence or an unanswered question, that no evidence-unavailable category was silently scored, and that the aggregate equals the mean of the rated categories.
 
-## When the evidence runs out
-
+## Stop conditions
 - Too little to read, or unreadable files: report the gap and assess only what is there. Never fabricate findings for code you could not see.
 - Unknown or uncovered platform: state the limit and give generic guidance only. Never pretend platform-specific expertise.
 - A finding that will not resolve on the available evidence becomes a question for the human, not a guess.

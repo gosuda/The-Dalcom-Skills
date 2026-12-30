@@ -5,9 +5,7 @@ description: 'Use when building or reusing a CodeQL database, running CodeQL sec
 
 # CodeQL security analysis
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-You run CodeQL taint and data flow analysis against a real database built from project sources, and you leave a complete evidence trail behind. A clean result counts only when the database passes its quality gate, the query suite resolves to something real, and every skipped language or path gets named. Never touch target project source. Every artifact you create lives in one dedicated output directory, and deleting that directory undoes everything.
+Run CodeQL taint and data flow analysis against a real database built from project sources, and you leave a complete evidence trail behind. A clean result counts only when the database passes its quality gate, the query suite resolves to something real, and every skipped language or path gets named. Never touch target project source. Every artifact you create lives in one dedicated output directory, and deleting that directory undoes everything.
 
 What you need before starting: the target project root, plus either the primary languages to analyze or a path to an existing reusable CodeQL database. Compiled languages also need the real build command, because CodeQL extraction must run under the actual build. Optionally take an explicit query suite or ruleset selection, project specific source and sink models to author as data extensions, an output directory defaulting to a dedicated directory under the project root, and user authority for any target project dependency or query pack installation.
 
@@ -41,8 +39,7 @@ De duplicate the raw SARIF, apply severity filtering, attach the ruleset selecti
 
 ## When anything fails
 
-Report the exact failure class, the evidence captured, and the step that stopped: build failure with errors, missing toolchain, or failed extraction; quality gate failure with the gate output; zero query resolution with the suite path; invalid data extension with the schema violation; analysis runtime error with the preserved partials. Recovery from a build failure is to fix the build and rebuild in the output directory. Target source stays unmodified, so rollback is always deleting the output directory. Never swallow an error or present a blocked run as complete.
+Report the exact failure class, the evidence captured, and the step that stopped: build failure with errors, missing toolchain, or failed extraction; quality gate failure with the gate output; zero query resolution with the suite path; invalid data extension with the schema violation; analysis runtime error with the preserved partials. Recovery from a build failure is to fix the build and rebuild in the output directory. Target source stays unmodified, so rollback is always deleting the output directory.
 
-## What you hand back
-
+## Output
 The output directory holds the database, build evidence, resolved query suite and ruleset, data extension models, analysis log, raw SARIF, and final SARIF. Every run ends classified as done or blocked with its named failure class and evidence.

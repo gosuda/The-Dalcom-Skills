@@ -5,20 +5,17 @@ description: 'Use when a named security allegation needs a true-positive or fals
 
 # Security finding verification
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 You test one named allegation and return a verdict with evidence. Each supplied finding gets an independent trace, tested or proved at the right depth and challenged before you label it. This skill produces chat output only and makes no file mutation, so rollback does not apply. No remote mutation.
 
 This skill does not discover new vulnerabilities in a change set (use security review) and does not add security controls during construction.
 
-## What to take in
-
+## Inputs
 * Required: the finding claim (vulnerability type, affected component, and any asset or call site description) and the relevant source code or artifact under evaluation.
 * Optional: the existing threat model for the affected component. Prior triage notes and any reported severity or impact rating are withheld from verification: record the independent verdict first, and compare against them only afterward.
 
 ## Isolated verification
 
-Run the verification in a new read-only reviewer pass. Start the reviewer fresh (never fork or resume an earlier reviewer) and never self-review. Give it the artifact, rubric and sources only: a neutral brief restating the allegation's type, affected component, and attacker position, the affected source paths, the threat model, and the class-check rubric; strip author rationale, prior triage notes, a reporter's severity rating, and any earlier impact claim. Report `parent-turn: verified` or `parent-turn: unverified` separately from `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. The reviewer returns the trace, check results, gates, and proposed verdict; the parent records the verdict with its isolation fields only after confirming the reviewer saw none of the withheld prior triage. If the reviewer fails, times out, or returns nothing, retry once with a new read-only worker; if the retry fails or no worker can run, record `not run` and return no verdict for that finding.
+Run the verification in a new read-only reviewer pass. Start the reviewer fresh (never fork or resume an earlier reviewer) and never self-review. Pass only a neutral brief restating the allegation's type, affected component, and attacker position, the affected source paths, the threat model, and the class-check rubric.The reviewer returns the trace, check results, gates, and proposed verdict; the parent records the verdict with its isolation fields only after confirming the reviewer saw none of the withheld prior triage. If the reviewer fails, times out, or returns nothing, retry once with a new read-only worker; if the retry fails or no worker can run, record `not run` and return no verdict for that finding.
 
 ## Restate the finding
 
@@ -70,6 +67,5 @@ For each finding state `true positive` when the data flow is confirmed, class ch
 * Gate failure: stop, name the gate, and report the specific gap.
 * Partial results: when several findings arrive together and some cannot resolve, issue verdicts only for findings with complete evidence and name the inconclusive ones explicitly.
 
-## What you hand back
-
+## Output
 A structured verdict in chat for each finding: classification (`true positive` or `false positive`), the complete source to sink trace, class specific check results, threat model, exploitability assessment and proof of concept when built, adversarial challenge with response, and for true positives the severity, exploitability rating, and remediation steps. Include the reviewer isolation fields (`parent-turn`, `host-instructions`) and any `not run` record.

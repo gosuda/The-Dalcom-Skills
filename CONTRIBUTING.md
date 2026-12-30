@@ -7,7 +7,7 @@ Rules for humans and agents who change this repository. Agent-behavior rules liv
 
 Make persona and doctrine changes in `system-prompt-baseline.md`, not in the generated output-style tails. [Tony Hoare]
 
-Keep one `Autonomy:` line in `system-prompt-baseline.md` and do not duplicate it across `SKILL.md` files; `just render` strips duplicated `Autonomy:` boilerplate so skills state only their local limits. [Dieter Rams]
+Keep one `Autonomy:` line in the baseline and do not repeat it in skills; `just render` strips duplicate per-skill `Autonomy:` lines. [Tony Hoare]
 
 Replace the embedded span in each output style by running `python3 scripts/sync-baseline.py`, which replaces each style from its second `<role>` through EOF while preserving the persona preamble above it; stage and commit the canonical file and all six styles together. [Tony Hoare]
 
@@ -49,7 +49,7 @@ For requested publication or hosted repair, verify the account, actual destinati
 
 Block pushes to main, default, protected or unverified refs. Obtain a decision on critical changes to scope, unmigrated external consumers, stored data or history, access, cost, external disclosure, landing or release before acting. [Tony Hoare]
 
-Keep skills and prompts minimal and ceremony-free while enforcing offensive programming, atomic breaking-driven cutovers across in-scope surfaces, and real state-and-concept entropy reduction. [Claude Shannon]
+Keep skills and prompts minimal and ceremony-free while enforcing offensive programming, atomic breaking-driven cutovers across in-scope surfaces, and real state-and-concept entropy reduction; reject internal defensive fallbacks, compatibility shims, deprecation cycles, and cosmetic line-count reductions. [Claude Shannon]
 
 Keep native development and toolchains in `dstack-native`, Rust in `dstack-rust`, and hardware performance in `dstack-performance`; fold singleton systems and Zig skills into `dstack-native`. The Apple plugin has no retained skills and is retired. [Tony Hoare]
 
@@ -79,7 +79,7 @@ Change generated output through its generator or catalog input, regenerate with 
 
 Declare only harness components that defaults do not resolve: Kimi needs inline `mcpServers` and `skills`, and Claude Code, Codex, Grok, Antigravity, omp, and Devin need `mcpServers` where a plugin ships dotless `mcp.json`. [Tony Hoare]
 
-Keep every plugin and marketplace version aligned with `releaseVersion` in `catalog/plugins.json`, currently `3.1.12`. [Tony Hoare]
+Keep every plugin and marketplace version aligned with `releaseVersion` in `catalog/plugins.json`, currently `3.1.13`. [Tony Hoare]
 
 Bump `releaseVersion` by one patch when shipping a skill, output style, manifest, or attribution change; bump the minor version only on explicit request. [Tony Hoare]
 

@@ -71,7 +71,7 @@ Pass `--fail-on-warnings` to `svelte-check` when warnings must fail the check, o
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |
 | `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
-| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
+| `references/security.md` | the task handles untrusted input, authentication, secrets, deserialization, file paths, or subprocesses |
 | `references/concurrency.md` | the task adds async tasks, shared state, or cancellation |
 | `references/performance.md` | the task optimizes a measured hot path |
 | `references/testing.md` | the task writes or repairs tests |

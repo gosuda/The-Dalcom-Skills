@@ -7,8 +7,7 @@ description: 'Use when writing, reviewing, or refactoring C23 userland code or L
 
 Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Before you write
-
+## Pins
 Read the project's own pins: `CMakeLists.txt`, `CMakePresets.json`, `Makefile`, `meson.build`, `.clang-format`, `.clang-tidy`, `compile_commands.json`, `conanfile.py` or `conanfile.txt`, and `conan.lock`. For kernel work read the tree `Makefile`, `Kconfig`, `.config`, `scripts/checkpatch.pl`, and `Documentation/process/programming-language.rst`. The project's standard, compiler floor, and warning set win. Never raise a standard, a warning level, or a dependency pin unasked.
 
 Name the standard in the build. GCC 15 changed its default C mode from `-std=gnu17` to `-std=gnu23`, so a tree that never named a standard changes language mode with no source edit. Use `-std=c23` in userland. Use `-std=c17` only on a toolchain that rejects C23. Use a `gnu` spelling only when the code needs a GNU extension, and a comment names it. Clang's C23 support is partial, and `-std=c2y` needs Clang 19 or later.
@@ -48,8 +47,7 @@ Grounded on 2026-12-22 against GCC 16.2, Clang 23.1.8, glibc 2.44, and Linux 7.4
 
 glibc follows ISO C11 and POSIX.1-2008, and C23 library additions arrive one release at a time.
 
-## Check the work
-
+## Verify
 On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the project's own targets (`make check`, a CMake preset) when they exist. Otherwise run these, each under a timeout:
@@ -79,8 +77,7 @@ timeout 60 ./scripts/checkpatch.pl --strict <patch-file>
 timeout 600 ./tools/testing/kunit/kunit.py run --timeout=30
 ```
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

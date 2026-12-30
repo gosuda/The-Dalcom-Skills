@@ -6,8 +6,7 @@ description: 'Use when writing, reviewing, or refactoring Axum services in Rust:
 
 Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Before you write
-
+## Pins
 Rust tooling, versions, and checks follow the project's Rust setup and `practice-rust`. Read the `axum`, `tokio`, `tower`, and `tower-http` pins in `Cargo.toml` and `Cargo.lock` and the `axum` features the project enables. The project pin wins: never raise a pin unasked, and never mix 0.7 route syntax into a 0.8 router or the reverse.
 
 Grounded on 2026-12-12 against Axum 0.8.9, tower 0.5.3, tower-http 0.7.1.
@@ -52,14 +51,12 @@ Grounded on 2026-12-12 against Axum 0.8.9, tower 0.5.3, tower-http 0.7.1.
 
 The `macros` feature gives `#[derive(FromRef)]` for state substates. The `Unreleased` section of the `axum` changelog on 2026-12-12 lists changes not in 0.8.9 (`tower-log` leaving the default features, `ListenerExt::limit_connections`, `Serve::with_executor`, a `header_read_timeout` default in `serve`, and a `serve` future type callers must handle). Do not write code that depends on them.
 
-## Check the work
-
+## Verify
 On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the `practice-rust` checks, each under its timeout: `forge fmt --check`, `forge clippy --workspace --all-targets --locked -- -D warnings`, `forge nextest run`, and `forge test --doc`. Axum adds no command of its own.
 
-## Reach for more only when
-
+## References
 | File | Load when the task is |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

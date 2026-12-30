@@ -7,8 +7,7 @@ description: 'Use when writing, reviewing, or refactoring Elixir code on the cur
 
 Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Before you write
-
+## Pins
 Read the project's pins and config first: `mix.exs` (`elixir:` requirement, `def cli`, `aliases`, `deps`), `.tool-versions` or container image, `.formatter.exs`, `config/config.exs`, `config/runtime.exs`, and `mix.lock`. The project's pinned version and existing tools win; never raise a pin or migrate tools unless asked. `config/runtime.exs` does not support imports, so keep it self-contained.
 
 Grounded on 2026-12-12 against Elixir `1.20.5` and Erlang/OTP `29.2`.
@@ -57,8 +56,7 @@ Grounded on 2026-12-12 against Elixir `1.20.5` and Erlang/OTP `29.2`.
 - Formatting: `.heex` templates require the `Phoenix.LiveView.HTMLFormatter` plugin in `.formatter.exs`. `mix format --migrate` rewrites deprecated AST forms such as `unless` and legacy charlists; run it on its own commit and review the diff because it is unsafe for heavy macro code.
 - Dependency audits: acknowledge non-applicable `mix hex.audit` findings in the `:hex` section of `mix.exs` with `ignore_advisories` or `ignore_retirements`, never by editing `mix.lock`.
 
-## Check the work
-
+## Verify
 On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run each gate under `timeout`, and prefer the project's `mix.exs` aliases when they exist. Run `credo` and `dialyzer` only when the project lists `credo` or `dialyxir`.
@@ -73,8 +71,7 @@ timeout 300 mix deps.unlock --check-unused
 timeout 300 mix hex.audit
 ```
 
-## Reach for more only when
-
+## References
 | File | Load when |
 | --- | --- |
 | `references/practices.md` | the task reviews existing code or designs a public API |

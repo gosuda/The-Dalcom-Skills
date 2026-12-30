@@ -7,8 +7,7 @@ description: 'Use when writing, reviewing, or refactoring C# and .NET code, proj
 
 Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Before you write
-
+## Pins
 Grounded on 2026-12-12 against .NET 11.0.1 and .NET 10.0.16.
 
 Read the project's pins first: `global.json` (SDK version and `test.runner`), `*.csproj` (`TargetFramework`, `LangVersion`, `Nullable`, `AnalysisMode`), `Directory.Build.props`, `Directory.Packages.props`, `.editorconfig`, `nuget.config`, and `.config/dotnet-tools.json`. The project's pinned version and existing tools win over this skill. Never migrate a project to a pick unless the task asks, and never raise a target or package version unasked. Do not start new code on `net8.0` or `net9.0`; both are out of support since 2026-11-10.
@@ -73,8 +72,7 @@ Read the project's pins first: `global.json` (SDK version and `test.runner`), `*
 | `System.Text.Json` without union support or JSON Lines | union support and JSON Lines output | .NET 11 |
 | `EnablePreviewFeatures` for Runtime Async | not needed on `net11.0` | .NET 11 |
 
-## Check the work
-
+## Verify
 On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run each command under a timeout, through the project's own scripts or CI targets when they exist:
@@ -90,8 +88,7 @@ timeout 300s dotnet package list --vulnerable --include-transitive
 - In MTP mode, pass `--solution`, `--project`, or `--test-modules`; arguments after `--` go to the test application. Filter flags differ by framework: xUnit uses `--filter-trait`, MSTest uses `--filter`.
 - Silence one analyzer rule in `.editorconfig` with `dotnet_diagnostic.<ID>.severity = none`.
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

@@ -7,8 +7,7 @@ description: 'Use when writing, reviewing, or refactoring Express code on Node.j
 
 Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Before you write
-
+## Pins
 Language tooling (package manager, formatter, linter, type checker, test runner) follows the project's language setup, as `practice-typescript` says. Read the pinned `express` version in `package.json` and the route layout first. The project pin wins; never raise it unasked.
 
 Grounded on 2026-12-12 against Express 5.3.0.
@@ -61,8 +60,7 @@ Grounded on 2026-12-12 against Express 5.3.0.
 | `DEBUG=express:router` | the `router` and `router:*` namespaces | 5.0.0 |
 | `X-Powered-By` left on | `helmet()` or `app.disable('x-powered-by')` | Always |
 
-## Check the work
-
+## Verify
 On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the project's `check` script when `package.json` defines one, then the test script. Each command runs under a timeout:
@@ -73,8 +71,7 @@ timeout 300 pnpm test
 
 Each changed route needs a `supertest` case against the exported `app`, not a listening server.
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

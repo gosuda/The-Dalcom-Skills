@@ -7,8 +7,7 @@ description: 'Use when writing, reviewing, or refactoring Dart code such as CLIs
 
 Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Before you write
-
+## Pins
 Grounded on 2026-12-12 against Dart SDK 3.14.3, `package:test` 1.34.0, `very_good_analysis` 11.1.0, and `package:http` 1.7.0.
 
 Read the `pubspec.yaml` SDK constraint and the nearest `analysis_options.yaml` before changing any Dart file. The constraint gates which language features compile, so code that uses a newer feature than the constraint allows fails analysis. The project's pinned SDK and dependency versions win: never raise a constraint unless the task asks, and run `dart migrate` only when the task names an SDK upgrade. You touch only the files the task names, plus the `pubspec.yaml` and `analysis_options.yaml` that cover them, and you change nothing remote.
@@ -43,8 +42,7 @@ Read the `pubspec.yaml` SDK constraint and the nearest `analysis_options.yaml` b
 | `Process.start` on macOS | a relative executable name | an absolute path; the parent `PATH` now resolves the lookup, so a relative name can launch a different binary | 3.14 |
 | Running programs | the VM binary run directly | `dart run`; the `dart` CLI and the VM are separate executables | 3.10 |
 
-## Check the work
-
+## Verify
 On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run each command under `timeout`, and prefer the project's own scripts when they exist.
@@ -55,8 +53,7 @@ timeout 120 dart format -o none --set-exit-if-changed .
 timeout 600 dart test
 ```
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |

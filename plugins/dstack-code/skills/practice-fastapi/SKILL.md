@@ -7,8 +7,7 @@ description: 'Use when writing, reviewing, or refactoring FastAPI code. Not for 
 
 Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Before you write
-
+## Pins
 Read `pyproject.toml`, `uv.lock`, `.python-version`, and the `[tool.ruff]` section. The project's FastAPI and Python pins win; never raise a pin unasked and never hand-edit `uv.lock`. Python tooling (`uv`, `ruff`, `ty`, `pytest`) follows the project's Python setup and `practice-python`.
 
 FastAPI `0.162.6` dropped Python 3.10, so its minimum is `requires-python = ">=3.11"`. That is only FastAPI's floor. A new project takes its Python floor from `practice-python`, which is higher; on `>=3.11` the newer syntax forms there do not apply.
@@ -58,14 +57,12 @@ Rules without a table row:
 - Middleware that reads the body before routing forces the app-level limit to be the largest upload; prefer limits per path operation.
 - `fastapi[standard]` ships OpenTelemetry tracing, metrics, and logs by default; configure a monitoring service to receive them.
 
-## Check the work
-
+## Verify
 On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 FastAPI adds no gate of its own. Run the gates in `practice-python`, including its type check, unchanged.
 
-## Reach for more only when
-
+## References
 | File | Load when |
 | --- | --- |
 | `references/practices.md` | the task reviews existing code or designs a public API |

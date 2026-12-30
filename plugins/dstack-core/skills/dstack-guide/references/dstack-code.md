@@ -1,7 +1,5 @@
 # DStack Code
 
-DStack workflows for writing, changing, and simplifying code. Every `/skill:practice-*` skill follows existing project picks without unasked migration and verifies commands on untrusted checkouts only with consent or a credential-free sandbox. Where a current advisory affects a supported release, the skill names the first fixed release, which can be newer than the compatibility floor. `/skill:cli-for-agents` verifies all nine rules in its hand-back.
-
 ## Routes
 
 - Structural search or a codemod where regex is too fragile: `/skill:ast-grep`. Plain text search needs no skill; types, references, and callers need the language server or compiler.

@@ -1,7 +1,5 @@
 # DStack Testing
 
-DStack workflows for tests, properties, mutation, and behavioral verification.
-
 ## Routes
 
 - Cross-service user journeys through the running stack: `/skill:e2e`.

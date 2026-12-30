@@ -1,7 +1,5 @@
 # DStack Research
 
-DStack workflows for source-backed investigation, verification, and design rationale.
-
 ## Routes
 
 - For a named library or API, use core `/skill:research`. Use `/skill:github-solution-research` when a bug, integration failure, or API question calls for a solution from GitHub.

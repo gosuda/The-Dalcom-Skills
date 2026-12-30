@@ -1,7 +1,5 @@
 # DStack Writing
 
-DStack workflows for documentation, editorial prose, and copy.
-
 ## Routes
 
 - For a project's README, `/skill:good-readme` writes only `README.md` and gives each supported mode its first verified outcome (CLI never proves library API). dstack-marketing `/skill:developer-discovery-surfaces` covers audits only: a discovery audit and a human submission packet. Never submit the packet. dstack-marketing `/skill:developer-docs-led-growth` covers a read-only audit and plan. Core `/skill:unslop` handles prose. It is not a publication requirement.

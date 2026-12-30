@@ -1,7 +1,5 @@
 # DStack Run
 
-DStack workflows for executing plans, orchestrating subagents, and bounded autonomous loops.
-
 ## Routes
 
 - A large task in several parts: core `/skill:autoplan` reviews it, `/skill:diamond-task` partitions it into disjoint write sets, then core `/skill:fan-out` or core `/skill:autopilot` runs it.

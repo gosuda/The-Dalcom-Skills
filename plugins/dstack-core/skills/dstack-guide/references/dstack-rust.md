@@ -1,7 +1,5 @@
 # DStack Rust
 
-DStack workflows for Rust development: cargo, async, FFI, cross-compilation, debugging, and unsafe review.
-
 ## Routes
 
 - Writing or reviewing Rust: dstack-code `/skill:practice-rust`.

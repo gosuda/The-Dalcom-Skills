@@ -1,7 +1,5 @@
 # DStack Security
 
-DStack workflows for security review, vulnerability triage, and defensive implementation.
-
 ## Routes
 
 - Start from core `/skill:security-review` for a diff or a component; define, resolve, or staleness-check repository `SECURITY_MODEL.md` policies with `/skill:security-model`.

@@ -1,7 +1,5 @@
 # DStack Infra
 
-DStack workflows for CI, deployment, observability, cost, and infrastructure tooling.
-
 ## Routes
 
 - Red CI is core `/skill:ci-fix`; building or changing pipelines and quality gates is `/skill:ci-cd`, which requires a rollback only when the pipeline deploys. For local shell and just recipes that verify obligations, use `/skill:shell-gate-authoring`.

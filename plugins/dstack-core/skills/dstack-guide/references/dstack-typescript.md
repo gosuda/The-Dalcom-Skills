@@ -1,7 +1,5 @@
 # DStack TypeScript
 
-DStack workflows for modern TypeScript development.
-
 ## Routes
 
 - Types (narrow types, strict flags, error and inference repair): dstack-code `/skill:practice-typescript`.

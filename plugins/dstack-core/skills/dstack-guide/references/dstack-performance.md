@@ -1,7 +1,5 @@
 # DStack Performance
 
-DStack workflows for measured performance: hardware kernels, profilers, byte budgets, and optimization proof.
-
 ## Routes
 
 - One named path and one measured fix: `/skill:optimize`; a whole subsystem driven to a measured floor: `/skill:optimize-extremely`; both measure on a small set when the full run is too heavy; both `/skill:optimize` and `/skill:fastopt` claim speedups only when median gain exceeds the maximum of baseline spread, candidate spread, and predeclared noise floor, while `/skill:optimize` reverts neutral results; shrinking a first screen's transfer bytes without visual or behavioral change: `/skill:first-load-byte-reduction` (user only), which reports success only when the byte target set at the start is met with pixel identity and passing tests.

@@ -1,7 +1,5 @@
 # DStack Planning
 
-DStack workflows for shaping intent into approved plans, specs, and task lists.
-
 ## Routes
 
 - A vague or ambitious product idea: `/skill:frame-product-idea` sizes it into a requirements-only plan, then core `/skill:askme` takes over. Creative or feature work with no approved design yet: `/skill:design-gate-brainstorming`, which holds back an architectural spec until its review has run.

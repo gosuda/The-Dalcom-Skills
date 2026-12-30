@@ -1,7 +1,5 @@
 # DStack Knowledge
 
-DStack workflows for memory, session continuity, decision records, and retrospectives.
-
 ## Routes
 
 - After a gap or a stale claim, sync what you and the agent each believe: `/skill:mutual-sync` (verifies its required state fields at hand-back).

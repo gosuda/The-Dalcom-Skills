@@ -1,7 +1,5 @@
 # DStack Marketing
 
-DStack workflows for marketing and viral growth, from audience research to opportunity scouting.
-
 ## Routes
 
 - Ground first: `/skill:developer-audience-context` for persona, pains, and trust signals, then `/skill:developer-listening`, `/skill:developer-search`, and `/skill:competitive-intelligence` as the question needs.

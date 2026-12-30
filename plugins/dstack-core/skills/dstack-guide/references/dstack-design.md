@@ -1,7 +1,5 @@
 # DStack Design
 
-DStack workflows for interface design, prototypes, and visual fidelity.
-
 ## Routes
 
 - Starting UI work or a design system: `/skill:ui-design`, with dated references for React, Qt, and native desktop toolkits; a cheap sketch to settle a costly question: `/skill:prototype`.

@@ -70,9 +70,10 @@ Subagent:
       what the brief specifies.
     - Misunderstood: right feature built the wrong way, wrong problem solved.
     - Out of scope: drive-by edits to code the brief didn't authorize touching.
-    - Incomplete removal: if the task removed something, check it's actually
-      gone: no dead import, orphaned caller, half-removed surface, or reference
-      with no target left behind. Relocating rather than removing isn't done.
+    - Incomplete cutover: if the task replaced or removed something, check it is
+      completely demolished: no compatibility shim, deprecation alias, dual path,
+      dead import, orphaned caller, or dangling reference left behind. Relocating
+      or wrapping entropy rather than cutting it isn't done.
 
     If a requirement cannot be verified from this diff alone (it lives in
     unchanged code or spans tasks), report it as a ⚠️ item instead of broadening
@@ -88,8 +89,11 @@ Subagent:
       plan's file structure? Did this change create already-large new files or
       significantly grow existing ones? (Don't flag pre-existing file sizes;
       focus on what this change contributed.)
-    - Tidiness: is the change scattered where one focused edit would do? Did this
-      task grow a file or add a concept it didn't actually require?
+    - Real entropy and offensive posture: did the task reduce or cleanly bound
+      reachable states, branches, and concepts rather than golfing line counts or
+      hiding branches behind wrappers? Flag fake internal defense (defensive null
+      or bounds guards past a validated boundary, silent default coercions, or
+      catch-all fallbacks masking broken invariants) alongside unremoved shims.
 
     Point at evidence: file:line for every finding and for any check you would
     otherwise answer with a bare "yes." A tight report that cites lines gives the

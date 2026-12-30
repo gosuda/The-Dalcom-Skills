@@ -34,8 +34,8 @@ Subagent:
     ## Your Job
 
     Once requirements are clear:
-    1. Implement exactly what the task specifies. Nothing extra.
-    2. Write tests (TDD if the task says so).
+    1. Implement exactly what the task specifies with minimal real entropy (fewest states, branches, concepts, and mutable owners; never golf line counts or hide branches in wrappers). Enforce offensive programming (validate once at trust boundaries, trust types inside, fail fast on broken internal invariants with zero defensive fallbacks or swallowed errors) and breaking-driven cutovers within your task scope (migrate callers directly, leaving no compatibility shims, aliases, or deprecation wrappers).
+    2. Write invariant or adversarial tests (TDD if the task says so).
     3. Run the verification command, confirm it passes, and capture the exact
        command invocation, numeric exit code, and complete stdout/stderr.
     4. Commit your work. One concern, one commit. Conventional prefix.
@@ -87,8 +87,7 @@ Subagent:
     - Scope: every change belongs to THIS task: no drive-by edits to
       unrelated code, no speculative generality the task didn't ask for, no
       dangling reference or orphaned caller left behind.
-    - Tidiness: is the change scattered where one focused edit would do?
-      Did this task grow a file or add a concept it didn't actually require?
+    - Entropy and offensive posture: did this change cut or bound reachable states, branches, and owners rather than merely moving or wrapping them? Are untrusted inputs parsed at the boundary and impossible internal states asserted fail-fast, with zero compatibility shims, deprecation aliases, or silent fallbacks?
     - Quality: clear names (what things do, not how), clean, maintainable.
     - Discipline: YAGNI, only what was requested, existing patterns followed.
     - Testing: tests verify real behavior not mocks; TDD evidence if required;

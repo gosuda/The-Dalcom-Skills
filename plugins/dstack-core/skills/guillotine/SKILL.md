@@ -5,11 +5,9 @@ description: 'Use when dead, duplicate, superseded, or generated residue must le
 
 # Guillotine
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+Some code is wrong. This skill is for code that is merely bloated: dead paths nobody calls, the same fact owned in two places, an old implementation the active path already covers, or generated copies checked in beside their generator. When that residue spreads across more than one kind of artifact (code plus docs plus tests plus config plus workflows), cut it here. If the mess is a single enumerated record set with no cross-artifact consumers, this is the wrong tool.
 
-Some code is wrong. This skill cuts cross-artifact entropy: dead paths nobody calls, duplicate owners of the same fact, compatibility shims and superseded implementations the canonical path already covers, defensive fallback residue for impossible states, or generated copies checked in beside their generator. When that entropy spreads across more than one kind of artifact (code plus docs plus tests plus config plus workflows), cut it here so only one canonical owner and live path survive. Never chase raw file or line counts by hiding branches or deleting load-bearing proofs. If the mess is a single enumerated record set with no cross-artifact consumers, this is the wrong tool.
-
-Everything you do stays inside version-tracked files, and version control is your rollback. You never touch remote state, rewrite history, migrate stored data, handle credentials, or delete anything untracked or critical. In-scope code and cross-artifact cuts whose in-tree consumers migrate cleanly to one surviving owner need no second approval; cuts that discard stored data or history, break unmigrated out-of-scope consumers, touch untracked files, or change external user commands outside the requested scope require explicit authority first.
+Everything you do stays inside version-tracked files, and version control is your rollback. You never touch remote state, rewrite history, migrate stored data, handle credentials, or delete anything untracked or critical. Interior debt with a proven-unchanged boundary needs no second approval; anything reaching an observable surface needs explicit authority first.
 
 ## Name what must not change
 
@@ -43,7 +41,7 @@ A cut proceeds only on bidirectional proof: both search directions agree with th
 
 ## Stop and ask when the cut reaches a live surface
 
-If the proposed cut breaks an out-of-scope consumer you cannot migrate, removes an unrequested user-facing command, or touches stored data at rest, history, remote state, an untracked file, a credential, or another irreversible target, stop. Show the exact consequence and offer a recoverable alternative, then wait for explicit authority. Name the target, the evidence, and the recovery path. Nothing proceeds on implication.
+If the proposed cut touches an observable API, a user command, stored data, history, remote state, an untracked file, a credential, or a critical target, stop. Show the exact consequence and offer a recoverable alternative, then wait for explicit authority. Name the target, the evidence, and the recovery path. Nothing proceeds on implication.
 
 ## Cut one closed slice at a time
 
@@ -66,6 +64,5 @@ When something fails, restore the smallest failed slice from version control, co
 - A test fails only because it asserts obsolete internals: prove the observable contract elsewhere first, then delete or rewrite the test. Never weaken a real boundary test to make the cut pass.
 - A dependency looks unused but participates in loading, build, or delivery: keep it until a real package or artifact probe proves removal safe.
 
-## What you hand back
-
+## Output
 The candidate ledger with a cut-or-keep verdict per entry, the removed paths grouped by artifact class, the surviving owner of each moved consumer, the observable-boundary evidence, the native gate results, and any approval-gated remainder left for explicit authority.

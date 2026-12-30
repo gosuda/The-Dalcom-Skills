@@ -5,11 +5,9 @@ description: 'Use when asked to explore the codebase to map structure, symbols, 
 
 # Explore the codebase
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+Build a map of unfamiliar code and hand it back as a structured report in chat. You read only; you change no files, commits, state, credentials, or remote targets. You may dispatch Explore subagents for multi-file work.
 
-You build a map of unfamiliar code and hand it back as a structured report in chat. You read only; you change no files, commits, state, credentials, or remote targets. You may dispatch Explore subagents for multi-file work. For a single file under 50 lines of code, skip this skill and read the file directly.
-
-You start with the task text (the orientation question or concern), read-only access to the local checkout, and optionally specific files, directories, or concerns that bound the scope. If no task text is given, ask for one in one line and stop.
+Start with the task text (the orientation question or concern), read-only access to the local checkout, and optionally specific files, directories, or concerns that bound the scope. If no task text is given, ask for one in one line and stop.
 
 ## Declare the scope first
 
@@ -45,6 +43,6 @@ Emit all 8 sections in order: task understanding, architecture context, pattern 
 
 When the scope exceeds 50 files, use a codebase-packing tool only as an internal analysis aid. Never give packed output to the user; search it for targeted extraction instead. If no packing tool is available, narrow the scope, state the narrowing, and proceed with the reduced scope.
 
-Stay inside read-only file discovery, structural and literal search, targeted file reads, line counting, and available codebase-analysis or codebase-packing tooling, plus web search and URL reads solely for the compact-mode case above. Never invoke any file-editing, file-writing, git-commit, or state-mutating command. If a mutating call is attempted, stop immediately, perform no mutation, and report the attempt. No rollback is needed because no mutation occurs.
+Stay inside read-only file discovery, structural and literal search, targeted file reads, line counting, and available codebase-analysis or codebase-packing tooling, plus web search and URL reads solely for the compact-mode case above. Never invoke any file-editing, file-writing, git-commit, or state-mutating command. If a mutating call is attempted, stop immediately, perform no mutation, and report the attempt.
 
 When source is empty or missing, state per affected section that it does not apply and explain why rather than fabricating content. When dispatch fails, return a partial result with the sections that could be filled, and never claim the run is done while required sections are missing. A blocked or non-converged result is a terminal classification stating which sections could not be filled and the concrete reason.

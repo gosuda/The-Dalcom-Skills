@@ -1,7 +1,5 @@
 # DStack Native
 
-DStack workflows for native systems, toolchains, and performance. Install it with `claude plugin install dstack-native@dstack` in Claude Code or `codex plugin add dstack-native@dstack` in Codex; Claude Code invokes its skills as `/dstack-native:<slug>`. Read a skill's SKILL.md before you recommend it.
-
 ## Routes
 
 - Debugging: `/skill:gdb` for debugger sessions and backtraces, `/skill:concurrency-debugging` for a reported race or deadlock, `/skill:memory-model` for choosing memory orderings or writing lock-free code, `/skill:sanitizers` for the other sanitizers and sanitizer CI, `/skill:kernel-internals`.

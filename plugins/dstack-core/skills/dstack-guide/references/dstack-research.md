@@ -1,7 +1,5 @@
 # DStack Research
 
-DStack workflows for source-backed investigation, verification, and design rationale. Install it with `claude plugin install dstack-research@dstack` in Claude Code or `codex plugin add dstack-research@dstack` in Codex; Claude Code invokes its skills as `/dstack-research:<slug>`. Read a skill's SKILL.md before you recommend it.
-
 ## Routes
 
 - For a named library or API, use core `/skill:research`. Use `/skill:github-solution-research` when a bug, integration failure, or API question calls for a solution from GitHub.

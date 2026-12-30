@@ -1,7 +1,5 @@
 # DStack Skills
 
-DStack workflows for authoring, auditing, benchmarking, and publishing agent skills. Install it with `claude plugin install dstack-skills@dstack` in Claude Code or `codex plugin add dstack-skills@dstack` in Codex; Claude Code invokes its skills as `/dstack-skills:<slug>`. Read a skill's SKILL.md before you recommend it.
-
 ## Routes
 
 - No skill seems to fit: for one task, core `/skill:retro` in skill-gap mode names the owner or gives a missing-skill brief and stops. The check makes no edits and never invokes the match or directs the user to it. Retro makes evidence-backed improvements on explicit request or after a session-wide gap check, unless the user specifies `report-only`.

@@ -141,6 +141,7 @@
 | inits | dstack-core | Coding | Use when onboarding to a repository, capturing costly conventions, constraints, or rationale, or improving AGENTS.md. |
 | interrogate | dstack-review | Coding | Use when asked to "interrogate" or run an adversarial multi-model review of a supplied code artifact, where only findings proven by a run survive. |
 | kernel-internals | dstack-native | Coding | Use when diagnosing scheduler latency, kmalloc vs vmalloc, page cache, meminfo under pressure, or OOM victim choice, or when reading kernel/sched, mm, or fs source. |
+| learn-foundational | dstack-learn | Productivity | Use when the operator asks to learn foundational engineering principles, domain know-how, or real entropy-reduction mechanics from an active session, diff, or pull request from first principles, or invokes learn-foundational, learn-me, or learn-human-from-session. |
 | let-fate-decide | dstack-planning | Productivity | Use when the user invokes /let-fate-decide to break a tie between valid options with a Tarot draw. |
 | make | dstack-native | Coding | Use when writing or debugging Makefiles, understanding pattern rules and automatic dependency generation, managing CFLAGS/LDFLAGS, or diagnosing incremental build, phony targets, or recursive make. |
 | map-corpus | dstack-learn | Productivity | Use when the user points to a study-material folder and asks to make it teachable. |
@@ -160,6 +161,8 @@
 | no-comments | dstack-core | Coding | Use when asked to remove source comments by replacing them with clear code or accessible documentation. |
 | no-excuses | dstack-core | Coding | Use when a material claim rests on missing proof, an untested assumption, or unresolved counterevidence that investigation can still settle. |
 | no-hide | dstack-review | Coding | Use when the user asks to detect clever-concealment patterns that obscure real code structure. |
+| no-micromanage | dstack-core | Coding | Use when executing or delegating engineering work without step-by-step confirmation prompts, routine tactical check-ins, or procedural worker scripts, driving offensive and breaking-driven changes by contract and invariants. |
+| no-naive-test | dstack-core | Coding | Use when writing, updating, or auditing tests so every test reduces real behavioral uncertainty through an independent oracle at a public seam, rejects mock echoes and snapshot pins, and survives breaking-driven internal rebuilds. |
 | nodejs-internals-diagnosis | dstack-typescript | Coding | Use when Node.js segfaults, addon crashes, leaks, event-loop anomalies, thread-pool saturation, V8 deoptimizations, or binding.gyp failures need diagnosis. |
 | nodejs-service-foundations | dstack-typescript | Coding | Use when asked to set up or harden Node.js service foundations (env validation, logging, typed errors, type stripping, shutdown wiring) or implement graceful SIGTERM/SIGINT connection draining and health-check signaling. |
 | observability | dstack-infra | Infrastructure | Use when adding telemetry, setting up observability, reviewing alerts, instrumenting a production feature as it ships, or adding the telemetry needed to diagnose a production issue that current signals cannot explain. |

@@ -30,6 +30,7 @@ This step is done when the scope, mode, consumer contract, and invariant checks 
 Each scope belongs to one owner with disjoint write sets:
 
 - Module interior, file set, or dependency slice shrinking inside its consumer contract (including dead code, unused imports/settings, and shallow layers): handle directly here.
+- Bloated module too entangled for incremental cuts where clean re-derivation from the consumer contract collapses more state space than patching: `breaking-driven`.
 - An addition still taking shape before adding a helper, wrapper, config key, or dependency: `minimalism-driven`.
 - Weight carried by explanatory comments (excluding legal notices, tool directives, and public docs without another home): `no-comments`.
 - Collapsing modules, crates, or dependency-graph layout on an approved direction (explicit human invocation only): `architecture-simplification`.

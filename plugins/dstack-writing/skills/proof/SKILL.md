@@ -6,8 +6,6 @@ disable-model-invocation: true
 
 # Sharing a markdown document through Proof
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Work with one collaborative markdown document on the hosted Proof service through its HTTP API from the shell. The local file stays canonical; a Proof link is a share, never a second knowledge store. The durable learning bundle stays the `docs/solutions/` records owned by `compound`.
 
 ## Provenance
@@ -24,8 +22,6 @@ Choose the narrowest operation for the request:
 - `pull`: sync the live markdown down to a local file.
 - `title`: set the title only when asked.
 - `delete`: only to finish an explicitly ephemeral scratch doc or on an explicit user cleanup ask.
-
-This skill owns the share, read, review, edit, and pull plumbing. Durable learning belongs to `compound`, local doc authoring to `docs-writing`, and PR bodies to their own flow. It publishes source-file bytes and never hand-writes the shared body.
 
 ## Approval gates
 

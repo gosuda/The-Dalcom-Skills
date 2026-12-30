@@ -2,7 +2,7 @@
 
 An eval replaces the impression with a measurement: a fixed set of tasks, a grader for each, several trials per task, and a pass rate you can compare before and after a change. You build the smallest eval that can answer the question asked, run it, and read the transcripts behind the numbers.
 
-Write task definitions, graders, and result files, and you run the agent under test in an isolated local environment. Every run spends model calls. Run only against the model access the user already uses for this work, never start a paid judge or a paid service the user not name, and never let a trial write to a remote system. Do not edit the prompt, skill or agent under test. A failing task is a finding.
+Write task definitions, graders, and result files, and you run the agent under test in an isolated local environment. Every run spends model calls. Run only against the model access the user already uses for this work, never start a paid judge or a paid service the user did not name, and never let a trial write to a remote system. Do not edit the prompt, skill or agent under test. A failing task is a finding.
 
 ## Inputs
 | Input | Requirement |

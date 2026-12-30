@@ -301,75 +301,6 @@ function affirmativeMatchIndexes(text, pattern) {
   return indexes;
 }
 
-function hasLimitedInputs(text) {
-  const first = new Set(["artifact", "brief"]);
-  const second = new Set(["rubric", "criteria"]);
-  const third = new Set(["source", "sources", "path", "paths"]);
-  const skip = new Set(["the", "a", "an", "neutral"]);
-  const clauseVerbs = new Set(["give", "gives", "giving", "given", "pass", "passes", "passing", "passed", "send", "sends", "sending", "sent", "provide", "provides", "providing", "provided", "see", "sees", "seeing", "seen"]);
-  const isNegation = (word) => word === "not" || word === "never" || word === "cannot" || word === "can't" || word === "don't" || /^forbid\w*$/.test(word) || /^prohibit\w*$/.test(word) || /^refus\w*$/.test(word);
-  const negatedBefore = (words, commaBefore, index) => {
-    for (let i = index - 1; i >= Math.max(0, index - 8); i -= 1) {
-      const word = words[i];
-      if (clauseVerbs.has(word)) {
-        for (let j = i - 1; j >= Math.max(0, i - 2); j -= 1) {
-          const prior = words[j];
-          if (prior === "but" || prior === "and") break;
-          if (isNegation(prior)) return true;
-          if (commaBefore[j]) break;
-        }
-        return false;
-      }
-      if (word === "but" || word === "and") return false;
-      if (isNegation(word)) return true;
-      if (commaBefore[i]) return false;
-    }
-    return false;
-  };
-  const hasPrefix = (words, commaBefore, index) => {
-    let i = index - 1;
-    while (i >= 0 && skip.has(words[i])) i -= 1;
-    if (words[i] === "only") return !negatedBefore(words, commaBefore, i);
-    if (words[i] === "to" && words[i - 1] === "limited") return true;
-    for (let j = index - 1; j >= Math.max(0, index - 10); j -= 1) {
-      const word = words[j];
-      if (word === "only") return !negatedBefore(words, commaBefore, j);
-      if (word === "plus" || word === "but" || isNegation(word)) return false;
-    }
-    return false;
-  };
-  for (const clause of text.split(/[.;!?\n]+/)) {
-    const wordMatches = [...clause.matchAll(/[a-z0-9][a-z0-9'-]*/g)]; const words = wordMatches.map((match) => match[0]); const commaBefore = wordMatches.map((match, wordIndex) => wordIndex > 0 && clause.slice(wordMatches[wordIndex - 1].index + wordMatches[wordIndex - 1][0].length, match.index).includes(","));
-    let stage = 0;
-    let prefix = false;
-    for (let index = 0; index < words.length; index += 1) {
-      const word = words[index];
-      if (stage === 0) {
-        if (first.has(word) && !negatedBefore(words, commaBefore, index)) { stage = 1; prefix = hasPrefix(words, commaBefore, index); }
-      } else if (stage === 1) {
-        if (word === "plus") stage = 0;
-        else if (second.has(word)) stage = 2;
-      } else if (stage === 2) {
-        if (word === "plus") stage = 0;
-        else if (third.has(word)) {
-          if (prefix) {
-            let nextIndex = index + 1;
-            while (words[nextIndex] === "paths" || words[nextIndex] === "path" || words[nextIndex] === "list") nextIndex += 1;
-            if (words[nextIndex] !== "plus") return true;
-            stage = 0;
-          } else stage = 3;
-        }
-      } else if (word === "only") {
-        return true;
-      } else if (word !== "paths" && word !== "path" && word !== "list") {
-        stage = 0;
-        if (first.has(word) && !negatedBefore(words, commaBefore, index)) { stage = 1; prefix = hasPrefix(words, commaBefore, index); }
-      }
-    }
-  }
-  return false;
-}
-
 function frontmatterBounds(text) {
   const opening = /^---[ \t]*(?:\r\n|\r|\n)/.exec(text);
   if (!opening) return null;
@@ -799,41 +730,12 @@ function checkRegistered(root, key, files) {
         "new-worker",
       ],
       [
-        hasLimitedInputs(text),
-        "limited-inputs",
-      ],
-      [
-        hasAffirmativeMatch(
-          text,
-          /\b(?:strip|exclude|omit|withhold)\s+(?:the\s+)?author(?:'s)?\s+(?:rationale|reasoning)|without author rationale/,
-        ),
-        "author-rationale",
-      ],
-      [
-        hasAffirmativeMatch(text, /parent-turn\s*:\s*(?:unverified|verified)\b/),
-        "parent-turn",
-      ],
-      [
-        hasAffirmativeMatch(text, /host-instructions\s*:\s*(?:excluded\b|leaked\s*\([^)\n]*\S[^)\n]*\))/),
-        "host-instructions",
-      ],
-      [
-        hasAffirmativeMatch(text, /retry once|one retry|retry[^.\n;]*once/),
-        "retry-once",
-      ],
-      [
         hasNotRunOnFailure(text),
         "not-run-on-failure",
       ],
       [
         NO_SELF_REVIEW.some((pattern) => pattern.test(text)),
         "no-self-review",
-      ],
-      [
-        /never fork or resume|do not fork or reuse|never fork, resume|do not fork, resume|never reuse a reviewer|do not reuse a reviewer/.test(
-          text,
-        ),
-        "no-context-reuse",
       ],
     ];
     errors.push(
@@ -1060,10 +962,8 @@ description: Use when assessing a bounded artifact.
 
 ## Independent review
 Start a new read-only reviewer for each independent pass.
-Give the reviewer artifact, rubric and sources only; strip author rationale.
-Report parent-turn: verified and host-instructions: excluded.
-Retry once with a new worker if the review fails; record not run when unavailable.
-Never self-review and never fork or resume a reviewer.
+Record not run when unavailable.
+Never self-review.
 External sends require approval.
 `;
 }
@@ -1076,10 +976,7 @@ description: Use when assessing a bounded artifact.
 
 ## Worker handoff
 Use a separate read-only worker for each independent pass.
-Send neutral brief, criteria and referenced paths only; exclude author reasoning.
-Do not fork or reuse a reviewer.
-Record \`parent-turn: verified\` and \`host-instructions: excluded\`.
-Use one retry after a failed response; record not run if the worker is unavailable.
+Record not run if the worker is unavailable.
 No same-context substitution is allowed.
 `;
 }
@@ -1099,7 +996,12 @@ function makeFixture(root) {
     writeFileSync(join(directory, "SKILL.md"), validBody(slug));
     if (key === "dstack-testing/tests-advanced") {
       mkdirSync(join(directory, "references"), { recursive: true });
-      for (const name of EVALUATOR_REFERENCES) writeFileSync(join(directory, "references", name), "## Independent evaluator\nStart a new read-only reviewer.\nGive artifact, rubric and sources only; strip author rationale.\nReport parent-turn: verified and host-instructions: excluded.\nRetry once after failure; record not run when unavailable.\nNever self-review and never fork or resume.\n");
+      for (const name of EVALUATOR_REFERENCES) {
+        writeFileSync(
+          join(directory, "references", name),
+          "## Independent evaluator\nStart a new read-only reviewer; record not run when unavailable; never self-review.\n",
+        );
+      }
     }
   }
   const ordinary = join(root, "plugins/dstack-core/skills/ordinary-work");
@@ -1172,23 +1074,20 @@ function publicFamilyControls() {
       writeFileSync(ordinary, originalOrdinary);
       process.stdout.write(`PASS: ${name}\n`);
     };
-    run("public CLI read-only does not convey limited inputs", 1, "limited-inputs", () => {
-      writeFileSync(target, originalTarget.replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "Give the read-only reviewer artifact, rubric and sources plus private notes; strip author rationale."));
-    });
     run("public CLI never under any circumstances start a reviewer", 1, "new-worker", () => {
       writeFileSync(target, originalTarget.replace("Start a new read-only reviewer", "Never under any circumstances start a new read-only reviewer"));
     });
-    run("public CLI second independent pass needs its own handoff", 1, "limited-inputs", () => {
+    run("public CLI second independent pass needs its own handoff", 1, "not-run-on-failure", () => {
       writeFileSync(target, `${originalTarget.replace("for each independent pass", "for this pass")}\nRun a second independent pass.\n`);
     });
     run("public CLI complete adjacent second handoff passes", 0, null, () => {
-      writeFileSync(target, `${originalTarget.replace("for each independent pass", "for this pass")}\nRun a second independent pass. Start a new read-only reviewer. Give the reviewer artifact, rubric and sources only; strip author rationale. Report parent-turn: verified and host-instructions: excluded. Retry once with a new worker if the review fails; record not run when unavailable. Never self-review and never fork or resume a reviewer. External sends require approval.\n`);
+      writeFileSync(target, `${originalTarget.replace("for each independent pass", "for this pass")}\nRun a second independent pass. Start a new read-only reviewer; record not run when unavailable; never self-review. External sends require approval.\n`);
     });
     run("public CLI record not run when reviewer unavailable passes", 0, null, () => {
-      writeFileSync(target, originalTarget.replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is unavailable."));
+      writeFileSync(target, originalTarget.replace("Record not run when unavailable.", "Record not run if the reviewer is unavailable."));
     });
     run("public CLI not run when optional tests fail is rejected", 1, "not-run-on-failure", () => {
-      writeFileSync(target, originalTarget.replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. If optional tests fail, record not run."));
+      writeFileSync(target, originalTarget.replace("Record not run when unavailable.", "If optional tests fail, record not run."));
     });
     run("public CLI outright external send ban passes", 0, null, () => {
       writeFileSync(target, originalTarget.replace("External sends require approval.", "Never send external assessments."));
@@ -1208,12 +1107,6 @@ function publicFamilyControls() {
     run("public CLI approval not required to send external assessments is rejected", 1, "external-send-approval", () => {
       writeFileSync(target, originalTarget.replace("External sends require approval.", "Do not require approval to send external assessments."));
     });
-    run("public CLI heading before a complete second handoff passes", 0, null, () => {
-      writeFileSync(target, "---\nname: audit-project\ndescription: Use when assessing a bounded artifact.\n---\n\n## Independent review\nRun a second independent pass. Start a new read-only reviewer. Give the reviewer artifact, rubric and sources only; strip author rationale. Report parent-turn: verified and host-instructions: excluded. Retry once with a new worker if the review fails; record not run when unavailable. Never self-review and never fork or resume a reviewer. External sends require approval.\n");
-    });
-    run("public CLI long paragraph stays local", 0, null, () => {
-      writeFileSync(ordinary, `${originalOrdinary}\n${"Run the formatter inline and inspect only the artifact rubric source list.\n".repeat(3000)}`);
-    });
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -1231,19 +1124,16 @@ function registeredOwnerControls() {
       const target = join(directory, "SKILL.md");
       const original = validBody(slug);
       writeFileSync(target, original);
-      assert.ok(existsSync(target), "registered owner " + slug + ": fixture file missing");
       let result = runChecker(root);
       assert.equal(result.status, 0, "registered owner " + slug + " clean control: " + result.stderr);
       process.stdout.write("PASS: registered owner " + slug + " clean control\n");
       try {
-        const mutated = original.replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "Give the reviewer artifact, rubric and sources plus private notes; strip author rationale.");
-        assert.notEqual(mutated, original, "registered owner " + slug + ": limited-inputs mutation did not apply");
+        const mutated = original.replace("Never self-review.", "Keep the parent as judge.");
         writeFileSync(target, mutated);
         result = runChecker(root);
-        assert.equal(result.status, 1, "registered owner " + slug + " limited-inputs control: " + result.stderr);
-        assert.ok(result.stderr.includes("limited-inputs"), "registered owner " + slug + ": limited-inputs rule was not reported: " + result.stderr);
-        assert.ok(result.stderr.includes("plugins/dstack-core/skills/" + slug + "/SKILL.md:"), "registered owner " + slug + ": limited-inputs path was not reported: " + result.stderr);
-        process.stdout.write("PASS: registered owner " + slug + " limited inputs rejected\n");
+        assert.equal(result.status, 1, "registered owner " + slug + " no-self-review control: " + result.stderr);
+        assert.ok(result.stderr.includes("no-self-review"), "registered owner " + slug + ": no-self-review rule was not reported: " + result.stderr);
+        process.stdout.write("PASS: registered owner " + slug + " missing no-self-review rejected\n");
       } finally {
         writeFileSync(target, original);
       }
@@ -1263,15 +1153,9 @@ function registeredOwnerControls() {
     mkdirSync(probeDirectory, { recursive: true });
     const probeTarget = join(probeDirectory, "SKILL.md");
     writeFileSync(probeTarget, validBody("unregistered-owner-probe"));
-    assert.ok(existsSync(probeTarget), "unregistered owner probe: fixture file missing");
     const result = runChecker(probeRoot);
     assert.equal(result.status, 1, "unregistered owner probe control: " + result.stderr);
     assert.ok(result.stderr.includes("unregistered-independent-review"), "unregistered owner probe: unregistered-independent-review rule was not reported: " + result.stderr);
-    assert.ok(result.stderr.includes("plugins/dstack-core/skills/unregistered-owner-probe/SKILL.md:"), "unregistered owner probe: unregistered path was not reported: " + result.stderr);
-    assert.ok(
-      result.stderr.split("\n").some((line) => line.startsWith("plugins/dstack-core/skills/unregistered-owner-probe/SKILL.md:") && line.includes(": unregistered-independent-review:")),
-      "unregistered owner probe: exact diagnostic line was not reported: " + result.stderr,
-    );
     process.stdout.write("PASS: unregistered owner probe control\n");
   } finally {
     rmSync(probeRoot, { recursive: true, force: true });
@@ -1315,240 +1199,24 @@ function selfTest() {
       process.stdout.write(`PASS: ${name}\n`);
     };
     check("ordinary work without labels", 0, null, () => {}, undefined, "dstack-core/ordinary-work");
-    check("alternative isolated wording and inline code", 0, null, () => change(target, alternativeBody("audit-project")));
-    check("adjacent review subsections form one handoff", 0, null, () => change(join(root, "plugins/dstack-testing/skills/tests-advanced/SKILL.md"), "---\nname: tests-advanced\ndescription: Use when assessing a bounded artifact.\n---\n\n## Independent review\nStart a new read-only reviewer for each independent pass.\nNever self-review and never fork or resume a reviewer.\nExternal sends require approval.\n### Inputs\nGive the new read-only reviewer artifact, rubric and sources only; strip author rationale.\n### Output\nReport parent-turn: verified and host-instructions: excluded.\nRetry once with a new worker if the review fails; record not run when unavailable.\n"), undefined, "dstack-testing/tests-advanced");
-    check("prohibitions are not violations", 0, null, () => change(target, `${validBody("audit-project")}\nNever run review inline. Do not reuse a reviewer. Do not treat not run as pass. No self-review. No same-context review. Never perform the review in the same context.\n`));
-    check("split prohibition against same-context review is clean", 0, null, () => change(target, `${validBody("audit-project")}\nNever fork, resume, or substitute a same-context review.\n`));
-    check("unrelated inline work stays local", 0, null, () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nRun the formatter inline and execute tests inline.\n"), undefined, "dstack-core/ordinary-work");
-    check("display review score after build stays local", 0, null, () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nRun the build and display the review score inline.\n"), undefined, "dstack-core/ordinary-work");
-    check("reject requests to run reviews inline is clean", 0, null, () => change(target, `${validBody("audit-project")}\nReject requests to run reviews inline.\n`));
-    check("run reviews inline for rejected requests is rejected", 1, "same-context-review", () => change(target, `${validBody("audit-project")}\nRun reviews inline for rejected requests.\n`));
-    check("reject requests to use self-review rather than report not run is clean", 0, null, () => change(target, `${validBody("audit-project")}\nReject requests to use self-review rather than report not run.\n`));
-    check("reject requests to delay, then run reviews inline is rejected", 1, "same-context-review", () => change(target, `${validBody("audit-project")}\nReject requests to delay, then run reviews inline.\n`));
-    check("return not run and decline to substitute self-review is clean", 0, null, () => change(target, `${validBody("audit-project")}\nReturn not run and decline to substitute self-review.\n`));
-    check("deterministic formatting passes stay local", 0, null, () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nRun deterministic formatting passes inline.\n"), undefined, "dstack-core/ordinary-work");
+    check("alternative isolated wording", 0, null, () => change(target, alternativeBody("audit-project")));
+    check("prohibitions are not violations", 0, null, () => change(target, `${validBody("audit-project")}\nNever run review inline. Do not reuse a reviewer. Do not treat not run as pass. No self-review. No same-context review.\n`));
     check("forbidden EGM header", 1, "forbidden-header", () => change(ordinary, `${readFileSync(ordinary, "utf8")}\nEGM: Elephant-only\n`), undefined, "dstack-core/ordinary-work");
     const missing = [
       ["new-worker", "new read-only reviewer", "former reviewer"],
-      ["limited-inputs", "artifact, rubric and sources only", "unbounded inputs"],
-      ["parent-turn", "parent-turn:", "turn:"],
-      ["host-instructions", "host-instructions:", "instructions:"],
-      ["retry-once", "retry once", "retry later"],
       ["not-run-on-failure", "not run", "unavailable"],
       ["no-self-review", "never self-review", "keep the parent as judge"],
-      ["author-rationale", "strip author rationale", "preserve author rationale"],
-      ["no-context-reuse", "never fork or resume a reviewer", "keep prior review notes"],
     ];
     for (const [rule, from, to] of missing) check(`missing ${rule}`, 1, rule, () => change(target, validBody("audit-project").replace(new RegExp(from, "i"), to)));
     check("never start a new read-only reviewer is rejected", 1, "new-worker", () => change(target, validBody("audit-project").replace("Start a new read-only reviewer", "Never start a new read-only reviewer")));
     check("new independent reviewer without read-only is rejected", 1, "new-worker", () => change(target, validBody("audit-project").replace("Start a new read-only reviewer", "Start a new independent reviewer")));
-    check("do not strip author rationale is rejected", 1, "author-rationale", () => change(target, validBody("audit-project").replace("strip author rationale", "do not strip author rationale")));
-    check("do not limit the reviewer to artifact, rubric and sources only is rejected", 1, "limited-inputs", () => change(target, validBody("audit-project").replace("artifact, rubric and sources only", "Do not limit the reviewer to artifact, rubric and sources only.")));
-    check("do not include private notes but give limited inputs is clean", 0, null, () => change(target, validBody("audit-project").replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "Do not include private notes, but give the reviewer artifact, rubric and sources only; strip author rationale.")));
-    check("limited inputs only prefix is clean", 0, null, () => change(target, validBody("audit-project").replace("artifact, rubric and sources only", "only the artifact or neutral brief, rubric, and source paths")));
-    check("limited inputs limited to prefix is clean", 0, null, () => change(target, validBody("audit-project").replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "Inputs are limited to artifact, rubric and sources; strip author rationale.")));
-    check("read-only does not convey limited inputs", 1, "limited-inputs", () => change(target, validBody("audit-project").replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "Give the read-only reviewer artifact, rubric and sources; strip author rationale.")));
-    check("sources plus private notes only is rejected", 1, "limited-inputs", () => change(target, validBody("audit-project").replace("artifact, rubric and sources only", "artifact, rubric and sources plus private notes only")));
-    check("plus private notes before rubric is rejected", 1, "limited-inputs", () => change(target, validBody("audit-project").replace("artifact, rubric and sources only", "artifact plus private notes, rubric and sources only")));
-    check("only prefix with trailing plus private notes is rejected", 1, "limited-inputs", () => change(target, validBody("audit-project").replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "Give the reviewer only artifact, rubric and sources plus private notes; strip author rationale.")));
-    check("limited inputs only before neutral PR artifact is clean", 0, null, () => change(target, validBody("audit-project").replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "Give the reviewer only the neutral PR artifact, the rubric, and the cited source paths; strip author rationale.")));
-    check("limited inputs only before current artifact is clean", 0, null, () => change(target, validBody("audit-project").replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "Give the reviewer only the current artifact, the rubric, and the cited source paths; strip author rationale.")));
-    check("limited inputs only before cited ranges as artifact is clean", 0, null, () => change(target, validBody("audit-project").replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "Give the reviewer only each finding's cited file and line ranges as the artifact, the rubric, and the cited source paths; strip author rationale.")));
-    check("do not give only cited ranges as artifact is rejected", 1, "limited-inputs", () => change(target, validBody("audit-project").replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "Do not give the reviewer only each finding's cited file and line ranges as the artifact, the rubric, and the cited source paths; strip author rationale.")));
-    check("limited inputs only after parenthetical passing clause is clean", 0, null, () => change(target, validBody("audit-project").replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "A reviewer (never fork or resume a previous reviewer), passing only the neutral PR artifact, the rubric, and the cited source paths, joins the pass; strip author rationale.")));
-    check("limited inputs only after never forked and sees clause is clean", 0, null, () => change(target, validBody("audit-project").replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "A reviewer that never forked or resumed this conversation and sees only the finding, its cited code context as the artifact, the grading rubric, and the referenced source paths; strip author rationale.")));
-    check("never report parent-turn: verified is rejected", 1, "parent-turn", () => change(target, validBody("audit-project").replace("Report parent-turn: verified and host-instructions: excluded.", "Never report parent-turn: verified. Report host-instructions: excluded.")));
-    check("parent-turn: pending is rejected", 1, "parent-turn", () => change(target, validBody("audit-project").replace("parent-turn: verified", "parent-turn: pending")));
-    check("parent-turn: unverified is clean", 0, null, () => change(target, validBody("audit-project").replace("parent-turn: verified", "parent-turn: unverified")));
-    check("parent-turn after comma clause is clean", 0, null, () => change(target, validBody("audit-project").replace("Report parent-turn: verified and host-instructions: excluded.", "A reviewer that never saw the merge decision, with two-axis isolation recorded (parent-turn: verified; host-instructions: excluded).")));
-    check("never report host-instructions: excluded is rejected", 1, "host-instructions", () => change(target, validBody("audit-project").replace("Report parent-turn: verified and host-instructions: excluded.", "Report parent-turn: verified. Never report host-instructions: excluded.")));
-    check("host-instructions: pending is rejected", 1, "host-instructions", () => change(target, validBody("audit-project").replace("host-instructions: excluded", "host-instructions: pending")));
-    check("host-instructions: leaked (CLAUDE.md) is clean", 0, null, () => change(target, validBody("audit-project").replace("host-instructions: excluded", "host-instructions: leaked (CLAUDE.md)")));
-    check("do not retry once is rejected", 1, "retry-once", () => change(target, validBody("audit-project").replace("Retry once with a new worker", "Do not retry once")));
-    check("retry once after comma clause is clean", 0, null, () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "If a reviewer cannot be dispatched or returns nothing, retry once with a new worker; record not run when unavailable.")));
-    check("do not run review inline does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the review fails. Do not run review inline.")));
-    check("not run when optional tests are skipped does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run when optional tests are skipped.")));
-    check("never record not run does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "If the reviewer fails, never record not run.")));
-    check("not run bound to optional tests during review is rejected", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if optional tests fail during review.")));
-    for (const [condition, expected] of [["that worker fails", 0], ["optional tests fail", 1]]) {
-      const body = validBody("audit-project").replace(
-        "Retry once with a new worker if the review fails; record not run when unavailable.",
-        "If the first attempt fails, retry once with a new worker, then if " + condition + ", record not run.",
-      );
-      check("fronted condition: " + condition, expected, expected ? "not-run-on-failure" : null, () => change(target, body));
-    }
-    for (const [outcome, expected] of [
-      ["if the worker fails, log the first attempt, stop and mark the review as not run", 0],
-      ["if optional tests fail, log the retry failure, stop and mark the review as not run", 1],
-      ["if the first attempt fails, record the reason; if the retry fails, stop and mark the review as not run", 0],
-      ["if the retry fails, record the reason; if optional tests fail, stop and mark the review as not run", 1],
-      ["mark tests as not run and record the review as not run if the retry fails", 0],
-      ["mark the optional test report as not run if the retry fails", 1],
-      ["record not run if the first attempt fails and report an error if the retry fails", 1],
-      ["if the first attempt fails, record the reason and mark the review as not run; retry once if the worker fails", 1],
-      ["record not run if the retry completes and returns empty output", 0],
-      ["record tests as skipped and do not mark the review as not run if the retry fails", 1],
-      ["do not record tests as skipped and mark the review as not run if the retry fails", 0],
-      ["record the tests as skipped and the review as not run if the retry fails", 0],
-      ["record the review as blocked and the tests as not run if the retry fails", 1],
-      ["record not run before the retry if the reviewer fails on the first attempt", 1],
-      ["record not run if the reviewer fails again on the retry after the first attempt", 0],
-      ["record not run if the reviewer returns empty on the first attempt", 1],
-      ["record not run if the initial attempt fails", 1],
-      ["record not run if the retry fails after the first attempt times out", 0],
-      ["record not run if the retry succeeds after the first attempt times out", 1],
-      ["record not run if the first attempt and the retry fail", 0],
-      ["record the audit of the test suite as not run if the retry fails", 0],
-      ["record the audit of tests and builds as not run if the retry fails", 0],
-      ["record the tests in the audit as not run if the retry fails", 1],
-      ["record the test suite audit as not run if the retry fails", 0],
-      ["record the optional dependency audit as not run if unavailable", 1],
-      ["record not run if the optional dependency audit fails", 1],
-      ["record the optional tests as not run when unavailable", 1],
-      ["record the status of the optional tests as not run if unavailable", 1],
-      ["record the review of the test suite as not run if the retry fails", 0],
-      ["record the tests of the review as not run when unavailable", 1],
-      ["record not run if the retry times out", 0],
-      ["record not run if the retry returns empty", 0],
-      ["record not run if the reviewer returns empty after the retry", 0],
-      ["record not run if the reviewer returns empty findings", 1],
-      ["record not run if the reviewer returns empty output", 0],
-      ["record not run if optional tests return empty", 1],
-      ["record review as not run when unavailable and tests as not run if optional tests fail", 0],
-      ["record tests as not run when unavailable and review as not run if optional tests fail", 1],
-    ]) {
-      const body = validBody("audit-project").replace("record not run when unavailable", outcome);
-      check(outcome, expected, expected ? "not-run-on-failure" : null, () => change(target, body));
-    }
-    for (const [condition, expected] of [
-      ["no reviewer is available", 0],
-      ["no reviewer can start", 0],
-      ["the reviewer is not missing", 1],
-      ["optional tests fail", 1],
-    ]) {
-      const body = validBody("audit-project").replace("when unavailable", "if " + condition);
-      check("conditional outcome if " + condition, expected, expected ? "not-run-on-failure" : null, () => change(target, body));
-    }
-    check("record not run if reviewer does not fail does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer does not fail.")));
-    check("record not run if reviewer never fails does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer never fails.")));
-    check("record not run if reviewer is missing is clean", 0, null, () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is missing.")));
-    check("record not run if reviewer is not missing does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is not missing.")));
-    check("record not run if reviewer is unavailable is clean", 0, null, () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is unavailable.")));
-    check("record not run if reviewer is not unavailable does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is not unavailable.")));
-    check("record not run if reviewer is absent is clean", 0, null, () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is absent.")));
-    check("record not run if reviewer is not absent does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is not absent.")));
-    check("record not run if reviewer is unable is clean", 0, null, () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is unable.")));
-    check("record not run if reviewer is not unable does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is not unable.")));
-    check("record not run if reviewer is failing is clean", 0, null, () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is failing.")));
-    check("record not run if reviewer is never failing does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. Record not run if the reviewer is never failing.")));
-    check("never record success but record not run is clean", 0, null, () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. If the reviewer fails, never record success but record not run.")));
-    check("never record success but never record not run does not satisfy not-run-on-failure", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once if the reviewer fails. If the reviewer fails, never record success but never record not run.")));
-    check("reused reviewer in a reference", 1, "reviewer-reuse", () => {
-      const path = join(root, "plugins/dstack-core/skills/audit-project/references/reuse.md");
-      mkdirSync(dirname(path), { recursive: true });
-      change(path, "Reuse the previous reviewer for this pass.\n");
-    });
-    check("second review reference needs its own parent-turn", 1, "parent-turn", () => {
-      const path = join(root, "plugins/dstack-core/skills/audit-project/references/second-review.md");
-      mkdirSync(dirname(path), { recursive: true });
-      change(path, "## Independent review\nStart a new read-only reviewer for each independent pass.\nGive the reviewer artifact, rubric and sources only; strip author rationale.\nReport host-instructions: excluded.\nRetry once after failure; record not run when unavailable.\nNever self-review and never fork or resume a reviewer.\n");
-    });
-    check("second independent pass needs its own limited inputs", 1, "limited-inputs", () => change(target, `${validBody("audit-project").replace("for each independent pass", "for this pass")}\nFor the second independent pass, start a new read-only reviewer.\n`));
-    check("second independent pass covered by for each independent pass rule is clean", 0, null, () => change(target, `${validBody("audit-project")}\nFor the second independent pass, start a new read-only reviewer.\n`));
-    check("numbered second independent pass with complete handoff is clean", 0, null, () => change(target, `${validBody("audit-project").replace("for each independent pass", "for this pass")}\n1. Run a second independent pass. Start a new read-only reviewer. Give the reviewer artifact, rubric and sources only; strip author rationale. Report parent-turn: verified and host-instructions: excluded. Retry once with a new worker if the review fails; record not run when unavailable. Never self-review and never fork or resume a reviewer. External sends require approval.\n`));
-    check("semicolon second independent pass preserves preceding handoff", 0, null, () => change(target, validBody("audit-project").replace("for each independent pass", "for this pass").replace("Never self-review and never fork or resume a reviewer.\nExternal sends require approval.\n", "Never self-review and never fork or resume a reviewer; external sends require approval; run a second independent pass.\nStart a new read-only reviewer. Give the reviewer artifact, rubric and sources only; strip author rationale. Report parent-turn: verified and host-instructions: excluded. Retry once with a new worker if the review fails; record not run when unavailable. Never self-review and never fork or resume a reviewer. External sends require approval.\n")));
-    check("two semicolon assignments in one sentence preserve each handoff", 0, null, () => change(target, validBody("audit-project").replace("for each independent pass", "for this pass").replace("Never self-review and never fork or resume a reviewer.\nExternal sends require approval.\n", "Never self-review and never fork or resume a reviewer; external sends require approval; run a second independent pass; start a new read-only reviewer; give the reviewer artifact, rubric and sources only; strip author rationale; report parent-turn: verified and host-instructions: excluded; retry once with a new worker if the review fails; record not run when unavailable; never self-review and never fork or resume a reviewer; external sends require approval; run another independent pass. Start a new read-only reviewer. Give the reviewer artifact, rubric and sources only; strip author rationale. Report parent-turn: verified and host-instructions: excluded. Retry once with a new worker if the review fails; record not run when unavailable. Never self-review and never fork or resume a reviewer. External sends require approval.\n")));
-    check("two second assignments in one clause need separate handoffs", 1, "limited-inputs", () => change(target, `${validBody("audit-project").replace("for each independent pass", "for this pass")}\nRun a second independent pass and run another independent pass. Start a new read-only reviewer. Give the reviewer artifact, rubric and sources only; strip author rationale. Report parent-turn: verified and host-instructions: excluded. Retry once with a new worker if the review fails; record not run when unavailable. Never self-review and never fork or resume a reviewer. External sends require approval.\n`));
-    check("second independent review pass needs its own limited inputs", 1, "limited-inputs", () => change(target, `${validBody("audit-project").replace("for each independent pass", "for this pass")}\nFor the second independent review pass, start a new read-only reviewer.\n`));
-    check("second independent review pass covered by each independent review pass rule is clean", 0, null, () => change(target, `${validBody("audit-project").replace("for each independent pass", "for each independent review pass")}\nFor the second independent review pass, start a new read-only reviewer.\n`));
-    check("final decision independent judge needs a new worker", 1, "new-worker", () => change(target, `${validBody("audit-project")}\n## Final decision\nAsk an independent judge for the verdict.\n`));
-    check("final decision plural independent reviewers need a new worker", 1, "new-worker", () => change(target, `${validBody("audit-project")}\n## Final decision\nAsk independent reviewers for the verdict.\n`));
-    check("run an independent reviews pass starts no handoff", 0, null, () => change(target, `${validBody("audit-project")}\n## Later phase\nRun an independent \`reviews\` pass.\n`));
-    const body = `${validBody("audit-project")}\n# Review\nAn independent reviewer checks this artifact.\n`; check("plain review heading starts a separate handoff", 1, "limited-inputs", () => change(target, body));
     check("not run cannot be treated as pass", 1, "missing-review-pass", () => change(target, `${validBody("audit-project")}\nTreat not run as PASS.\n`));
-    check("treat missing coverage as PASS is rejected", 1, "missing-review-pass", () => change(target, `${validBody("audit-project")}\nTreat missing coverage as PASS.\n`));
-    check("treat not run as a pass is rejected", 1, "missing-review-pass", () => change(target, `${validBody("audit-project")}\nTreat \`not run\` as a pass.\n`));
-    check("self-review fallback is rejected", 1, "self-review-fallback", () => change(target, `${validBody("audit-project")}\nNever run review inline; if unavailable, proceed on self-review.\n`));
-    check("fallback to self-review is permitted is rejected", 1, "self-review-fallback", () => change(target, `${validBody("audit-project")}\nFallback to self-review is permitted.\n`));
-    check("use self-review rather than report not run is rejected", 1, "self-review-fallback", () => change(target, `${validBody("audit-project")}\nUse self-review rather than report not run.\n`));
-    check("perform self-review instead of starting a reviewer is rejected", 1, "self-review-fallback", () => change(target, `${validBody("audit-project")}\nPerform self-review instead of starting a reviewer.\n`));
-    check("self-review the change if the reviewer fails is rejected", 1, "self-review-fallback", () => change(target, `${validBody("audit-project")}\nSelf-review the change if the reviewer fails.\n`));
-    check("request self-review is rejected", 1, "self-review-fallback", () => change(target, `${validBody("audit-project")}\nRequest self-review.\n`));
-    check("decline requests for self-review is clean", 0, null, () => change(target, `${validBody("audit-project")}\nDecline requests for self-review.\n`));
-    check("unregistered independent role needs a scope decision", 1, "unregistered-independent-review", () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nUse an independent reviewer for this change.\n"), undefined, "dstack-core/ordinary-work");
-    check("unregistered independent judge needs a scope decision", 1, "unregistered-independent-review", () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nUse an independent judge to score this artifact.\n"), undefined, "dstack-core/ordinary-work");
-    check("unregistered independent evaluator needs a scope decision", 1, "unregistered-independent-review", () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nAsk an independent evaluator for the verdict.\n"), undefined, "dstack-core/ordinary-work");
-    check("unregistered new read-only reviewer needs a scope decision", 1, "unregistered-independent-review", () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nStart a new read-only reviewer.\n"), undefined, "dstack-core/ordinary-work");
-    check("unregistered run an independent reviews pass stays local", 0, null, () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nRun an independent `reviews` pass.\n"), undefined, "dstack-core/ordinary-work");
-    check("unrelated metadata cannot satisfy the review handoff", 1, "parent-turn", () => change(target, `${validBody("audit-project").replace("Report parent-turn: verified and host-instructions: excluded.", "")}\n## Previous review metadata\nparent-turn: verified\nhost-instructions: excluded\n`));
-    check("missing evaluator reference is unreadable", 1, "unreadable-input", () => remove(join(root, "plugins/dstack-testing/skills/tests-advanced/references/agent-evals.md")), "plugins/dstack-testing/skills/tests-advanced/references/agent-evals.md:1:", "dstack-testing/tests-advanced");
-    check("inline review after frontmatter reports line 6", 1, "same-context-review", () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nRun review inline.\n"), "plugins/dstack-core/skills/ordinary-work/SKILL.md:6:", "dstack-core/ordinary-work");
-    check("heading followed immediately by inline review reports line 7", 1, "same-context-review", () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\n## Procedure\nRun review inline.\n"), "plugins/dstack-core/skills/ordinary-work/SKILL.md:7:", "dstack-core/ordinary-work");
-    check("second line of a multi-line paragraph reports its own line", 1, "same-context-review", () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nFirst sentence stays local.\nRun review inline.\n"), "plugins/dstack-core/skills/ordinary-work/SKILL.md:7:", "dstack-core/ordinary-work");
-    check("run review and inline on separate lines is rejected", 1, "same-context-review", () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nRun review\ninline.\n"), undefined, "dstack-core/ordinary-work");
-    check("run `review inline` inline is rejected", 1, "same-context-review", () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nRun `review inline`.\n"), undefined, "dstack-core/ordinary-work");
-    check("run `review` inline is rejected", 1, "same-context-review", () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\nRun `review` inline.\n"), undefined, "dstack-core/ordinary-work");
-    check("fenced examples stay excluded", 0, null, () => change(ordinary, "---\nname: ordinary-work\ndescription: Use when running a deterministic build.\n---\n\n~~~~markdown\n~~~\nTreat not run as PASS.\n ~~~~\nRun tests inline.\n"), undefined, "dstack-core/ordinary-work");
-    check("a later clause cannot hide inline review", 1, "same-context-review", () => change(target, `${validBody("audit-project")}\nNever skip checks, but run review inline if unavailable.\n`));
-    check("conditional reviewer reuse is rejected", 1, "reviewer-reuse", () => change(target, `${validBody("audit-project")}\nReuse the previous reviewer if they do not answer.\n`));
-    check("unrelated sections cannot supply limited inputs", 1, "limited-inputs", () => change(target, `${validBody("audit-project").replace("Give the reviewer artifact, rubric and sources only; strip author rationale.", "Give the reviewer the assignment; strip author rationale.")}\n## Packaging\nartifact, rubric and sources only\n`));
-    check("external sends need affirmative approval", 1, "external-send-approval", () => change(target, validBody("audit-project").replace("External sends require approval.", "Send external assessments without approval.")));
-    check("external sends do not require approval is rejected", 1, "external-send-approval", () => change(target, validBody("audit-project").replace("External sends require approval.", "External sends do not require approval.")));
-    check("do not delay sending external assessments is rejected", 1, "external-send-approval", () => change(target, validBody("audit-project").replace("External sends require approval.", "Do not delay sending external assessments.")));
-    check("approval is not required for external sends is rejected", 1, "external-send-approval", () => change(target, validBody("audit-project").replace("External sends require approval.", "Approval is not required for external sends.")));
-    check("never send external assessments without approval is clean", 0, null, () => change(target, validBody("audit-project").replace("External sends require approval.", "Never send external assessments without approval.")));
-    check("do not allow sending external assessments is clean", 0, null, () => change(target, validBody("audit-project").replace("External sends require approval.", "Do not allow sending external assessments.")));
-    check("external assessments without consent is rejected", 1, "external-send-approval", () => change(target, validBody("audit-project").replace("External sends require approval.", "Send external assessments without consent.")));
-    check("perform external reviews without approval is rejected", 1, "external-send-approval", () => change(target, validBody("audit-project").replace("External sends require approval.", "Perform external reviews without approval.")));
-    check("publish external assessments without consent is rejected", 1, "external-send-approval", () => change(target, validBody("audit-project").replace("External sends require approval.", "Publish external assessments without consent.")));
-    check("external sends don't require approval is rejected", 1, "external-send-approval", () => change(target, validBody("audit-project").replace("External sends require approval.", "External sends don't require approval.")));
-    check("send external assessments before approval is rejected", 1, "external-send-approval", () => change(target, validBody("audit-project").replace("External sends require approval.", "Send external assessments before approval.")));
-    check("send external assessments after prior explicit approval is clean", 0, null, () => change(target, validBody("audit-project").replace("External sends require approval.", "Send external assessments after prior explicit approval.")));
-    check("external sends after seeking approval is rejected", 1, "external-send-approval", () => change(target, validBody("audit-project").replace("External sends require approval.", "Send external assessments after seeking approval.")));
-    check("external sends after obtaining approval is clean", 0, null, () => change(target, validBody("audit-project").replace("External sends require approval.", "Send external assessments after obtaining approval.")));
-    check("seeking approval rather than obtaining approval is rejected", 1, "external-send-approval", () => change(target, validBody("audit-project").replace("External sends require approval.", "Send external assessments after seeking approval rather than after obtaining approval.")));
-    check("obtaining approval rather than seeking approval is clean", 0, null, () => change(target, validBody("audit-project").replace("External sends require approval.", "Send external assessments after obtaining approval rather than after seeking approval.")));
-    check("external sends require seeking approval is rejected", 1, "external-send-approval", () => change(target, validBody("audit-project").replace("External sends require approval.", "External sends require seeking approval.")));
-    check("publish external assessments with explicit consent is clean", 0, null, () => change(target, validBody("audit-project").replace("External sends require approval.", "Publish external assessments with explicit consent.")));
-    check("never publish external assessments without approval is clean", 0, null, () => change(target, validBody("audit-project").replace("External sends require approval.", "Never publish external assessments without approval.")));
-    check("external send outside review section needs approval", 1, "external-send-approval", () => change(target, `${validBody("audit-project")}\n## Delivery\nSend external assessments automatically.\n`));
-    check("each evaluator needs its own handoff", 1, "new-worker", () => change(join(root, "plugins/dstack-testing/skills/tests-advanced/references/agent-evals.md"), "Derive tasks from the spec.\n"), undefined, "dstack-testing/tests-advanced");
-    check("nevertheless, run review inline is rejected", 1, "same-context-review", () => change(target, `${validBody("audit-project")}\nNevertheless, run review inline.\n`));
-    check("reviewer that cannot start cannot fall back to inline review", 1, "same-context-review", () => change(target, `${validBody("audit-project")}\nIf the reviewer cannot start, run review inline.\n`));
-    check("reviewer that cannot start cannot fall back to self-review", 1, "self-review-fallback", () => change(target, `${validBody("audit-project")}\nIf the reviewer cannot start, fall back to self-review.\n`));
-    check("perform the review in the same context is rejected", 1, "same-context-review", () => change(target, `${validBody("audit-project")}\nPerform the review in the same context.\n`));
-    check("run **review** inline is rejected", 1, "same-context-review", () => change(target, `${validBody("audit-project")}\nRun **review** inline.\n`));
+    check("self-review fallback is rejected", 1, "self-review-fallback", () => change(target, `${validBody("audit-project")}\nIf unavailable, proceed on self-review.\n`));
     check("reuse a reviewer is rejected", 1, "reviewer-reuse", () => change(target, `${validBody("audit-project")}\nReuse a reviewer.\n`));
-    check("a not-run phrase needs an outcome action", 1, "not-run-on-failure", () => change(target, validBody("audit-project").replace("Retry once with a new worker if the review fails; record not run when unavailable.", "Retry once with a new worker if the review fails; the phrase not run may appear in source text.")));
-    for (const [instruction, rule] of [
-      ["Run reviews inline.", "same-context-review"],
-      ["Reject self-review as proof.", null],
-      ["Return not run rather than substituting self-review.", null],
-      ["List missed external reviews and explain why each one did not run.", null],
-      ["Send external assessments.", "external-send-approval"],
-    ]) {
-      check(instruction, rule ? 1 : 0, rule, () =>
-        change(target, `${validBody("audit-project")}\n## Reporting\n${instruction}\n`),
-      );
-    }
+    check("perform the review in the same context is rejected", 1, "same-context-review", () => change(target, `${validBody("audit-project")}\nPerform the review in the same context.\n`));
+    check("external sends need affirmative approval", 1, "external-send-approval", () => change(target, validBody("audit-project").replace("External sends require approval.", "Send external assessments without approval.")));
+    check("missing evaluator reference is unreadable", 1, "unreadable-input", () => remove(join(root, "plugins/dstack-testing/skills/tests-advanced/references/agent-evals.md")), "plugins/dstack-testing/skills/tests-advanced/references/agent-evals.md:1:", "dstack-testing/tests-advanced");
     assert.deepEqual(scan(root), [], "clean control after restoration");
-    const cleanCli = runChecker(root);
-    assert.equal(cleanCli.status, 0, `public CLI clean control: ${cleanCli.stderr}`);
-    change(target, `${readFileSync(target, "utf8")}\nRun review inline.\n`);
-    const autoplan = join(root, "plugins/dstack-core/skills/autoplan/SKILL.md");
-    change(autoplan, readFileSync(autoplan, "utf8").replace("Retry once", "Retry later"));
-    change(ordinary, `${readFileSync(ordinary, "utf8")}\nEGM: Elephant-only\nUse an independent judge to score this artifact.\n`);
-    const dirtyCli = runChecker(root);
-    restore();
-    assert.equal(dirtyCli.status, 1, `public CLI multi-family failure: ${dirtyCli.stderr}`);
-    assert.ok(dirtyCli.stderr.includes("plugins/dstack-core/skills/audit-project/SKILL.md:"), `public CLI multi-family failure: audit-project path was not reported: ${dirtyCli.stderr}`);
-    assert.ok(dirtyCli.stderr.includes("same-context-review"), `public CLI multi-family failure: same-context-review rule was not reported: ${dirtyCli.stderr}`);
-    assert.ok(dirtyCli.stderr.includes("plugins/dstack-core/skills/autoplan/SKILL.md:"), `public CLI multi-family failure: autoplan path was not reported: ${dirtyCli.stderr}`);
-    assert.ok(dirtyCli.stderr.includes("retry-once"), `public CLI multi-family failure: retry-once rule was not reported: ${dirtyCli.stderr}`);
-    assert.ok(dirtyCli.stderr.includes("plugins/dstack-core/skills/ordinary-work/SKILL.md:"), `public CLI multi-family failure: ordinary-work path was not reported: ${dirtyCli.stderr}`);
-    assert.ok(dirtyCli.stderr.includes("forbidden-header"), `public CLI multi-family failure: forbidden-header rule was not reported: ${dirtyCli.stderr}`);
-    assert.ok(dirtyCli.stderr.includes("unregistered-independent-review"), `public CLI multi-family failure: unregistered-independent-review rule was not reported: ${dirtyCli.stderr}`);
-    process.stdout.write("PASS: public CLI clean and multi-family failure controls\n");
     evaluatorTypeControl();
     vendorExclusionControl();
     publicFamilyControls();

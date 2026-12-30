@@ -11,6 +11,7 @@ You run on every deep review. You edit nothing. Cite a path and line for every f
 3. State written under the wrong condition or read before initialization.
 4. Boundary returns: empty collections, zero, maximum values, overflow and underflow, integer truncation.
 5. Shared mutable state with no guard, only when the diff makes it obvious. Deeper race hunting belongs to the adversarial lens, so defer it there instead of duplicating the finding.
+6. Fake defense masking broken invariants: silent defaults, fallback branches, or catch-all recovery past a validated boundary that hide impossible or corrupted internal state instead of failing fast (assert or panic) or rejecting at the boundary.
 
 ## How you grade it
 

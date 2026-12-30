@@ -70,9 +70,11 @@ Subagent:
       what the brief specifies.
     - Misunderstood: right feature built the wrong way, wrong problem solved.
     - Out of scope: drive-by edits to code the brief didn't authorize touching.
-    - Incomplete removal: if the task removed something, check it's actually
-      gone: no dead import, orphaned caller, half-removed surface, or reference
-      with no target left behind. Relocating rather than removing isn't done.
+    - Incomplete removal or shim residue: if the task replaced or removed a
+      path, confirm the old path is gone: no dead import, orphaned caller,
+      half-removed surface, compatibility shim, forwarding adapter, deprecated
+      alias, dual write, or reference with no target left behind. Wrapping or
+      relocating obsolete structure rather than deleting it fails compliance.
 
     If a requirement cannot be verified from this diff alone (it lives in
     unchanged code or spans tasks), report it as a ⚠️ item instead of broadening
@@ -80,9 +82,22 @@ Subagent:
 
     ## Part 2: Code Quality
 
-    - Clean separation of concerns? Proper error handling? DRY without premature
-      abstraction? Edge cases handled?
-    - Tests: do new/changed tests verify real behavior, not mocks? Edge cases covered?
+    - Clean separation of concerns? Proper boundary error handling? DRY without
+      premature abstraction? Edge cases handled?
+    - Offensive invariants and boundary discipline: is untrusted input validated
+      once at the trust boundary, with validated types trusted inside and
+      impossible internal states failing fast (assert or panic) instead of
+      masked by silent defaults, catch-all error swallowers, defensive null
+      re-checks, or fallback branches?
+    - Breaking-driven entropy reduction: did the change collapse representable
+      invalid states and redundant branches, re-deriving bloated owned interiors
+      cleanly rather than layering conditional patches? Clean internal breaking
+      replacements that migrate every caller in scope are expected, never a
+      defect.
+    - Tests: do new/changed tests verify real behavior at confirmed public
+      consumer seams with independent oracles that survive breaking-driven
+      internal rebuilds, rather than mock echoes, snapshots, or private-helper
+      pins? Edge cases covered?
     - Structure: one responsibility per file with a well-defined interface? Units
       decomposed so they can be understood and tested independently? Following the
       plan's file structure? Did this change create already-large new files or
@@ -105,7 +120,9 @@ Subagent:
     this task cannot be trusted until fixed: incorrect or fragile behavior, a
     missed requirement, out-of-scope changes that affect what ships, or
     maintainability damage you would block a merge over: verbatim duplication
-    of a logic block, swallowed errors, tests that assert nothing. "Coverage
+    of a logic block, swallowed errors, silent fallback defaults masking broken
+    internal invariants, compatibility shims left for migrated internal callers,
+    or mock-echo and zero-oracle tests that assert nothing. "Coverage
     could be broader" and polish are Minor.
 
     If the plan or brief explicitly mandates something this rubric calls a defect

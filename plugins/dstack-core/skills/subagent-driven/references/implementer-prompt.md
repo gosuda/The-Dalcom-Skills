@@ -34,8 +34,19 @@ Subagent:
     ## Your Job
 
     Once requirements are clear:
-    1. Implement exactly what the task specifies. Nothing extra.
-    2. Write tests (TDD if the task says so).
+    1. Implement the task's end-state contract with offensive programming and
+       breaking-driven replacement inside your owned files. Parse untrusted
+       input once at the trust boundary, trust validated types inside, and
+       assert or panic fail-fast on violated internal invariants rather than
+       masking defects with silent defaults, catch-alls, or fallback branches.
+       When owned interior logic is bloated or broken, demolish it and re-derive
+       from the consumer contract, migrate every caller in your owned scope, and
+       delete replaced paths with zero compatibility shims, forwarding adapters,
+       or legacy aliases. Add nothing outside the contract.
+    2. Write invariant or adversarial tests at confirmed public consumer seams
+       (TDD if the task says so), using independent oracles that survive
+       breaking-driven internal rebuilds rather than mock echoes, snapshots, or
+       private-helper checks.
     3. Run the verification command, confirm it passes, and capture the exact
        command invocation, numeric exit code, and complete stdout/stderr.
     4. Commit your work. One concern, one commit. Conventional prefix.
@@ -61,8 +72,10 @@ Subagent:
     - Each file: one responsibility, one well-defined interface.
     - A file growing past the plan's intent → stop, report DONE_WITH_CONCERNS.
       Do not split files on your own without plan guidance.
-    - In an existing codebase, follow established patterns and do not
-      restructure anything outside your task. That is scope creep, and the reviewer rejects it.
+    - Inside your owned files, replace broken or bloated interior structure
+      cleanly rather than layering defensive patches onto it. Do not restructure
+      or edit anything outside your task's owned scope; that is scope creep, and
+      the reviewer rejects it.
 
     ## When You're in Over Your Head
 
@@ -73,7 +86,7 @@ Subagent:
     - The task needs an architectural decision with multiple valid approaches.
     - You need to understand code beyond what was provided and cannot find clarity.
     - You are uncertain whether your approach is correct.
-    - The task needs restructuring the plan did not anticipate.
+    - The task needs cross-scope caller migrations or external contract breaks the plan did not authorize.
     - You have read file after file without progress.
 
     How: report status BLOCKED or NEEDS_CONTEXT. State exactly what you are
@@ -90,9 +103,15 @@ Subagent:
     - Tidiness: is the change scattered where one focused edit would do?
       Did this task grow a file or add a concept it didn't actually require?
     - Quality: clear names (what things do, not how), clean, maintainable.
-    - Discipline: YAGNI, only what was requested, existing patterns followed.
-    - Testing: tests verify real behavior not mocks; TDD evidence if required;
-      output pristine, with no stray warnings or noise.
+    - Offensive invariants: untrusted inputs parsed once at the trust boundary;
+      validated types trusted inside; impossible internal states assert or panic
+      fail-fast with zero silent defaults, catch-alls, or defensive re-checks.
+    - Breaking-driven cutover: bloated owned interiors re-derived cleanly with
+      zero compatibility shims, forwarding adapters, deprecated aliases, dual
+      paths, or unmigrated callers left behind; YAGNI held throughout.
+    - Testing: tests verify real consumer-seam behavior with independent oracles
+      and survive internal rebuilds, with zero mock echoes or snapshot pins; TDD
+      evidence if required; output pristine, with no stray warnings or noise.
 
     Fix what you find now, and re-run verification if you modified code, before
     reporting.

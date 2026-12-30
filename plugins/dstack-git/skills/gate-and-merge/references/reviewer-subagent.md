@@ -67,13 +67,16 @@ what actually breaks:
 1. Wrong on a plausible input: an unhandled empty, missing, or boundary value on a path the change
    introduces.
 2. Trust boundary: untrusted input reaching a sink unvalidated, or a credential in the diff.
-3. Resource and error path: an acquired resource with no release on the failure path, a swallowed
-   error, or a partial write with no rollback.
+3. Resource, error, and invariant path: an acquired resource with no release on the failure path,
+   a swallowed error, a silent default or fallback masking a violated internal invariant past a
+   validated boundary instead of failing fast, or a partial write with no rollback.
 4. Concurrency: shared state written without the lock its neighbours take, or an await between a
    read and its dependent write.
-5. Contract drift: a changed signature, error string, config key, or wire field with a caller left
-   behind. This class must search rather than read: `grep` the old name tree-wide, and a surviving
-   caller is a finding.
+5. Contract drift or shim residue: a changed signature, error string, config key, or wire field
+   with an unmigrated caller left behind, or a compatibility shim, forwarding adapter, or alias
+   kept when every caller lives in-tree. Clean internal breaking cutovers that migrate every
+   in-tree caller pass. This class must search rather than read: `grep` the old name tree-wide,
+   and a surviving caller or dead shim is a finding.
 6. Convention: the diff introduces a second way to do what the repo already does one way.
 
 Classes 1 to 5 carry a reachable wrong result or they are not findings. Class 6 needs the existing
@@ -81,7 +84,7 @@ one way cited by path.
 </diff>
 
 <tests>
-A behavior change with no test that fails without it is a finding. Say whether the repository has
+A behavior change with no consumer-seam test that fails without it and survives internal rebuilds is a finding. Say whether the repository has
 a suite the change fits, and whether the change touches a trust boundary or data at rest. Never
 demand a test for plumbing.
 </tests>

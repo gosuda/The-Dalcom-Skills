@@ -6,8 +6,7 @@ description: 'Use when writing, reviewing, or refactoring Rust code under editio
 
 Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Before you write
-
+## Pins
 Read the project's pins first: `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, and `.cargo/config.toml`. The pinned toolchain and edition win: never raise either unasked, and work inside the pinned behavior.
 
 Grounded on 2026-12-12 against Rust 1.100.1, Edition 2024, cargo-nextest 0.9.152. Forge 0.2.0 grounded on 2026-12-13.
@@ -48,8 +47,7 @@ Commands you run and commands you write into new scripts follow this default. An
 | `#[no_mangle]` | `#[unsafe(no_mangle)]` | edition 2024 |
 | `let gen = 1;` | `let r#gen = 1;` or rename. Run `forge fix --edition` first; `keyword_idents_2024` rewrites `gen` for both editions | edition 2024 reserves `gen` |
 
-## Check the work
-
+## Verify
 On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the project scripts (`just`, `xtask`) when they exist. Otherwise each command must pass before the work is called done:
@@ -64,8 +62,7 @@ Run the project scripts (`just`, `xtask`) when they exist. Otherwise each comman
 - Isolate concurrent checkouts with private `CARGO_TARGET_DIR`, `CARGO_BUILD_BUILD_DIR`, and `TMPDIR` (checking blocks/inodes/quotas on `ENOSPC`/`SIGBUS` and testing `RUSTC_WRAPPER` unset on cache glitches; never purge shared caches or `pkill` by binary name).
 - Confirm `Compiling <crate>` and the rebuilt test binary path (`clippy`/`check` never refresh test binaries; avoid `cp -p` mtime traps). On breaking signature/enum/error cutovers, enumerate and migrate all workspace, test, and feature-gated callers atomically and re-verify `Send`/`Serialize`/wire-format invariants.
 
-## Reach for more only when
-
+## References
 | File | Load when the task is |
 |---|---|
 | `references/coding-styles-and-idioms.md` | deciding between clone and borrow, whether to implement `Copy`, or iterator against loop |

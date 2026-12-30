@@ -7,8 +7,7 @@ description: 'Use when writing, reviewing, or refactoring React 19 components, h
 
 Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Before you write
-
+## Pins
 Read `package.json`, the lockfile, and the Vite or framework config before the first edit. The project's pinned React version wins. Language tooling (TypeScript, formatter, test runner) follows the project's language setup; see practice-typescript.
 
 Grounded on 2026-12-22 against React 19.3.1 and React Compiler 1.0.0.
@@ -65,8 +64,7 @@ Grounded on 2026-12-22 against React 19.3.1 and React Compiler 1.0.0.
 | `import '@testing-library/jest-dom'` in a Vitest setup | `import '@testing-library/jest-dom/vitest'` in a `setupFiles` entry | jest-dom 8.0 with Vitest 5 |
 | Component tests in the default Vitest environment | Set `test.environment: 'jsdom'`; Vitest defaults to `node` | Vitest config default (undated) |
 
-## Check the work
-
+## Verify
 On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the project scripts when they exist. Run the type check and unit tests from practice-typescript. Run these under a timeout:
@@ -76,8 +74,7 @@ timeout 120 pnpm exec eslint .
 timeout 300 pnpm exec vite build
 ```
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

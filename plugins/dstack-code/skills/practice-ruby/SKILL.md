@@ -7,8 +7,7 @@ description: 'Use when writing, reviewing, or refactoring Ruby code, from syntax
 
 Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Before you write
-
+## Pins
 Grounded on 2026-12-12 against Ruby 4.0.10, Bundler 4.1.2, and Minitest 6.1.0.
 
 Read the `Gemfile`, `Gemfile.lock`, gemspec, `Rakefile`, and `sorbet/config` first. The versions and flags pinned there win over this skill. Never raise a pin or move a version bound unasked. New code targets Ruby 4.0. Code that must still run on 3.4 avoids leading `&&` or `||` continuations, `Ractor::Port`, and any assumption that `Set` is core.
@@ -117,8 +116,7 @@ Runtime flags and typing:
 | Dropping a file to `T.unsafe` to pass `srb tc` | raise strictness file by file with `# typed:` sigils; `srb tc --suggest-unsafe` is the only source of silencing edits, and the Sorbet docs recommend it for version upgrades | Sorbet |
 | RBS comment signatures (`#:`) as the Sorbet type source | experimental in Sorbet; write `sig` blocks with `extend T::Sig` | Sorbet |
 
-## Check the work
-
+## Verify
 On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Prefer the project's `Rakefile` tasks (`rake test`, `rake standard`) when they exist. Otherwise run each command under a timeout:
@@ -133,8 +131,7 @@ timeout 300 bundle exec srb tc
 - Isolate an order-dependent failure with `bundle exec minitest --bisect`.
 - Run focused tests with the `test:fu` task when the `Rakefile` defines it.
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

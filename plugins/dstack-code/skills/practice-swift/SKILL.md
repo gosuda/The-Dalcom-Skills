@@ -7,8 +7,7 @@ description: 'Use when writing, reviewing, or refactoring Swift code, configurin
 
 Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Before you write
-
+## Pins
 Grounded on 2026-12-12 against Swift 6.4.3.
 
 Read `Package.swift` (`swift-tools-version`, `swiftLanguageModes`, `swiftSettings`), `.swift-version`, `.swift-format`, `.swift-format-ignore` (unconfirmed on 2026-12-12), and `.swiftlint.yml` first. The project's pinned Swift version and settings win over this skill. Never raise a pin unasked.
@@ -85,8 +84,7 @@ func processFile(at url: URL) async throws {
 }
 ```
 
-## Check the work
-
+## Verify
 On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Use the repository's own scripts or Makefile targets when they exist. Otherwise run each command under a timeout:
@@ -101,8 +99,7 @@ timeout 900 swift test --parallel
 - Run `swiftlint` only when `.swiftlint.yml` exists.
 - `swift format format --in-place` rewrites files. It is an edit, not a gate.
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

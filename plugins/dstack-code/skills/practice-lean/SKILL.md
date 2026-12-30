@@ -7,8 +7,7 @@ description: 'Use when writing, reviewing, or refactoring Lean 4 definitions, pr
 
 Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Before you write
-
+## Pins
 Grounded on 2026-12-22 against Lean `4.37.1`.
 
 - Read `lean-toolchain`, `lakefile.toml` or `lakefile.lean`, `lake-manifest.json`, and the module header (`import` and `open` lines) before editing.
@@ -65,8 +64,7 @@ Grounded on 2026-12-22 against Lean `4.37.1`.
 | checking for exit code `255` when `IO.Process.spawn` cannot start a command | catch the `IO` error | `4.37.0` | `spawn` now throws if the command cannot be run or the working directory does not exist |
 | assigning an outer `mut` variable in a `finally` block | remove the assignment, or move it after the whole `try` block | `4.37.0` | such assignments were silently lost and are now an error |
 
-## Check the work
-
+## Verify
 On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run each command under `timeout` from the package root, preferring the project's own `lakefile` targets and scripts. Report any failure with its first error, and a clean run with the command and exit code.
@@ -85,8 +83,7 @@ timeout 300 lake shake
 - Run `lake exe fmt --check -r <Pkg>` only when the project uses `leanfmt`; do not reformat a tree without a formatter unless asked. Run `lake shake` without `--fix` unless the task asks for import edits.
 - Line coverage: Lean `4.37.1` and Lake ship no line-coverage command (verified on the `4.37.0` and `4.37.1` release notes and the Lake CLI reference on 2026-12-22). When running under `proof-driven`, do not invent a coverage percentage; unless the project defines its own coverage harness, report that no Lean line-coverage command exists so exit `14` has an explicit outcome.
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code, designs a public API, or needs to confirm a lemma name, a projection path, or a planned intermediate lemma |

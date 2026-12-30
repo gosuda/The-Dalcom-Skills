@@ -7,8 +7,7 @@ description: 'Use when writing, reviewing, or refactoring Go code, or settling a
 
 Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Before you write
-
+## Pins
 Read the `go` and `toolchain` lines in `go.mod`, `go.work`, `.golangci.yml`, `gglint.toml`, the `Makefile` or `justfile`, and the CI workflows. The project's pins and existing tools win: never raise a `go` line, a tool version, or a dependency unasked, and never use a symbol newer than the file's `go` line. Reference chapters carry older review stamps, so confirm a claim from them with `go version` and the release notes.
 
 Grounded on 2026-12-12 against Go 1.27.5.
@@ -49,8 +48,7 @@ Grounded on 2026-12-12 against Go 1.27.5.
 | a `go test` that compiles with a symbol newer than the `go` line | `go test` runs the `stdversion` vet check by default, so it fails before the tests run | 1.27 |
 | In a project that already uses golangci-lint: a v1 config with `linters.disable-all` | `version: "2"`, `linters.default: none`, and formatters under `formatters:`; `golangci-lint migrate` converts a v1 file and leaves a `.bck` copy but does not migrate comments | v2 |
 
-## Check the work
-
+## Verify
 On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Prefer the repo scripts (`just check`, `make test`) when they exist. Otherwise run each under a timeout:
@@ -73,8 +71,7 @@ timeout 300 govulncheck ./...
 - Toolchain/module issues: check generated `zdefaultcc.go` (bare compiler name) and `zbootstrap.go` (`DefaultCGO_ENABLED == ""`), rebuilding with `GOENV=off GOTOOLCHAIN=local` and testing `TestScript` with `-count=1`. Drop workstation-local `replace` paths via `go mod edit -dropreplace` + `go get <mod>@<ver>` + `go mod tidy`.
 - `gglint` exit codes: `0` clean, `1` findings, `2` usage/config error, `3` package-load/analyzer failure (capture raw exit code before piping; never treat empty output without `0` as clean, never suppress `typecheck` errors, and use `-fix` only when edits are authorized).
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/index.md` | the topic is not named in this skill and you need the chapter map for one of 200+ topics |

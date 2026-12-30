@@ -7,8 +7,7 @@ description: 'Use when writing, reviewing, or refactoring Kotlin code. Not for A
 
 Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Before you write
-
+## Pins
 Read `build.gradle.kts`, `settings.gradle.kts`, `gradle.properties`, `gradle/wrapper/gradle-wrapper.properties`, or `pom.xml` first, and use the Kotlin version pinned there. The project pin wins over this skill; never raise a pin unasked. Grounded on 2026-12-12 against Kotlin 2.5.0.
 
 Project setup that is easy to get wrong:
@@ -71,8 +70,7 @@ kotlin {
 | Companion blocks, or the `companion` modifier on extensions | experimental behind `-Xcompanion-blocks-and-extensions`; keep declaring companion objects | experimental on 2026-12-12 |
 | A domain failure thrown as an exception, such as a missing user | `Either<Problem, User>` or a `Raise<Problem>` computation: `either { }`, `.bind()`, `ensure`, and `ensureNotNull`, which smart-cast on success; convert at the boundary with `fold`, `getOrElse`, or `recover`; in new code prefer `context(_: Raise<E>)` so the receiver slot stays free | Arrow 2.3.0.1 |
 
-## Check the work
-
+## Verify
 On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run each step under a timeout, from the project root:
@@ -86,8 +84,7 @@ timeout 900 ./gradlew test
 
 Use the project script when one wraps these tasks. To fix findings, run `ktlint --format` or `./gradlew detekt --auto-correct`, then run the check again; both rewrite files, so they never count as the check.
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

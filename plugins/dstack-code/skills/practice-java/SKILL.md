@@ -7,8 +7,7 @@ description: 'Use when writing, reviewing, or refactoring Java code, from record
 
 Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Before you write
-
+## Pins
 Read the project pins first: `pom.xml`, or the Gradle build scripts with `settings.gradle.kts` and `gradle.properties`, plus the wrapper properties and the CI workflows. The project version wins over this skill, so never raise a pin unasked. Grounded on 2026-12-12 against JDK 27.
 
 ## Picks for new code
@@ -50,8 +49,7 @@ Read the project pins first: `pom.xml`, or the Gradle build scripts with `settin
 | ASM for reading or generating class files | the first-party Class-File API, which tracks the class file version for you | 24 (JEP 484) |
 | HTTP/2 as the newest protocol in `java.net.http` | HTTP/3 support in the first-party `HttpClient` | 26 (JEP 517) |
 
-## Check the work
-
+## Verify
 On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run each step under a timeout, through the project wrapper or scripts when they exist:
@@ -64,8 +62,7 @@ timeout 900 ./gradlew test
 
 Maven: `timeout 300 mvn spotless:check`, `timeout 600 mvn -B compile`, `timeout 900 mvn -B test`. Compilation runs Error Prone and NullAway, so their findings stop the build before tests run. To fix format drift, run `spotlessApply` (or `spotless:apply`) and then the check again.
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

@@ -7,8 +7,7 @@ description: 'Use when writing, reviewing, or refactoring Lua code, tests, or ro
 
 Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Before you write
-
+## Pins
 Grounded on 2026-12-12 against Lua 5.5.1, StyLua 2.7.0 (checked on 2026-12-22), selene 0.33.0, lua-language-server 3.19.2, busted 2.3.0, and Teal 0.24.8.
 
 Read the required Lua version in `*.rockspec` and the install docs, `runtime.version` in `.luarc.json`, and `stylua.toml`, `selene.toml`, `.busted`, and `luarocks.lock` when they exist. The project pin wins: never raise an interpreter, tool, or rock version unasked, and never emit syntax newer than the pinned interpreter accepts. You change only the `.lua` files and project files the task names, and you touch no remote system. Done means the gates pass or each failure is reported with its output.
@@ -37,8 +36,7 @@ Rows marked 5.5 apply only when the pinned interpreter is Lua 5.5.1 or later. Lu
 | Known-length arrays | `t[#t + 1]` growth in a loop | `local out = table.create(n)` | 5.5 |
 | Finalizer setup (any version) | `setmetatable(t, mt)` and then `mt.__gc = f` | set `mt.__gc = f` first, then call `setmetatable(t, mt)`; a `__gc` field added later never marks the object, a finalizer cannot yield, and an error inside one only produces a warning | all versions |
 
-## Check the work
-
+## Verify
 On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run each command under `timeout`, preferring the project's test task when one exists. Run them in this order: format, lint, type-check, test.
@@ -51,8 +49,7 @@ timeout 120 sh -c 'find . -name "*.tl" -print0 | xargs -0 -r -n1 tl check'
 timeout 300 busted
 ```
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

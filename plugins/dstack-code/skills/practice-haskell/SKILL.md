@@ -7,8 +7,7 @@ description: 'Use when writing, reviewing, or refactoring Haskell code with GHC 
 
 Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Before you write
-
+## Pins
 Read the project's pins and config first: `<name>.cabal` (`cabal-version`, `build-depends`, `default-extensions`, `ghc-options`), `cabal.project`, `cabal.project.freeze`, `cabal.project.local`, `hie.yaml`, and `fourmolu.yaml` or `.ormolu`. The project's pinned GHC and package versions win; never raise a pin or migrate tools unless asked. Resolve every imported module against `build-depends`, and put extensions and `-Wall -Wcompat` in the `.cabal` file or module `LANGUAGE` pragmas rather than CLI flags only so Fourmolu and GHC agree. Commit `cabal.project.freeze` for executables, not for libraries.
 
 Grounded on 2026-12-22 against GHC `9.14.2` (`base` `4.22.1.0`) and `cabal-install` `3.18.2.0`.
@@ -55,8 +54,7 @@ Grounded on 2026-12-22 against GHC `9.14.2` (`base` `4.22.1.0`) and `cabal-insta
 - GHC `9.14.2` fixes miscompilations in CorePrep, demand analysis, the specialiser, and strict fields; when an older `9.14` patch gives a wrong result, reproduce it under `9.14.2` before debugging the code, and change the project's pin only when asked.
 - Fourmolu outputs LF line endings, fails `--mode check` on CRLF input, and exits `100` on unformatted files; CPP support is experimental.
 
-## Check the work
-
+## Verify
 On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run each command under `timeout` from the project root. Prefer the project's own script or `Makefile` target when one exists. Add `timeout 300 cabal check` when editing `.cabal` metadata.
@@ -68,8 +66,7 @@ timeout 600 cabal build all
 timeout 600 cabal test all:tests
 ```
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

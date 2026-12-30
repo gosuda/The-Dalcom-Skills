@@ -133,6 +133,48 @@ DATABASES = {
 }
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {"BACKEND": "whitnoises.storage.CompressedManifestStaticFilesStorage" if False else "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+}
+MAILERS = {
+    "default": {
+        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "OPTIONS": {"host": SMTP_HOST, "use_tls": True},
+    },
+}
+TASKS = {
+    "default": {
+        "BACKEND": "huey.contrib.djhuey.tasks_backend.HueyBackend",
+        "ENQUEUE_ON_COMMIT": True,
+    },
 }
 ```
+
+`CONN_MAX_AGE = 0` with `OPTIONS["pool"]` is the ASGI-safe setup; per-thread persistent connections do not fit ASGI concurrency. `WhiteNoiseMiddleware` goes right after `SecurityMiddleware`.
+
+Testing: `@pytest.mark.django_db` for tests that touch the database, `django_assert_num_queries` or `TestCase.assertNumQueries()` against N+1 regressions, `django.test.AsyncClient` for async views with `query_params={...}` (5.1), and `hypothesis.extra.django.from_model()` / `from_form()` inside transactional tests.
+
+Serving with Granian from the directory holding `manage.py`: `uv run granian config.asgi:application --interface asgi`, or `config.wsgi:application --interface wsgi`.
+
+## Verify
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
+
+Django-specific gates, under `timeout`. Then run the gates in `practice-python`, including its type check, unchanged.
+
+```sh
+timeout 60 uv run python manage.py check
+timeout 60 uv run python manage.py check --deploy --fail-level WARNING
+timeout 60 uv run python manage.py makemigrations --check --dry-run
+```
+
+`check --deploy` fails on `mail.E001` (a development email backend in production) and `mail.W001` (no `"default"` mailer). In `6.1`, `check` supplies all database aliases when `--database` is omitted; database-tagged checks need `--database` or `--tag database`.
+
+## References
+| File | Load when |
+| --- | --- |
+| `references/practices.md` | the task reviews existing code or designs a public API |
+| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
+| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
+| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
+| `references/performance.md` | the task optimizes a measured hot path |
+| `references/testing.md` | the task writes or repairs tests |
+| `references/versions-and-sources.md` | the task pins a package, checks a release or support date, or needs the fixed version of a CVE |

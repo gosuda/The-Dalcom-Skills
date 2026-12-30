@@ -70,12 +70,12 @@ These twelve checks are internal decisions of this entry, not separate commands.
 
 | Check | Scope and obligation | Stop or excluded case |
 |---|---|---|
-| breaking | Named re-derivation, never untracked or unrecoverable data. Classify every behavior and obtain each boundary decision before removal. | The only copy is untracked. Do not dismantle it. |
+| breaking | Bloated interior re-derivation inside permitted tracked paths or an explicit demolition target, never untracked or unrecoverable data. Demolish interior buildup from its consumer contract, migrate every in-scope caller with zero shims, classify every old behavior, and obtain each external boundary decision before removal. | The only copy is untracked, or the caller mandated preserving the existing path. |
 | constraint | Missing quality bar or hard budget, never a throwaway spike or external action. Show a baseline and a measurable check. Fabricate no threshold. | A sketch with no hard bar. |
 | contract | Public API, complex invariant, or input boundary, never remote or irreversible change. State the guarantee and show rejection of a violation. | An internal variable rename. |
 | doubt | Consequential uncertainty, never patch review. Seek disconfirming evidence. Unresolved doubt holds the decision. | A request for patch review only. |
 | minimalism | Code additions and refactors, never performance tuning. Remove additions with no current need. | A timing-only investigation. |
-| offensive | Explicit replacement on a named target, never code-only refactoring, root-cause repair, or a thin addition. Show the broken assumption and leave sound structure alone. | Ordinary code-only repair. |
+| offensive | Default boundary-parse and interior fail-fast invariant enforcement across code edits (zero silent fallbacks, defensive re-checks past validated boundaries, or compat shims), plus full replacement-first contract re-derivation on an explicit cross-domain target. Show the broken assumption and leave sound minimal structure alone. | Sound minimal structure or an explicit defensive/hardening override. |
 | proof | Property or theorem proof, never external or irreversible work. Bound complexity and compute. A skipped obligation is not proved. | A request to deploy a finished artifact. |
 | source | Framework code, boilerplate, or a documented implementation, never pure logic, renames, or an explicit speed-over-research request. Check the selected version and pattern. Invent no missing signature. | Pure arithmetic with no library surface. |
 | spec | New feature, unclear scope, or cross-module work, never a settled single repair. Map every requirement and obtain required approvals. Reuse an approved spec. | A scoped spelling fix. |

@@ -5,9 +5,7 @@ description: 'Use when asked to partition non-overlapping scopes across subagent
 
 # Partition scopes to subagents
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-You take work the user has divided into named, non-overlapping scopes and drive every scope to completion with subagents: one implementer per scope, then a different reviewer per scope, then fixes until the reviewer is satisfied. Everything lands in local files (briefs, per-scope artifacts, review and fix reports, and a coordination map); rollback is version control or undo, and nothing touches a remote.
+Take work the user has divided into named, non-overlapping scopes and drive every scope to completion with subagents: one implementer per scope, then a different reviewer per scope, then fixes until the reviewer is satisfied. Everything lands in local files (briefs, per-scope artifacts, review and fix reports, and a coordination map); rollback is version control or undo, and nothing touches a remote.
 
 ## Confirm the scopes do not overlap
 
@@ -33,6 +31,5 @@ Inspect returned artifacts and live file state before accepting reports: validat
 
 A subagent reporting BLOCKED goes in the map as BLOCKED for that scope; keep working the other scopes and report the full blocked list after the convergent scopes finish. After a crash, dispatch a new implementer for that scope with the same brief plus the remaining scope recorded from the files on disk, and pass on none of the crashed worker's unverified claims. If a scope stays BLOCKED after one re-dispatch, record the exhaustion and stop; do not loop indefinitely. On any worker failure, inspect and preserve existing work before reassignment, record the remaining scope, ensure the predecessor is no longer writing, and never infer agent survival, background-job death, or resume support from a provider error code.
 
-## What you return
-
+## Output
 One `actual-work-map.md` listing every scope with terminal status (done, blocked, or failed), reviewer verdict (or `not run`), two-axis isolation (`parent-turn` and `host-instructions`), and fix count, plus one review report per reviewed scope, one fix report per scope that required fixes, and one brief file per scope.

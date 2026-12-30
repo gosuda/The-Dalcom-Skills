@@ -5,9 +5,7 @@ description: 'Use when asked to draft copy-ready /goal objectives for long-runni
 
 # Goal prompt drafting
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-You turn a loose request into one copy-ready `/goal` line a long-running agent can terminate on. The whole job is chat output: you read the draft and any referenced context, then return a single normalized objective plus a list of whatever you could not ground. You never touch files, version control, credentials, or anything remote.
+Turn a loose request into one copy-ready `/goal` line a long-running agent can terminate on. The whole job is chat output: you read the draft and any referenced context, then return a single normalized objective plus a list of whatever you could not ground. You never touch files, version control, credentials, or anything remote.
 
 A good objective reads as one terminating condition: several elements joined with AND, never OR, because a looped agent takes the cheaper branch of every OR. Each element names an end state, scope, check, invariant, or stop bound (below). Everything in it must come from the request, the conversation, or the repository. Anything you cannot source stays out and goes on the `Missing:` list instead; a goal with an invented success condition terminates on the wrong contract.
 
@@ -25,7 +23,7 @@ Keep the objective small. Every constraint narrows the state space the agent can
 
 Reread the drafted condition the way a lazy model would: what is the cheapest way to make every check pass without doing the intended work? Close the cheapest outs by pairing existing checks rather than adding constraints, and do not enumerate every conceivable out into a non-goal list. The recurring outs:
 
-- Delete, stub, or shim instead of clean cutover: "search prints nothing" also holds when callers are deleted or hidden behind a forwarding alias, so pair zero-residue checks (no legacy symbol, compatibility shim, or deprecation alias remains) with behavioral checks proving the migrated contract works and real state entropy dropped.
+- Delete or stub instead of fix: "search prints nothing" also holds when the callers are gone, so pair such a check with one proving the feature still works.
 - Pass on a subset: running one test file, narrowing the search path, excluding directories from the check.
 - Game the gate: skipping or xfail-ing tests, hardcoding expected outputs, special-casing the test inputs, editing the check itself (covered by the invariants rule).
 - Claim without running: declaring done or blocked with no check output in the transcript (covered by the show-the-output rule).

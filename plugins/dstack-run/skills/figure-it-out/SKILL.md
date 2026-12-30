@@ -5,14 +5,11 @@ description: 'Use when non-trivial work should run a matched playbook to verifie
 
 # Figure it out
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Non-trivial work goes wrong when the agent improvises: invented commands, a second convention beside the repo's own, a green checkmark standing in for the thing the user will actually touch. This skill prevents that. You classify the task against the 23-playbook index in `references/playbooks.md`, run the one playbook that fits end to end, and prove it on the real product the user will use. When no playbook fits, you design the smallest bespoke workflow that could satisfy a falsifiable success predicate and prove that instead. Either way the run leaves a reviewable trail.
 
 Everything here happens locally in the working tree, where version control is the rollback unless the selected playbook's hosted outcome is part of the initial request. For a requested routine hosted action (a push to a verified non-main, non-default, unprotected feature ref, requested PR/MR creation or update, or requested feedback reply or resolution), load `references/routine-writes.md` once before the first such action and proceed without a second approval prompt, staying at the verified target and head; on drift discard the stale payload, rebind and reverify in scope, reading back an ambiguous result before any retry. Releases, deployments, acquiring, exposing, or changing credentials, branch or worktree deletion, merges and landing, destructive or irreversible actions, new fork creation, and other excluded actions stay gated: preview the exact action and consequence and get explicit approval before it. Ordinary use of an already authenticated client, without acquiring, exposing, or changing credentials, is not gated under this clause. Approval for an excluded action authorizes no other action.
 
-## What you need before starting
-
+## Inputs
 The task itself, including the falsifiable success predicate when you suspect no playbook will fit; the real product the result must be verified against, and the tools available; optionally a `playbook-name`, one of the 23 names in `references/playbooks.md` (a valid explicit name wins; otherwise you infer it from the requested outcome); and optionally any existing playbooks or prior workflows worth considering alongside the index.
 
 ## Matching the task to a playbook
@@ -52,6 +49,5 @@ Reproduce a defect on the same surface the human uses before theorizing about it
 
 A failed check or a predicate that fails on the real product keeps its failing observation in the trail: repair the source, rerun the same real-surface check, and roll local artifacts back along their stated rollback paths when the target is left worse than found. Never claim done while the check is red. If an unexpected reversible mutation occurs, restore the last known consistent local state before returning. An unauthorized remote action, or an excluded or irreversible action without its required approval, stops the run before it, with the exact blocked action and its consequence named. Partial execution ends as reported work, never as done: the completed actions or the failed lever, the current target state, the failed check, and the next executable action.
 
-## What you hand back
-
+## Output
 A reviewable trail with `status` (`done`, `blocked`, or `failed`). A playbook run carries the selected `playbook` (or the ordered names for independently requested outcomes), its concrete target, the `actions` completed, the `verification` naming the real product exercised and the observed result for each playbook, and the `approval` record of each remote action performed under the initial request or separately approved (action, verified destination, read-back), or the exact pending excluded action. A bespoke run carries the falsifiable predicate, the bespoke workflow with each named lever, the real output of every lever run, and the final predicate verification result, verified or not verified. Add `next-action` only when blocked or failed. `done` holds only when every selected playbook completed with its real-surface done check passed, or the bespoke predicate is verified on the real product.

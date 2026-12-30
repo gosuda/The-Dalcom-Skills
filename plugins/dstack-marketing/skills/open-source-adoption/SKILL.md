@@ -5,14 +5,11 @@ description: 'Use when planning open-source adoption through README quality, con
 
 # Open source adoption
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Plan how an open-source project earns users and contributors: a README a newcomer can actually follow, a funnel with real entry points, onboarding a small team can sustain, an ordered launch, and honest maintenance expectations. Every health claim traces to repository facts. Nothing here fabricates metrics.
 
 This skill is read-only planning in chat. It makes no repository or remote changes. It never trades in fake stars, coordinated upvotes, fabricated downloads, astroturfing, automated release promotion, or contributor quotas. The funnel is earned step by step: user, star, issue, pull request, regular contributor, maintainer.
 
-## What you need
-
+## Inputs
 - `repo` (required): the project with its actual current state (README, license, contributing docs, issue and pull request activity).
 - `capacity` (optional): maintainer time available. When omitted, plan to a low sustainable pace.
 
@@ -30,6 +27,5 @@ Design issue and pull request onboarding (templates, labels, response expectatio
 
 Plan the launch sequence as an ordered list of channels, each with readiness criteria and what must be true before it, and never through coordinated voting or brigade behavior. Set value metrics only from observable facts the team already measures (merges from newcomers, time to first contribution, docs-driven arrivals), with each metric naming its existing measurement source.
 
-## What you hand back
-
+## Output
 An adoption plan in chat: README and quickstart findings, the contributor funnel with real pathways, issue and pull request onboarding, the launch sequence with readiness gates, maintenance expectations, and value metrics.

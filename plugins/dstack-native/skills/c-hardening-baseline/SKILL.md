@@ -6,13 +6,11 @@ disable-model-invocation: true
 
 # C hardening baseline
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-This skill produces a pure-C hardening policy as a chat report. It writes nothing: no source or build file is modified, and no remote resource is touched. It never prescribes a C++ idiom (RAII, destructors, smart pointers, lock guards, containers) as C practice; any C++ prescription found in a source or a prior draft is dropped from the report and listed under dropped prescriptions.
+Produce a pure-C hardening policy as a chat report. It writes nothing: no source or build file is modified, and no remote resource is touched. It never prescribes a C++ idiom (RAII, destructors, smart pointers, lock guards, containers) as C practice; any C++ prescription found in a source or a prior draft is dropped from the report and listed under dropped prescriptions.
 
 Bring the C source or build files under review. Also bring the compiler vendor and version (for example GCC 16.2 or Clang 23.1.0) and the active C standard (the `-std=` value or the project-agreed standard) whenever they cannot be read from the build files. Existing warning, hardening, sanitizer, and fuzzing configuration (`CMakeLists.txt`, `meson.build`, `Makefile`, CI job files) sharpens the report when available.
 
-The work is done when the report names the C standard with the supporting compiler, the undefined-behavior catalog with the sanitizer that traps each entry, the integer and buffer rules with their checked-arithmetic form, the hardening flag set the identified compiler accepts, the sanitizer and fuzzing jobs for CI, and the findings the audit checklist produced. No partial result counts as complete: when a step cannot finish, the report states which steps succeeded and which are blocked.
+No partial result counts as complete: when a step cannot finish, the report states which steps succeeded and which are blocked.
 
 ## Pin the compiler and the C standard
 

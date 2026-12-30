@@ -5,15 +5,13 @@ description: 'Use when reading or writing AArch64 or AArch32 Thumb assembly, inl
 
 # ARM and AArch64 assembly
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 AArch64 has 31 general 64-bit registers, a clean load-store instruction set, and per-core SIMD through NEON. This skill reads compiler output and writes correct inline asm for it.
 
 Bring three things: the C or C++ source, compiler output, or assembly fragment under discussion; the target (`aarch64-linux-gnu` for application cores, `arm-none-eabi` with `-mthumb` for 32-bit Cortex-M); and the purpose (reading output, writing inline asm, or vectorizing). This skill explains, drafts, and annotates assembly. Edits land in the user source through the normal coding path, with no remote mutation. You are finished when the drafted assembly assembles for the named target, or the compiler output under discussion is explained register by register.
 
 ## Start from the compiler
 
-Write the C version first and read its output before hand-writing anything. Move on once the compiler's own code for the same function is on screen.
+Write the C version first and read its output before hand-writing anything.
 
 ```bash
 aarch64-linux-gnu-gcc -O2 -S foo.c -o foo.s
@@ -22,7 +20,7 @@ aarch64-linux-gnu-objdump -d a.out
 
 ## Know every register role
 
-The table names are the ABI's, and assembly must respect them. Move on once every register in the fragment is classified.
+The table names are the ABI's, and assembly must respect them.
 
 | Register | Alias | Role |
 |----------|-------|------|
@@ -40,7 +38,7 @@ The table names are the ABI's, and assembly must respect them. Move on once ever
 
 ## Read the loads, stores, and branches
 
-Load and store are separate from arithmetic, which only runs on registers. Move on once each instruction in the fragment parses.
+Load and store are separate from arithmetic, which only runs on registers.
 
 ```asm
 ldr  x0, [x1]          // load 64-bit
@@ -63,7 +61,7 @@ add  x0, x0, :lo12:symbol
 
 ## Write prologues that restore what they take
 
-Leaf functions that fit in a frame need no prologue. Otherwise push each callee-saved register you touch and pop it before returning, keeping `sp` aligned. Move on once every pushed register is popped and `sp` returns aligned.
+Leaf functions that fit in a frame need no prologue. Otherwise push each callee-saved register you touch and pop it before returning, keeping `sp` aligned.
 
 ```asm
 my_func:               // non-leaf example
@@ -78,7 +76,7 @@ my_func:               // non-leaf example
 
 ## Write inline asm the optimizer cannot break
 
-`volatile` keeps the compiler from deleting the asm but does not order it against other code, `memory` declares side effects on memory, and hardware registers need explicit clobbers. The example reads the virtual timer counter. Move on once the fragment compiles and its inputs, outputs, and clobbers are each listed.
+`volatile` keeps the compiler from deleting the asm but does not order it against other code, `memory` declares side effects on memory, and hardware registers need explicit clobbers. The example reads the virtual timer counter.
 
 ```c
 static inline uint64_t read_cntvct(void) {
@@ -90,7 +88,7 @@ static inline uint64_t read_cntvct(void) {
 
 ## Vectorize with NEON, guard SVE
 
-Work through `<arm_neon.h>` intrinsics for 128-bit SIMD. They map one to one onto instructions. Move on once the loop processes one vector per iteration and the scalar tail stays correct.
+Work through `<arm_neon.h>` intrinsics for 128-bit SIMD. They map one to one onto instructions.
 
 ```c
 #include <arm_neon.h>
@@ -112,7 +110,7 @@ SVE exists only where the hardware has it. Guard SVE code and keep a NEON fallba
 
 ## Respect the platform
 
-Apple silicon uses 16 KiB pages and a 128-byte cache line, so `sysconf(_SC_PAGESIZE)` replaces the 4096 assumption. AMX is internal to Apple libraries, so write portable code with Accelerate or Metal instead. Move on once the code states no portability assumption the target contradicts.
+Apple silicon uses 16 KiB pages and a 128-byte cache line, so `sysconf(_SC_PAGESIZE)` replaces the 4096 assumption. AMX is internal to Apple libraries, so write portable code with Accelerate or Metal instead.
 
 Load `references/reference.md` when looking up the condition-code table, wider A64/Thumb instruction list, or NEON intrinsic categories.
 

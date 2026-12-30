@@ -5,12 +5,9 @@ description: 'Use when mapping technical search opportunities by exact query, in
 
 # Developer search
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Map which technical queries are worth targeting and what page each one needs. This is read only. Work from public search evidence and any console or rank data the user supplies, which stays optional throughout. Rank trackers and consoles are evidence sources only, never the work itself. This skill does not deploy SEO, build pages, run vendor-automated campaigns, or promise ranks.
 
-## What you need before you start
-
+## Inputs
 - `queries` (required): candidate exact queries, or a topic the user authorizes for query discovery from public sources.
 - `evidence` (optional): Search Console exports, rank-tracker data, or docs analytics the user supplies. When absent, proceed on public evidence and mark rows accordingly.
 
@@ -28,6 +25,5 @@ Give every row a freshness trigger (release cadence, API change, new error text)
 
 Volumes, rankings, traffic forecasts, and timelines appear only with an authoritative source and date. Anything else is marked `UNVERIFIED` or left out. Read the finished map once for unsourced numbers before handing it over.
 
-## What you hand over
-
+## Output
 A search opportunity map in chat: exact queries, intent classes, evidence, page types, named competing answers, freshness triggers, success signals, and a verification note covering every number. Nothing else changes.

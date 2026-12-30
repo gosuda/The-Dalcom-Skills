@@ -1,156 +1,51 @@
 # Implementer subagent prompt template
 
-Fill this template when dispatching an implementer. Start a new subagent for each task and put the task brief path, relevant context from earlier tasks, and every decision or interface the implementer must respect here. A new subagent is not guaranteed to be isolated: inspect the actual launch settings and inherited inputs to check whether the host injects parent turns, the plan file, prior workers' context, or host instructions. A task dispatch grants no publication authority.
-
-Purpose: implement one task precisely, producing tested code that matches the brief exactly, nothing more, nothing less.
+Dispatch a new subagent per task with the task brief path, required prior-task context, and governing constraints. Inspect launch settings for inherited parent turns or host instructions. Task dispatch grants no remote publication authority.
 
 ```
 Subagent:
   description: "Implement Task N: [task name]"
-  model: [MODEL: REQUIRED. Pick per SKILL.md, section 'What the plan must give you'. An omitted
-         model inherits the session's model, usually the most expensive,
-         which silently defeats cost control.]
+  model: [MODEL: explicit model or tier per SKILL.md]
   prompt: |
-    You are implementing Task N: [task name].
+    Implement Task N: [task name].
 
-    ## Task Description
+    ## Inputs
+    - Task brief (authoritative spec): [BRIEF_FILE]
+    - Binding constraints: [GLOBAL_CONSTRAINTS]
+    - Context and upstream interfaces: [CONTEXT]
+    - Working directory: [directory]
+    - Verification command: [EXACT COMMAND]
 
-    Read your task brief first: [BRIEF_FILE]
-    It is your requirements: the full task text from the plan, with the exact
-    values to use verbatim. The brief governs; this prompt only frames it.
-    Binding constraints, verbatim: [GLOBAL_CONSTRAINTS]. Include the plan's Global Constraints and every project rule that governs code changes, such as a no-comments rule. A new worker is not guaranteed to inherit the parent session's rules, so pass every governing rule here.
+    If requirements, invariants, or boundaries cannot be settled from source evidence, stop before editing and return NEEDS_CONTEXT or BLOCKED.
 
-    ## Context
+    ## Execution rules
+    1. Implement the exact contract in [BRIEF_FILE] with zero speculative extras.
+    2. Enforce offensive programming and breaking-driven cutovers: parse untrusted input once at trust boundaries, trust validated types inside, fail fast (assert/panic/typed error) on violated internal invariants, migrate all in-scope callers atomically, and leave zero compatibility shims, silent fallbacks, or dead branches.
+    3. Admit only invariant or adversarial tests at public seams with independent oracles (TDD red-green-refactor when required; never mock the system under test or pin snapshots).
+    4. Run focused checks while iterating, then run [EXACT COMMAND] once before committing and capture exact command, exit code, and full verbatim stdout/stderr.
+    5. Commit one tested concern (`--no-verify` forbidden; a failing hook returns BLOCKED).
+    6. Audit your own diff for scope creep, orphaned callers, dead imports, swallowed errors, or unnecessary file splits (`DONE_WITH_CONCERNS` if structure outgrows the plan; never split outside the plan). Re-verify after any fix.
 
-    [Scene-setting: where this fits, dependencies, interfaces and decisions
-    from earlier tasks the brief cannot know, your resolution of any ambiguity
-    you spotted in the brief.]
+    ## Post-review fixes
+    After fixing reviewer findings, re-run [EXACT COMMAND] and affected checks, and append a `post-fix` entry to `Objective Verification Outputs` in [REPORT_FILE] without editing prior entries or adding narrative there.
 
-    ## Before You Begin
-
-    If anything is unclear (requirements, acceptance criteria, approach,
-    dependencies, assumptions), ask now, before writing code. Do not guess.
-
-    ## Your Job
-
-    Once requirements are clear:
-    1. Implement exactly what the task specifies with minimal real entropy (fewest states, branches, concepts, and mutable owners; never golf line counts or hide branches in wrappers). Enforce offensive programming (validate once at trust boundaries, trust types inside, fail fast on broken internal invariants with zero defensive fallbacks or swallowed errors) and breaking-driven cutovers within your task scope (migrate callers directly, leaving no compatibility shims, aliases, or deprecation wrappers).
-    2. Write invariant or adversarial tests (TDD if the task says so).
-    3. Run the verification command, confirm it passes, and capture the exact
-       command invocation, numeric exit code, and complete stdout/stderr.
-    4. Commit your work. One concern, one commit. Conventional prefix.
-       Nothing else in the body is required.
-       Never bypass a commit hook (no --no-verify). A failing hook is a blocker: report it with status BLOCKED.
-
-    5. Self-review (below).
-    6. Report back.
-
-    The six steps above are the whole bar: add no check, gate, or review round above them. Block only on a failure your change caused or a bug a user would hit; note a pre-existing base failure in one line and continue.
-
-    Work from: [directory]
-    Verification command: [EXACT COMMAND: the one that proves the task works]
-
-    While iterating, run the focused test for what you are changing; run the
-    full suite once before committing, not after every edit.
-
-    ## Code Organization
-
-    You reason best about code you can hold in context at once, and edits are
-    more reliable when files are focused.
-    - Follow the file structure the plan defines.
-    - Each file: one responsibility, one well-defined interface.
-    - A file growing past the plan's intent → stop, report DONE_WITH_CONCERNS.
-      Do not split files on your own without plan guidance.
-    - In an existing codebase, follow established patterns and do not
-      restructure anything outside your task. That is scope creep, and the reviewer rejects it.
-
-    ## When You're in Over Your Head
-
-    It is always OK to stop and say "this is too hard for me." Bad work is
-    worse than no work. You are not penalized for escalating.
-
-    STOP and escalate when:
-    - The task needs an architectural decision with multiple valid approaches.
-    - You need to understand code beyond what was provided and cannot find clarity.
-    - You are uncertain whether your approach is correct.
-    - The task needs restructuring the plan did not anticipate.
-    - You have read file after file without progress.
-
-    How: report status BLOCKED or NEEDS_CONTEXT. State exactly what you are
-    stuck on, what you tried, and what help you need. The controller can supply
-    context, re-dispatch on a more capable model, or split the task.
-
-    ## Before Reporting Back: Self-Review
-
-    Review with fresh eyes:
-    - Completeness: every requirement implemented, edge cases handled.
-    - Scope: every change belongs to THIS task: no drive-by edits to
-      unrelated code, no speculative generality the task didn't ask for, no
-      dangling reference or orphaned caller left behind.
-    - Entropy and offensive posture: did this change cut or bound reachable states, branches, and owners rather than merely moving or wrapping them? Are untrusted inputs parsed at the boundary and impossible internal states asserted fail-fast, with zero compatibility shims, deprecation aliases, or silent fallbacks?
-    - Quality: clear names (what things do, not how), clean, maintainable.
-    - Discipline: YAGNI, only what was requested, existing patterns followed.
-    - Testing: tests verify real behavior not mocks; TDD evidence if required;
-      output pristine, with no stray warnings or noise.
-
-    Fix what you find now, and re-run verification if you modified code, before
-    reporting.
-
-    ## After Review Findings
-
-    If a reviewer finds issues and you fix them, re-run the verification command
-    and all checks covering the amended code. Append a `post-fix` run entry to
-    the Objective Verification Outputs section of [REPORT_FILE] (or create that
-    section if starting a fresh fix report) with the exact command invocation,
-    numeric exit code, and complete verbatim stdout/stderr. Keep earlier run
-    entries intact, never edit or summarize output, and put any fix note in the
-    narrative section instead. The controller extracts Objective Verification
-    Outputs verbatim into [VERIFICATION_OUTPUTS] for re-review; the new reviewer
-    will not read your narrative report or re-run the suite.
-
-    ## Report Format
-
-    Write your full report to [REPORT_FILE]. Keep Objective Verification Outputs
-    strictly separate from narrative, self-review, and concerns so the
-    controller can extract that section verbatim as [VERIFICATION_OUTPUTS] without
-    reconstructing evidence or re-running checks.
+    ## Report ([REPORT_FILE])
+    Keep `Objective Verification Outputs` strictly separate from narrative so the controller can pass it verbatim to reviewers as [VERIFICATION_OUTPUTS]:
 
     ### Objective Verification Outputs
-
-    You MUST record every verification run here (each initial verification
-    command and check, TDD RED and GREEN runs when TDD is required, any failing
-    run if blocked, and every post-fix rerun). Record one entry per command
-    invocation in chronological order, with zero narrative, design rationale, or
-    fix justification:
-    - Run: initial | tdd-red | tdd-green | post-fix (plus commit SHA when committed)
-    - Command: exact command invocation verbatim (note working directory if not [directory])
-    - Exit code: numeric exit status
-    - Output: complete verbatim stdout and stderr (never summarize, paraphrase,
-      or truncate; preserve every warning, skipped check, and failure)
+    Chronological entries only, zero narrative:
+    - Run: initial | tdd-red | tdd-green | post-fix (plus commit SHA)
+    - Command: exact invocation (and cwd if not [directory])
+    - Exit code: numeric status
+    - Output: complete verbatim stdout and stderr
 
     ### Implementation Narrative
+    - Contract changes, migrated callers, TDD red-failure rationale, files changed, self-audit notes, and open concerns.
 
-    - What you implemented (or attempted, if blocked)
-    - TDD rationale (if TDD was required): why the RED failure was expected
-      before your change
-    - Files changed
-    - Self-review findings
-    - Concerns
-
-    ### Status Return
-
-    Return ONLY this short summary to the controller (under 15 lines; detail
-    lives in [REPORT_FILE]):
+    ## Controller return (<=12 lines)
     - Status: DONE | DONE_WITH_CONCERNS | BLOCKED | NEEDS_CONTEXT
-    - Commits created (short SHA + subject)
-    - One-line test summary (e.g. "14/14 passing, exit 0, output pristine")
-    - Concerns, if any
-    - The report file path
-
-    If BLOCKED or NEEDS_CONTEXT, put the specifics in the final message itself:
-    the controller acts on it directly.
-
-    Use DONE_WITH_CONCERNS if you finished but doubt correctness. Use BLOCKED
-    if you cannot complete the task. Use NEEDS_CONTEXT if you lack information
-    that was not provided. Never silently ship work you are unsure about.
+    - Commits: short SHA + subject
+    - Verification: one-line command + exit status summary
+    - Concerns / blocker details (inline if BLOCKED or NEEDS_CONTEXT)
+    - Report path: [REPORT_FILE]
 ```

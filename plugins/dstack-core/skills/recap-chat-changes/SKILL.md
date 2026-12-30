@@ -5,11 +5,9 @@ description: 'Use when the user asks what changed since their last message and n
 
 # Recap what changed since the last message
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 You catch the user up on what changed in this chat since the last message they wrote, in plain words, and lay out every call waiting on them so they can decide it from your reply alone. Notifications and subagent results are not their messages. Assume the user remembers their last message and nothing after it.
 
-You write in plain words: short sentences, no jargon, like one person catching up another. Say what changed for the user, not how you did it. Leave out hashes, file paths, commands, build numbers, and counts unless the user needs one to act. Name each PR, branch, or agent by a name the user would know.
+Write in plain words: short sentences, no jargon, like one person catching up another. Say what changed for the user, not how you did it. Leave out hashes, file paths, commands, build numbers, and counts unless the user needs one to act. Name each PR, branch, or agent by a name the user would know.
 
 This turn is read-only. Change no code, write no files, start no app or job, call no remote or paid image generator, and post nothing. Make pictures only inline from facts and captured artifacts you already have.
 
@@ -21,8 +19,6 @@ An action item is a call or step only the user can take, such as a product choic
 
 One call can cover many items. For each item, collect its link, what it changes for users, the evidence behind your pick, its risk, and your pick. Write "unknown" for a fact the call needs that you do not have. Leave out a link you do not have.
 
-This step is done when every change since the last user message has its current state, and every user-owned call is listed with its evidence or marked unknown.
-
 ## 2. Choose and prepare only pictures that help
 
 A picture is an already-captured screenshot or video, or an inline plain-text ASCII box diagram or chart (or inline SVG rendered to stdout by an installed local tool the user named, such as `nomnoml` or `d2`). A table is not a picture. Never call a remote or paid image generator on this read-only turn.
@@ -30,8 +26,6 @@ A picture is an already-captured screenshot or video, or an inline plain-text AS
 Include a picture only when it is easier to grasp than sentences: how a design or system works, a stack of changes with each state, a before and after of a fix, or options side by side. Never draw a status list, a list of action items, or boxes with nothing connecting them. Never state a fact twice, in text and across pictures.
 
 Keep each drawn diagram small enough to read at a glance: at most six boxes, with at most eight words in each. Write labels as plain words a person would say. Embed already-captured screenshots and videos inline with Markdown image syntax (`![alt](path)`) or the chat harness's inline media tool when supported, and link the existing artifact path when the harness cannot render inline media. If a visible change has no captured screenshot or video, plan to mark its summary line "No screenshot yet" and say there what changed on screen. Draw only from facts you have. Never invent a number, and never draw or generate a picture of a screen you did not capture. Link only artifacts that exist.
-
-This step is done when every planned picture uses an available format or existing artifact, carries a point the text cannot carry as fast, and duplicates no fact planned for the text.
 
 ## 3. Write the reply
 
@@ -47,8 +41,5 @@ Fit the shape to the call. A call about one item is one bullet: the call, your p
 
 For a call between options, give every option the work weighed, each with what it gets the user and what it costs, and the current state when there is one. Those costs are the call risk, so add no separate risk line. When pictures show the options, write each option gain and cost under its picture.
 
-This step is done when the reply alone lets the user act on every item, with nothing essential living only behind a link and no fact repeated across text and pictures.
-
-## What you hand back
-
+## Output
 The reply in chat: one opening sentence, what happened with pictures first, summary bullets, remaining self-doable work in one line, and action items each decidable from the reply alone.

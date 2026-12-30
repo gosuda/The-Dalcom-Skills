@@ -5,8 +5,6 @@ description: 'Use when a local or CI build takes too long and its dependency gra
 
 # Cut build time from the contract
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 A build costs too much on the clean run or on the edit-compile-test loop. This skill derives what the build owes its consumers, measures where the time goes, and rebuilds the structure that costs it or corrects the setting that costs it. No move changes observable behavior: the same artifacts come out, faster. The proof is the toolchain's own timing report taken the same way before and after, plus the artifact checks that show the contract still holds.
 
 ## Write the contract from consumer evidence
@@ -35,15 +33,16 @@ Nothing is kept or cut without a classification.
 
 ## Separate boundary from interior
 
-In-repo workspace crate or package splits, internal dependency cuts, removal of re-export shims, and exported symbol cutovers whose callers all live in this repository and migrate in the same change need no ask: cut them over directly to reduce real build-graph entropy. External boundary surfaces each need their own explicit yes before they change:
+Boundary surfaces each need their own explicit yes before they change:
 
-- published package, crate, or binary names consumed outside this repository
-- feature flags and build options external consumers set
-- the minimum supported toolchain version and supported target triples
-- external ABI symbols and artifact formats linked outside this repository
+- public API and package or crate names
+- feature flags and build options downstream users set
+- the minimum supported toolchain version
+- supported targets
+- artifact formats and symbols other builds link against
 - reproducibility and release-profile guarantees
 
-Present each external boundary surface with its class. A no keeps it for good; silence is not a yes; what static inspection cannot resolve inside the repository counts as external boundary.
+Present each surface with its class. A no keeps it for good; silence is not a yes; what static inspection cannot resolve counts as boundary. Interior surfaces need no ask: how code splits into units inside those surfaces, internal dependencies, dev and test profiles, and the cache and linker choice for local builds.
 
 ## Work one target at a time
 
@@ -69,7 +68,7 @@ The graph's shape is the cost. Rebuild the structure instead of patching around 
 
 ## Toolchain notes
 
-Each note names the timing command for the measure step, the graph command for the classify walk, and the flags the moves use.
+Each note names its timing command for the measure step, the graph command for the classify walk, and the flags the moves use.
 
 Rust: load `references/rust.md` when profiling or tuning Rust builds (`forge build --timings`, `cargo llvm-lines`, the Forge store, `sccache` and the Cranelift nightly dev backend for bare `cargo` builds, workspace splitting, LTO, `mold`/`lld`, `debug = 1`, `split-debuginfo`, `CARGO_INCREMENTAL=0`). `forge tree` and `forge tree -d` expose dependency chains and duplicate crate versions.
 
@@ -89,6 +88,5 @@ JVM: `gradle --profile` writes a per-task report under `build/reports/profile/` 
 - A boundary surface cut without its own yes: restore it and settle the question.
 - No remote, paid, credential, or published change: authority stays as the invocation gave it, and publishing an artifact needs its own explicit request.
 
-## What you hand back
-
+## Output
 The stated contract, the classification ledger with its one-line reasons, the boundary list with each answer, the diff per target, and the timing reports before and after on a clean build and on the common incremental edit. The artifact checks that show the contract holds go with them: the test suite, and binary size or symbol checks where consumers depend on them. One measured baseline per toolchain, and no move kept on faith.

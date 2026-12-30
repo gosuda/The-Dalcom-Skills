@@ -5,8 +5,6 @@ description: 'Use when CI wall time, queue wait, or build minutes are too high a
 
 # Cut CI time from the merge contract
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 A pipeline costs more wall time than the work behind it, its build minutes grow every month, or its capacity and required-check setup need a read-only audit. In `mode: audit-only`, load `references/audit-only.md` and run a strict read-only audit of capacity, duplication, queue latency, runner compatibility, and required-check safety without modifying any files or credentials. Otherwise follow the tuning/rebuild workflow below: shorten one pipeline against the verdicts merge protection, release gates, and readers of a red run need, changing a required gate only on its own explicit yes, with edits confined to workflow files and build scripts and version control as rollback.
 
 ## Derive the contract
@@ -77,6 +75,5 @@ Prove every contract item still has a verdict path. For each essential gate, pla
 
 Measure the changed pipeline the same way as the old one on comparable runs: wall time, queue wait, build minutes, first useful signal, and the per-job and per-step tables. Finish the target or revert it to the last green state; a half-old, half-new graph is not a result. Never erase a required validation to make the proof pass, and take no remote, credential, paid, or published change unless the user explicitly asked for that separate act.
 
-## What you hand back
-
+## Output
 The stated contract, the measured baseline and critical path, the classification table, each boundary surface with its yes or no, and the tuning or rebuild verdict with its reason. Hand back the edited workflow files, the before and after numbers for every applied move from the provider's own report, the parity evidence for every essential gate, and the accepted risks with their bounds. A move whose numbers did not improve is reverted, not explained.

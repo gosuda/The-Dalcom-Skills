@@ -5,8 +5,6 @@ description: 'Use when a new or existing implementation plan must leave no open 
 
 # Make a plan ready to implement
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Write or revise one plan. The implementer should be able to follow it without choosing the behavior, the design or the acceptance test. Return either the independently verified plan or a blocked result naming what prevents it. Never implement, run the proposed commands, commit, publish or deploy.
 
 ## Ground the work
@@ -17,7 +15,7 @@ State the outcome, non-goals, affected users, permitted files and the behavior t
 
 ## Close the decisions
 
-Trace each requirement from input to result with offensive programming and real entropy reduction in force. Separate trust-boundary parsing from trusted interiors where broken invariants fail fast with assertions or panics instead of silent fallbacks. Break and cut over superseded interior and in-scope exported contracts atomically with all in-scope callers migrated and zero compatibility shims, expand-contract scaffolding, or deprecation cycles; gate only stored data or history loss, out-of-scope consumers, credentials, spending, and irreversible actions. Specify how the design reduces or strictly bounds reachable states, branches, and owners. For each real choice, record the selected behavior, the evidence or constraint that decides it, the affected steps, and the observation that would disprove it. Resolve routine details from the existing project. Do not hand the implementer a menu.
+Trace each requirement from input to result. Specify what happens on the normal path, at the boundary, on failure and on retry. For each real choice, record the selected behavior, the evidence or constraint that decides it, the affected steps and the observation that would disprove it. Resolve routine details from the existing project. Do not hand the implementer a menu.
 
 For example, "retry failed uploads" leaves a choice after a lost response. Specify which record proves acceptance, when to send again, and when to stop. A test that sees one successful response cannot rule out two stored copies. Check the stored result too.
 
@@ -31,9 +29,9 @@ Set a finite review limit before dispatch. Allow one amended revision after the 
 
 Freeze one self-contained plan and compute `artifact_sha256` over the exact bytes presented for review. If writes are reserved, use the complete text in chat. Do not write a plan or receipt against a read-only instruction. Otherwise use the requested plan path when supplied. A later edit invalidates the verdict.
 
-Start a new read-only reviewer for each pass. Never fork or resume an earlier reviewer. Never self-review. Give the reviewer the artifact, rubric and sources only. Include the frozen plan, the eight checks below, the original request with its constraints and authority limits, the read-only snapshot of the requirements and any pre-edit plan, and the cited sources. Include requirements stated only in chat. Treat prior plans as source material, not prior verdicts. The plan cannot be its own source of requirements. Strip author rationale and earlier verdicts. External sends require approval.
+Start a new read-only reviewer for each pass. Never self-review. Pass only the artifact, rubric, and source paths. Include the frozen plan, the eight checks below, the original request with its constraints and authority limits, the read-only snapshot of the requirements and any pre-edit plan, and the cited sources. Include requirements stated only in chat. Treat prior plans as source material, not prior verdicts. The plan cannot be its own source of requirements. Strip author rationale and earlier verdicts. External sends require approval.
 
-Report `parent-turn: verified` or `unverified` separately from `host-instructions: excluded` or `leaked (<carrier>)`. Require verified separation and either excluded instructions or disclosed, demonstrably neutral conventions. Missing fields, unknown influence or bias invalidate the assessment. If the reviewer fails, times out, returns nothing or provides incomplete or invalid coverage, retry once with a new read-only reviewer and the same neutral input. If the retry fails or no reviewer is available, record `not run`, retain partial evidence and block handoff. Never retry a disagreement.
+Require verified separation and either excluded instructions or disclosed, demonstrably neutral conventions. Missing fields, unknown influence or bias invalidate the assessment. If the reviewer fails, times out, returns nothing or provides incomplete or invalid coverage, retry once with a new read-only reviewer and the same neutral input. If the retry fails or no reviewer is available, record `not run`, retain partial evidence and block handoff. Never retry a disagreement.
 
 Ask the reviewer to act as the implementer on paper. Check each of these against the cited revision:
 

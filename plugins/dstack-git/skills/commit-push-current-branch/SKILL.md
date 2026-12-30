@@ -6,34 +6,31 @@ disable-model-invocation: true
 
 # Commit and push current branch
 
-Commit the working tree on the currently checked-out branch and push fast-forward to `origin/<current-branch>` only. Never create or switch branches, open PRs/MRs, link stacks, create merged-PR follow-ups, force-push (`--force` or `--force-with-lease`), or rewrite published history. Route feature-branch creation, PRs, stack publication, or post-merge follow-ups to `commit-push-pr`.
+Commit on the checked-out non-default branch and fast-forward push to `origin/<current-branch>` only. Never create/switch branches, open PRs/MRs, link stacks, create merged follow-ups, force-push, or rewrite published history; route those to `commit-push-pr`.
 
-## 1. Inspect tree and prove `origin/<current-branch>` preflight
+## 1. Tree and remote preflight
 
-Run `git status`, `git diff HEAD`, `git branch --show-current`, `git log --oneline -10`, `git remote`, and `git rev-list --left-right --count origin/$(git branch --show-current)...HEAD 2>/dev/null || echo NO_REMOTE_BRANCH`.
-- Empty branch (detached HEAD): stop before committing.
-- Clean tree + `0` ahead (and not `NO_REMOTE_BRANCH`): stop with zero mutation (routing link-only stack requests to `commit-push-pr`).
-- No `origin` remote: skip remote preflight, author commits below, and report local-only.
+Inspect `git status`, `git diff HEAD`, `git branch --show-current`, `git log --oneline -10`, `git remote`, and `git rev-list --left-right --count origin/$(git branch --show-current)...HEAD 2>/dev/null || echo NO_REMOTE_BRANCH`.
+- Detached HEAD: stop before commit.
+- Clean tree + `0` ahead (not `NO_REMOTE_BRANCH`): stop with zero writes (route stack-link asks to `commit-push-pr`).
+- No `origin`: commit locally below and stop.
 
-When `origin` exists, prove all four remote invariants before committing (and re-prove immediately before pushing):
-1. `remote.origin.push` (`git config --get-all remote.origin.push`) must be empty; `git remote get-url --all origin` (`FETCH_URL`) and `git remote get-url --all --push origin` (`PUSH_URL`) must each return one identical line (stop on custom refspec, missing/multiple URLs, or triangular divergence).
-2. Resolve `<default>` strictly from `git ls-remote --symref origin HEAD` matched against `git ls-remote --symref "$PUSH_URL" HEAD` (never `origin/HEAD` cache or guesses); stop and route to `commit-push-pr` if `<current-branch> == <default>` or unresolved.
-3. Classify `<current-branch>` via `git ls-remote --heads origin refs/heads/<current-branch>` and `git ls-remote "$PUSH_URL" refs/heads/<current-branch>` (existing one-SHA match vs empty new branch; any failure stops). Prove `<current-branch>` unprotected on the actual push project and `<host>` parsed from `PUSH_URL` (pinning `--hostname <host>` / `GH_HOST` / `GITLAB_HOST`): on GitHub load `GitHub branch protection` in `references/routine-writes.md`; on GitLab exhaustively paginate `projects/<url-encoded-push-project>/protected_branches` (`per_page=100`) matching exact and `*` wildcard names. Any match, error, 404, or partial page blocks as protected/unknown.
-4. Separately bind the PR/MR upstream target from `<push-project>` (`gh repo view <push-slug> --json nameWithOwner,parent` on GitHub; `glab api --hostname <host> projects/<url-encoded-push-project>` `forked_from_project.path_with_namespace` on GitLab; dispute on disagreeing `upstream` remote; stop on lookup failure). Exhaustively paginate all-state PRs/MRs on `<target>` matching exact `head.ref`/`source_branch == <current-branch>` and exact source project == `<push-project>` (null source identity or partial page blocks). If verified `MERGED`/`merged` (not closed-unmerged), stop without committing/pushing, report the merged item, and route follow-ups to `commit-push-pr` (`After a merge` in `references/routine-writes.md`).
+With `origin`, prove all four invariants before committing and again right before pushing:
+1. Empty `git config --get-all remote.origin.push`, and single identical `FETCH_URL` (`get-url --all origin`) == `PUSH_URL` (`get-url --all --push origin`).
+2. `<default>` resolved strictly from matching `git ls-remote --symref origin HEAD` and `git ls-remote --symref "$PUSH_URL" HEAD` (never `origin/HEAD` cache); if `<current-branch> == <default>` or unresolved, stop and route to `commit-push-pr`.
+3. Consistent `ls-remote` tip across `origin` and `"$PUSH_URL"` for `refs/heads/<current-branch>` (one SHA or absent), and fail-closed unprotected proof on `<push-project>`/`<host>` parsed from `PUSH_URL` (host-pinned `GitHub branch protection` in `references/routine-writes.md`, or exhaustive paged GitLab `protected_branches` exact + `*` check; any match/404/error/partial page blocks).
+4. Bound upstream target (`gh repo view <push-slug> --json nameWithOwner,parent` or `glab api --hostname <host> projects/<encoded>` `forked_from_project.path_with_namespace`; halt on `upstream` remote dispute or error) scanned across all-state paged PRs/MRs for `head == <current-branch>` + `source == <push-project>` (null source/partial page blocks): if `MERGED`/`merged`, stop with zero writes and route follow-ups to `commit-push-pr` (`After a merge`).
 
-## 2. Author atomic commits
+## 2. Atomic commits
 
-If the working tree is dirty, commit directly on `<current-branch>` without `git reset --hard`, branch switches, `git add -A`, or `git add .`:
-1. Match repo commit conventions (else recent log, else conventional commits defaulting `fix:` over `feat:` when ambiguous) with imperative outcome subjects.
-2. Split by mechanism/contract so every commit builds and passes configured repo typecheck/lint (using `git diff -- <file>` + `git apply --cached` when one file spans two mechanisms).
-3. Stage named files (`git add <files>`) and commit via outside-repo message file (`git commit -F <msg> -- <files>`), leaving foreign staged entries untouched and excluding secrets, PII, and AI attribution/trailers. Confirm `git status` and hashes. If no `origin` exists, report local-only commits and stop.
+When dirty, commit directly on `<current-branch>` (never `reset --hard`, branch switch, or `git add -A`/`.`): match repo/conventional commit style (`fix:` over `feat:` when ambiguous), split by mechanism/contract so each commit builds/lints (`git diff` + `git apply --cached` for shared files), and run `git commit -F <outside-msg> -- <named-files>` leaving foreign staged entries untouched and omitting secrets/PII/AI trailers. Stop here if `origin` is absent.
 
-## 3. Verify snapshot, rebind on in-scope drift, and push
+## 3. Verify, rebind, and push
 
-Run the proving check on the exact final snapshot (unmasked exit 0 required; stop on failure). Load `references/routine-writes.md`, re-run all four destination/default/protection/merged-target proofs above, and anchor the commit range:
-- Existing remote branch: require identical single SHA on `origin` and `PUSH_URL`, `git fetch --no-tags origin refs/heads/<current-branch>:refs/remotes/origin/<current-branch>`, re-confirm tip equality, and list `git log --oneline origin/<current-branch>..HEAD` (halt on non-zero left/behind count).
-- New remote branch: prove identical `<default>` SHA on `origin` and `PUSH_URL`, `git fetch --no-tags origin refs/heads/<default>:refs/remotes/origin/<default>`, and list `git log --oneline origin/<default>..HEAD`.
+Run proving checks on exact `HEAD` (exit `0` required). Load `references/routine-writes.md`, re-prove items 1..4, and anchor range:
+- Existing remote branch: fetch `refs/heads/<current-branch>:refs/remotes/origin/<current-branch>`, confirm equal `origin`/`PUSH_URL` SHA and `0` behind, list `origin/<current-branch>..HEAD`.
+- New remote branch: fetch `refs/heads/<default>:refs/remotes/origin/<default>`, confirm equal `origin`/`PUSH_URL` SHA, list `origin/<default>..HEAD`.
 
-Record actor, host/repo, bound upstream target, URLs, local `HEAD` full OID, remote tip OID (`absent` if new), and commit list. Re-verify immediately before push (rebinding and re-running proofs automatically on in-scope drift of the same branch/destination; halting on scope change, divergence, or failed proof). Push via explicit OID refspec without `-u`:
+Record actor, host/repo, upstream target, URLs, `HEAD` OID, remote tip OID (`absent` if new), and commits. Re-verify right before push (auto-rebinding in-scope drift; halting on scope change, divergence, or failed proof), then push without `-u`:
 `git push --no-follow-tags origin <recorded-full-head-SHA>:refs/heads/<current-branch>`
-Fetch and `--set-upstream-to=origin/<current-branch>` afterward only if tracking is needed. Verify empty `git status --porcelain` and `0 0` from `git rev-list --left-right --count origin/<current-branch>...HEAD`, then report branch, matched URLs, tip SHA, pushed commits, and verification output.
+Set tracking afterward only if needed; verify clean `--porcelain` and `0 0` ahead-behind, and report branch, URLs, tip SHA, commits, and check output.

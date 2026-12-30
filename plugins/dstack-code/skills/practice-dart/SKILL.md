@@ -5,62 +5,29 @@ description: 'Use when writing, reviewing, or refactoring Dart code such as CLIs
 
 # Dart practice
 
-Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
-
-## Before you write
-
-Grounded on 2026-12-12 against Dart SDK 3.14.3, `package:test` 1.34.0, `very_good_analysis` 11.1.0, and `package:http` 1.7.0.
-
-Read the `pubspec.yaml` SDK constraint and the nearest `analysis_options.yaml` before changing any Dart file. The constraint gates which language features compile, so code that uses a newer feature than the constraint allows fails analysis. The project's pinned SDK and dependency versions win: never raise a constraint unless the task asks, and run `dart migrate` only when the task names an SDK upgrade. You touch only the files the task names, plus the `pubspec.yaml` and `analysis_options.yaml` that cover them, and you change nothing remote.
+Grounded against Dart SDK `3.14.3`, `package:test` `1.34.0`, `very_good_analysis` `11.1.0`, and `package:http` `1.7.0` (2026-12-12). Read `pubspec.yaml` (`environment.sdk` gates available syntax) and `analysis_options.yaml` first—never raise SDK/package constraints or run `dart migrate` unasked. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Picks for new code
 
-| Job | Pick | Replaces | Why |
-|---|---|---|---|
-| Linter | `very_good_analysis` | `package:lints` recommended set | a stricter maintained set that rejects more weak programs before they run; 11.1.0 requires SDK `^3.14.0` |
-| Analysis options | analyzer `strict-inference` with `strict-casts` and `strict-raw-types`, or the 3.13 lint rules `no_dynamic_casts` and `no_raw_types` | default lenient inference | implicit casts out of `dynamic` and raw generic types fail at analysis time. `very_good_analysis` 11.1.0 sets the three analyzer options and does not enable the lint rules; both forms are current, so follow the form a project already uses |
-| Property testing | `package:kiri_check` | `package:glados` | a stable 1.x package with generators, shrinking, and stateful testing integrated with `package:test`; `glados` stopped on SDK `<3.0.0` |
-| Error handling | `sealed` failure hierarchies with an exhaustive `switch`, and `on` clauses for exceptions | `package:dartz` `Either` | first-party `sealed` hierarchies are checked for exhaustiveness |
-| HTTP client | `package:http` | `package:dio` | the Dart-team client covers the same calls with a smaller maintained surface |
+- `very_good_analysis` `11.1.0` (requires SDK `^3.14.0`; enables `strict-inference`, `strict-casts`, `strict-raw-types`, equivalent to `no_dynamic_casts`/`no_raw_types` lints); `package:kiri_check` over unmaintained `glados`; exhaustive `sealed` failure hierarchies + `on` clauses over `dartz`; `package:http` over `dio`.
 
-## What changed
+## Dart 3.10 -> 3.14 changes
 
-| Area | Stale form | Current form | Since |
-|---|---|---|---|
-| Non-declaring parameters | `void f(final int x)` or in-body `C(final int x)` | `void f(int x)`; `final` and `var` are reserved for primary-constructor declaring parameters, so write `class C(final int x);` to declare a field | 3.13 |
-| Primary constructors | used under an SDK constraint below 3.13 | the constraint must be 3.13 or later, or analysis fails | 3.13 |
-| Construction | factory-heavy code with manual field copies | primary constructors that declare fields in the header; the `use_declaring_parameters` lint points at candidates | 3.13 |
-| Optional fields | positional fields with nullable sentinels | private named parameters through `this._field`; the leading `_` is omitted at the call site | 3.12 |
-| Non-future values | `Future.value(42)` | `Future.syncValue(42)`; the `future_sync_value` lint added in 3.14 flags `Future.value` on sync values; keep `Future.sync(() => work())` when synchronous code can throw | 3.10 method, 3.14 lint |
-| Yield point | `Future.delayed` with no callback | `Future.pause` | 3.13 |
-| Construction site | repeating the type name | dot shorthands that omit the type where context makes it clear | 3.10 |
-| Unmodifiable collections | `List.unmodifiable(items)`, `Map.unmodifiable(entries)` | `List.unmodifiableOf(items)`, `Map.unmodifiableOf(entries)`, which keep element types | 3.13 |
-| `NetworkInterface.addresses` overrides | `List<InternetAddress>` return type | `List<InterfaceAddress>`; 3.13 narrowed the return type, so old overrides no longer satisfy the interface | 3.13 |
-| `dart:js_util` and `package:js` | imported in web code | `dart:js_interop`; `dart2wasm` dropped both in 3.10 and rejects their imports at compile time since 3.11 | 3.10, 3.11 |
-| JS type checks | `is` on JS interop types | `isA<JSObject>()`, which also handles prototype-less objects; parse JS values into typed models at the boundary | 3.12 behavior; method since 3.4 |
-| Dart functions passed to JS | `allowInterop` casts or `JSExportedDartFunction` | `Function.toJS` and `Function.toJSCaptureThis` with statically known signatures | 3.10 |
-| SIMD output | assertions on `toString` lane dumps | `Float32x4`, `Int32x4`, and `Float64x2` print `V128`; `min` and `max` on `Float32x4` and `Float64x2` follow IEEE 754 NaN rules | 3.14 |
-| `Process.start` on macOS | a relative executable name | an absolute path; the parent `PATH` now resolves the lookup, so a relative name can launch a different binary | 3.14 |
-| Running programs | the VM binary run directly | `dart run`; the `dart` CLI and the VM are separate executables | 3.10 |
+| Stale | Current | Since |
+|---|---|---|
+| `void f(final int x)` / in-body `C(final int x)`; manual field-copy ctors; nullable positional sentinels; redundant type names at construction | `final`/`var` reserved for primary-constructor declaring params `class C(final int x);` (`use_declaring_parameters`, requires SDK `>=3.13`); private named params `this._field` (`_` omitted by caller, 3.12); context dot shorthands (3.10) | 3.10..3.13 |
+| `Future.value(42)` on non-Future values; callback-less `Future.delayed`; `List`/`Map.unmodifiable`; `List<InternetAddress>` on `NetworkInterface.addresses` | `Future.syncValue(42)` (`future_sync_value` lint in 3.14; keep `Future.sync` if callback throws); `Future.pause`; `List.unmodifiableOf`/`Map.unmodifiableOf` (preserves element types); `List<InterfaceAddress>` | 3.10..3.14 |
+| `dart:js_util` / `package:js`; `x is JSType`; `allowInterop` / `JSExportedDartFunction` | `dart:js_interop` (compile error on `dart2wasm` since 3.11), `x.isA<JSObject>()` + boundary parsing, `Function.toJS` / `toJSCaptureThis` | 3.10..3.12 |
+| SIMD `toString` lane-dump asserts or pre-IEEE `min`/`max`; relative `Process.start` executable on macOS; invoking VM binary directly | `Float32x4`/`Int32x4`/`Float64x2` print `V128` with IEEE 754 NaN `min`/`max` (3.14); absolute path in macOS `Process.start` (parent `PATH` now resolves relative names, 3.14); `dart run` (3.10) | 3.10 / 3.14 |
 
-## Check the work
+## Verify
 
-On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
-
-Run each command under `timeout`, and prefer the project's own scripts when they exist.
+Consent or credential-free sandbox required on untrusted checkouts:
 
 ```sh
-timeout 300 dart analyze
-timeout 120 dart format -o none --set-exit-if-changed .
-timeout 600 dart test
+timeout 300 dart analyze && timeout 120 dart format -o none --set-exit-if-changed . && timeout 600 dart test
 ```
 
-## Reach for more only when
+## References
 
-| File | Load when |
-|---|---|
-| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
-| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
-| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
-| `references/performance.md` | the task optimizes a measured hot path |
-| `references/testing.md` | the task writes or repairs tests |
+Load `references/{common-failures,security,concurrency,performance,testing}.md` as needed.

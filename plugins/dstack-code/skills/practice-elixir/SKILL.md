@@ -5,82 +5,31 @@ description: 'Use when writing, reviewing, or refactoring Elixir code on the cur
 
 # Elixir practice
 
-Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
-
-## Before you write
-
-Read the project's pins and config first: `mix.exs` (`elixir:` requirement, `def cli`, `aliases`, `deps`), `.tool-versions` or container image, `.formatter.exs`, `config/config.exs`, `config/runtime.exs`, and `mix.lock`. The project's pinned version and existing tools win; never raise a pin or migrate tools unless asked. `config/runtime.exs` does not support imports, so keep it self-contained.
-
-Grounded on 2026-12-12 against Elixir `1.20.5` and Erlang/OTP `29.2`.
+Grounded against Elixir `1.20.5` and Erlang/OTP `29.2` (2026-12-12). Read `mix.exs` (`elixir:`, `def cli`, `aliases`, `deps`), `.tool-versions`, `.formatter.exs` (`Phoenix.LiveView.HTMLFormatter` for `.heex`), `config/{config,runtime}.exs` (`runtime.exs` forbids `import`), and `mix.lock` first—never raise pins or hand-edit `mix.lock` (record audit exceptions in `mix.exs` `:hex` `ignore_advisories`/`ignore_retirements`). Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Picks for new code
 
-| Pick | Replaces | Why |
+- Built-in gradual set-theoretic type checker (`mix compile --warnings-as-errors`; keep `Dialyxir` only for `@spec` audits); stdlib `JSON` (`JSON.decode/1`, `JSON.encode_to_iodata!/1`, 1.18+) over `Jason`; `Req` (`Req.Test`) over `Tesla`/`HTTPoison`; `Bandit` over `Cowboy`; `StreamData` (`ExUnitProperties`) over `PropCheck`; `Credo` (`only: [:dev, :test], runtime: false`); `Oban` over custom `GenServer` job queues.
+
+## Elixir 1.18 -> 1.20 changes
+
+| Stale | Current | Since |
 |---|---|---|
-| Compiler gradual set-theoretic checker (`mix compile --warnings-as-errors`) | `Dialyzer` as the default gate | first-party, on by default, checks calls and clauses across dependencies without annotations; keep `Dialyxir` for `@spec` audits |
-| Built-in `JSON` module | `Jason` | in the standard library since `1.18`; add `Jason` only when a project already pins it |
-| `Req` | `Tesla`, `HTTPoison` | single client with redirects, retries, JSON, and `Req.Test` plugs |
-| `Bandit` | `Cowboy` | pure-Elixir Plug server with HTTP/2 and the `mix phx.new` default adapter |
-| `StreamData` with `ExUnitProperties` | `PropCheck` | pure-Elixir generators with shrinking inside `ExUnit` and wider Hex adoption |
-| `Credo` (`only: [:dev, :test], runtime: false`) | `Dogma` | maintained linter; `Dogma` stalled at `0.1.16` in 2018 |
-| `Oban` | hand-rolled `GenServer` queues | database-backed jobs with uniqueness, cron, retries, and retained history |
+| Plain `mix compile`; `elixirc_options: [warnings_as_errors: true]`; `xref: [exclude: ...]` | `mix compile --warnings-as-errors` (checks patterns, guards, clauses, anon fns, protocols, maps; `dynamic()` is a range); `elixirc_options: [no_warn_undefined: ...]` | 1.18..1.20 |
+| `unless cond`; `'abc'`; `List.zip/1`; `Tuple.append/2`; `Module.eval_quoted/3`; `<%#` EEx comment; recursive pattern `foo(x = {:ok, y}, x = y)` | `if !cond`; `~c"abc"` (run `mix format --migrate` in a dedicated reviewed commit, avoiding macro-heavy files); `Enum.zip/1`; `Tuple.insert_at/3`; `Code.eval_quoted/3`; `<%!--` / `<% #`; non-recursive bindings | 1.18 |
+| Unmatched `%URI{uri \| path: x}`; 3rd callback arg on `File.cp(_r)/3`; `mix cmd --app a` / `mix do a, b`; `project/0` `:preferred_cli_env`; positional `Node.start(n, h)`; `defstruct` Regex default | `%URI{} = uri` or `%{uri \| path: x}`; `on_conflict: cb`; `mix do --app a` & `mix do a + b`; `def cli` (`:default_task`, `:preferred_envs`, `:preferred_targets`); `Node.start(n, opts)`; build Regex defaults in `new/0` (OTP 28+) | 1.18 / 1.19 |
+| `ParallelCompiler.async/1`; `File.stream!(p, modes, lines)`; `<<x::size(var)>>`; `Logger.enable/disable` & Logger backends | `ParallelCompiler.pmap/2`; `File.stream!(p, lines, modes)`; `<<x::size(^var)>>`; `Logger.{put,delete}_process_level` & `:logger` handlers via `Logger.add_handlers/1` | 1.20 |
 
-## What changed
+## Verify
 
-| Stale form | Current form | Since |
-|---|---|---|
-| Plain `mix compile` as the type gate | `mix compile --warnings-as-errors` (type mismatches and dead clauses warn by default) | `1.20` |
-| `unless cond do` | `if !cond do` (`mix format --migrate` rewrites it) | `1.18` |
-| `'abc'` charlist quotes | `~c"abc"` (`mix format --migrate` rewrites it) | `1.18` |
-| `Jason` for new JSON code | `JSON.decode/1` and `JSON.encode_to_iodata!/1` | `1.18` |
-| `List.zip/1` | `Enum.zip/1` | `1.18` |
-| `Tuple.append/2` | `Tuple.insert_at/3` | `1.18` |
-| `Module.eval_quoted/3` | `Code.eval_quoted/3` | `1.18` |
-| `mix cmd --app app` | `mix do --app app` | `1.18` |
-| `:warnings_as_errors` in `elixirc_options` | `--warnings-as-errors` flag on `mix compile` or `mix test` | `1.18` |
-| `<%#` comments in `EEx` | `<%!--` or `<% #` | `1.18` |
-| Recursive variable definitions in patterns (`def foo(x = {:ok, y}, x = y)`) | non-recursive pattern bindings | `1.18`, compile error |
-| `%URI{uri | path: x}` with no struct match | `%URI{} = uri = ...` first, or `%{uri | path: x}` | `1.19` |
-| Third callback argument to `File.cp/3` and `File.cp_r/3` | `on_conflict: callback` option | `1.19` |
-| `mix do foo, bar` | `mix do foo + bar` | `1.19` |
-| `:default_task`, `:preferred_cli_env`, `:preferred_cli_target` in `project/0` | `def cli` with `:default_task`, `:preferred_envs`, `:preferred_targets` | `1.19` |
-| `Node.start(name, host)` positional forms | `Node.start(name, opts)` with a keyword list | `1.19`, soft, no warnings |
-| Regex as a `defstruct` default | build the struct in `new/0` on OTP `28` and later | `1.19` |
-| `xref: [exclude: ...]` in `mix.exs` | `elixirc_options: [no_warn_undefined: ...]` | `1.20` |
-| `Kernel.ParallelCompiler.async/1` | `Kernel.ParallelCompiler.pmap/2` | `1.20` |
-| `File.stream!(path, modes, lines)` | `File.stream!(path, lines, modes)` | `1.20` |
-| `<<x::size(var)>>` | `<<x::size(^var)>>` | `1.20`, hard deprecation |
-| `Logger.enable/1` and `Logger.disable/1` | `Logger.put_process_level/2` and `Logger.delete_process_level/1` | `1.20` |
-| `Logger` backends | `:logger` handlers attached with `Logger.add_handlers/1` | `1.20` |
+Consent or credential-free sandbox required on untrusted checkouts (run `credo`/`dialyzer` when configured in `mix.exs`):
 
-- Compiler type inference (`1.20`): checks patterns, guards, clauses, anonymous functions (since `1.19`), protocol dispatch (since `1.19`; interpolating a `Range` or running `for` over a `Date` warns), and map operations. User-written type annotations do not exist yet; `@spec` and `@type` stay documentation checked by `Dialyzer`. `dynamic()` is a range (`dynamic(integer())` still warns where integers are rejected).
-- Formatting: `.heex` templates require the `Phoenix.LiveView.HTMLFormatter` plugin in `.formatter.exs`. `mix format --migrate` rewrites deprecated AST forms such as `unless` and legacy charlists; run it on its own commit and review the diff because it is unsafe for heavy macro code.
-- Dependency audits: acknowledge non-applicable `mix hex.audit` findings in the `:hex` section of `mix.exs` with `ignore_advisories` or `ignore_retirements`, never by editing `mix.lock`.
-
-## Check the work
-
-On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
-
-Run each gate under `timeout`, and prefer the project's `mix.exs` aliases when they exist. Run `credo` and `dialyzer` only when the project lists `credo` or `dialyxir`.
-
-```bash
-timeout 300 mix format --check-formatted
-timeout 600 mix compile --warnings-as-errors
-timeout 600 mix credo
-timeout 1800 mix dialyzer
+```sh
+timeout 300 mix format --check-formatted && timeout 600 mix compile --warnings-as-errors
 MIX_ENV=test timeout 900 mix do compile --warnings-as-errors + test --warnings-as-errors
-timeout 300 mix deps.unlock --check-unused
-timeout 300 mix hex.audit
+timeout 300 mix deps.unlock --check-unused && timeout 300 mix hex.audit
 ```
 
-## Reach for more only when
+## References
 
-| File | Load when |
-| --- | --- |
-| `references/practices.md` | the task reviews existing code or designs a public API |
-| `references/common-failures.md` | a build, test, or run fails and the cause is not yet known |
-| `references/security.md` | the task handles untrusted input, authentication, secrets, cryptography, deserialization, file paths, or subprocesses |
-| `references/concurrency.md` | the task adds threads, async tasks, shared state, locks, channels, or cancellation |
-| `references/performance.md` | the task optimizes a measured hot path |
-| `references/testing.md` | the task writes or repairs tests |
-| `references/versions-and-sources.md` | the task pins a package or Elixir/OTP version, or checks a release or support date |
+Load `references/{practices,common-failures,security,concurrency,performance,testing,versions-and-sources}.md` as needed.

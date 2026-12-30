@@ -43,16 +43,16 @@ Ask the reviewer to act as the implementer on paper. Check each of these against
 4. Acceptance: every criterion has an independent check (at a confirmed public consumer seam that survives breaking-driven internal rebuilds for code changes) that rejects a named plausible fault.
 5. Sequence: dependencies, intermediate states, write ownership and stop conditions are consistent.
 6. Failure: adverse inputs, recovery, migration and applicable safety and resource limits are covered.
-46: 7. Authority: no step assumes permission outside the request or bypasses a mandatory gate.
-47: 8. Decisions: every branch has one supported outcome. Identify the first step where two implementers could still make incompatible choices.
-48: 
-49: ## Revise or stop
-50: 
-51: Require a verdict with the exact digest, `criteria_checked`, counts for `blocking`, `major` and `minor`, both isolation fields and `findings`. Each finding names its severity, location, evidence, consequence and required change.
-52: 
-53: - `AMEND`: correct all supported findings, including minor ones. Walk the affected paths again, freeze the changed bytes and obtain a new independent review. A repeated unresolved cause, unchanged revision or exhausted review limit blocks handoff.
-54: - `REJECT`: report the conflicting requirement or infeasible design and what would resolve it. Do not substitute a different goal.
-55: - `not run`: report the missing proof. An unchecked criterion is not a pass.
-56: - `PASS`: require all eight checks, zero findings at every severity, an empty findings list, no open decisions and a matching digest on the final plan. Reject contradictory counts or stale evidence.
-57: 
-58: Return the plan or its path, the decisions and their checks, the open-decision count and the exact review result. A blocked report identifies the smallest missing fact or decision. A verified plan does not authorize execution or manufacture another workflow's receipt.
+7. Authority: no step assumes permission outside the request or bypasses a mandatory gate.
+8. Decisions: every branch has one supported outcome. Identify the first step where two implementers could still make incompatible choices.
+
+## Revise or stop
+
+Require a verdict with the exact digest, `criteria_checked`, counts for `blocking`, `major` and `minor`, both isolation fields and `findings`. Each finding names its severity, location, evidence, consequence and required change.
+
+- `AMEND`: correct all supported findings, including minor ones. Walk the affected paths again, freeze the changed bytes and obtain a new independent review. A repeated unresolved cause, unchanged revision or exhausted review limit blocks handoff.
+- `REJECT`: report the conflicting requirement or infeasible design and what would resolve it. Do not substitute a different goal.
+- `not run`: report the missing proof. An unchecked criterion is not a pass.
+- `PASS`: require all eight checks, zero findings at every severity, an empty findings list, no open decisions and a matching digest on the final plan. Reject contradictory counts or stale evidence.
+
+Return the plan or its path, the decisions and their checks, the open-decision count and the exact review result. A blocked report identifies the smallest missing fact or decision. A verified plan does not authorize execution or manufacture another workflow's receipt.

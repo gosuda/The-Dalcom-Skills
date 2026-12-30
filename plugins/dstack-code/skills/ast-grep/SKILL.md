@@ -5,14 +5,11 @@ description: 'Use when asked to run AST-based structural search, lint, or rewrit
 
 # Structural search and rewrite with ast-grep
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Use this when the task is about code shape (a call, function, class, or import that looks a certain way) rather than about text. ast-grep matches syntax trees, not bytes: if you catch yourself reaching for regex syntax such as `.*`, `\w`, alternation, or a character class, the task is lexical and you want grep instead. If you need types, references, or callers resolved semantically, you want the language server or compiler instead. Only structural work belongs here.
 
-Everything here is local. Searching reads nothing but the tree. A rewrite changes every file it matches, including an ignored file that you pass as a path, and `git` can restore only committed content. Neither the helper nor `ast-grep scan` checks that a target is tracked or clean. Before you apply a rewrite, run `git --literal-pathspecs ls-files --error-unmatch -- <files>` and `git --literal-pathspecs status --short -- <files>` on the exact files in the preview. Literal pathspecs keep brackets and other glob characters in a filename from matching another file. If the first command fails or the second prints a line, first copy each untracked, ignored, or changed file to a folder outside the repository, and roll that file back from the copy. Use the same literal-pathspec form for any Git rollback; when rollback cannot name the exact file, stop before apply. Pattern rewrites go only through the helper's dry-run-then-apply flow. YAML rules with a `fix` go through `ast-grep scan`, which previews the diff by default; read that diff before you pass `--update-all`. Nothing here mutates remotes, credentials, or published artifacts.
+Local-only; no remote writes.
 
-## What you need up front
-
+## Inputs
 A pattern, always single-quoted in the shell so `$VAR` reaches ast-grep unexpanded. A language (`--lang`) or a target path whose extension detects it (stdin patterns always need `--lang`). For a rewrite, a rewrite template plus one or more target paths (current directory when omitted). Optional extras: repeatable include/exclude globs (`!` excludes), context lines, JSON output.
 
 Pattern syntax in brief: `$VAR` matches any single node, `$$$ARGS` matches zero or more nodes, `$_` matches any node without capturing. A pattern is code, not regex.
@@ -52,7 +49,7 @@ Complex tasks graduate to YAML rule files (`sgconfig.yml`, `ast-grep new project
 
 ## References
 
-| File | Load when |
+| File | When |
 |---|---|
 | `references/recipes.md` | Looking up a per-language search or rewrite pattern and its AST gotchas (TS/JS, Python, Rust, Go, Java, Kotlin, C, C++) |
 | `references/rule-config.md` | Authoring YAML rules (`sgconfig.yml`, atomic/relational/composite rules, `utils`, or `constraints`) |

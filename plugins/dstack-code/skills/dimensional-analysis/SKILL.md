@@ -5,16 +5,11 @@ description: 'Use when code mixes units, fixed-point precisions, scaling factors
 
 # Tracing mixed units through the code
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+Walk such a codebase end to end, annotating every numeric quantity with its dimension in comments, propagating those dimensions through the arithmetic, and validating that both sides of every operation balance. Anything that does not balance is a finding, not an explanation.
 
-Some codebases do arithmetic where the numbers carry hidden dimensions: token precisions, scaling factors, rates, prices, shares, currency conversions. Get one factor wrong and money moves. This skill walks such a codebase end to end, annotating every numeric quantity with its dimension in comments, propagating those dimensions through the arithmetic, and validating that both sides of every operation balance. Anything that does not balance is a finding, not an explanation.
+The work is comment-only. It writes dimensional annotations into the in-scope source files plus three artifacts in the project root: `DIMENSIONAL_SCOPE.json`, `DIMENSIONAL_UNITS.md`, and a findings report. Executable code, types, and logic never change. Rollback is version control for the comments, or deleting the three generated files.
 
-The work is comment-only. It writes dimensional annotations into the in-scope source files plus three artifacts in the project root: `DIMENSIONAL_SCOPE.json`, `DIMENSIONAL_UNITS.md`, and a findings report. Executable code, types, and logic never change. Rollback is version control for the comments, or deleting the three generated files. You are done when every in-scope file has a terminal annotation, propagation, and validation status, no PENDING entries remain anywhere, blocked files reconcile exactly with the report, only comments changed, and confirmed and refuted mismatches are listed separately.
-
-For genuine type-level unit modeling (newtypes, phantom types, compile-time dimension checking), use type-driven instead. That changes code; this only annotates it.
-
-## Inputs you take
-
+## Inputs
 The project root path, which is required. You may reuse a pre-existing `DIMENSIONAL_UNITS.md` and `DIMENSIONAL_SCOPE.json`, but only when their `project_root` matches this repo and they carry the required structure; otherwise discard and regenerate. There is no mode argument: the full four-phase pipeline below always runs end to end, never a subset. Never substitute ad-hoc dimensional reasoning for a skipped or unlaunched phase, and never invent evidence.
 
 ## Bounding scope and vocabulary
@@ -43,6 +38,5 @@ Deduplicate the findings as you go. Confirmed step 3 mismatches keep their origi
 
 Then reconcile. Derive `coverage.unprocessed_files` from the terminal `BLOCKED` entries as `{ "path": "...", "blocked_step": "step2|step3|step4", "reason": "...", "retry_count": 1 }`. If the final report and `DIMENSIONAL_SCOPE.json` disagree, keep processing or reconcile the report until they match.
 
-## What the run produces
-
+## Output
 A structured summary in the project root carrying project_root, vocabulary (base_units, derived_units, precision_prefixes), annotations (total_added, by_file), findings (critical, high, medium, details), uncertainties_resolved, and coverage (in_scope_files, anchor/propagation/validation reviewed ratios, annotated functions and variables, unprocessed_files matching the terminal BLOCKED set), with confirmed and refuted mismatches separated and a list of modified files when edits occurred, ordered bound, discover, annotate, propagate, validate, reconcile.

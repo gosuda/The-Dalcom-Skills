@@ -7,8 +7,7 @@ description: 'Use when writing, reviewing, or refactoring PowerShell scripts, mo
 
 Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Before you write
-
+## Pins
 Read the project's pins first: the `#Requires -Version` and `#Requires -PSEdition` lines, the manifest's `PowerShellVersion` and `CompatiblePSEditions`, the CI image or workflow that sets `pwsh`, `PSScriptAnalyzerSettings.psd1`, and any Pester configuration file. The project's pinned version wins: never raise a version floor unasked.
 
 Grounded on 2026-12-12 against PowerShell 7.7.1 (stable) and 7.6.11 (LTS), PSScriptAnalyzer 1.25.0, Pester 6.3.0, and PSResourceGet 1.3.1.
@@ -59,8 +58,7 @@ Target PowerShell 7.6 LTS for new code unless the project pins 7.7. PowerShell 7
 | Analyzer settings | Command-line parameters assumed to win | A settings file overrides command-line parameters, and invalid values in it are ignored with no error, which can silently drop a rule | Current |
 | Analyzer exit | `Invoke-ScriptAnalyzer -EnableExit` assumed to return to the caller | `-EnableExit` exits the PowerShell session with a code equal to the number of reported violations of every severity, not only errors | Current |
 
-## Check the work
-
+## Verify
 On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Each check runs in its own child process with a deadline, inside a PowerShell runner. `Invoke-Check` waits with `WaitForExit` and kills the process tree at the deadline, so a hung check fails instead of blocking. Bound the whole runner too, above the sum of the inner deadlines: 1500 seconds for the checks below, 1620 with the Windows PowerShell 5.1 check. Save the runner as `tools/check.ps1` and run it from the project root.
@@ -102,8 +100,7 @@ $results += Invoke-Check 'parse-51' '$t = $null; $e = $null; [void][System.Manag
 
 A new check needs a case that fails before it counts: the lint canary for the settings, an unformatted file for the formatter, and a broken test for a new suite.
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

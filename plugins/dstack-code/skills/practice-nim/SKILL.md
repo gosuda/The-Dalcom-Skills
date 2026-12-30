@@ -7,8 +7,7 @@ description: 'Use when writing, reviewing, or refactoring Nim code and toolchain
 
 Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Before you write
-
+## Pins
 Grounded on 2026-12-12 against Nim 2.4.2.
 
 Read `.nimble`, `nim.cfg`, `config.nims`, the lock file, and `tests/` before changing flags or dependencies. The project pin wins over this skill.
@@ -50,8 +49,7 @@ Read `.nimble`, `nim.cfg`, `config.nims`, the lock file, and `tests/` before cha
 
 `Defect` stays outside `{.raises.}` tracking, so `{.raises: [].}` does not stop a `Defect`. `unsafeIsolate` performs no checks; treat it like a cast.
 
-## Check the work
-
+## Verify
 On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the project's scripts first when they exist. Otherwise run these under `timeout`.
@@ -63,8 +61,7 @@ Run the project's scripts first when they exist. Otherwise run these under `time
 
 Never use `-d:danger` in a gate: it disables every runtime check. After changing the requirements in `.nimble`, run `timeout 120 nimble lock`. To move existing pins to newer releases, run `timeout 120 nimble lock --refresh`. Update dependencies in no other way, and review the lock file after either command.
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

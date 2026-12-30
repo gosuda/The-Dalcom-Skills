@@ -7,8 +7,7 @@ description: 'Use when writing, reviewing, or refactoring Python code. Not for a
 
 Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Before you write
-
+## Pins
 Read `pyproject.toml`, `uv.lock`, `.python-version`, `ty.toml`, and the `[tool.ruff]` section. The project's pinned version and existing tools win. `requires-python` sets the syntax ceiling: every form in this skill is gated on that floor, not on the interpreter you happen to run.
 
 Project settings that are easy to get wrong:
@@ -53,8 +52,7 @@ Grounded on 2026-12-22 against Python 3.15.3, `uv` 0.14.0, `ruff` 0.17.8, `ty` 1
 
 Removed in 3.13: `aifc`, `audioop`, `cgi`, `cgitb`, `chunk`, `crypt`, `imghdr`, `mailcap`, `msilib`, `nis`, `nntplib`, `ossaudiodev`, `pipes`, `sndhdr`, `spwd`, `sunau`, `telnetlib`, `uu`, `xdrlib`, plus `lib2to3`, `tkinter.tix`, `typing.io`, `typing.re`, and chained `classmethod` descriptors.
 
-## Check the work
-
+## Verify
 On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run each gate under `timeout`. The project's own scripts win when they define the same gate.
@@ -72,8 +70,7 @@ Bare `ruff`, `ty`, or `pytest` resolves outside the synced `.venv` unless that e
 - Missing symbols / overlapping wheels: inspect actual imported file bytes against pinned wheels and scan `.dist-info/RECORD` across installed packages for shared relative paths. Remove unused claimants, relock, and run `uv sync --reinstall-package <dist>` so one owner remains, diffing upstream targets of any local patches.
 - Trickle-proof HTTP deadlines: enforce one monotonic deadline (`time.monotonic()`) across requests by subclassing `HTTPConnection`/`HTTPSConnection` (via `HTTPHandler`/`HTTPSHandler` + `build_opener`), registering the connected/TLS-wrapped `self.sock` under a lock, and running a daemon `threading.Timer` (canceled in `finally`) that marks expiry and calls `socket.socket.shutdown(sock, socket.SHUT_RDWR)` (never `sock.shutdown()`/`unwrap()`/`close()` from the timer thread during TLS reads). Re-check expiry after body reads to reject truncated responses, and note that pre-connect DNS/TCP/TLS setup requires separate connect timeouts.
 
-## Reach for more only when
-
+## References
 | File | Load when |
 | --- | --- |
 | `references/practices.md` | the task reviews existing code or designs a public API |

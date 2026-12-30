@@ -7,8 +7,7 @@ description: 'Use when writing, reviewing, or refactoring Next.js 16 App Router 
 
 Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Before you write
-
+## Pins
 Read `package.json`, the lockfile, `next.config.ts`, `tsconfig.json`, the ESLint config, and the test configs before the first edit. The project's `next` version wins; never raise a pin unasked. Language tooling follows the project's language setup (practice-typescript), and lint follows practice-react.
 
 Grounded on 2026-12-22 against Next.js 16.5.3 (Active LTS line 16). Use 16.5.2 or later, or 15.5.31 or later on line 15: older releases have published high-severity advisories.
@@ -116,8 +115,7 @@ A hand-written boundary catches the errors that `notFound()` and `redirect()` th
 | Vitest with jsdom for App Router navigation | jsdom does not run the navigation runtime; verify navigation and pending state with Playwright | current |
 | Asserting on earlier pages after navigation with Cache Components | Earlier pages stay hidden in the DOM; use `getByRole` or `.filter({ visible: true })` | 16 |
 
-## Check the work
-
+## Verify
 On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run these under a timeout. `next typegen` must run before `tsc`, because `PageProps` and root-param types are generated.
@@ -131,8 +129,7 @@ timeout 600 pnpm build
 
 `next build` type-checks and prerenders; it does not lint. Lint with the ESLint command in practice-react.
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

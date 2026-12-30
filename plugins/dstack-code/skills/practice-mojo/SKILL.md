@@ -7,8 +7,7 @@ description: 'Use when writing, reviewing, or refactoring Mojo code, including G
 
 Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Before you write
-
+## Pins
 Read the project's pins and config first: `pixi.toml`, `pixi.lock`, `conda.recipe/recipe.yaml` (`mojo-compiler` pin), `uv.lock` or `requirements.txt`, plus any `justfile`, `Makefile`, or `.pre-commit-config.yaml`. The project's pinned version and existing tools win; a project on Mojo `1.0` keeps `1.0` rules where a later release changed them, and you never raise a pin or migrate tools unless asked.
 
 - Keep MAX and Mojo aligned by installing `max-all` (`pixi` or `conda`) or `max[all]` (`uv` or `pip`); MAX and Mojo use separate version numbers.
@@ -95,8 +94,7 @@ Grounded on 2026-12-22 against Mojo `1.3.0` (MAX `26.8.0`).
 - Errors, interop, and tooling: raise typed error structs in libraries (`def parse(s: String) raises ParseError -> Int:`) and keep plain `raises` for `main` and tests. `.mojoc` files are compiler-version locked; recompile to rename a package. Treat `--experimental-fixit` as unsafe.
 - Testing and packaging: mirror `src/` with `test/test_<module>.mojo`. Pass at most one filter flag per invocation (`--skip`, `--only`, `--skip-all`; unmatched names exit non-zero). In `conda.recipe/recipe.yaml`, `source.rev` must be a full 40-character commit SHA, write to `$PREFIX/lib/mojo/<name>.mojoc`, pin `mojo-compiler` in `requirements.build`, and use `${{ pin_compatible('mojo-compiler') }}` in `requirements.run`.
 
-## Check the work
-
+## Verify
 On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run each command under `timeout` from the project root inside `pixi shell`. Prefer the project's own recipe, `justfile`, or pre-commit hook when one exists. `mojo format` documents no check-only flag, so format a temporary copy and diff it against the tree.
@@ -110,8 +108,7 @@ timeout 600 mojo run -I src test/test_<module>.mojo
 timeout 900 mojo build --sanitize address -g src/main.mojo -o /tmp/app
 ```
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

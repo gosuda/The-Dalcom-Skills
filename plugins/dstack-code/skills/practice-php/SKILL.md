@@ -7,8 +7,7 @@ description: 'Use when writing, reviewing, or refactoring PHP code. Not for othe
 
 Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Before you write
-
+## Pins
 Grounded on 2026-12-12 against PHP 8.6. Use 8.6.1 or later: 8.6.0 has critical security holes, including a shell escaping bypass and a MySQL string escaping bypass, that 8.6.1 fixed on 2026-12-17. The same holes affect older lines and are fixed in 8.5.14, 8.4.29, 8.3.38, and 8.2.37. When an existing project pins an older patch, report it and raise the pin only when asked.
 
 Read `composer.json` and `composer.lock` first, then `phpunit.xml`, `phpstan.neon`, and `.php-cs-fixer.dist.php` before you change tests, types, or style. The project's PHP requirement and tool pins win over this skill. Never raise a PHP requirement or a tool pin unasked. Run checks through the project's Composer scripts when they exist.
@@ -71,8 +70,7 @@ Deprecations and renamed functions:
 | Third argument to `define()` | two-argument `define()` | 8.6 |
 | `is_a()` with string input and `allow_string` false | `class_exists()` with autoload off, then `is_a()` with `allow_string` true | 8.6 |
 
-## Check the work
-
+## Verify
 On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Prefer the project's Composer scripts when they exist. Otherwise run each command under a timeout:
@@ -89,8 +87,7 @@ timeout 600 vendor/bin/phpunit --no-coverage
 - `phpstan analyse -l max src tests` runs the strictest level when the config does not set one.
 - `phpunit` selects subsets with `--testsuite`, `--filter`, and `--group`.
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

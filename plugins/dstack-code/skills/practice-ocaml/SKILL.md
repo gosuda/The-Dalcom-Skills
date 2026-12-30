@@ -7,8 +7,7 @@ description: 'Use when writing, reviewing, or refactoring OCaml code, interfaces
 
 Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Before you write
-
+## Pins
 Grounded on 2026-12-12 against OCaml 5.5.2 and dune 3.25.0.
 
 Read `dune-project`, the generated `*.opam` files, `.ocamlformat`, the project `dune` files, and `dune-workspace` before changing versions or dependencies. The project compiler and library pins win over this skill. Do not raise a pin unless the task asks for the upgrade.
@@ -54,8 +53,7 @@ Read `dune-project`, the generated `*.opam` files, `.ocamlformat`, the project `
 | `QCheck.Gen.opt` and `QCheck2.Gen.opt` | `Gen.option` | 0.90 |
 | New concurrent code on `Lwt` or `Async` | `Eio` with `Eio_main.run`, `Switch.run`, and explicit `Eio.Stdenv` capabilities | eio 1.7 |
 
-## Check the work
-
+## Verify
 On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the project's `make`, `just`, or CI wrapper when one exists. Otherwise run these under `timeout`.
@@ -73,8 +71,7 @@ Name the `dune` alias under test, such as `dune runtest test`, instead of runnin
 - Serialize Dune per build dir (or pass private `--build-dir`; never delete live locks; check blocks/inodes/`TMPDIR` on `ENOSPC`). Capture raw exit codes before filtering, never run stale binaries after failed builds, and target `.objs/byte/*.{cmi,cmo}` during partial migrations.
 - `dune promote` / `--auto-promote @fmt` is a file edit (can exit `1` while promoting), never a passing check—rerun `@fmt` without promotion to confirm exit `0`. Force test reruns (`dune test --force`) with per-case temp dirs (`Fun.protect`, isolated `HOME`/XDG) and register every `Alcotest` module + `.mli` signature together.
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

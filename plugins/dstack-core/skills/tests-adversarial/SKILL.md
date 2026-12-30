@@ -85,7 +85,7 @@ To prove a blocked in-process write, use `net.Pipe` or paired `io.Pipe` streams 
 
 ## Fixing the silent failures you find
 
-Every failure path must produce a descriptive error. Silent corruption and generic messages are failures. When a test exposes one, apply the minimal production fix that makes the path signal: add an error return, raise a typed exception, or log and propagate. Do not refactor unrelated code or widen scope.
+Every untrusted boundary failure path must produce a descriptive typed rejection error without crashing or corrupting state; silent corruption, swallowed errors, and generic messages are failures. Distinguish trust-boundary rejection from interior invariant violations: parse and reject hostile external inputs explicitly at the public boundary, while fixing broken interior assumptions exposed past the boundary by strengthening types, boundary parsers, and fail-fast offensive assertions rather than adding silent interior fallback defaults. Do not refactor unrelated code or widen scope.
 
 ## Running the sanitizer gates
 

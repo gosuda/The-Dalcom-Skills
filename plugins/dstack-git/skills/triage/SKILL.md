@@ -56,7 +56,7 @@ When prior triage notes exist, read them first, check reporter answers against o
 
 Freeze each write's exact target and text from current evidence, then execute it on the routine or approved branch defined above, one write at a time:
 
-- `ready-for-agent`: post the agent brief per `references/agent-brief.md`.
+- `ready-for-agent`: post the contract-first agent brief per `references/agent-brief.md`, naming end-state consumer contracts, boundary validation versus fail-fast interior invariants, and zero-shim rejection criteria rather than procedural edit steps.
 - `ready-for-human`: same brief shape, plus why it cannot be delegated (judgment calls, external access, design decisions, manual testing).
 - `needs-info`: post triage notes, what is established so far plus specific actionable questions for the reporter, never a bare request for more information:
 

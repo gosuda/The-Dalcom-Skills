@@ -5,9 +5,7 @@ description: 'Use when writing, reviewing, or refactoring C++ code, or when sett
 
 # C++ practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-This skill names the C++23 forms, the library gates, and the commands that prove a change on GCC, Clang, and MSVC.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Before you write
 
@@ -32,8 +30,6 @@ Grounded on 2026-12-12 against GCC 16.2, Clang 23.1.7, MSVC 14.52, and CMake 4.5
 | Property testing | FuzzTest | RapidCheck | one target runs as a unit test and as a fuzzer; RapidCheck's releases feed had no entries on 2026-12-12; FuzzTest's fuzzing mode requires Linux and Clang |
 | Package manager | `vcpkg` manifest mode with `builtin-baseline` | Conan 2, vendored copies | `vcpkg.json` with a baseline pins the dependency graph beside the presets |
 | Gap filling | Abseil LTS August 2026 | hand utilities and older Boost pieces | reviewed pre-standard pieces from an LTS branch; use Boost only where `std` and Abseil lack an answer |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -63,7 +59,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 
 ## Check the work
 
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the project's own scripts when they exist. Otherwise run each check under a timeout:
 
@@ -76,10 +72,6 @@ timeout 600 ctest --preset <name> --output-on-failure --timeout 300
 ```
 
 `clang-format --dry-run` alone only warns and exits zero, so keep `--Werror`. `--warnings-as-errors='*'` makes `clang-tidy` fail on every warning, not only the ones `WarningsAsErrors` names.
-
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

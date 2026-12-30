@@ -5,9 +5,7 @@ description: 'Use when writing, reviewing, or refactoring C23 userland code or L
 
 # C practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-This skill adds the C23, GCC 15, glibc, kernel C, and build facts an agent writing C from memory gets wrong. It changes only the code and build files the task names.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Before you write
 
@@ -29,8 +27,6 @@ Grounded on 2026-12-22 against GCC 16.2, Clang 23.1.8, glibc 2.44, and Linux 7.4
 | Fuzzing, new target | AFL++ 5.03c | libFuzzer | libFuzzer takes bug fixes only; an existing libFuzzer target stays in place (unconfirmed on 2026-12-12) |
 | Build system | CMake 4 presets with CTest | Meson | CTest ships with CMake, so one project description drives build and test |
 | Package manager | Conan 2 with `conan.lock` | vendored source copies | the lockfile pins every requirement revision, so CI resolves the same graph |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -54,7 +50,7 @@ glibc follows ISO C11 and POSIX.1-2008, and C23 library additions arrive one rel
 
 ## Check the work
 
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the project's own targets (`make check`, a CMake preset) when they exist. Otherwise run these, each under a timeout:
 
@@ -82,10 +78,6 @@ timeout 600 make C=1
 timeout 60 ./scripts/checkpatch.pl --strict <patch-file>
 timeout 600 ./tools/testing/kunit/kunit.py run --timeout=30
 ```
-
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

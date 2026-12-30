@@ -5,9 +5,7 @@ description: 'Use when writing, reviewing, or refactoring Gleam code on the Erla
 
 # Gleam practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-Write and review Gleam against compiler `1.19` and `gleam_stdlib` `1.3` instead of removed pre-`1.0` standard library APIs.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Before you write
 
@@ -24,8 +22,6 @@ Grounded on 2026-12-12 against Gleam `1.19.2`, `gleam_stdlib` `1.3.1`, and Erlan
 | Official `gleam_*` packages (`gleam_time`, `gleam_json`, `gleam_http`, `gleam_erlang`, `gleam_otp`, `gleam_javascript`) | per-project reimplementations | named in the Gleam conventions document as the shared foundation |
 | `wisp` on `mist` | hand-rolled socket and routing code | maintained web framework and HTTP server on Hex |
 | `simplifile`, `argv`, `envoy` | per-project FFI for files, CLI args, and env vars | maintained cross-target packages used in official Gleam docs |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -56,7 +52,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 
 ## Check the work
 
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run each command under `timeout`, and prefer the project's own script or workflow step when one exists. Add `timeout 300 gleam test --target javascript` when the package compiles to JavaScript, and run `glinter` when the project lists it.
 
@@ -70,10 +66,6 @@ timeout 300 gleam test
 # Only run when the project lists glinter
 timeout 300 gleam run -m glinter
 ```
-
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

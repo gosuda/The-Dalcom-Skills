@@ -5,9 +5,7 @@ description: 'Use when writing, reviewing, or refactoring Elixir code on the cur
 
 # Elixir practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-Write and review Elixir against the `1.20` compiler type checker, current standard library replacements, and Mix gates instead of pre-`1.18` forms.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Before you write
 
@@ -26,8 +24,6 @@ Grounded on 2026-12-12 against Elixir `1.20.5` and Erlang/OTP `29.2`.
 | `StreamData` with `ExUnitProperties` | `PropCheck` | pure-Elixir generators with shrinking inside `ExUnit` and wider Hex adoption |
 | `Credo` (`only: [:dev, :test], runtime: false`) | `Dogma` | maintained linter; `Dogma` stalled at `0.1.16` in 2018 |
 | `Oban` | hand-rolled `GenServer` queues | database-backed jobs with uniqueness, cron, retries, and retained history |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -63,7 +59,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 
 ## Check the work
 
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run each gate under `timeout`, and prefer the project's `mix.exs` aliases when they exist. Run `credo` and `dialyzer` only when the project lists `credo` or `dialyxir`.
 
@@ -76,10 +72,6 @@ MIX_ENV=test timeout 900 mix do compile --warnings-as-errors + test --warnings-a
 timeout 300 mix deps.unlock --check-unused
 timeout 300 mix hex.audit
 ```
-
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

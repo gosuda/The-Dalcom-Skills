@@ -5,9 +5,7 @@ description: 'Use when writing, reviewing, or refactoring Dart code such as CLIs
 
 # Dart practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-This skill lists the Dart 3.10 to 3.14 changes an agent would miss, the analysis options to enable, and the packages to pick, so that the code passes the analyzer on the first run.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Before you write
 
@@ -24,8 +22,6 @@ Read the `pubspec.yaml` SDK constraint and the nearest `analysis_options.yaml` b
 | Property testing | `package:kiri_check` | `package:glados` | a stable 1.x package with generators, shrinking, and stateful testing integrated with `package:test`; `glados` stopped on SDK `<3.0.0` |
 | Error handling | `sealed` failure hierarchies with an exhaustive `switch`, and `on` clauses for exceptions | `package:dartz` `Either` | first-party `sealed` hierarchies are checked for exhaustiveness |
 | HTTP client | `package:http` | `package:dio` | the Dart-team client covers the same calls with a smaller maintained surface |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -49,7 +45,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 
 ## Check the work
 
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run each command under `timeout`, and prefer the project's own scripts when they exist.
 
@@ -58,10 +54,6 @@ timeout 300 dart analyze
 timeout 120 dart format -o none --set-exit-if-changed .
 timeout 600 dart test
 ```
-
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

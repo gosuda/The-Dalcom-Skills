@@ -5,9 +5,7 @@ description: 'Use when writing, reviewing, or refactoring Django code, models, v
 
 # Django practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-This skill changes the Django forms an agent writes from memory: removed settings and arguments, the 6.x fetch modes, async ORM, and security defaults.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Before you write
 
@@ -59,8 +57,6 @@ Grounded on 2026-12-12 against Django 6.1.4, Django 5.2.20, `django-stubs` 6.1.3
 | `psycopg[pool]` | `psycopg2` | Django's recommended driver; enables `OPTIONS["pool"]` and async. |
 | `granian` | `gunicorn`, `uvicorn`, `daphne` | Documented by Django `6.1` for both ASGI and WSGI. |
 | `django.tasks` with `huey` | `celery` | First-party `6.0+` task API with `ENQUEUE_ON_COMMIT`. |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -162,7 +158,7 @@ Serving with Granian from the directory holding `manage.py`: `uv run granian con
 
 ## Check the work
 
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Django-specific gates, under `timeout`. Then run the gates in `practice-python`, including its type check, unchanged.
 
@@ -173,10 +169,6 @@ timeout 60 uv run python manage.py makemigrations --check --dry-run
 ```
 
 `check --deploy` fails on `mail.E001` (a development email backend in production) and `mail.W001` (no `"default"` mailer). In `6.1`, `check` supplies all database aliases when `--database` is omitted; database-tagged checks need `--database` or `--tag database`.
-
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

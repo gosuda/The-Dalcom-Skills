@@ -4,9 +4,7 @@ description: 'Use when writing, reviewing, or refactoring Axum services in Rust:
 ---
 # Axum practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-This skill supplies the Axum 0.8 changes: `/{id}` routes, checked `State`, one typed error, `tower` layers, and an `axum::serve` drain on shutdown.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Before you write
 
@@ -26,8 +24,6 @@ Grounded on 2026-12-12 against Axum 0.8.9, tower 0.5.3, tower-http 0.7.1.
 | `utoipa` 6.0.0 with `utoipa-axum` 0.3.0 | `okapi` 0.7.0, hand-kept yaml | the bindings read path, query, and body types into OpenAPI 3.1 |
 | `validator` 0.21.0 derive | hand-written checks | declared rules run before handler logic |
 | `tracing` with `TraceLayer` and `tracing-subscriber` | `println` logging | spans follow each request through the layers |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -58,13 +54,9 @@ The `macros` feature gives `#[derive(FromRef)]` for state substates. The `Unrele
 
 ## Check the work
 
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the `practice-rust` checks, each under its timeout: `forge fmt --check`, `forge clippy --workspace --all-targets --locked -- -D warnings`, `forge nextest run`, and `forge test --doc`. Axum adds no command of its own.
-
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

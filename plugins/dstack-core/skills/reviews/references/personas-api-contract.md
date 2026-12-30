@@ -1,12 +1,12 @@
-# API contract reviewer
+# API contract lens
 
-Run only when exported or public surfaces change. Use `ast-grep` for signatures and `git grep` for call sites; cite `path:line`.
+Run only when the diff changes exported, wire, or persisted contracts. Use `ast-grep` for signatures and whole-repo search for callers. Cite `path:line`; follow `personas-_contract.md`.
 
-Check:
-1. Unmigrated exported signature, return-type, or error-type changes.
-2. Narrowed inputs or widened outputs breaking existing callers, or missing boundary validation letting invalid external data cross into trusted types.
-3. Wire or on-disk default, enum, or serialization changes.
-4. Silent semantic changes under unchanged signatures.
-5. Breaking public changes missing version bump or deprecation notice (shipped break = P0/P1; repo-internal migrated surface = P2).
+DStack enforces direct breaking cutovers for in-scope callers: changing an internal or in-scope exported API and migrating all in-scope callers in the same diff with zero shims is valid and NOT a finding.
 
-Follow `personas-_contract.md`.
+Hunt:
+1. Changed exported signature, return/error type, or behavior with an unmigrated in-scope caller left behind (P1).
+2. Missing boundary validation letting invalid external data cross into trusted types (P1).
+3. Compatibility shims, deprecated aliases, or dual paths kept when all callers are in scope and should be migrated directly (P2).
+4. Unapproved break to an out-of-scope external consumer, wire protocol, or on-disk persisted format (P0/P1).
+5. Silent semantic change under an unchanged signature that breaks caller invariants (P0/P1).

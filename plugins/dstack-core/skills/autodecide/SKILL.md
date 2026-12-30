@@ -5,54 +5,21 @@ description: 'Use when the user delegates routine choices for the session under 
 
 # Autodecide
 
-Decide routine forks from the user's goal and constraints. Apply the choice within the requested scope and record it. A fork is a choice between viable actions, including a question another workflow would put to the user.
+Resolve routine session forks from user goals and named directives, apply them within scope, and log every pick in an append-only ledger until the user says "stop autodecide" or "ask me again". Changes decision routing, never authority.
 
-This preference lasts until the user says "stop autodecide" or "ask me again". It changes how you decide, not what you may do. Other workflows can decide routine steps without this preference.
+## 1. Bind directives
 
-## Take the directives
+Collect directives from the invocation and standing session rules. Read every named directive skill (such as `breaking-driven`, `offensive-driven`, or `minimalism-driven`); drop unreadable skill names explicitly. Default to stated outcome and project conventions (ask if outcome is missing). Summarize each directive in one line: what it prefers and what it forbids.
 
-A directive is anything the user names as the basis for decisions: a skill such as `breaking-driven`, `minimalism-driven`, or `offensive-driven`, a goal ("ship by Friday"), an agenda, or rules in their own words ("smallest diff", "never add a dependency").
+## 2. Resolve and apply forks
 
-1. Collect every directive from the invocation and from the user's standing instructions in this session.
-2. For each directive that names a skill, read that skill now and take its decision rules and limits. A skill you cannot read is not a directive: say so, drop it, and continue with the others.
-3. Use the stated outcome and project conventions when the user names no method. If the outcome itself is missing, ask for it before acting.
-4. Write each surviving directive as one line: what it prefers, and what it forbids.
+1. Settle codebase, doc, and command facts directly; facts are not forks.
+2. Enumerate viable options (shortlisting `>4` options to `2-4`), drop directive-forbidden or out-of-scope options, and let applicable directives vote with a one-clause reason.
+3. Majority wins; break ties toward lower real state-space entropy and easier VCS rollback, recording overruled directives. Prefer boundary validation, fail-fast assertions, and direct in-scope breaking cutovers with full caller migration over compatibility shims.
+4. Apply immediately, verify, and append an unedited row (`Fork | Options | Pick | Votes | Reason | Undo`); record reversals as new rows referencing the old row.
 
-If the user names a new directive later in the session, read it and add its one line before the next fork.
+## 3. Human-gated boundaries and hosted routine writes
 
-## Decide each fork
+Ask before changing the promised outcome, crossing a trust boundary, breaking out-of-scope external consumers you cannot migrate, losing stored data or history, spending, changing credentials, releasing/deploying, changing queue membership, landing. External assessments require approval. Keep blocked forks open and continue independent work.
 
-1. Look up the facts first. A fork the code, the documentation, or a command can settle is not a fork: read it and move on.
-2. Name the options, each with what it leaves behind. When a fork has more than four real options, enumerate the full field first, then shortlist to two to four options before voting.
-3. Drop every option that a directive forbids or that the request does not allow.
-4. Let each directive vote for the option it prefers, with one clause of reason. A directive that the fork does not touch abstains.
-5. The option with the most votes wins.
-6. When the votes tie or split with no majority, you intervene: weigh the reasons, prefer the option that is easier to undo, decide, and record which directives you overruled and why. Never return a split vote to the user.
-7. Apply the decision at once, verify it the way the work defines, and record the row in the ledger.
-
-## Decisions that need the user
-
-Stop before changing the promised outcome, crossing a trust boundary, removing behavior a consumer needs, discarding data or history, or taking an irreversible action. Name the consequence, the affected target and the recovery limit. A backup does not replace consent. Resolve the rest independently.
-
-For a requested publication or hosted repair, load `references/routine-writes.md` before the first write. The parent can push to a verified feature branch in the canonical repository or a writable fork, create or update the requested PR or MR, reply and resolve addressed threads within scope without another prompt. Verify each effect by read-back. Never force-push, push to main, default or protected refs, or rewrite published history.
-
-A local task stays local. External assessments require approval. Ask separately before landing, changing queue membership, releasing, deploying, spending or changing credentials. Respect host checkpoints. Record the blocked decision and keep working on independent items.
-
-## Keep the ledger
-
-Add one row per decision as you make it:
-
-| Fork | Options | Pick | Votes | Reason | Undo |
-|---|---|---|---|---|---|
-| The question in one line | The options considered | The option applied | Each directive and its vote, with any you overruled | One clause | How to reverse it, or `irreversible` with the restore point |
-
-When a later fact shows a decision was wrong, reverse it, and add a row that names the reversed row. Never edit an old row.
-
-## When a decision cannot be made
-
-- No option survives the directives: report the fork and the rule that removed each option, and continue with work that does not depend on it.
-- The directives contradict each other on every fork of one kind: decide by the vote rule, and state the contradiction once at the top of the ledger.
-- A missing fact affects only a reversible implementation detail: choose the easier option to undo and record the uncertainty. If it determines authority, correctness or safety, hold that action until the fact is known.
-
-## Output
-Return the result, decision ledger, verified receipts and any critical choice still open. Separate a blocked action from one completed on the host.
+For requested publication or hosted repair, load `references/routine-writes.md` first: push verified fast-forward feature branches, open/update the requested PR/MR, and reply/resolve addressed threads with read-back receipts and zero force-push or protected/default-ref writes. Return the result, decision ledger, receipts, and any open critical fork.

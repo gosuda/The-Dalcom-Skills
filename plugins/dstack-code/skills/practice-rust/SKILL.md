@@ -2,10 +2,12 @@
 name: practice-rust
 description: 'Use when writing, reviewing, or refactoring Rust code under edition 2024 and current stable pins. Not for build tooling outside Cargo or for other languages.'
 ---
-
 # Rust practice
 
-## Pins
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
+
+## Before you write
+
 Read the project's pins first: `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, and `.cargo/config.toml`. The pinned toolchain and edition win: never raise either unasked, and work inside the pinned behavior.
 
 Grounded on 2026-12-12 against Rust 1.100.1, Edition 2024, cargo-nextest 0.9.152. Forge 0.2.0 grounded on 2026-12-13.
@@ -46,8 +48,9 @@ Commands you run and commands you write into new scripts follow this default. An
 | `#[no_mangle]` | `#[unsafe(no_mangle)]` | edition 2024 |
 | `let gen = 1;` | `let r#gen = 1;` or rename. Run `forge fix --edition` first; `keyword_idents_2024` rewrites `gen` for both editions | edition 2024 reserves `gen` |
 
-## Verify
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+## Check the work
+
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the project scripts (`just`, `xtask`) when they exist. Otherwise each command must pass before the work is called done:
 
@@ -55,17 +58,14 @@ Run the project scripts (`just`, `xtask`) when they exist. Otherwise each comman
 - `timeout 600 forge clippy --workspace --all-targets --locked -- -D warnings`
 - `timeout 900 forge nextest run` and `timeout 600 forge test --doc`
 
-## Prove the build tested the intended code
+## Proving the build tested intended code
 
-Record the checkout root, revision, local edits, lockfile, package and reverse dependencies, target triple, profile, features, exclusions, test binary and filter, and keep the tree still while compiling. Check `cfg` on the item and its enclosing modules, including crate-level gates, target OS, test mode and feature combinations; a host check cannot certify a foreign target. List tests with the same options as the intended run, require the named tests to execute, and never accept `running 0 tests` with exit `0` as proof. Compare `rustup which --toolchain <pin> rustc`, `rustup run <pin> rustc -Vv` and the actual recipe's `rustc -Vv`, `cargo -V`, `rustfmt --version` and `cargo clippy --version` by release and commit, not just paths; put a verified matching bin directory first on `PATH` for the entire recipe including generators, recover missing components only in a job-private `RUSTUP_HOME` with the exact pin when downloads are authorized, and never change the user's installation, global overrides or project pin.
+- Verify `cfg`/target/feature gates, confirm `rustup run <pin> rustc -Vv`, `cargo -V`, `rustfmt`, and `clippy` match exact recipe pins (using job-private `RUSTUP_HOME` only when authorized), and reject `running 0 tests` as proof.
+- Isolate concurrent checkouts with private `CARGO_TARGET_DIR`, `CARGO_BUILD_BUILD_DIR`, and `TMPDIR` (checking blocks/inodes/quotas on `ENOSPC`/`SIGBUS` and testing `RUSTC_WRAPPER` unset on cache glitches; never purge shared caches or `pkill` by binary name).
+- Confirm `Compiling <crate>` and the rebuilt test binary path (`clippy`/`check` never refresh test binaries; avoid `cp -p` mtime traps). On breaking signature/enum/error cutovers, enumerate and migrate all workspace, test, and feature-gated callers atomically and re-verify `Send`/`Serialize`/wire-format invariants.
 
-Give each checkout and independent control its own `CARGO_TARGET_DIR` and `CARGO_BUILD_BUILD_DIR`, because relative package paths can collide across checkouts, and serialize jobs sharing either directory. Check the real paths in diagnostics rather than an empty `target/` tree. For quota errors, `ENOSPC`, LLVM output failures or linker `SIGBUS`, check blocks, inodes and user quota on both mounts and `TMPDIR`, create writable private directories on sufficient storage for all three including linker temps, and check separately for tests writing under `CARGO_MANIFEST_DIR`. On a compiler-cache response error, stale temporary path or `.d` permission error in a writable directory, compare one run with `RUSTC_WRAPPER` unset locally; for `undefined hidden symbol ... .llvm.` after concurrent builds, retry with fresh private outputs before changing source. Never purge shared caches, kill jobs by process name or drop a required check to meet a timeout; cancel only the owned job including its command chain.
+## Reach for more only when
 
-On an implausibly fast pass or a repeated old failure, save both output streams to a fresh log, capture the producer's status before filtering, and compare copied bytes and source mtime with the matching profile's `.fingerprint/<crate>-<hash>/invoked.timestamp` and test executable. Avoid `cp -p` for staged repairs; refresh only the owned copy with `touch -c` or start with fresh private outputs. Require `Compiling <crate>` in the test build and the `Running` path of the intended executable; Clippy and `cargo check` cannot refresh a test executable. For a behavioral change compare its digest with the control, then check the actual assertion and exit status, bind any spawned helper explicitly to its rebuilt path, mark stale runs superseded, and keep the filter, timeout, fixture and features constant.
-
-For a changed return type, error, enum or moved method, enumerate references across the workspace including tests and gated consumers, migrate callers together, recheck trait bounds such as `Send` and `Serialize`, preserve required wire bytes and layout with round trips or size assertions, and run the workspace type check with the relevant configurations. Run the required checks on the final candidate in repository order, including separate `forge test --doc` where required. For an unexpected failure, inspect nearby edits, changed backend versions in the lockfile, fixture availability, symlinks crossing the permitted root and scratch permissions, then run the exact failing case on an isolated unchanged base with matched conditions; a matching failure establishes a baseline symptom, not its cause, and a test that fails in parallel but passes in isolation may still be a race. Report the tree, effective tools, options, executable, selected and skipped tests, statuses and logs per check, and keep evidence outside volatile scratch.
-
-## References
 | File | Load when the task is |
 |---|---|
 | `references/coding-styles-and-idioms.md` | deciding between clone and borrow, whether to implement `Copy`, or iterator against loop |

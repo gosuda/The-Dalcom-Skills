@@ -5,6 +5,12 @@ All notable changes to The Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.12] - 2026-12-30
+
+### Changed
+- Stripped prose ceremony, meta-maintenance boilerplate, and duplicated `Autonomy:` lines across skills, prompt templates, `system-prompt-baseline.md`, and all six output styles.
+- Aligned skills and prompts to enforce offensive programming (parse once at trust boundaries, trust types inside, fail fast on broken internal invariants) and atomic breaking-driven cutovers across interior and in-scope exported APIs with zero compatibility shims, expand-contract phases, or deprecation cycles.
+
 ## [3.1.10] - 2026-12-28
 
 ### Changed

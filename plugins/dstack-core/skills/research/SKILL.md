@@ -5,43 +5,10 @@ description: 'Use when researching a named library, framework, SDK, API, or serv
 
 # Research command
 
-Answer a question about a named external library, framework, SDK, API, CLI, or service with a cited artifact written to disk. Its product is one Markdown file, and returning without writing it fails the run.
+Answer a question about a named external library, framework, SDK, API, CLI, or service in one cited Markdown file under the requested path, `docs/research/<slug>.md` (if `docs/research/` exists), or `.outline/research/<slug>.md`. Zero remote/paid mutations; codebase questions route to `explore`. Ask in one line and stop if no subject is named; handle the first subject and confirm the rest when multiple are listed.
 
-Require the subject, pulled as a canonical name from the request, plus an optional pinned version such as `pydantic@2.7`. Without a stated version, record "latest stable" and resolve it from official docs. The artifact lands under a preferred target path when given, otherwise under `docs/research/` when that directory exists and `.outline/research/` when it does not, filed under a slug of the subject name. If the request names no subject, ask for one in one line and stop; never pick a subject from context.
+## Source ladder and verification
 
-## Give the whole job to one worker
+Run inline or via one self-contained background worker. Resolve canonical name and version (`latest stable` from official docs if unpinned), then climb the ladder strictly in order (advancing only on hard failure and logging skipped tiers): Tier 1 Official docs -> Tier 2 API refs / repo docs / source -> Tier 3 RFCs / papers / standards -> Tier 4 Tutorials / blogs -> Tier 5 Issues / forums. In primary-source-only mode, stop at Tier 1-2 (1 retry on unreachable primary source; mark gaps `[Unverified: no primary source available]` without falling back to Tier 3-5, deleting partial files on write failure).
 
-Do the research in this session, or give the whole job to one background subagent when the conversation should continue meanwhile. Give a subagent self-contained instructions covering subject, version, source-ladder requirements, and target path. Whoever does the research is the worker and owns completion: the worker climbs the ladder, cites its claims, and writes the file. Record the outcome as artifact-on-disk or as `BLOCKED` with a named failure class. A partially successful run still returns the artifact path with its specific gaps listed. When a request names several subjects, research the first and list the rest for the user to confirm; one invocation never dispatches a worker per subject.
-
-## Climb the source ladder in order
-
-First resolve the canonical name from official docs, then probe these tiers in priority order, moving on only when a tier fails hard (source unavailable, no results, non-authoritative), and recording every skipped tier:
-
-| Tier | Priority | Source type |
-|------|----------|-------------|
-| 1 | Highest | Official docs: library and framework documentation sites, SDK reference pages |
-| 2 | High | API refs: reference pages, repository README and docs folders, source code |
-| 3 | Medium | Books and papers: RFCs, academic papers, vendor whitepapers, standards documents |
-| 4 | Low | Tutorials: tutorial articles, blog posts, vendor how-to guides |
-| 5 | Lowest | Community: repository issues and discussions, forums, Q and A threads |
-
-The ladder is done when a tier answers the question with authoritative sources, when every tier has been probed without one, or (in primary-source-only mode) when the first authoritative match is found and recorded or the primary source stays unreachable after its one retry.
-
-## Cite every claim honestly
-
-Every factual claim carries at least one source URL or doc path. Anything drawn solely from training data carries the label `[Speculative: training data only]`. For each load-bearing claim, test both stances against external sources (the surprising case that it holds, the settled case that it fails) and record both results; where no authoritative source is reachable, label the claim unverified and assert nothing from intuition. A tier sets the ceiling for a label, not the label itself: a claim reads Verified only when the worker opened the cited page in this run and quotes the supporting line.
-
-## When only primary sources count
-
-Some tasks need primary-source reading. Then the ladder shrinks to Tier 1 official docs plus Tier 2 API refs, README and docs folders, and source code, stopping after the first authoritative match without probing lower tiers. Every claim links to its owning primary source URL or file path, with one citation owning each claim. A claim no primary source can support is written with `[Unverified: no primary source available]` and left unfilled; never close the gap with a community, tutorial, or other non-authoritative source. An unreachable primary source gets one retry, not a drop to a lower tier. If the target write fails, delete any partial file before reporting.
-
-## When the ladder fails
-
-Name what happened and stop rather than pretending the artifact is complete:
-
-- `ladder-exhausted`: nothing authoritative through Tier 5, so surface every attempted tier plus partial findings.
-- `invalid-output`: the artifact is missing required fields, unparsable, or not at the target path.
-- `task-dispatch-failed`: the subagent never started or returned nothing.
-- No writable outcome at all: return `BLOCKED: <failure class>` with the specific reason.
-
-The finished file holds the subject id, the claims each with citations and confidence labels (Verified for Tiers 1 and 2 only when opened and quoted in this run, otherwise Probable; Probable for Tiers 3 and 4; Unverified for Tier 5; Speculative for training data only), and the open questions with attempted tiers, in that order.
+Test load-bearing claims from both supporting and falsifying angles. Cite a URL/path and confidence label on every claim (`Verified` only for Tier 1-2 opened and quoted in this run; `Probable` for unquoted Tier 1-2 or Tier 3-4; `Unverified` for Tier 5 or unreachable sources; `[Speculative: training data only]` for recall). Write subject ID, cited/labeled claims, and open questions with attempted tiers, or return `BLOCKED: <ladder-exhausted | invalid-output | task-dispatch-failed>` with reason.

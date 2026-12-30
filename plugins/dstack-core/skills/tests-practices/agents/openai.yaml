@@ -1,5 +1,5 @@
 interface:
   display_name: "Tests Practices"
-  short_description: "Use when developing a fix or feature test-first, plan a TDD build, work red-to-green in slices, or choose a testing style for a clause."
+  short_description: "Use when developing fixes or features test-first in red-to-green slices with invariant or adversarial public-seam attacks and independent oracles."
 policy:
   allow_implicit_invocation: true

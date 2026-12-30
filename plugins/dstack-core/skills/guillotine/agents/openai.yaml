@@ -1,5 +1,5 @@
 interface:
   display_name: "Guillotine"
-  short_description: "Use when dead, duplicate, superseded, or generated residue must leave more than one artifact class of a repo or subsystem, preserving behavior."
+  short_description: "Use when dead, duplicate, superseded, or generated residue spans multiple artifact classes (code, docs, tests, configs, workflows) and must be cut cleanly while preserving required consumer behavior."
 policy:
   allow_implicit_invocation: true

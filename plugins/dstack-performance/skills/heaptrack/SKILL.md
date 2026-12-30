@@ -5,50 +5,13 @@ description: 'Use when tracking heap allocations on Linux with heaptrack: alloca
 
 # heaptrack
 
-heaptrack (1.5.0) intercepts `malloc`, `free`, `realloc`, and the C++ allocation operators through `LD_PRELOAD` or injection, records a backtrace per allocation, and compresses the trace to one file. `heaptrack_print` reads that file into four rankings: most calls, peak consumption, most temporary allocations, and leaks. It needs no rebuild and runs far faster than Valgrind's Massif.
+Profile C, C++, and Rust (`#[global_allocator] static A: std::alloc::System = System;`) heap call counts, peak live heap, temporary churn, and leaks with `heaptrack` (1.5.0; local `.zst`/print/SVG files only, delete to roll back; route OOB/UAF memory errors to `sanitizers`, use LeakSanitizer for zero-overhead leak-only checks, and prefer launching under `heaptrack` over unstable `heaptrack -p` ptrace attach).
 
-## When this is the right tool
+## Recording, unmerged peak ranking, diffs, and flamegraphs
 
-Reach for heaptrack when a program uses too much memory, allocates too often, or leaks, and you need the allocating call stacks, or when two builds must be compared for allocation behavior. On a platform without heaptrack, Valgrind's Massif answers the same heap questions at a much higher slowdown. When the only question is leaks with no profiling cost, LeakSanitizer is the cheaper path. Heap errors (overruns, use-after-free) are never a heaptrack job.
+1. Build with production optimization + debug symbols (`-g` / `RelWithDebInfo` / Cargo `debug = true`) and record a representative workload: `heaptrack -o run1 ./myapp args` (producing `run1.zst`).
+2. Extract rankings via `heaptrack_print -f run1.zst -l 1 -n 20` (`MOST CALLS`, `PEAK MEMORY CONSUMERS`, `MOST TEMPORARY ALLOCATIONS`, leaks, and summary totals): pass `-m 0` before quoting per-stack peak consumption (merged backtraces distort peaks), and compare `peak heap memory consumption` across runs rather than `peak RSS` (which includes heaptrack overhead).
+3. Map findings to fixes: high call-to-work ratio -> pool/reserve; high temporary share -> hoist loop buffers; leaks -> fix missing frees or isolate verified third-party globals (`--suppressions leaks.supp --print-suppressions 1`).
+4. Optional views: diff two runs (`heaptrack_print -f after.zst -d before.zst`, positive = regression, negative = win), emit flamegraphs (`heaptrack_print -f run1.zst -F stacks.folded --flamegraph-cost-type peak` -> `flamegraph.pl --countname bytes stacks.folded > heap.svg`), or export Massif (`-M run1.massif` -> `ms_print`).
 
-Everything heaptrack writes is reversible local state: data files (`heaptrack.<prog>.<pid>.zst`, or the `-o` target you name), `heaptrack_print` output files, and the test binary in the working directory. Rolling back is deleting them. It never mutates anything remote. Name two costs up front. The traced program runs slower while every allocation is unwound and logged. Attaching with `heaptrack -p` is unstable and can crash the target, especially after detach, so prefer starting the program under heaptrack.
-
-## What you need before recording
-
-- A target binary with debug info (`-g`, or a `RelWithDebInfo` CMake build) so backtraces carry function names and source lines. Keep the optimization level as in production.
-- A representative workload. heaptrack records allocation counts, so the workload must exercise the suspected path or the rankings describe the wrong program.
-- For Rust, the binary must use the system allocator (`#[global_allocator] static A: std::alloc::System = System;`) so the interposed `malloc` sees every allocation.
-- For a comparison, two recorded data files.
-
-## Record, read, compare
-
-1. Record. `heaptrack ./myapp args` writes `heaptrack.myapp.<pid>.zst` in the current directory and prints the analyze command on exit. `heaptrack -o run1 ./myapp` names the file `run1.zst`. `heaptrack -p <pid>` attaches to a running process by injection, and `--record-only` skips the automatic analysis launch. Move on once the `.zst` file exists and heaptrack has printed its summary lines (`calls to allocation functions`, `temporary allocations`).
-2. Print the summary and rankings with `heaptrack_print -f run1.zst`. In order come `MOST CALLS TO ALLOCATION FUNCTIONS`, `PEAK MEMORY CONSUMERS`, `MOST TEMPORARY ALLOCATIONS`, and a summary block:
-
-   ```text
-   total runtime: 2.34s.
-   calls to allocation functions: 145234 (62064/s)
-   temporary allocations: 89123 (38087/s)
-   peak heap memory consumption: 45.23M
-   peak RSS (including heaptrack overhead): 78.45M
-   total memory leaked: 2.34M
-   ```
-
-Each ranking entry reads `N calls to allocation functions with X peak consumption from` followed by the stack, leaf first. Toggle sections with `-p 0` (peaks), `-a 0` (allocation counts), `-T 0` (temporary), and `-l 1` (leaks, off by default). `-n 20` widens the reported peaks from the default 10; `-s` limits sub-peak backtraces. `-t 1` shortens template identifiers and `-m 1` merges backtraces (both on by default). Merged peak consumption is not correct, so turn merging off with `-m 0` before you quote a per-stack peak.
-3. Read each summary line against the code. `calls to allocation functions` high relative to work done means many small allocations, so pool or reserve. `temporary allocations` (freed before the next allocation) as a large share of calls means churn in a hot loop, so hoist the buffer. `peak heap memory consumption` is the live-heap maximum to hold against the memory budget. `peak RSS` includes heaptrack's own overhead and non-heap mappings, so compare peak heap between runs, never RSS. `total memory leaked` is bytes never freed at exit; the `-l 1` ranking names the stacks.
-4. Draw the allocation flamegraph: `heaptrack_print -f run1.zst -F stacks.folded --flamegraph-cost-type peak` writes folded stacks (cost types `allocations`, `temporary`, `leaked`, `peak`), then `flamegraph.pl --countname bytes --title "Peak heap" stacks.folded > heap.svg` with the script from https://github.com/brendangregg/FlameGraph.
-5. Compare two runs with the built-in diff: `heaptrack_print -f after.zst -d before.zst` prints every ranking as the delta of `after` minus `before`, so a positive peak entry is a regression and a negative one an improvement.
-6. Export to Massif format only when a Massif-reading tool is already in the workflow: `heaptrack_print -f run1.zst -M run1.massif`, then `ms_print run1.massif`.
-7. Suppress known leaks from third-party code: write a suppression file with one `leak:<function pattern>` line per pattern and pass `--suppressions leaks.supp`. `--print-suppressions 1` lists the matches and the suppressed byte total, and `--disable-builtin-suppressions` reveals what heaptrack hides by default. Stop once the leak ranking holds only owned code.
-
-## When the output looks wrong
-
-- Stacks show only addresses: no debug info. Rebuild with `-g`; for Rust add `debug = true` to the profile.
-- A Rust program records almost nothing: a custom global allocator bypasses `malloc`. Switch to `std::alloc::System` for the profiling build.
-- `total memory leaked` is large but the program frees on exit paths: an exit through `_exit` or `quick_exit` skipped destructors. Read the leak stacks. A still-referenced global at exit is not a bug, and a suppression records that decision.
-- The data file is huge: an allocation-heavy workload. Shorten the workload, or record only the phase under suspicion by attaching with `-p` after startup.
-- `heaptrack -p` fails to attach: ptrace is restricted. Run as the process owner or propose `CAP_SYS_PTRACE`; otherwise start the program under heaptrack.
-- A comparison shows every stack changed: different workloads, or non-deterministic addresses in symbols. Use identical inputs and `-m 1`, and compare peak heap totals first.
-
-## Output
-An allocation report with the summary block, the top call stacks by peak bytes, by call count, and by temporary allocations, the leak records with their stacks, the flamegraph path when one was drawn, the per-stack deltas between the two runs when compared, and the data file paths.
+Return summary metrics, top peak/count/temporary/leak stacks, run-to-run deltas, and `.zst`/SVG artifact paths.

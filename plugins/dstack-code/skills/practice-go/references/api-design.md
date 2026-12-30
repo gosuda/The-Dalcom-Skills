@@ -1,12 +1,12 @@
 # API design (Go libraries & services)
 
-API design is the discipline of choosing your exported surface so it stays small, stays compatible, and reads well at the call site. Copy the Go 1 backward-compatibility promise for your own packages; once published, you cannot break callers. Every exported name is a liability you maintain forever: design for the *zero value*, accept interfaces sparingly, return concrete types, and add (never change) when you evolve.
+API design chooses a minimal, clear exported surface. Separate in-scope packages from externally consumed modules: when every caller is in scope (`internal/`, monorepo, or same-change cutover), break and migrate all callers atomically in one change with zero `Deprecated:` shims or wrappers. Apply the Go 1 compatibility promise strictly to published modules with out-of-scope external consumers: design for the *zero value*, accept narrow consumer interfaces, and return concrete types.
 
 > Verified against Go **1.26.4** (stable) and the **final** Go 1.27 release notes (GA 2026-08-19), rechecked 2026-10. Version tags `[1.N]` mark the release a claim applies to. Claims are checked against go.dev primary sources; `[verify]` marks anything not confirmed.
 
 ## The judgment calls that matter most
 
-- The Go 1 promise is your contract too. Adding an exported field/method is *usually* safe; removing/renaming/retyping one is *always* breaking. Unkeyed struct literals break on field addition, which is why the stdlib uses *keyed* literals and why config structs are safe to grow.
+- Cut over in-scope callers directly; reserve Go 1 compatibility rules for out-of-scope external module consumers. For external modules, adding an exported field/method is *usually* safe while removing/renaming/retyping one is breaking; use *keyed* struct literals so config structs grow cleanly.
 - `context.Context` is the first parameter, named `ctx`, never a struct field: storing it outlives the request and defeats cancellation (narrow exception: short-lived request structs).
 - "Accept interfaces, return concrete types" is a default, not a law. Define the interface *in the consumer*, keep it tiny. Returning an interface from a constructor is the classic over-abstraction that makes the type un-extendable.
 - Design so the zero value is useful. `sync.Mutex`, `bytes.Buffer`, `time.Time` all work at `var x T`; prefer that to forcing a `New`.
@@ -23,7 +23,7 @@ API design is the discipline of choosing your exported surface so it stays small
 5. [Error contracts: what callers may match](#error-contracts)
 6. [Functional options vs config structs](#options-vs-config)
 7. [Minimal exported surface](#minimal-surface)
-8. [Evolving without breaking: fields, methods, Deprecated](#backward-compat)
+8. [Breaking in-scope vs external evolution and Deprecated](#backward-compat)
 9. [SemVer and /v2 module paths](#versioning)
 10. [Iterator-returning APIs (iter.Seq)](#iterators)
 11. [Generic API ergonomics & inference](#generics)
@@ -43,7 +43,7 @@ API design is the discipline of choosing your exported surface so it stays small
 
 ## The Go 1 compatibility discipline for your libraries {#compat-discipline}
 
-Go's own promise ("programs written to the Go 1 spec continue to compile and run, unchanged") is the standard to hold your packages to. Two stdlib mechanics show *how* the team keeps it, and both are tools you should adopt:
+When all callers live inside your repository or authorized scope, break bad signatures directly, migrate every caller in the same commit, and delete the old symbol. When a package is published to out-of-scope external module consumers, hold that boundary to Go's compatibility rules: Two stdlib mechanics show *how* the team keeps it, and both are tools you should adopt:
 
 - Keyed struct literals survive field additions. The Go 1 doc is explicit: adding a field to an exported struct breaks code that used an *unkeyed* literal (`pkg.T{3, "x"}`) but not a *keyed* one (`pkg.T{A: 3}`). Therefore: in your own code use keyed literals for any struct from another package, and design config structs knowing callers must key them.
 - GODEBUG + the `go` line gate behavioral changes [1.21]. When the stdlib must change a runtime default, it keys the old-vs-new behavior off the `go` line in `go.mod`. You get the same mechanism for free, and the lesson for *your* API is that a behavior change is a breaking change even when the *signature* is identical.
@@ -229,9 +229,9 @@ type Point struct{ X, Y int }
 
 ---
 
-## Evolving without breaking: fields, methods, Deprecated {#backward-compat}
+## Breaking in-scope vs external evolution and Deprecated {#backward-compat}
 
-The Go 1 doc enumerates exactly what stays compatible. Apply it to your packages:
+Never leave `// Deprecated:` wrappers, aliases, or dual paths for in-scope callers—migrate every in-scope caller directly and delete the old symbol. Use additive evolution, `// Deprecated:`, `//go:fix inline`, or `/v2` paths strictly for published modules with out-of-scope external consumers:
 
 **Safe (additive):**
 - Add an exported function, method, type, const, or variable.

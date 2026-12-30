@@ -5,9 +5,10 @@ description: 'Use when writing, reviewing, or refactoring Nim code and toolchain
 
 # Nim practice
 
-This skill changes how an agent writes Nim for the 2.4 compiler: the 2.4 string and thread APIs, explicit import cycles, and the compiler gates that prove the result.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Pins
+## Before you write
+
 Grounded on 2026-12-12 against Nim 2.4.2.
 
 Read `.nimble`, `nim.cfg`, `config.nims`, the lock file, and `tests/` before changing flags or dependencies. The project pin wins over this skill.
@@ -49,8 +50,9 @@ Read `.nimble`, `nim.cfg`, `config.nims`, the lock file, and `tests/` before cha
 
 `Defect` stays outside `{.raises.}` tracking, so `{.raises: [].}` does not stop a `Defect`. `unsafeIsolate` performs no checks; treat it like a cast.
 
-## Verify
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+## Check the work
+
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the project's scripts first when they exist. Otherwise run these under `timeout`.
 
@@ -61,7 +63,8 @@ Run the project's scripts first when they exist. Otherwise run these under `time
 
 Never use `-d:danger` in a gate: it disables every runtime check. After changing the requirements in `.nimble`, run `timeout 120 nimble lock`. To move existing pins to newer releases, run `timeout 120 nimble lock --refresh`. Update dependencies in no other way, and review the lock file after either command.
 
-## References
+## Reach for more only when
+
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

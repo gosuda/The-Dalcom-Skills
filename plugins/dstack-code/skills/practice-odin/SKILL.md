@@ -5,9 +5,10 @@ description: 'Use when writing, reviewing, or refactoring Odin code, or settling
 
 # Odin practice
 
-This skill changes how an agent writes Odin for the dev-2026-12 compiler: the current `core:os`, reflection, container, and sort APIs, and the vet gate that checks the result.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Pins
+## Before you write
+
 Grounded on 2026-12-12 against Odin dev-2026-12.
 
 Read `ols.json`, `odinfmt.json`, the build scripts (`Makefile`, `justfile`, `build.sh`, `build.bat`), CI workflows, and file-level `#+build`, `#+feature`, and `#+vet` tags. Check `odin version` before editing. The project version and style flags win over this skill: never raise a toolchain pin, change `-collection` paths, or emit an API newer than the pinned Odin release unasked.
@@ -78,8 +79,9 @@ Read `ols.json`, `odinfmt.json`, the build scripts (`Makefile`, `justfile`, `bui
 | Exported helpers in a package | `#+private` (package) or `#+private file` above `package`; or `@(private)` or `@(private="file")` on one item | always |
 | Virtual arena in a single-threaded program | `arena.flags += {.Single_Thread}` skips the atomic operations | dev-2026-12 |
 
-## Verify
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+## Check the work
+
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the project's build and test scripts first when they exist. Otherwise run these under `timeout`.
 
@@ -91,7 +93,8 @@ Run the project's build and test scripts first when they exist. Otherwise run th
 
 Notes: `-sanitize:` takes one value per invocation, and `#must_tail` can interfere with `-sanitize:address`. Replay a failing random test with `-define:ODIN_TEST_RANDOM_SEED=<seed>`. `ODIN_TEST_INLINE=true` runs tests on the main thread. The Odin CI script runs `-vet -vet-tabs -strict-style -vet-style -warnings-as-errors -disallow-do`; add `-strict-style` when the project follows it.
 
-## References
+## Reach for more only when
+
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

@@ -5,9 +5,10 @@ description: 'Use when writing, reviewing, or refactoring Spring Boot code, conf
 
 # Spring Boot practice
 
-This skill moves Spring Boot 4 code off the Boot 3 and Boot 4.0 forms that no longer compile or no longer take effect, and it changes only the code the task names inside the project.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Pins
+## Before you write
+
 Read the project pins and configuration first: `build.gradle.kts`, `build.gradle`, or `pom.xml`, the Boot version or `spring-boot-starter-parent`, `gradle/libs.versions.toml` or the BOM, `application.properties` or `application.yaml` with its per-profile files, and the files under `src/test`. The project version wins over this skill; never raise a pin unasked. Language tooling (format, static analysis, nullness, test libraries, and property tests) follows the project's language setup, as practice-java describes. Versions that the Boot BOM manages, such as Mockito, Jackson, JUnit, AssertJ, and Flyway, take the BOM's version when the project imports it, so never pin them over it. Grounded on 2026-12-22 against Spring Boot 4.2.1. Use 4.2.1 or later for new projects: the 4.2.0 BOM pins Tomcat 11.0.27, which CVE-2026-118028 (critical) affects.
 
 ## Picks for new code
@@ -111,8 +112,9 @@ Read the project pins and configuration first: `build.gradle.kts`, `build.gradle
 | Build | `org.springframework.boot.BootstrapRegistry` | `org.springframework.boot.bootstrap` | Boot 4.0 |
 | Build | a run image left to the builder default | set `runImage` to a fixed tag for a reproducible image; Boot 4.2 defaults to `paketobuildpacks/ubuntu-resolute-run-tiny:latest` | 4.2 |
 
-## Verify
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+## Check the work
+
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the practice-java checks first. Spring adds one check that can fail on its own:
 
@@ -122,7 +124,8 @@ timeout 15m ./gradlew processTestAot
 
 Maven: `-DskipTests` no longer skips AOT test processing (4.1); use `-Dmaven.test.skip=true` only when no test may run.
 
-## References
+## Reach for more only when
+
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

@@ -4,29 +4,15 @@ description: 'Use when the user wants to classify a target state and page an on-
 disable-model-invocation: true
 ---
 
-# Single-snapshot alert
+# Watch for structured
 
-You look once, classify what you see, and page a human when the rules say so. The user names a target to observe, the severity rules to judge it by, and where each severity level should route. You read the current state a single time, put it into exactly one severity bucket, and when the on-call policy for that level demands a page, you send it through the alerting API and report back with severity, routing, and what the page did.
+Take a single read-only snapshot of a named target, classify it into one severity level, and send an on-call page only on explicit human invocation after previewing target and consequence. Continuous non-paging polling belongs to `watch-for`.
 
-Looking is read-only. Paging is remote, since it sends through the alerting API to real routing destinations, so it only ever happens on explicit human invocation, and you preview the target and the consequence before any page goes out or any credential is used.
+## Single-snapshot evaluation and paging
 
-Require five things before starting, all required: the watch target state (a reachable, named resource, endpoint, log stream, or metric), the severity rules (each level naming the threshold or pattern that triggers it), the routing table (each severity level mapped to its channel, team, person, or endpoint destinations), the on-call policy (escalation chain, acknowledgement timeout, and paging method per level), and the paging API endpoint (the remote alerting or on-call base URL).
-
-## Reading once and deciding whether to page
-
-Work the steps in order. You take one snapshot, never a running watch; continuous observation without paging (`watch-for`) is out of scope here.
-
-1. Read the current state of the watch target. You are done with this step when the state is read or the target is reported unreachable.
-2. Compare what you observed against the severity rules and classify it into exactly one severity level.
-3. Look up the routing targets for that level. If the routing table has no entry for it, stop here and report the classification with a missing-route flag.
-4. When the on-call policy requires paging at this level, confirm the paging API endpoint is reachable, build the page carrying severity, target identity, observation summary, and routing targets, send it, and record the confirmation or the failure.
-5. Assemble the structured report: watch target, observed state, classified severity, routing targets, on-call disposition, and timestamps.
-
-## When the snapshot will not cooperate
-
-If the target cannot be reached, report its identity and the error, send no page, and leave severity unclassified. If an observation fits no single level or fits several, report it with every candidate level flagged and send no page, since a human resolves the ambiguity. If a classified severity has no routing entry, report it with the missing-route flag and send no page. If the paging API cannot be reached, report classification and routing intact with disposition set to page-failed; if it rejects the payload, report the API error with disposition set to page-rejected. Neither paging failure retries automatically.
-
-Whatever fails, the structured report still goes out, since no failure class suppresses it, and you never retry on your own or widen the scope to compensate.
-
-## Output
-A structured report with the watch target identity, the observed state snapshot, the classified severity level, the routing targets, the on-call disposition (paged, escalated, acknowledged, not-applicable, page-failed, or page-rejected), the observation timestamp, and the paging confirmation timestamp whenever a page went out.
+Require all five inputs upfront: `watch target`, `severity rules`, `routing table`, `on-call policy`, and `paging API endpoint`.
+1. Read target state once (if unreachable, report target + error, leave severity unclassified, and send no page).
+2. Match against `severity rules` into exactly one level (if zero or multiple levels match, flag all candidates and send no page).
+3. Resolve `routing table` destinations (if absent, flag `missing-route` and send no page).
+4. If `on-call policy` requires paging, preview destination/consequence, verify `paging API endpoint` reachability, send payload (severity, target, summary, routes) once without automatic retry, and record confirmation or `page-failed` / `page-rejected`.
+5. Always emit the structured report: target identity, observed snapshot, severity, routes, disposition (`paged`, `escalated`, `acknowledged`, `not-applicable`, `page-failed`, or `page-rejected`), observation timestamp, and paging confirmation timestamp.

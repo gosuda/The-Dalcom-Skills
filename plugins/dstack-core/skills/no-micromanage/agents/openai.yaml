@@ -1,5 +1,5 @@
 interface:
   display_name: "No Micromanage"
-  short_description: "Use when executing or delegating engineering work without step-by-step confirmation prompts, routine tactical check-ins, or procedural worker scripts, driving offensive and breaking-driven changes by contract and invariants."
+  short_description: "Use when executing or delegating work without step-by-step confirmation ceremony, routine check-ins, or procedural worker scripts, driving offensive and breaking-driven changes by contract and invariants."
 policy:
   allow_implicit_invocation: true

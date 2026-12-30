@@ -5,37 +5,11 @@ description: 'Use when asked to derive the general rule a request carries as exa
 
 # Generalize from cases
 
-Sometimes the ask arrives as examples instead of a rule ("do it like this one", "fix these three the same way", a pasted log with "you figure it out"). Your job is to state the rule those examples carry, draw its boundary, and hand the contract back for someone else to apply. You never apply the rule here, and you change nothing: no file, version control, credential, paid, published, deployed, or remote mutation.
+Derive a bounded general rule from positive/negative examples or a raw data drop without applying it. Read-only in chat; bare ambiguity with no examples routes to `askme`.
 
-## Gather the case set first
+## Procedure
 
-List every positive (instances pointed at approvingly or asked to be repeated) and every negative (anything named "not that", including an earlier attempt the user rejected). A rejected attempt is the most informative case in the set because it kills hypotheses no positive can. State the set size in your output so the reader knows how much evidence stands behind the rule.
-
-Two variants change the shape of this step:
-
-- With no negatives the hypothesis space is wide, so the probe step below carries the whole result.
-- A data drop (a pasted log, dump, folder, or link with no stated ask) is a case set where every item counts as positive. Read the shape of what was handed over as the case set, and your deliverable becomes a stated inferred intent handed back as a proposal to confirm.
-
-## Split features, then write rival rules
-
-Break each case into features, meaning observable attributes (subject, location, shape, trigger, wording, scale). Attributes, never impressions: "returns early on nil" is a feature, "is clean" is not.
-
-Then mark each attribute as candidate invariant (present in every positive, absent from every negative) or incidental (varies across positives). With a single positive this step decides nothing, so every attribute stays candidate invariant and the probe does the work.
-
-Now write 2 to 4 rival rules, ordered from narrow to broad, one sentence each. Every candidate must reproduce all positives and exclude all negatives. A candidate that misses a supplied case is dead: drop it and name the case that killed it. If the filter leaves exactly one candidate, the induction is settled and you go straight to bounding.
-
-Write the rivals unless the filter already reduced the field to one: a single hypothesis with nothing to compare it against is a guess.
-
-## Probe with a real item
-
-Find something in the user's own material (another file, row, sibling call site, neighboring paragraph) that the surviving candidates classify differently. That item is the discriminator.
-
-Resolve it from evidence first using search, read, language server output, or a scout subagent. If the material shows the probe already follows one candidate's rule, that candidate wins and the question dies. Ask the human only when evidence cannot settle it, as one single-select question showing what each reading would do to the probe item, with a recommended default. Never ask a probe the material already answers.
-
-## Bound the rule and hand it off
-
-A rule is not stated until its edge is. Name what it covers, what it deliberately excludes, and the nearest excluded neighbor (the closest thing a reader might expect to be swept in that will not be). "Everything similar" is not a boundary.
-
-Your output is the generalization contract: the case set with each case marked positive or negative, the surviving rule, the invariant attributes it rests on, the incidental attributes discarded, the boundary with its nearest excluded neighbor, and the probe with its basis and how it resolved. For a data drop, add the inferred intent as a proposal to confirm. On a structured output request, render the same contract as a fenced `generalization/v1` YAML block. Then stop. Acting on the rule belongs downstream.
-
-If the probe cannot be resolved from evidence and the human does not answer, emit the surviving candidates with the probe marked open and unresolved. Never swallow an open probe or pretend the rule is settled. On any failure, leave all source material unchanged and return whatever partial contract you have.
+1. Inventory the case set (count + each positive and negative/rejected attempt; data drops treat items as positives to propose inferred intent).
+2. Decompose cases into observable attributes (never vague impressions), split candidate invariants (in all positives, zero negatives) from incidentals, and draft 2-4 rival 1-sentence rules ordered narrow to broad that cover all positives and zero negatives (dropping and naming killed rivals).
+3. Pick a real discriminator item in the user's material where surviving rivals disagree; settle it via codebase search/read/LSP first, asking one single-select human probe with `(Recommended)` only when evidence cannot decide.
+4. Emit the generalization contract (or fenced `generalization/v1` YAML if requested): marked case set, surviving rule (or open rivals if probe stays unanswered), invariant vs discarded attributes, explicit boundary + nearest excluded neighbor, probe resolution, and data-drop intent proposal. Stop without editing files.

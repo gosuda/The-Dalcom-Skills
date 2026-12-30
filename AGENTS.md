@@ -8,7 +8,7 @@ Follow explicit requirements over defaults. Choose the smallest complete change 
 
 - Never force-push, rewrite published history, or push to `main`, default, protected, or unverified refs.
 - For requested publication or hosted feedback repair, verify account, destination, protection, full OIDs, and discussion state, then push new or fast-forward feature refs, create or update the PR/MR, reply, and resolve addressed threads automatically. Leave disputes open.
-- Require explicit approval for removing live behavior, discarding data/history, creating forks, changing credentials, spending, external assessments, deploying, releasing, or merging.
+- Require explicit approval for breaking out-of-scope consumers you cannot migrate, discarding data/history, creating forks, changing credentials, spending, external assessments, deploying, releasing, or merging.
 
 ## Architecture and generation
 
@@ -29,7 +29,7 @@ Follow explicit requirements over defaults. Choose the smallest complete change 
 
 ## Conventions and QA
 
-- Fix root causes, migrate callers in one change, and leave no shims or explanatory comments (keep legal notices, required rustdoc/invariants, evidence rows, and `// SAFETY:` where required).
+- Enforce offensive programming, atomic breaking-driven cutovers across in-scope surfaces, and real entropy reduction: parse once at trust boundaries, fail fast on broken internal invariants with zero fallbacks, migrate all in-scope callers with zero shims or deprecation cycles, and write no explanatory comments (keep legal notices, required rustdoc/invariants, evidence rows, and `// SAFETY:` where required).
 - Diagrams use D2 rendered to SVG, never Mermaid.
 - Skill frontmatter: strict YAML (`name` matching slug, `description` starting with a trigger phrase unless `disable-model-invocation: true`). Single-quote scalars containing `: `.
 - Voice gate (`scripts/check-voice.py`): straight ASCII quotes, sentence-case headings, no bold-label runs, no dense em/en-dash runs, no filler words.

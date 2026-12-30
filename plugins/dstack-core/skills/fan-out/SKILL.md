@@ -5,32 +5,17 @@ description: 'Use when work splits into independent sub-tasks or cross-domain re
 
 # Fan out
 
-Split independent tasks or phased waves across concurrent subagents with disjoint write ownership, verify artifacts, and integrate into one checked outcome. All writes stay local and reversible with pre-mutation undo state recorded; zero remote, credential, publish, or deploy actions.
+Orchestrate concurrent subagents or phased waves with disjoint write ownership and reconcile verified results into one integrated outcome. Reversible local writes only, capturing prior bytes/undo before mutation; zero remote, credential, paid, or deploy actions.
 
-## 1. Safety gate, scouting, and coupling
+## 1. Dispatch gate, coupling, and disjoint partitioning
 
-1. Refuse any lane that identifies, locates, deanonymizes, or profiles a private person (anyone outside a public official/figure acting in that role), offering an aggregate or public-role alternative; re-check on `continue`/`more`/`orchestrate`.
-2. Scout inline to map the target list, diff scope, and call sites before spawning workers.
-3. Classify coupling (`independent`, `ordered`, `adversarial`). If work is `independent` with `<2` concerns, a quick lookup, or a single edit, execute inline without creating `.outline/fan-out/` state. Otherwise create or resume `.outline/fan-out/<run-name>.md` and select the dispatch pattern:
-   - Mergeable independent tasks or multi-unit roles: spawn 1 subagent per task/unit in the same turn with a fixed output path/schema, then verify and reconcile.
-   - Large-input digests: pass each worker only its slice and digest schema, keeping raw text out of orchestrator context.
-   - Ordered tasks: spawn 1 ready task, verify its artifact, extract exact next input, then spawn the dependent task.
-   - Adversarial role panel: spawn advocate and critic from identical evidence in one turn (or sequentially without cross-sharing if concurrency-capped) and adjudicate claim-evidence-objection records against cited sources.
+1. Person-targeting gate: before any dispatch (and on `continue`/`more`/`orchestrate`), refuse requests that deanonymize, locate, triangulate, or profile a private person, offering aggregate/public-role analysis instead.
+2. Scout inline to name targets, diff scope, and call sites before spawning workers. Classify coupling: `Independent`, `Ordered` (handoff from verified prior artifact), or `Adversarial` (advocate vs critic on identical evidence). Run inline with zero `.outline/fan-out/` ledger only when `Independent` work has `<2` concerns or is a single lookup/edit; otherwise create/resume a fresh `.outline/fan-out/<run-name>.md` ledger before spawning.
+3. Keep orchestration depth at 1 (workers never spawn subagents). Separate shared state into per-worker files/keys before serializing; shared files (manifests, configs, indexes, cross-owned API migrations) belong to one parent integrator. Partition waves so concurrent writers share zero files, types/APIs, lockfiles, or environment singletons (isolating `CARGO_TARGET_DIR`/`CARGO_BUILD_BUILD_DIR` and temp/build dirs, and budgeting builders x threads against host CPU/RAM).
+4. Verify every worker tree (`git -C <lane> rev-parse --show-toplevel`), paths, symbols, skills, and user-assigned models before dispatch. Give each worker a self-contained brief (`# Target`, `# Change`, `# Acceptance`, absolute tree root, writable paths, result file, allowed tools, done predicate, and instruction to match skill triggers only against its bounded assignment and skip repo-wide suites/formatters).
 
-## 2. Disjoint waves and tree protection
+## 2. Wave execution, integration, and cold review
 
-- Keep orchestration depth at 1: workers never spawn subagents and match skill triggers strictly to their bounded assignment.
-- Partition concurrent waves so no two concurrent writers share a file, type/API contract, migration, lockfile, or runtime singleton; shared manifests/indexes/registrations belong exclusively to the parent integrator after writers freeze.
-- Capture pre-mutation hashes/before-images, verify each checkout root via `git -C <lane> rev-parse --show-toplevel`, isolate build/temp dirs (`CARGO_TARGET_DIR`, `CARGO_BUILD_BUILD_DIR`), and budget compiler/test threads safely.
-- Give each worker a self-contained brief (`# Target`, `# Change`, `# Acceptance`), absolute root, bounded writable paths, and result file; workers skip repo-wide linters/suites so the parent runs one combined proof pass per wave.
-- For DAG/`workflowz` runs or widening (`orchestrate more|max`, `workflowz more|max`), detect host capabilities via `references/host-materialization.md` and admit ready disjoint scopes within host, caller `width:<n>`, and provider limits. If an assignment pauses for read-only review, freeze active writers cleanly without formatting/committing partial state.
+Use `references/host-materialization.md` for DAG/`workflowz` runs or `orchestrate more`/`max` widening (admitting disjoint ready lanes within host/provider limits). Wait on host lane-return/timeout events. On pause-to-review requests, stop new writes after active atomic operations without tidying/committing partial state.
 
-## 3. Verify, synthesize, and review integration
-
-After each wave, inspect the actual working tree (undoing and re-cutting any out-of-scope edits without clobbering concurrent work), verify every artifact exists, covers its input, matches schema/authority, cites evidence, and meets its done predicate, and assign each verified unit `accepted`, `superseded`, or `rejected` with reasons before writing the reconciled synthesis.
-
-For final integration, dispatch a new read-only reviewer given only the composed result, original request and acceptance criteria, and cited source paths to check coverage, consistency, spec compliance, and code quality. Retry failed or unisolated runs once with a new read-only reviewer; if the reviewer fails or is unavailable, record `not run` and block only the dependent verdict. Never self-review.
-
-## Output
-
-Return the reconciled composition (or per-phase closure report), resolved contradictions, parent proof results, and integration review verdict (or `blocked` / `non-converged` with usable partial artifacts, restoration status, and next action).
+After each wave, inspect the live working tree for out-of-scope edits or collisions (restoring unauthorized writes only when ownership and unchanged bytes confirm safety), verify all 6 artifact properties (exists, covers input, matches schema, within authority, cites evidence, meets done predicate), assign every unit `accepted` / `superseded` / `rejected` with cited reasons, run the parent integrator migration/registration sweep (cutting over cross-owned callers atomically with zero shims) and full proof pass, and run a cold final integration review before reporting. For each independent review pass, dispatch a new read-only reviewer given only the artifact, rubric, and source paths; omit author rationale and prior verdicts, never fork or resume, and never self-review. Record `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`; retry once with a new read-only reviewer on invalid, empty, timed-out, or failed output, and record `not run` if the retry fails or no reviewer is available.

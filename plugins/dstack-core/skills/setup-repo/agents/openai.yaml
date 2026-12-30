@@ -1,5 +1,5 @@
 interface:
   display_name: "Setup Repo"
-  short_description: "Use when the user asks to set up a repository: deterministic gitignore, repository-native pre-commit hooks, or REVIEW.md and CONTRIBUTE.md rules that enforce anti-slop, anti-spaghetti, and offensive-minimalism defaults."
+  short_description: "Use when setting up a repository natively with deterministic .gitignore blocks, pre-commit hooks wired strictly to declared repository gates, and grounded REVIEW.md / CONTRIBUTE.md rules enforcing anti-slop, anti-spaghetti, and offensive breaking-driven defaults."
 policy:
   allow_implicit_invocation: true

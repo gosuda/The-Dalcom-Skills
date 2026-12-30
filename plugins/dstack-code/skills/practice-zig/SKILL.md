@@ -5,9 +5,10 @@ description: 'Use when writing, reviewing, or refactoring Zig code against the c
 
 # Zig practice
 
-This skill changes how an agent writes Zig for the 0.17 toolchain: the `Init`, `Io`, unmanaged container, and builtin forms that replaced the 0.14 APIs, and the gates that prove the result.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Pins
+## Before you write
+
 Grounded on 2026-12-12 against Zig 0.17.1.
 
 Read `build.zig`, `build.zig.zon`, and `src/root.zig` first. The `.minimum_zig_version` field and the pinned toolchain win over this skill. Never raise a pin unless asked.
@@ -60,8 +61,9 @@ Read `build.zig`, `build.zig.zon`, and `src/root.zig` first. The `.minimum_zig_v
 | `findProgram` at configure time for a vendored tool | `findProgramLazy` at make time; only `findProgram` poisons the configure cache | 0.17 |
 | `error.SkipZigTest` inside a fuzz case, expected to stop the fuzzer | Discards that input; the fuzzer keeps running | 0.17.1 std source |
 
-## Verify
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+## Check the work
+
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the project's own steps when they exist. Otherwise run each line under `timeout`.
 
@@ -73,7 +75,8 @@ Run the project's own steps when they exist. Otherwise run each line under `time
 
 Notes: `--fuzz` with no limit runs forever and turns on the web interface, so a gate always passes a limit (suffixes and the target list: see `references/testing.md`).
 
-## References
+## Reach for more only when
+
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

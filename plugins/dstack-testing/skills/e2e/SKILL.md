@@ -5,68 +5,14 @@ description: 'Use when user journeys must be proven end to end through the real 
 
 # End-to-end testing
 
-An end-to-end test proves a user journey through the real system: the real entry point, the real services behind it, and the real data store, with nothing faked inside the boundary the user crosses. You pick the journeys that matter, give each one a verdict the system itself supplies, run them against a stack you started, and report what held and what broke.
+Prove high-value user journeys end-to-end against a locally started or disposable real stack (real entry point, services, migrations, and database; wire-contract fakes only for external third-party boundaries such as payments/SMS, explicitly listed), writing only e2e tests/seeds/harness files and evidence while reporting product defects with reproductions instead of patching product source. Tear down owned handles/ports/data dirs on exit; never touch production, shared environments, or live credentials.
 
-Write e2e test files, their seed data, and harness configuration in the project's e2e location, plus local evidence such as traces, screenshots, and logs. Product source stays untouched: a product defect that a journey exposes is a finding with a reproduction, never a patch. Use only a local or disposable stack and data that belong to this run. Never touch production, a shared environment, or a real credential. When the run ends, stop what you started and dispose of the run's data. Identify what you started by the port, data directory, or handle you launched it with, never by process name.
+## Budgets, independent oracles, and execution
 
-## Inputs
-| Input | Requirement |
-|---|---|
-| A runnable system | The commands that start the application and its dependencies locally, or a disposable environment the user names. If it cannot start, stop as `environment-blocked` with the exact failure. |
-| Journeys | The journeys the user names, or the requirement or change they come from. |
-| An e2e runner | The project's own runner, found in its manifest. With none, script the journey through the entry point in the project's test language, using the browser driver, CLI, or HTTP client already available. Never install a framework unasked. |
+Record caller budgets (or defaults: `5` journeys, `2` test/harness repair attempts per journey, `2` unchanged flake reruns per failure, `3` full-suite runs; halt `budget-spent` rather than raising any line). Require runnable local stack commands (else `environment-blocked`) and use the manifest's existing e2e runner (else project-language entry-point script; never install unasked frameworks).
+1. Rank journeys by user loss (money/data -> auth/core value -> settings/edges), writing `(start state, user-handle steps, observable outcome)` and listing unbudgeted journeys.
+2. Require an independent oracle outside the tested code path (second-interface DB/API read, emitted webhook/file, hand-computed value, or second-session view) plus a named fault caught; cut journeys lacking an independent oracle (never relying on snapshots, status 200, or absent errors alone).
+3. Preflight pinned runtimes/ports, boot the real stack with isolated run data (polling readiness `<=2m`, else `environment-blocked`), drive only public roles/labels/endpoints/CLI commands (testing rapid concurrent live-view updates and condition timeouts without fixed sleeps), and force each journey to fail once by omitting its decisive step (sharpening or cutting any test that still passes).
+4. Classify failures into `Test defect` (repair within budget), `Flake` (fix root race/state or mark `flake-suspect`), `Product defect` (keep failing test + reproduction), or `Environment failure` (`environment-blocked`).
 
-## The budget
-
-A budget the user states replaces the matching default. Write the budget down before the first action, count every unit as it is spent, and never raise a line yourself.
-
-| Line | Default | One unit is |
-|---|---|---|
-| Journeys | 5 | One user journey taken from entry point to final outcome |
-| Repair attempts | 2 per journey | One change to a test, seed, or harness followed by a rerun of that journey, a sharpened verdict included |
-| Flake reruns | 2 per failing test | One unchanged rerun made only to tell a flake from a failure |
-| Full-suite runs | 3 | One run of the whole e2e suite |
-
-When a line is spent with work outstanding, stop, leave the tree runnable, and report `budget-spent`: what was covered, what was not, and the budget that would finish it.
-
-## Pick the journeys
-
-Rank candidate journeys by what a user loses when one breaks: money and data first, then sign-in and the main path to value, then settings and edge screens. Take the top of the ranking up to the journey budget and list the journeys left out. Write each chosen journey as a starting state, the steps through the real entry point, and the final observable outcome.
-
-## Give each journey an honest verdict
-
-The verdict is an outcome the system produces, checked through an oracle that does not share the code path under test: the persisted record read back through a second interface, the message, file, or webhook that arrived, a value worked out by hand from the requirement, or the state a second session sees. Name the fault each journey would catch, such as an order saved with the wrong total or a session that survives sign-out.
-
-A saved page or response used as the expected output is not a verdict. Neither is the absence of an error, the presence of an element, or a status code alone. A journey with no independent oracle is cut, listed as cut, and never counted as covered.
-
-## Start the real stack
-
-Before the first start, run a read-only environment check: the runtime and toolchain versions the project pins are present, the port is free, and the required services are reachable. Repair what it reports before starting anything. Start the system the way a deployment does: real services, the real database engine, migrations applied, and a fresh data set that belongs to this run alone. Replace only what sits outside the system boundary and cannot run locally, such as a payment provider or an SMS gateway, with a fake that obeys the real wire contract, and list every replacement. Wait for readiness by polling a health signal for at most two minutes; a stack that is not ready by then is `environment-blocked`.
-
-## Write and run the journeys
-
-1. Drive each journey through handles a user has: roles, labels, visible text, public endpoints, and documented commands. Internal state and private selectors stay out of the test.
-2. Exercise every live interface that shows the journey's progress or outcome. Record what each shows separately. Count the journey once across all interfaces.
-3. When the journey updates a live view, make several changes in rapid succession. Capture and check each view's redraws during the changes as well as the final outcome.
-4. Let each test create the state it needs through a seed step or the public interface, and leave nothing another test reads. Tests pass alone, in any order, and beside each other.
-5. Wait on conditions with a timeout, never on fixed sleeps.
-6. See each journey fail once before trusting it. Drop its decisive step, for example do not submit the order, and confirm the verdict assertion fails for that reason. A journey that still passes proves nothing: sharpen its verdict inside the repair budget, or cut it.
-7. Run each new journey alone as you write it. When all of them are written, spend one full-suite run; a later full-suite run follows only a repair.
-
-## Classify each failure
-
-| Class | Sign | What you do |
-|---|---|---|
-| Test defect | The system did the right thing and the test missed it: a selector, a wait, a seed, the harness | Repair inside the repair budget |
-| Flake | An unchanged rerun passes | Find the source: an unawaited condition, shared state, order dependence, or time. Fix that source inside the repair budget, or report `flake-suspect` |
-| Product defect | The system did the wrong thing at a step | Record reproduction steps, the expected outcome with its source, the observed outcome, and the evidence. Keep the test as written |
-| Environment failure | The stack will not start or dies mid-run | Stop as `environment-blocked` |
-
-## When the run stops early
-
-- The next action a journey needs would pass a budget line: `budget-spent`, with covered and uncovered journeys. Finishing the plan exactly at a line is not an early stop.
-- The stack cannot start or stay up: `environment-blocked`, with the command and its output.
-- The run would need a real credential, production, or a shared environment: stop and name the need.
-
-## Output
-The budget, allowed against spent. One row per journey: status (`pass`, `product-defect`, `flake-suspect`, `test-defect` for a journey whose test or harness still needs repair, `cut`, or `not-reached`), its oracle, the fault it catches, and its failing-once result. The replaced dependencies, the test files written, the commands that rerun them, the product findings, and the journeys left out. One overall result: `pass` when every budgeted journey passed, `defects-found`, `partial` when a journey was cut or stayed `flake-suspect` or `test-defect` and nothing failed, `budget-spent`, or `environment-blocked`. A journey that did not run is never reported as passing.
+Return allowed-vs-spent budget, per-journey table (`pass|product-defect|flake-suspect|test-defect|cut|not-reached`, oracle, fault caught, fail-once proof), listed external fakes, written files + rerun commands, product defects, omitted journeys, and overall verdict (`pass|defects-found|partial|budget-spent|environment-blocked`).

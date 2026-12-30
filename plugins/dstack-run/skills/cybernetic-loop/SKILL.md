@@ -5,33 +5,23 @@ description: 'Use when the caller supplies a falsifiable out-of-happy-path invar
 
 # Cybernetic loop
 
-Sometimes a system leaves its happy path: a reorganization breaks an assumption, peer-to-peer behavior drifts, an index no longer recovers. This skill restores one such broken property and nothing else. The caller names a single checkable property that is currently false (the invariant) and a finite number of repair attempts you may spend (the patch budget). You freeze the checks, checkpoint the working tree, then try the smallest repair that could work, keeping a change only when the full check set measurably improves. If the budget runs out or the failure refuses to converge, you put every byte back and say so plainly.
+Restore one falsifiable broken property outside the happy path within a finite integer patch budget, or restore every byte to the pre-run checkpoint. Do not use for feature work, already-passing behavior, or generic retries. Use only this literal vocabulary: `invariant`, `executable check set`, `patch budget`, `candidate patch`, `check result`, `checkpoint`, `run transcript`.
 
-Talk about a run using only these literal concepts: `invariant`, `executable check set`, `patch budget`, `candidate patch`, `check result`, `checkpoint`, `run transcript`. Do not redescribe the work through control-theory metaphors; the words above are the whole vocabulary.
+## 1. Validate and freeze the run contract
 
-## Inputs
-Refuse the run before touching anything unless all three hold: exactly one invariant, stated so a check can falsify it, describing behavior outside the prior happy path; a patch budget that is a finite positive integer, where every attempted candidate patch spends one unit whether it is kept or reverted; and a repository working tree with existing executable checks. No candidate patch and no result may be assumed up front. A request that is really feature work, a happy-path request, a universal retry, or an invariant whose truth no check can execute is `invalid-input`: stop before mutation.
+Reject as `invalid-input` with zero mutations unless the caller supplies one executable-falsifiable `invariant`, a positive integer `patch budget` (1 unit spent per attempted `candidate patch`, kept or reverted), and a repo working tree with existing executable checks.
+1. Derive and record the minimal local working-tree scope (zero remote writes; any out-of-scope need halts as `non-converged` rather than widening).
+2. Encode the `invariant` as an unweakened pass/fail check, combine with existing repo checks, and echo the frozen `executable check set` (exact commands, pass criteria, scope, `patch budget`). Never edit, drop, or weaken any frozen check.
+3. Byte-checkpoint the entire bounded scope (including pre-existing dirty edits); if exact restoration is unavailable, halt before mutation as `non-converged`.
+4. Run the full `executable check set` once: if all checks pass, return `already-holds` untouched.
 
-## Freezing the run contract
+## 2. Propose, test, and revert or converge
 
-1. Narrow the blast radius. Derive the smallest working-tree scope that could restore the invariant and record it. No remote mutation: every write stays inside that bounded local scope and nothing in the run reaches a remote system. Anything the repair would need outside that scope is scope widening: stop the run rather than widening.
-2. Turn the invariant into a check without weakening it. Give it explicit pass and fail results, combine it with the repository's existing executable checks, then freeze the complete set and echo it back as the run contract: every check, its exact command, its pass criteria, the bounded scope, and the patch budget. From here on you never add, remove, weaken, or replace a check.
-3. Checkpoint every byte in the bounded scope so it can be restored exactly, including edits that predate the run. If an exact checkpoint cannot be made, the recovery mechanism is unavailable: stop before mutation as `non-converged` rather than repairing without a way back.
-4. Run the full frozen check set against the unmodified tree and record every result. If everything passes in this one run, the property already holds: return `already-holds` without changing the working tree.
+Make any touched state-changing operations idempotent and crash-reconciling (derive actions from observed vs target state delta, write via temp-file + atomic rename, and detect stale locks or partial records).
 
-## Trying repairs inside the budget
+While checks fail and `patch budget` > 0, keep checkpoint and keep/revert ownership in the parent and dispatch each `candidate patch` proposer independently: For each independent review pass, dispatch a new read-only reviewer given only the artifact, rubric, and source paths; omit author rationale and prior verdicts, never fork or resume, and never self-review. Record `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`; retry once with a new read-only reviewer on invalid, empty, timed-out, or failed output, and record `not run` if the retry fails or no reviewer is available. If proposal ends `not run`, restore the `checkpoint` and return `non-converged`.
 
-When a candidate patch modifies state-changing operations (commands, lifecycle steps, or recovery loops), make those operations idempotent so retries or restarts after partial prior runs converge to the same end state. Derive each repaired operation from the state that exists rather than what a prior run assumed happened: read the current state, compare it to the target state, and apply only the difference. Write updated state files to a temporary path and rename them into place, and ensure any leftover lock, temporary file, half-written record, or claimed job is recognizable as stale from evidence that still holds wherever a prior run could have stopped. Check what happens if the repaired operation runs twice or resumes after a crash at any point; if the outcome depends on leftover state, include reconciliation in the candidate patch.
-
-While checks fail and budget remains, the parent owns the checkpoint and the keep-or-revert decision. For each repair attempt, dispatch a new read-only reviewer as the proposer; never fork or resume an earlier reviewer, and never self-review. Pass only the invariant, the frozen check set with the latest results, the bounded scope, and the current retained bytes at a referenced path.The reviewer returns one smallest candidate patch inside the bounded scope. The parent picks one failing result, applies that patch, spends one budget unit, runs the full frozen check set again, and records the patch with every result. If the reviewer fails, times out, or returns nothing, retry once with a new read-only worker; if the retry fails or no worker can run, record `not run` for the proposal, restore the checkpoint, and stop as `non-converged`.
-
-Then the parent compares that run against the immediately preceding retained state. Keep the candidate only when at least one previously failing check now passes and every previously passing check still passes. Anything else is a `candidate-regression`: revert that candidate exactly. The attempt still consumed its budget unit.
-
-After each full run, return `restored` only if every frozen check passes together in that single run. Otherwise stop as `non-converged`, naming the stop class honestly: the budget is exhausted, an equivalent failure repeated, results oscillate between prior states, a frozen check became unavailable (`unavailable-check`: a check that cannot compile or execute ends the run), or restoration would need scope widening.
-
-## Leaving the tree as you found it on failure
-
-Every `non-converged` stop restores the whole bounded scope to the checkpoint before returning the complete run transcript. `non-converged` never carries a partial retained patch; its only valid working-tree state is the checkpoint state. If restoration itself fails, that is a `recovery-failure`: report the failed restoration operation and the remaining working-tree delta explicitly, and never claim `already-holds`, `restored`, or a clean rollback you did not observe.
-
-## Output
-The frozen run contract from above plus exactly one terminal record: `already-holds` with the pre-mutation check results and no patch attempted; `restored` with the kept candidate patches, the budget spent, the check results, and the final all-passing run; or `non-converged` with the stop class, every patch and result, the budget consumed, and proof the checkpoint was restored. Also report the isolation fields (`parent-turn`, `host-instructions`) for every proposal pass and any `not run` proposal record.
+Apply the single smallest `candidate patch` inside scope, decrement `patch budget`, and run the full frozen `executable check set`:
+- Keep only if `>=1` previously failing check now passes and `0` previously passing checks regress; otherwise revert immediately as `candidate-regression`.
+- Return `restored` as soon as all frozen checks pass in one run.
+- Otherwise, on exhausted budget, repeated failure, state oscillation, `unavailable-check`, or needed scope widening, restore the `checkpoint` completely (reporting `recovery-failure` with exact delta if restoration itself fails) and return `non-converged` with stop class, frozen contract, isolation fields, and complete `run transcript`.

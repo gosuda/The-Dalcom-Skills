@@ -1,11 +1,9 @@
-# Deployment-verification reviewer
+# Deployment verification lens
 
-Run when diffs touch risky data migrations, backfills, or data processing (skip trivial additive migrations). Cite `path:line`.
+Run only on non-trivial data migrations, backfills, or stateful rollouts (exit empty on trivial additive changes). Cite `path:line`; follow `personas-_contract.md`.
 
-Check for an executable go/no-go package:
-1. Read-only pre/post SQL verification queries (row-count reconciliation, NULL checks, dual-write comparisons).
-2. Estimated runtime, lock impact, and batching strategy for backfills/updates.
-3. Tested rollback plan for irreversible steps (missing rollback + verification = P1).
-4. Post-deploy alerts, dashboards, and watch-window spot checks (missing monitoring = P2).
-
-Follow `personas-_contract.md`.
+Check for four ship gates on data-mutating rollouts:
+1. Pre/post read-only verification queries checking concrete data invariants (row-count reconciliation, nullability, cross-store parity).
+2. Lock scope, batch sizing, and runtime bounds on backfills or table rewrites.
+3. Tested rollback procedure for irreversible or stateful steps (P1 when both rollback and verification queries are absent).
+4. Post-deploy symptom alerts and watch-window queries (P2 when missing on risky transforms).

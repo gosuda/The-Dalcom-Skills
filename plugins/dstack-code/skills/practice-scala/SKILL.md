@@ -5,9 +5,10 @@ description: 'Use when writing, reviewing, or refactoring Scala source, sbt or S
 
 # Scala practice
 
-This skill makes the agent write Scala 3 as the current compiler reads it, with fewer brace levels, typed errors, and `given` instances the checker can see, and it changes only the code the task names.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Pins
+## Before you write
+
 Read the project's own pins first: `build.sbt` for `scalaVersion` and `scalacOptions`, the sbt version file, `project/plugins.sbt`, `.scalafmt.conf`, `.scalafix.conf`, `.jvmopts`, and any `//> using` directive at the top of a source file. Scala 3.8 and later need JDK 17 or newer (<https://www.scala-lang.org/news/3.8/>; <https://docs.scala-lang.org/overviews/jdk-compatibility/overview.html>). The project's version wins over this skill; never raise a pin unasked. Grounded on 2026-12-12 against Scala 3.10.1.
 
 ## Picks for new code
@@ -66,8 +67,9 @@ Read the project's own pins first: `build.sbt` for `scalaVersion` and `scalacOpt
 | ZIO on Scala 3.10 with the old versions | upgrade to ZIO 2.1.26, zio-blocks 0.0.54, izumi-reflect 3.0.10, and neotype 0.7.2 first | 3.10 |
 | Upgrading the compiler and libraries together | upgrade in this order and let CI pass after each step: the build tool, JDK 17 or newer, Scala.js, Scala (start on 3.7.4 when the code passes explicit arguments to standard-library methods, and on 3.9.0 when it has many `with` types), then the libraries | 3.9 |
 
-## Verify
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+## Check the work
+
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run these under a timeout. A project's own scripts in `build.sbt` or a `Makefile` win. Type-check and lint are one step for Scala. Add `-Wall` to `scalacOptions` in `build.sbt` before you rely on it as a lint. To use Scalafix `RemoveUnused`, set `semanticdbEnabled := true` and add `-Wunused:imports` first; its sbt 2 plugin is `sbt-scalafix_sbt2_3`.
 
@@ -89,7 +91,8 @@ timeout 10m scala-cli test .
 
 To format, run `sbt scalafmtAll` or `scala-cli fmt .`, then run the check again; both rewrite files.
 
-## References
+## Reach for more only when
+
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

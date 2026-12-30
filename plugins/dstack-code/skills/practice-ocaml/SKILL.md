@@ -5,9 +5,10 @@ description: 'Use when writing, reviewing, or refactoring OCaml code, interfaces
 
 # OCaml practice
 
-This skill changes how an agent writes OCaml against the 5.5 compiler and the current Jane Street, Eio, Cmdliner, Yojson, and QCheck APIs, and checks the result with dune.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Pins
+## Before you write
+
 Grounded on 2026-12-12 against OCaml 5.5.2 and dune 3.25.0.
 
 Read `dune-project`, the generated `*.opam` files, `.ocamlformat`, the project `dune` files, and `dune-workspace` before changing versions or dependencies. The project compiler and library pins win over this skill. Do not raise a pin unless the task asks for the upgrade.
@@ -53,8 +54,9 @@ Read `dune-project`, the generated `*.opam` files, `.ocamlformat`, the project `
 | `QCheck.Gen.opt` and `QCheck2.Gen.opt` | `Gen.option` | 0.90 |
 | New concurrent code on `Lwt` or `Async` | `Eio` with `Eio_main.run`, `Switch.run`, and explicit `Eio.Stdenv` capabilities | eio 1.7 |
 
-## Verify
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+## Check the work
+
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the project's `make`, `just`, or CI wrapper when one exists. Otherwise run these under `timeout`.
 
@@ -65,15 +67,14 @@ Run the project's `make`, `just`, or CI wrapper when one exists. Otherwise run t
 
 Name the `dune` alias under test, such as `dune runtest test`, instead of running test binaries by hand. Keep one `Alcotest.run` case per behavior and one `QCheck` property per invariant.
 
-## Diagnose a workspace failure
+## Diagnosing workspace failures
 
-Start in the affected checkout and read `dune-project`, the workspace, relevant stanzas, hook commands and formatter pin, locating current declarations and registered case names rather than trusting old line numbers. Use `opam exec --switch="$sw" -- dune build --root . <target>` with the selected switch; for subprocesses and hooks that call bare tools or nested `opam exec`, apply `eval "$(opam env --switch="$sw" --set-switch)"` in their launching shell because `PATH` alone does not select the inner switch. Check `opam switch show`, `ocamlc -vnum`, `dune --version`, `ocamlformat --version` and the editor's `ocamllsp` origin; a `.cmi` version mismatch calls for matching the editor sandbox to the build compiler before rebuilding. Never change a pinned switch to fix discovery, and check native headers, pkg-config, link and runtime library paths separately. If the task requires the newest stable default compiler, verify `opam switch invariant`, installed `ocaml-base-compiler` and active `ocamlc` agree, excluding prereleases and disallowed variants.
+- Pin switch environment explicitly (`opam exec --switch="$sw" -- dune build --root . <target>`, plus `eval "$(opam env --switch="$sw" --set-switch)"` for nested shells/hooks) and verify `opam switch show`, `ocamlc -vnum`, `dune --version`, `ocamlformat --version`, and `ocamllsp` match (realigning sandbox `.cmi` mismatches without altering pinned switches).
+- Serialize Dune per build dir (or pass private `--build-dir`; never delete live locks; check blocks/inodes/`TMPDIR` on `ENOSPC`). Capture raw exit codes before filtering, never run stale binaries after failed builds, and target `.objs/byte/*.{cmi,cmo}` during partial migrations.
+- `dune promote` / `--auto-promote @fmt` is a file edit (can exit `1` while promoting), never a passing check—rerun `@fmt` without promotion to confirm exit `0`. Force test reruns (`dune test --force`) with per-case temp dirs (`Fun.protect`, isolated `HOME`/XDG) and register every `Alcotest` module + `.mli` signature together.
 
-Run one Dune operation per build directory. Wait for a live owner or use a private `--build-dir` consistently, including for generated files and tests; never remove a live lock. A cold build rebuilds dependencies but does not isolate the source from concurrent edits. For `ENOSPC`, check free blocks, inodes and quotas separately on the source, temporary and build volumes, and set a writable, adequately sized `TMPDIR` before invoking opam. For stale copied sources or restored interfaces, compare against a fresh build directory before attributing errors to source. Capture each command's complete output and own exit status before filtering, stop on a failed build rather than running an old binary, and during an incomplete migration target the module's `.cmi` and `.cmo` under the library's `.objs/byte` directory, deriving wrapped names from Dune's actual targets.
+## Reach for more only when
 
-Use the pinned formatter and actual alias (`@fmt` or `@lint`). An ignored file with a syntax error did not pass; inspect proposed diffs before promoting only intended paths. Where `dune promote` rejects `--root`, use `dune build --root . --auto-promote @fmt` with the actual alias in a checkout containing only reviewed corrections. Promotion is an edit, not a successful check: it can print `Promoting` and exit `1`; if copying formatted files back, require unchanged original bytes first, then rerun without auto-promotion and require zero status and no pending corrections. Run the required build and test targets in the hook's profile and order; Dune can reuse completed tests after interruption, so force the relevant alias with `--force` or run the rebuilt test binary directly and match suite names and counts against this run's output. For Alcotest, include each case module, its required interface (`val cases : unit Alcotest.test_case list`) and runner registration together, do not invent exports for pure runners, and check expected against actual after each action. Create unique per-case directories beneath `Filename.get_temp_dir_name ()`, isolate HOME and XDG state, clean up with `Fun.protect`, and run the binary twice outside Dune's sandbox to expose working-directory leaks. Report the checkout, versions, commands, statuses, observed cases, changed products and any blocked checks; never count a missing prerequisite as a pass.
-
-## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

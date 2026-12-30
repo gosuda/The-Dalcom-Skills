@@ -5,16 +5,11 @@ description: 'Use when the user asks for direction and a compilable 3D workflow 
 
 # Compile 3D workflow
 
-Turn an interview about direction into a workflow file a machine can check: a task DAG (topology), concept groups over those tasks (ontology), and control cycles (feedback loops). You write only the named local artifact file, and rollback is deleting that file. You touch no remote state or credentials, publish and deploy nothing, and make no irreversible change.
+Compile explicit user direction-interview answers into one validated YAML workflow artifact (`topology` DAG, `ontology` concept groups, and `feedback_loops` control cycles) at a required local output path. Local single-file write only (delete file to roll back; zero remote, VCS, or credential mutations).
 
-What you need before starting:
+## Boundary validation and YAML schema
 
-- A direction interview with the user, supplying all four of these, recorded verbatim and never inferred: the problem being solved, what success looks like, binding constraints, and what is explicitly out of scope.
-- The output file path for the workflow artifact. Required.
-
-## Author the artifact from the interview answers
-
-Build the three dimensions from what the user said. The file is YAML with this structure:
+Require verbatim user answers for all four interview fields (`problem`, `success_criteria`, `constraints`, `out_of_scope`) plus the output path; halt and name missing inputs without inferring direction. Author:
 
 ```yaml
 problem: <string>
@@ -37,26 +32,4 @@ feedback_loops:
     actuator: <string>
 ```
 
-Topology is a DAG of tasks. Each node carries an id, a task description, and a `depends_on` list naming the node ids it waits on. No cycles, no node depending on itself, and every `depends_on` entry must reference an existing node id. Ontology groups are named concept clusters over the work: every group is non-empty and every member must exist in the topology. Feedback loops are cybernetic control cycles: each loop names its sensor (what is measured), comparator (what is expected), and actuator (what action re-routes), all as non-empty strings.
-
-## Validate every structural check before writing
-
-Check each rule, and stop with the specific defect named if any check fails:
-
-- Every node has a unique id and a non-empty task.
-- Every `depends_on` entry references an existing node id.
-- No cycle exists in the dependency graph (a topological sort succeeds).
-- Every ontology group is non-empty and every member references an existing node id.
-- Every feedback loop names a non-empty sensor, comparator, and actuator.
-
-Only a file passing every check counts as a compiled workflow. A partially written file is not one: delete it and report the rollback.
-
-Write the validated artifact to the output path as YAML, then state the rollback path (delete the local artifact file) and that no remote state was touched.
-
-## When the workflow cannot compile
-
-- Interview incomplete: the user cannot supply the problem, success criteria, constraints, or scope. Stop and report which inputs are missing. Do not infer or fabricate direction.
-- Schema validation failure: any structural check above fails. Report the specific defect and stop. Do not present a partial artifact as complete.
-
-## Output
-A validated local YAML artifact at the output path, containing the DAG topology, ontology groups, and feedback loops, with every structural check passing.
+Assert all five structural invariants before persisting (deleting any partial file and halting with the exact defect on failure): (1) unique `id` and non-empty `task` per node; (2) every `depends_on` references an existing node `id`; (3) topological sort succeeds with zero cycles or self-edges; (4) every ontology group is non-empty with valid `topology` node IDs; (5) every feedback loop defines non-empty `sensor`, `comparator`, and `actuator`. Write the YAML file and return its path and rollback note.

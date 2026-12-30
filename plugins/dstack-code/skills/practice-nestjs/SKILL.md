@@ -5,9 +5,10 @@ description: 'Use when writing, reviewing, or refactoring NestJS backends built 
 
 # NestJS practice
 
-This framework skill changes how you write NestJS modules, controllers, providers, validation, serialization, and errors.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Pins
+## Before you write
+
 Language tooling (package manager, formatter, linter, type checker, test runner) follows the project's language setup, as `practice-typescript` says. Read `package.json`, `nest-cli.json`, `tsconfig.json`, the `.env` files, and the `ConfigModule` setup first. The project's `@nestjs/*` pins win; never raise them unasked.
 
 Grounded on 2026-12-12 against NestJS 12.6.3; the 12.7.0 through 12.7.4 release notes were checked on 2026-12-22. On the 12.7 line use 12.7.4 or later: 12.7.0 through 12.7.3 use about 25 to 30% more CPU per request on a plain JSON route.
@@ -28,8 +29,6 @@ Grounded on 2026-12-12 against NestJS 12.6.3; the 12.7.0 through 12.7.4 release 
 | E2E driver | `supertest` on `app.getHttpServer()`, or `app.inject()` on the Fastify and Node adapters | a listening port | no server binds, so the test stays in process |
 
 ## What changed
-
-Each row gives the stale or wrong form, the current form, and the version where it changed. `Always` marks a rule with no version. Rows marked "class-validator" apply only to projects that still use class-validator DTOs.
 
 | Stale or wrong form | Current form | Since |
 |---|---|---|
@@ -67,8 +66,9 @@ Each row gives the stale or wrong form, the current form, and the version where 
 | GraphQL subscriptions through the old transport | `graphql-ws`; support for `subscriptions-transport-ws` is removed | 12 |
 | upgrading several majors in one step | one major at a time with `nest upgrade`, with every `@nestjs/*` package on the same major | Always |
 
-## Verify
-On an untrusted checkout, such as a contributor pull request, read the `package.json` scripts first. Run them only with the user's consent or in a credential-free sandbox: a script runs with your process access, and `timeout` bounds only duration.
+## Check the work
+
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the project's `lint`, `test`, and `test:e2e` scripts when `package.json` defines them. Each command runs under a timeout, with the project's package manager:
 
@@ -78,7 +78,8 @@ timeout 600 pnpm run test:e2e
 
 Each changed handler needs an e2e case through `supertest` or `app.inject()`.
 
-## References
+## Reach for more only when
+
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

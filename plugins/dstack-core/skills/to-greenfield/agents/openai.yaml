@@ -1,5 +1,5 @@
 interface:
   display_name: "To Greenfield"
-  short_description: "Use when the user says greenfield this or rescue this codebase, names a field (dark, red, blue, or brown), or diagnoses a subsystem."
+  short_description: "Use when the user says \"greenfield this\" or \"rescue this codebase\", names a field color (red, dark, blue, brown), or asks to diagnose and land the first corrective replacement in one troubled subsystem."
 policy:
   allow_implicit_invocation: true

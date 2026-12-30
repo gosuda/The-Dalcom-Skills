@@ -5,9 +5,10 @@ description: 'Use when writing, reviewing, or refactoring C++ code, or when sett
 
 # C++ practice
 
-This skill names the C++23 forms, the library gates, and the commands that prove a change on GCC, Clang, and MSVC.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Pins
+## Before you write
+
 Read the project pins first: `CMakeLists.txt`, `CMakePresets.json`, `vcpkg.json`, `.clang-format`, `.clang-tidy`, and the toolchain file. Name the effective dialect and compiler versions before you change anything. The project's pin wins: never raise a pin, a baseline, or a flag set unasked. When the project pins an older toolchain, work inside it and say which rules need a newer one.
 
 Build facts an agent gets wrong:
@@ -56,8 +57,9 @@ Grounded on 2026-12-12 against GCC 16.2, Clang 23.1.7, MSVC 14.52, and CMake 4.5
 | `std::formatter<std::filesystem::path>` | C++26; GCC 16 with `__cpp_lib_format_path`; earlier toolchains keep `{fmt}` (unconfirmed on 2026-12-12) | C++26 |
 | C++26 contracts or reflection | not published: the work was reopened and a second approval ballot is planned; GCC 16 lists P2900 Contracts and P2996 Reflection, and its notes show `-freflection`; use neither in portable code | C++26 (pending) |
 
-## Verify
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+## Check the work
+
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the project's own scripts when they exist. Otherwise run each check under a timeout:
 
@@ -71,7 +73,8 @@ timeout 600 ctest --preset <name> --output-on-failure --timeout 300
 
 `clang-format --dry-run` alone only warns and exits zero, so keep `--Werror`. `--warnings-as-errors='*'` makes `clang-tidy` fail on every warning, not only the ones `WarningsAsErrors` names.
 
-## References
+## Reach for more only when
+
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

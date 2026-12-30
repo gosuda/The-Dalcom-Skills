@@ -5,10 +5,11 @@ description: 'Use when writing, reviewing, or refactoring LoGOs code in .lgo fil
 
 # LoGOs practice
 
-Write `.lgo` code in the shipped forms, keep module and package kinds pure, and prove the result with `logos` commands. LoGOs is a fork of the Go toolchain: one binary runs as `go` or `logos`, and every valid Go program keeps its Go meaning.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Pins
-Read the project's pins and configuration first: the `go` line in `go.mod` and `go.work`, `logos.toml` beside `go.mod`, and any `AGENTS.md` in the tree. Project pins override this baseline. Never raise a pin, add a `logos.toml`, convert a Go module to LoGOs, or eject a copy unless the task asks.
+## Before you write
+
+Read the project's pins and configuration first: the `go` line in `go.mod` and `go.work`, `logos.toml` beside `go.mod`, and any `AGENTS.md` in the tree. The project's pins win. When the tree reports another baseline than the one grounded here, work inside the tree and say so. Never raise a pin, add a `logos.toml`, convert a Go module to LoGOs, or eject a copy unless the task asks.
 
 Only `logos` selects the `.lgo` language. Plain `go` ignores `.lgo` files, so `go build` and `go test` do not check LoGOs code. The standard library, the module model, `gofmt`, `gopls`, and `go vet` on Go source stay Go.
 
@@ -38,8 +39,6 @@ Grounded on 2026-12-12 against LoGOs go1.27.5.
 Support packages: `logos/rt`, `logos/sync`, `logos/arena`, `logos/io`, `logos/enum`, `logos/json`, and the virtual `comptime` package. The lowered forms call them, so no wrapper layer is needed.
 
 ## What changed
-
-Each row is a form an agent writes from Go or older LoGOs memory, the form to write instead, and the milestone that shipped it (`logos-doc/IMPLEMENTATION.md` milestone index) or `current` when no milestone applies.
 
 | Form an agent writes | Write instead | Since |
 |---|---|---|
@@ -105,8 +104,9 @@ Each row is a form an agent writes from Go or older LoGOs memory, the form to wr
 | a Go write through a const view, or a Go store of a non-member into a closed union, expected to be checked | neither is checked; the Go side has no nil check on a call through a function value, an interface, or a nil receiver | current |
 | a union used both as a type constraint and as a value type | no Go form exists for this import | current |
 
-## Verify
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+## Check the work
+
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the project's own targets when they exist. Otherwise run each under a timeout:
 
@@ -136,7 +136,8 @@ timeout 3600 ./run.bash --no-rebuild
 
 `./make.bash` installs `bin/go` and `bin/logos`. When `command -v go` finds a LoGOs build, set `upstream_go` to the path of an upstream Go binary instead, because the bootstrap line uses the GOROOT of whichever `go` it is given. A cached `go test` result is not evidence; run a single script test with `go test -count=1 cmd/go -run 'Script/^logos_<name>$'`, a compiler run with `go test -count=1 cmd/internal/testdir -run 'Test/logos/'`, and one package with `go test -count=1 -short <pkg>`.
 
-## References
+## Reach for more only when
+
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

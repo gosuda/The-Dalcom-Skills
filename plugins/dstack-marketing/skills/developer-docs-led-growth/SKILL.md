@@ -5,48 +5,11 @@ description: 'Use when auditing docs or planning quickstart and API-reference im
 
 # Developer docs-led growth
 
-You show how a docs set acquires, activates, retains, or refers developers, then plan the edits that matter most. Use this when someone asks what docs should do for growth, not when they want docs deployed or product code changed.
+Audit an actual docs tree or page set in chat across developer `acquisition`, `activation`, `retention`, and `referral`, returning prioritized docs edits and routed product findings without editing files, deploying CMS changes, or inventing universal conversion/TTFC benchmarks.
 
-This is a read only audit and plan, written in chat from actual docs paths and observed steps. Nothing is deployed. There is no CMS work and no product code change. Product onboarding, auth and sandbox builds, and SDK design stay with product and DX owners. You treat those product areas as inputs and report docs gaps only.
+## Procedure
 
-The audit reports friction and prioritised edits only and makes no edit itself; a prioritised edit list is a recommendation, not a performed change.
-
-## Walk the real path first
-
-Require the docs tree or the explicit page set under review (`docs`). You may narrow to some of acquisition, activation, retention, and referral (`jobs`), or cover all four by default.
-
-Start by walking the path a new developer actually takes, from landing to quickstart to first call to next step. Record each step with its real path and real outcome. The walk is done when it names real paths and what happened at each one. If some paths are inaccessible, audit the reachable set and name the blocked paths as gaps. Before handing back, check that every reachable path and page has a verdict, that verdicts are consistent, and that unresolved paths are listed as gaps.
-
-## Give every page a job
-
-Map each reviewed page to the jobs it serves: acquires, activates, retains, refers, or none. The map is done when every reviewed page has a job mapping or an explicit none. Mark pages that serve no job instead of skipping them.
-
-## Pressure test the quickstart
-
-For each quickstart, give a completeness verdict on:
-
-- Prerequisites
-- Copy paste commands that run
-- Expected output
-- Error coverage
-- The next step
-
-The quickstart check is done when each item has a verdict.
-
-Order prerequisites before the first step that needs them and run folded or collapsed setup as part of the check. Give each supported mode its first verified outcome with one primary grounded example and links for alternatives. A CLI example cannot prove a library API works. Label each snippet runnable source, command, illustrative output, or pseudocode bound to the producer and version it came from. A blocked example is reported blocked, never verified.
-
-## Check the reference pages developers actually reach
-
-For the API paths developers really hit, check parameters, errors, examples, and links back to guides. Each gap names the exact reference page and the missing item, so an editor can go straight to it. Distinguish runnable source, commands, illustrative output, and pseudocode in examples and bind each to its producer and version; an example whose producer cannot be traced is a gap, not a pass.
-
-## Fix the structure, not just the pages
-
-Check information architecture across the reviewed set: search intent coverage, cross links, version clarity, and stale pages. Each finding names the defect and the affected paths.
-
-When you find friction that docs cannot fix, route it as a product finding with evidence. Do not disguise a product problem as a docs edit.
-
-## Never invent a benchmark
-
-Report observed friction only. No universal time to first call target or conversion threshold appears unless the caller supplied a measured baseline for it.
-
-What you hand back: the journey walk with paths, the per page job map, quickstart and reference completeness verdicts, IA defects, routed product findings, and prioritized next edits ordered by developer impact.
+1. Walk the real newcomer journey (`landing -> quickstart -> first call -> next step`) across `docs`, recording observed outcomes per path and listing inaccessible pages as explicit gaps.
+2. Assign every reviewed page its growth job (`acquires`, `activates`, `retains`, `refers`, or explicit `none`).
+3. Audit quickstarts and high-traffic API reference pages: prerequisites ordered before use, copy-pasteable commands (folded setup executed), expected outputs, error coverage, parameters, back-links to guides, independent verification per usage mode (CLI != library API), and snippet labels (`runnable source`, `command`, `illustrative output`, `pseudocode`) bound to traced producer + version (`blocked` or gap when untraced/unrun).
+4. Flag IA defects (search-intent gaps, broken cross-links, version ambiguity, stale pages), route non-doc product/SDK/auth friction to product owners with evidence, and rank recommended docs edits by developer impact.

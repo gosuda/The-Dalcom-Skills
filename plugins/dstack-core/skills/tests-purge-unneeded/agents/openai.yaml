@@ -1,5 +1,5 @@
 interface:
   display_name: "Tests Purge Unneeded"
-  short_description: "Use when a legacy, slow, or duplicate test suite needs purging, a post-refactor sweep is due, or types cover a contract."
+  short_description: "Use when purging redundant, tautological, type-proven, or implementation-coupled tests and orphaned test setup with matched deletion proofs."
 policy:
   allow_implicit_invocation: true

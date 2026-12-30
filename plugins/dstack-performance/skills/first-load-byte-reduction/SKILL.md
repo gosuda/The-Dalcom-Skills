@@ -4,31 +4,12 @@ description: 'Use when a first screen needs lower transfer bytes without visual 
 disable-model-invocation: true
 ---
 
-# Shrinking first-load bytes without changing a pixel
+# First-load byte reduction
 
-The job is narrow on purpose: a named first screen must transfer fewer compressed bytes while looking and behaving exactly as before. Anything that alters the visuals or the behavior belongs elsewhere (a visual redesign or a behavior change is a different engagement, never a side effect of this one). The work is local and reversible through version control, confined to the named screens and their asset pipeline, and you ask before adding or upgrading any dependency.
+Shrink first-load compressed transfer bytes on named routes/screens to a frozen byte or percentage target while preserving 100% pixel and behavioral identity. Local asset/route edits only (VCS rollback; ask before adding or upgrading any dependency; visual redesigns and behavior changes stay out of scope).
 
-Require three things named and frozen before any mutation: the exact pages or routes to reduce, the browser, device, or network condition that defines the measurement context, and the target compressed byte count or percentage reduction. Work stops at success (the byte target met with pixel identity and passing tests), at any non-success terminal below, or when the declared budget runs out.
+## Frozen baseline, identity-preserving reduction, and receipt
 
-## Baseline first
-
-For each named screen, measure the compressed transfer bytes in the target environment from a network waterfall or a build-output size report, and record the per-resource breakdown: HTML, CSS, JavaScript, images, fonts, other. At the same time, capture what identity means here: a full-page screenshot at the target viewport plus the rendered DOM structure. No baseline, no optimization: without both halves recorded, later claims about savings or sameness are ungrounded.
-
-## Reduce inside the bound
-
-Apply only optimizations that preserve visual and behavioral identity: compress and resize images to their display dimensions, subset fonts to the used glyphs, tree-shake unused JavaScript, split bundles by route, inline critical CSS, defer non-critical resources, compress text assets with Brotli or gzip. Ask before adding or upgrading a dependency. You are past this stage when the reduced screen transfers fewer compressed bytes than the baseline.
-
-## Prove sameness, then classify the run
-
-Render the reduced screen at the same viewport as the baseline and compare the full-page screenshots pixel by pixel. Static content must show zero pixel difference; animated or lazy-loaded content must reach the same final rendered state. Run the test suite to confirm no behavioral regression. Only pixel identity plus passing tests counts as success: never present a screen that lost identity or failed tests as done. Emit the best reduction obtained even when the run does not succeed.
-
-Every run ends in exactly one terminal class, named honestly:
-
-- Success: the frozen byte target is met with pixel identity and passing tests.
-- Stalled: the byte target is not met and no further byte reduction both preserves pixel identity and passes the tests. Report the best reduction achieved, what was attempted, and which check each rejected reduction failed.
-- Blocked: the environment or pipeline cannot be exercised. Report the blocking condition.
-- Capped: the declared budget ran out before the byte target was met. Report the best reduction achieved. Budget exhaustion is never success unless it was the predeclared success predicate.
-
-## The receipt
-
-When the run is durable, persist the record to `.outline/loops/first-load-byte-reduction/<run_id>/` including `receipt.json`, and return the receipt content in every run. The receipt carries the terminal classification (`success`, `capped`, `stalled`, or `blocked`), the before and after compressed byte counts with per-resource breakdown, the pixel-identity confirmation, and the test result.
+1. Freeze target pages/routes, measurement browser/device/network context, and compressed-byte target upfront. Capture baseline total + per-resource compressed bytes (`HTML`, `CSS`, `JS`, `images`, `fonts`, `other`), full-page viewport screenshot, and rendered DOM.
+2. Apply identity-preserving reductions (display-sized image compression, used-glyph font subsetting, JS tree-shaking, route code-splitting, critical-CSS inlining, non-critical deferral, Brotli/gzip).
+3. Verify zero pixel diff on static views (identical final state on animated/lazy content) at the target viewport AND green test suite before classifying as `success` (target met + pixel identity + green tests), `stalled` (further cuts break identity/tests), `capped` (budget spent before target), or `blocked` (environment unrunnable). Persist `.outline/loops/first-load-byte-reduction/<run_id>/receipt.json` on durable runs and return the receipt summary + best reduction achieved.

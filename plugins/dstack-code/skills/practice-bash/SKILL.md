@@ -5,9 +5,10 @@ description: 'Use when writing, reviewing, or refactoring Bash or POSIX shell sc
 
 # Bash practice
 
-This skill lists only the Bash 5.3, POSIX.1-2024, ShellCheck, shfmt, and Bats changes an agent would miss, and it changes no pin or remote system.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Pins
+## Before you write
+
 Grounded on 2026-12-12 against bash 5.3, shellcheck 0.12.0, shfmt 3.15.0, and bats-core 1.14.0.
 
 Read the project's pins first: the shebang (`bash` or `sh`), `.shellcheckrc`, `.editorconfig` (`language_dialect`, `indent_style`), `package.json` for a `bats` devDependency, and any `bats_require_minimum_version` floor in the suite. The project's pinned version and existing tools win: a project on an older `bash` keeps that version where newer releases changed its rules. Never raise a pin or a dialect unless the task asks.
@@ -50,8 +51,9 @@ Read the project's pins first: the shebang (`bash` or `sh`), `.shellcheckrc`, `.
 | Bats long-lived children | a child inherits FD 3 and `bats` waits on it | close FD 3 with `cmd 3>&-` before spawning it | unconfirmed on 2026-12-12 |
 | Bats shared values | values set in `setup_file` and not exported | `export` them from `setup_file` so tests see them | unconfirmed on 2026-12-12 |
 
-## Verify
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+## Check the work
+
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run each command under `timeout`, from the project root. Prefer the project's own `Makefile` or `package.json` scripts when they exist.
 
@@ -63,7 +65,8 @@ timeout 300 bats test/
 
 Pin the `shellcheck` version in CI: new releases add warnings that break clean builds. `bats test/` runs the top level of each directory without `-r`.
 
-## References
+## Reach for more only when
+
 | File | Load when the task is |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

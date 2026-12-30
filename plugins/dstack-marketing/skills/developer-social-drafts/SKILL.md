@@ -6,27 +6,12 @@ disable-model-invocation: true
 
 # Developer social drafts
 
-Draft evergreen technical explainers for X and LinkedIn from one shared body of evidence, or launch promotion copy for a shipped feature across channels. You draft in chat only. The human ships. Nothing here posts, schedules, commits, sends DMs, automates engagement, buys followers, runs engagement pods, or campaigns follows and unfollows, and no unsourced reach or algorithm claims appear. Personal founder narratives are out of scope, so say so instead of drafting them here.
+Draft evidence-backed technical posts for `x` and `linkedin` (or load `references/launch-promotion.md` for multi-channel shipped-feature launch copy across X, LinkedIn, changelog blurbs, email, blog intros, and demo scripts) in chat only. Post, schedule, DM, or automate nothing, refuse founder-ghostwriting and engagement pods, and invent zero reach/algorithm claims.
 
-When drafting shipped-feature launch or release promotion copy across X, LinkedIn, changelog blurbs, email, blog intros, or demo scripts, load `references/launch-promotion.md` and follow its context-extraction and per-channel shape rules. Stay on the evergreen-explainer workflow below for technical X and LinkedIn posts.
+## Procedure
 
-## Inputs
-- `evidence` (required): the technical substance with sources (a diff, docs, a benchmark with its method, or a supplied writeup). When the evidence is too thin for the claimed outcome, narrow the claim or name the missing proof rather than shaping an unverified claim into a post.
-- `venues` (required): `x`, `linkedin`, or both.
-- `angle` (optional): the one idea per post when the user wants a series. Defaults to one post per venue.
-
-## One idea per post
-
-Fix a single idea for each draft. Split a multi-idea request into a series. Lead with the reader outcome, not the build story, and cut throat-clearing, AI tells, and hype adjectives so the first line earns the next one.
-
-## Writing for X
-
-Hook first. Use a short technical thread only when more than one beat earns its line, show visual code where it helps, keep plain language, and use 0 to 2 hashtags only where expected. No engagement automation of any kind.
-
-## Writing for LinkedIn
-
-Give professional context with engineering-manager relevance, in a warmer paragraph shape with personal framing that stays with the author's own experience. Never appropriate someone else's founder story to carry the post.
-
-## The claim ledger and how you present the work
-
-Build a claim and source ledger alongside the drafts: every technical claim beside its source. Mark unverified claims, then verify or remove them, since no claim ships without a source or a resolved flag. Add disclosure wherever affiliation or sponsorship rules require it, and at most one call to action where the venue supports it, with reasons in both cases. Present the drafts as labeled copy-pasteable blocks that are never verbatim copies of each other, each self-contained, with a revision offer stated at the end.
+1. Require sourced technical `evidence` (narrow claim or flag missing proof if thin) and `venues` (`x`, `linkedin`, or both; optional `angle` splits multi-idea input into a one-idea-per-post series).
+2. Lead with reader outcome, zero throat-clearing or hype adjectives, and distinct per-venue writing (never copy-paste across venues):
+   - `x`: sharp hook line, tight thread only when each beat earns its line, visual code snippet where useful, `0-2` expected hashtags.
+   - `linkedin`: engineering/EM relevance in natural paragraphs grounded strictly in the author's real experience.
+3. Pair drafts with a claim-to-source ledger (dropping or verifying ungrounded claims), required affiliation/sponsorship disclosures, `<=1` justified CTA per venue, and self-contained copy-paste blocks.

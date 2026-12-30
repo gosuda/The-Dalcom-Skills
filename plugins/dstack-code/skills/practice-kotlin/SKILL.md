@@ -5,9 +5,10 @@ description: 'Use when writing, reviewing, or refactoring Kotlin code. Not for A
 
 # Kotlin practice
 
-This skill moves Kotlin code to Kotlin 2.4 and 2.5 forms, with context parameters, typed errors, and the standard toolchain, and it changes only the code the task names.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Pins
+## Before you write
+
 Read `build.gradle.kts`, `settings.gradle.kts`, `gradle.properties`, `gradle/wrapper/gradle-wrapper.properties`, or `pom.xml` first, and use the Kotlin version pinned there. The project pin wins over this skill; never raise a pin unasked. Grounded on 2026-12-12 against Kotlin 2.5.0.
 
 Project setup that is easy to get wrong:
@@ -70,8 +71,9 @@ kotlin {
 | Companion blocks, or the `companion` modifier on extensions | experimental behind `-Xcompanion-blocks-and-extensions`; keep declaring companion objects | experimental on 2026-12-12 |
 | A domain failure thrown as an exception, such as a missing user | `Either<Problem, User>` or a `Raise<Problem>` computation: `either { }`, `.bind()`, `ensure`, and `ensureNotNull`, which smart-cast on success; convert at the boundary with `fold`, `getOrElse`, or `recover`; in new code prefer `context(_: Raise<E>)` so the receiver slot stays free | Arrow 2.3.0.1 |
 
-## Verify
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+## Check the work
+
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run each step under a timeout, from the project root:
 
@@ -84,7 +86,8 @@ timeout 900 ./gradlew test
 
 Use the project script when one wraps these tasks. To fix findings, run `ktlint --format` or `./gradlew detekt --auto-correct`, then run the check again; both rewrite files, so they never count as the check.
 
-## References
+## Reach for more only when
+
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

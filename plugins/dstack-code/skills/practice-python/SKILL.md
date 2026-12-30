@@ -5,9 +5,10 @@ description: 'Use when writing, reviewing, or refactoring Python code. Not for a
 
 # Python practice
 
-This skill changes the Python forms an agent writes from memory and the tools it checks them with.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Pins
+## Before you write
+
 Read `pyproject.toml`, `uv.lock`, `.python-version`, `ty.toml`, and the `[tool.ruff]` section. The project's pinned version and existing tools win. `requires-python` sets the syntax ceiling: every form in this skill is gated on that floor, not on the interpreter you happen to run.
 
 Project settings that are easy to get wrong:
@@ -52,8 +53,9 @@ Grounded on 2026-12-22 against Python 3.15.3, `uv` 0.14.0, `ruff` 0.17.8, `ty` 1
 
 Removed in 3.13: `aifc`, `audioop`, `cgi`, `cgitb`, `chunk`, `crypt`, `imghdr`, `mailcap`, `msilib`, `nis`, `nntplib`, `ossaudiodev`, `pipes`, `sndhdr`, `spwd`, `sunau`, `telnetlib`, `uu`, `xdrlib`, plus `lib2to3`, `tkinter.tix`, `typing.io`, `typing.re`, and chained `classmethod` descriptors.
 
-## Verify
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+## Check the work
+
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run each gate under `timeout`. The project's own scripts win when they define the same gate.
 
@@ -65,13 +67,13 @@ Run each gate under `timeout`. The project's own scripts win when they define th
 
 Bare `ruff`, `ty`, or `pytest` resolves outside the synced `.venv` unless that environment is active, so keep the `uv run` prefix.
 
-## Diagnosing a boundary failure
+## Diagnosing boundary failures
 
-For a missing released symbol or overlapping installed packages, resolve the actual import path and compare its bytes to the pinned wheel. Check local package metadata first and search every installed `.dist-info/RECORD` for the exact relative file path: two owners can overwrite the same file even with a fixed lockfile. Trace each claimant through the lockfile to its dependency or extra, and check application and test usage before dropping an unused one. If both are required, stop until compatible packages or separate environments avoid the overlap; never rely on install order. Re-lock and sync, then reinstall the survivor explicitly because uninstalling either owner can remove the shared file, for example with `uv sync --reinstall-package <distribution>`. Require one owner, matching imported bytes, a successful symbol import and a local entrypoint check. On upgrades, diff upstream files that local patches depend on, because a clean boot does not prove they stayed compatible.
+- Missing symbols / overlapping wheels: inspect actual imported file bytes against pinned wheels and scan `.dist-info/RECORD` across installed packages for shared relative paths. Remove unused claimants, relock, and run `uv sync --reinstall-package <dist>` so one owner remains, diffing upstream targets of any local patches.
+- Trickle-proof HTTP deadlines: enforce one monotonic deadline (`time.monotonic()`) across requests by subclassing `HTTPConnection`/`HTTPSConnection` (via `HTTPHandler`/`HTTPSHandler` + `build_opener`), registering the connected/TLS-wrapped `self.sock` under a lock, and running a daemon `threading.Timer` (canceled in `finally`) that marks expiry and calls `socket.socket.shutdown(sock, socket.SHUT_RDWR)` (never `sock.shutdown()`/`unwrap()`/`close()` from the timer thread during TLS reads). Re-check expiry after body reads to reject truncated responses, and note that pre-connect DNS/TCP/TLS setup requires separate connect timeouts.
 
-A threaded HTTP request can outlive its deadline when a trickle of bytes resets each socket timeout, and a worker may keep running after a wait on its future times out. For a deadline on connected I/O, use one absolute `time.monotonic()` deadline across requests. Subclass `HTTPConnection` and `HTTPSConnection`; after `super().connect()`, register `self.sock` under a lock, using the wrapped TLS socket rather than the detached raw socket, install the factories through `HTTPHandler` and `HTTPSHandler` with `do_open` and `build_opener`, and reject late registrations once expired. Start a daemon `threading.Timer` for the remaining time and cancel it in `finally`; at expiry mark the tracker expired under the lock and interrupt each registered socket with `socket.socket.shutdown(sock, socket.SHUT_RDWR)`, tolerating `OSError` for an already closed socket. Never call `sock.shutdown()`, `unwrap()` or `close()` from the timer, because clearing TLS state during concurrent I/O can expose plaintext or break the reader; leave cleanup to the worker. On `OSError`, `http.client.HTTPException` or `ValueError`, check expiry before classifying the error, preserve unrelated failures, and check the flag and clock again after reading the body, even on apparent success; never accept a truncated response after expiry. Test with a `socketpair()` and a socket subclass that counts `shutdown` calls, requiring zero override calls and EOF at the peer, and use a bounded loopback trickle for both status line and body. The timer cannot interrupt DNS, TCP connection, proxy negotiation or the TLS handshake because the socket registers only after setup, so if the caller requires an end-to-end bound including setup, stop and report that this method alone cannot provide it.
+## Reach for more only when
 
-## References
 | File | Load when |
 | --- | --- |
 | `references/practices.md` | the task reviews existing code or designs a public API |

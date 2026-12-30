@@ -3,42 +3,17 @@ name: no-hide
 description: 'Use when the user asks to detect clever-concealment patterns that obscure real code structure. Not for refactoring the concealment away: use architect.'
 ---
 
-# Finding code that hides its own structure
+# No hide
 
-Some code is hard to read because the problem is hard. Different problem: code that is hard to read because indirection, naming, or layout hides what it really does. Your job is to find that concealment and report it. You only report, never refactor (refactoring belongs to architect). You change nothing: read-only, no file, VCS, credential, paid, published, deployed, or remote mutation.
+Scan every reachable source file inside a target scope (`file`, `directory`, `module`, or `diff`) read-only in chat for structure-concealing code across five forms (or one user-named form), grading each hit once (`High`: actively misleads/inverts meaning; `Medium`: extra decoding effort; `Low`: minor friction) without refactoring (`architect` owns refactoring).
 
-## Where to look
+## Boundary checks and five concealment forms
 
-Require a target scope: a file path, directory path, module name, or diff range. Optionally the user names one concealment form; then you restrict detection to that form, otherwise you apply every applicable form.
+Return `{status: "target-missing", scope: <supplied>}` if unreadable/absent, `{status: "form-unknown", forms: [...]}` on unknown form filters, ignore non-source config/docs/generated files unless explicitly named, and mark unscanned budget remainders `incomplete`. Read full file bodies (not just exports) across all lines for:
+1. `Abstraction layering and shim residue`: `>=2` forwarding/delegation hops on one call chain adding zero behavior, or a compatibility shim/forwarding alias whose callers all migrated in scope.
+2. `Obscured naming`: implementation-mechanism names instead of domain concepts, or polarity-inverted names (`close()` opening resources).
+3. `Implicit control flow and fake defense`: branching hidden in naming/comment/ordering conventions, silent fallback defaults or catch-alls past validated boundaries masking broken invariants, or loop termination driven by hidden global state/side effects.
+4. `Indirection masking dependencies`: static/singleton/global mutable state access or eager compile-time wiring hiding the runtime dependency graph.
+5. `Structure serving author taste`: file/module trees optimized for aesthetic nesting over reader mental-model navigation.
 
-- If the scope does not exist or cannot be read, stop. Return `{status: "target-missing", scope: <supplied>}` and do nothing further.
-- If the scope holds items that are not source code, ignore them. Do not scan configuration, documentation, or generated artifacts unless the user explicitly names them.
-- If the scope is too large to inspect in budget, return the confirmed findings you have and mark the unscanned remainder as `incomplete`. Partial honesty beats silent skipping.
-- If the user names a form this skill does not detect, return `{status: "form-unknown", forms: <list of supported forms>}`.
-
-## Read everything in scope
-
-Read the full text of every reachable source file inside the scope. Skimming the exported symbols is not enough, since concealment lives in the bodies.
-
-## The five shapes of concealment
-
-Apply every applicable form to every file. Work through all forms across all lines of a file; finding one high-severity pattern is never a reason to stop scanning that file.
-
-| Form | What to flag |
-|---|---|
-| Abstraction layering and shim residue | Indirection, compatibility shims, forwarding adapters, or deprecated aliases that add no behavior and force the reader to reconstruct what a direct breaking cutover would look like. One justified delegation layer on a call chain is allowed; two or more, or any compatibility wrapper whose callers all migrated in scope, is concealment. |
-| Obscured naming | Names that describe the implementation technique instead of the domain concept, or names with inverted polarity (for example `disableSecurity()` that enables it, or `close()` that opens a resource). |
-| Implicit control flow and fake defense | Branching encoded in naming conventions, comment conventions, ordering, or silent fallback defaults and catch-alls past validated boundaries that mask broken invariants instead of failing fast. Loops whose termination depends on mutable global state or a side effect invisible at the call site. |
-| Indirection masking dependencies | Static calls, eager imports, or compile-time instantiation that hide the runtime dependency graph. Singleton accessors that bypass injection. Global mutable state reached without an explicit reference. |
-| Structure serving author taste | File and module organization chosen for elegance rather than reader navigation. Depth-first directory trees where breadth-first would match the mental model. |
-
-## How serious each instance is
-
-Grade every confirmed instance once, at the point you report it:
-
-- High: actively misleads or inverts meaning, so the reader will reach a wrong conclusion.
-- Medium: takes extra effort to decode, with no active falsehood.
-- Low: friction without meaningful misdirection.
-
-## Output
-One structured report, in this order: status, findings, summary, done flag. Each finding carries file, line or range, pattern form, and severity. When nothing matches, say so explicitly instead of returning an empty report. You are done when every applicable form has touched every file in scope and every confirmed instance (or the explicit none-found statement) is in the report.
+Return `{status, findings: [{file, line_or_range, form, severity}], summary, done}` (explicitly stating none-found when clean).

@@ -5,9 +5,10 @@ description: 'Use when writing, reviewing, or refactoring Hono web applications,
 
 # Hono practice
 
-This framework skill changes how you write Hono v5 routes, middleware, validators, streaming endpoints, RPC clients, and tests.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Pins
+## Before you write
+
 Language tooling (package manager, formatter, linter, type checker, test runner) follows the project's language setup, as `practice-typescript` says. Read `package.json`, the lockfile, the runtime config (`wrangler.jsonc`, `cloudflare.config.ts`, or `vite.config.ts`), and `AGENTS.md` first. The project's pinned `hono` major, runtime, and scripts win; never raise a pin unasked.
 
 For a new project, keep the app in `src/app.ts`, exporting the app and `export type AppType = typeof app`, and bind the runtime adapter in `src/index.ts`. Then `vitest` and `@hono/cli` load `src/app.ts` without opening a port.
@@ -40,8 +41,6 @@ const books = new Hono().post(
 const app = new Hono().route('/books', books)
 export type AppType = typeof app
 ```
-
-Each row gives the stale or wrong form, the current form, and the version where it changed. `Always` marks a rule with no version.
 
 | Stale or wrong form | Current form | Since |
 |---|---|---|
@@ -98,8 +97,9 @@ Each row gives the stale or wrong form, the current form, and the version where 
 | `timingSafeEqual(bufA, bufB)`, `bearerAuth({ invalidTokenMessage })`, `toSSG(app, fs, { beforeRequestHook })`, `getColorEnabledAsync()` | `timingSafeEqual(a, b)` with strings; `bearerAuth({ invalidToken: { message } })`; `toSSG(app, fs, { plugins: [{ beforeRequestHook }, defaultPlugin()] })`, since `defaultPlugin()` is skipped once `plugins` is set; `getColorEnabled(c.env)` | 5.0.0 |
 | `hono` and its middleware imported from different registries under Deno | one registry for all of them (`npm:` or `jsr:`) in `deno.json`, so TypeScript sees one copy of the `Hono` types | Always |
 
-## Verify
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+## Check the work
+
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Smoke-check the routes you changed without a server, each under a timeout:
 
@@ -110,7 +110,8 @@ timeout 30 pnpm exec hono request /books src/app.ts
 
 Each `@hono/cli` command prints `{ "ok": true, "data": ... }` on exit 0, except `snapshot`, which prints batch JSONL lines; check `ok` in the output, not only the exit code.
 
-## References
+## Reach for more only when
+
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

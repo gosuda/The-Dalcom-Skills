@@ -5,9 +5,10 @@ description: 'Use when writing, reviewing, or refactoring Express code on Node.j
 
 # Express practice
 
-This framework skill changes how you write Express 5 routes, middleware, and error handling.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Pins
+## Before you write
+
 Language tooling (package manager, formatter, linter, type checker, test runner) follows the project's language setup, as `practice-typescript` says. Read the pinned `express` version in `package.json` and the route layout first. The project pin wins; never raise it unasked.
 
 Grounded on 2026-12-12 against Express 5.3.0.
@@ -25,8 +26,6 @@ Grounded on 2026-12-12 against Express 5.3.0.
 | Sessions | `express-session` with a real store | `cookie-session` | `cookie-session` data stays visible to the client and under about 4093 bytes per domain; the default memory store is not for production |
 
 ## What changed
-
-Each row gives the stale or wrong form, the current form, and the version where it changed. `Always` marks a rule with no version.
 
 | Stale or wrong form | Current form | Since |
 |---|---|---|
@@ -62,8 +61,9 @@ Each row gives the stale or wrong form, the current form, and the version where 
 | `DEBUG=express:router` | the `router` and `router:*` namespaces | 5.0.0 |
 | `X-Powered-By` left on | `helmet()` or `app.disable('x-powered-by')` | Always |
 
-## Verify
-On an untrusted checkout, such as a contributor pull request, read the `check` and `test` scripts in `package.json` first. Run them only with the user's consent or in a credential-free sandbox: a script runs with your process access, and `timeout` bounds only duration.
+## Check the work
+
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the project's `check` script when `package.json` defines one, then the test script. Each command runs under a timeout:
 
@@ -73,7 +73,8 @@ timeout 300 pnpm test
 
 Each changed route needs a `supertest` case against the exported `app`, not a listening server.
 
-## References
+## Reach for more only when
+
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

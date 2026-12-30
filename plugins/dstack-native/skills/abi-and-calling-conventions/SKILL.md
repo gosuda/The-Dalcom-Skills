@@ -5,41 +5,18 @@ description: 'Use when explaining System V AMD64, ARM AAPCS, RISC-V psABI, stack
 
 # ABI and calling conventions
 
-You answer which registers, stack rules, and variadic behavior apply at a call boundary on System V AMD64, AAPCS64 (AArch64), or the RISC-V psABI (RV64), and you prove it against the compiler. This skill reads source, disassembly, and compiler output and answers in chat. Compiler and disassembler runs write nothing outside stdout, nothing on disk changes, and there is no remote mutation. You are finished when the answer names the argument registers, return registers, stack alignment, and callee-saved set for the named ABI, plus the variadic rule when the call is variadic, and points to the compiler output that confirms it.
+Resolve register maps, stack-frame alignment, callee-saved sets, and variadic rules at call boundaries on `System V AMD64`, `AAPCS64` (AArch64), or `RISC-V psABI RV64`, and confirm against compiler/disassembler output (`gcc -O2 -S -o - foo.c`, `objdump -d -M intel ./a.out`). Read-only chat answer (route Rust FFI wrappers to `rust-ffi`; stop on Windows x64, whose register order, 32-byte shadow space, and zero red zone differ from System V; ask for target triple if ABI cannot be inferred, and verify matching target ABIs on both sides of mixed builds).
 
-Require two things to start: the target ABI (System V AMD64, AAPCS64, or RISC-V psABI RV64) and the calling context (an assembly thunk, an inline asm clobber list, a mixed C and assembly boundary, a variadic wrapper, or an FFI signature). A crash on `call`, a wrong argument value, or a corrupted register after a call helps narrow the fault but is optional. For the Rust binding layer rather than the convention itself, use `rust-ffi`.
+## Register contract, stack frame, and variadics
 
-## Name the ABI before anything else
-
-Name the ABI from the toolchain target and the platform, and move on once exactly one of the three is fixed. If the target is Windows x64, stop: the Microsoft x64 convention differs from System V (different register order, 32-byte shadow space, no red zone), so never apply System V rules to it. If the ABI cannot be inferred, ask for the toolchain target triple instead of guessing from the source language. Both sides of a mixed-ABI FFI must be built for the same target ABI, so check the compiler target on each side.
-
-## State the register contract
-
-Give the argument, return, alignment, and callee-saved rows for the named ABI before reasoning about the bug.
-
-| ABI | Integer arguments | Float or vector arguments | Return | Stack alignment at call | Callee-saved |
+| ABI | Integer args | FP/vector args | Return | Stack align at `call` | Callee-saved |
 |---|---|---|---|---|---|
-| System V AMD64 | `rdi, rsi, rdx, rcx, r8, r9` | `xmm0` to `xmm7` | `rax` (`xmm0` for float or vector), plus `rdx` for 128-bit values | 16 bytes before `call` | `rbx, rbp, r12` to `r15`, `rsp` |
-| AAPCS64 | `x0` to `x7` | `v0` to `v7` | `x0` and `x1`, or `v0` | 16 bytes | `x19` to `x28`, `x29` (frame pointer), `sp`, and the low 64 bits of `v8` to `v15` |
-| RISC-V psABI RV64 | `a0` to `a7` | `fa0` to `fa7` | `a0` and `a1` (`fa0` for float) | 16 bytes | `s0` to `s11`, `sp`, and `fs0` to `fs11` under a hard-float ABI |
+| System V AMD64 | `rdi, rsi, rdx, rcx, r8, r9` | `xmm0..xmm7` | `rax` (`rdx` 128-bit), `xmm0` | 16 B before `call` (`rsp % 16 == 8` at callee entry); 128 B Linux leaf red zone | `rbx, rbp, r12..r15, rsp` |
+| AAPCS64 | `x0..x7` | `v0..v7` | `x0, x1` or `v0` | 16 B | `x19..x28, x29 (fp), sp`, low 64 bits of `v8..v15` |
+| RISC-V psABI RV64 | `a0..a7` | `fa0..fa7` | `a0, a1` (`fa0` float) | 16 B | `s0..s11, sp` (`fs0..fs11` hard-float) |
 
-Three details from the table cause most faults. System V AMD64 on Linux grants a 128-byte red zone below `rsp` that leaf functions use without adjusting the stack pointer. Arguments past the register set go on the stack, so a seven-integer C function on System V passes the seventh in memory. The link register is call-clobbered on all three ABIs: System V AMD64 pushes the return address before the call lands, and AAPCS64 and RISC-V save `x30`/`ra` in the prologue when the callee itself calls, which is why the callee-saved rows above exclude them. Treat a wrong float argument as a prototype mismatch first (a `float` passed without a prototype is promoted to `double` and stays in a floating-point register, so a callee that expects a `float` reads the wrong value), and treat a corrupted callee-saved register as a clobber fault (the inline asm or thunk used one without saving it, so list it in the clobber list or save and restore it).
+- Spill args past register slots onto the stack (lowest addresses above `sp`, below locals, saved `fp`, and return address). Link registers (`x30`/`ra`) and System V return-address pushes are call-clobbered unless saved in non-leaf prologues (note AArch32 Thumb function pointers set bit 0).
+- Diagnose corrupted float args as missing prototypes (`float` promoted to `double`) and corrupted callee-saved registers as missing save/restore or inline-asm clobbers.
+- Variadic (`...`) calls: on System V AMD64, caller sets `al` to vector-register count (`0..8`) and prologue spills the register save area for `va_start`; prefer typed boundary wrappers over raw `va_arg` at FFI seams and read promoted `va_arg` types.
 
-## Picture the stack frame
-
-Draw the frame from the top down: return address, then saved frame pointer, locals, spill slots and alignment padding, and outgoing arguments at the lowest addresses next to the stack pointer. Move on once the answer places each item relative to the frame pointer. When the crash is on `call` itself, check that `rsp` is 16-byte aligned at the call instruction; the pushed return address leaves the callee entry at 8 mod 16.
-
-## Cover the variadic rule where it applies
-
-When the context has `...`, state the System V AMD64 rule: the caller sets `al` to the count of vector registers used, and `va_start` needs the register save area the prologue writes. Recommend typed wrappers over raw `va_arg` at FFI boundaries, and cast every `va_arg` type to its promoted form. Contexts without a variadic call skip this entirely.
-
-## Prove it against the compiler
-
-Confirm the stated rule against compiler output showing the argument moves and the `.cfi_*` directives that match it:
-
-```bash
-gcc -O2 -S -o - foo.c          # argument moves and .cfi_* directives
-objdump -d -M intel ./a.out    # the same after linking
-```
-
-The finished answer is a chat reply with the register table row for the named ABI, the stack frame picture, the variadic rule where relevant, and the compiler or disassembler command that confirms the rule on the user toolchain. Target-specific instruction authoring and ELF symbol or relocation inspection are outside this skill. For AArch32 Thumb interworking, note that a function pointer to Thumb code carries its low bit set.
+Return the ABI row, top-down frame layout, variadic rule (when applicable), and proving compiler/disassembler command.

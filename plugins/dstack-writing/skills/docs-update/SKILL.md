@@ -6,109 +6,30 @@ disable-model-invocation: true
 
 # Docs update
 
-Bring documentation back in line with a bounded set of code changes, then deliver the result as local commits or as a reviewable PR. To write a single new document, use `docs-writing`. For a read-only report on how far plans and docs have drifted from code, use `drift-detect`. ADRs and architectural rationale are out of scope.
+Reconcile documentation with user-facing code changes and deliver local feature-branch commits (default) or a reviewable PR (only when explicitly requested). Route single new pages to `docs-writing` and read-only drift checks to `drift-detect`; ADRs are out of scope.
 
-## Delivery modes and safety
+## 1. Validate branch, mode, and user-facing diff
 
-Default to local commit. Only a request for reviewable PR delivery selects publication:
+- Delivery mode: `local commit` (zero push/PR) or `reviewable PR` (load `references/routine-writes.md`; if target PR already merged, apply `After a merge` only for remaining verified drift).
+- Never commit on base/default branch: in local mode on base branch, stop before editing and name the feature branch to create. Verify docs repo path/remote upfront without guessing.
+- Filter commits (given range, ahead of base, or last 24h) to user-facing changes (features, breaking cuts, APIs, behavior, removals, config, CLI flags, env vars); drop pure refactors/tests/typos/internal chores (keep when borderline). If zero user-facing commits remain, report excluded commits and stop.
 
-| Mode | Remote effect |
-|------|---------------|
-| Local commit | None. Commits stay local; never push, publish, or open or update a PR or MR. |
-| Reviewable PR | Push to the verified feature branch and open a PR when the initial request selects this mode. |
+## 2. Map Diataxis coverage, producers, and claim classes
 
-Keep work local unless PR delivery is requested. Use version control for rollback.
+Detect docs platform/style (Mintlify, Docusaurus, GitBook, Fumadocs, or Markdown) and trace every changed public surface to its code owner, example producers, maintained diagrams, and Diataxis pages (`reference`, `how-to`, `tutorial`, `explanation`).
+- Verify examples against actual code/test/command producers and current revision (running folded setup); label uncheckable examples `unverified`.
+- Delete obsolete/broken docs cleanly when code removed a surface with a known replacement; when removed with no replacement shown, route deletion through `Ask` and never invent replacement flags or APIs.
+- Classify claims before editing: update `current truth` only; leave `compatibility floors` untouched unless the diff changed the floor; leave dated `historical claims` untouched as history.
 
-In reviewable PR mode, if the original merged, apply `After a merge` in `references/routine-writes.md`. Check the latest target documentation and automatically publish or reuse a follow-up only for remaining verified drift.
+## 3. Classify and apply edits
 
-Documentation commits always go on a feature branch. In local commit mode on the base branch, stop before any change and name the feature branch to create, even if repo policy would allow a base-branch commit.
+- `Auto`: diff-proven paths, counts, table rows, commands, flags, trees, stale links, cross-doc factual sync, clearly completed `TODOS` entries. Apply directly in project voice.
+- `Ask`: narrative/positioning, rationale, security model, adding/deleting sections, `>10`-line rewrites, ambiguous claims, `VERSION` bumps (recommend `skip` for docs-only), or `CHANGELOG` uncertainties. Present one recommendation + `skip`; apply only approved edits.
+- Protect `CHANGELOG`: read in full, use narrow exact-match edits preserving order/entries (drop risky edits), and ensure touched entries state `>=2` of changed fact, user effect, and command/flag/link.
+- Secret/PII scan: strip tokens, keys, private hosts, and non-attribution PII before staging; exclude and flag any file where redaction distorts meaning.
 
-## Inputs
+## 4. Commit and deliver
 
-- Delivery mode: `local commit` or `reviewable PR`.
-- Change set: the commit or time range the user gives; otherwise the commits ahead of the base branch; otherwise the last 24 hours.
-- Repositories: the source repo and, when docs live separately, the documentation repo and its remote.
-- Documentation: everything discovered in the project, including README, ARCHITECTURE, CONTRIBUTING, AGENTS.md, CLAUDE.md, CHANGELOG, VERSION, and TODOS when present.
-
-Resolve the base branch, current branch, and change set. In PR mode, also identify the documentation repo's remote, base branch, and proposed head branch, without creating or pushing anything yet.
-
-## Filter the change set
-
-Read every commit and its diff. Keep user-facing changes: features, API changes, changed behavior, removals, configuration, commands, flags, endpoints, environment variables, and feature flags. Exclude refactors, test-only changes, typo fixes, and performance or infrastructure work with no user impact. When significance is doubtful, keep the commit. Record why each commit was kept or excluded.
-
-If nothing user-facing remains, report the excluded commits and stop without a commit or PR.
-
-## Learn the docs and their style
-
-Discover the documentation, skipping dependency, VCS, and build directories. Detect the platform (Mintlify, Docusaurus, GitBook, Fumadocs, or plain Markdown when no signal exists) from config and structure. Read the project style guide and a few representative files to capture voice, terminology, heading structure, frontmatter, components, and code-example conventions.
-
-## Map changes to coverage
-
-For each changed public surface in the kept diffs, map where it is covered across the Diataxis types (reference, how-to, tutorial, explanation). Mark surfaces with no coverage or reference-only coverage. Check maintained diagrams (ASCII, Mermaid, others) for renamed, moved, split, or removed entities and edges.
-
-For each changed public surface, trace its owner (the entry point, parser, or config that defines it), the producer of each example showing it (source file, test, or command that produced the output), and stale callers still using the old name or form in other documents; bind each checked example to that producer, the revision it was checked at, and the actual result, run folded setup lines as part of the check, and mark an example that cannot be checked as unverified, never verified; a removed symbol or stale example is never license to invent its replacement, so when the diff shows no replacement, flag the stale claim and ask, deleting it only if the approved choice is deletion, without coining a new API, flag, or value.
-
-Tie each gap or drift item to a specific doc change.
-
-## Separate current truth, floors, and history
-
-Classify each claim before editing it as current truth (describes the kept change set and is updated to match it), a compatibility floor (minimum supported version, retained deprecated option, or supported platform range, changed only when the floor itself changes in the diff), or a historical claim (past release note or dated decision, left as history); never update a floor or a historical claim to match current behavior, and never cite a historical claim as current truth.
-
-## Audit and classify edits
-
-Check each document against the kept diffs: setup, examples, troubleshooting, commands, project structure, workflows, component descriptions, cross-references, and navigation. Sort every needed edit:
-
-| Class | Covers | Handling |
-|-------|--------|----------|
-| Auto | A bounded factual correction proved by the diff: a path, count, table row, command, flag, structure tree, or stale link | Apply directly |
-| Ask | Positioning or narrative, design rationale, security model, removing or adding a section, rewriting more than about ten lines of one section, or any ambiguous claim, or deleting a stale claim that has no shown replacement | Present one recommendation plus a skip option; apply only the approved choice |
-
-Skipped text stays unchanged.
-
-## Apply edits in the local voice
-
-Match the detected platform and style, keep accurate content, and update diagrams together with the claims around them. Keep terminology, examples, navigation, and repeated facts consistent across documents. Write a one-line factual summary for each changed file.
-
-## Protect the changelog
-
-Leave CHANGELOG alone unless the kept changes need an entry. Before editing, read the whole file. When an affected entry lacks at least two of the changed fact, the effect on the user, and a usage command, flag, or link, reword it toward user impact and split out contributor-only detail when the existing structure allows it.
-
-Keep every existing entry and its order. Use narrow exact-match edits; never regenerate or overwrite the file. If an edit risks clobbering entries, drop that edit. Ask when an entry looks wrong or incomplete.
-
-## Reconcile the set
-
-- Feature lists, commands, components, project structure, versions, and cross-references agree across documents. Auto-fix proven factual mismatches; route narrative contradictions through the ask class.
-- Every document is reachable from README, AGENTS.md, or CLAUDE.md. Report any that are not.
-- TODOS: move only clearly completed items to the completed section with version and date. Keep unresolved items open. Report meaningful new TODO, FIXME, HACK and XXX comments without adding unrequested backlog entries.
-- VERSION: check it against its branch diff and against CHANGELOG. Never bump without explicit approval; offer patch, minor, or skip, and recommend skip for documentation-only changes.
-
-## Scan for secrets
-
-Scan every modified file for API keys, tokens, passwords, private URLs, internal hostnames, and PII, including email addresses outside legitimate attribution. Remove or mask findings without leaving secret-shaped placeholders. If redaction would distort the doc, leave that file uncommitted and ask.
-
-## Commit
-
-If no documentation changed, report that the docs are current and stop. Otherwise stage modified documentation files by explicit path and write descriptive commits. In a multi-repo setup, commit only each repo's own files, and link every documentation update to its triggering source commit by URL or repository-qualified hash.
-
-## Deliver
-
-- Local commit: leave the commits in place. Done.
-- Reviewable PR (only when the initial request selects this mode): load `references/routine-writes.md` before publication, then verify locally the documentation repo, remote, base branch, head branch, files, commit summary, and source-commit links, with the head branch a verified feature branch (not main, the default branch, or protected; on drift discard the stale plan, rebind and reverify in scope, and read back an ambiguous result before retry); without a second prompt, create or reuse the head branch, push it, and open one PR per documentation repo, then read back the PR (base, head, files, title, body) to confirm it matches. Request human review and do not merge. When reviewable PR delivery was not requested or the destination cannot be verified, keep everything local.
-
-## Stop conditions
-
-| Condition | Action |
-|-----------|--------|
-| Delivery mode missing | Use local commit. Do not publish. |
-| Local mode on the base branch | Stop before any change and name the feature branch needed |
-| Documentation repo missing or mismatched | Report the expected repo or path; do not guess or edit another repo |
-| No user-facing change | Report the excluded commits; no commit or PR |
-| Ask-class edit without approval | Leave the text unchanged; skipping is valid |
-| CHANGELOG clobber risk | Drop that edit; keep existing entries and order |
-| Secret or PII remains | Exclude the file from delivery and name the redaction decision needed |
-| Partial result | Deliver only files that passed audit, approval, consistency, changelog protection, and redaction; list every unchanged or blocked file |
-
-## Output
-- A coverage map with Diataxis gaps and diagram drift.
-- A per-file status (Updated, Current, Polished, Skipped, or Blocked) with one factual line each.
-- Either the local commits, unpushed, or the PR URLs, whose descriptions link each update to its repository-qualified source commit.
+If zero files changed, report docs current and stop. Otherwise stage modified doc paths explicitly per repo, linking each update to its repo-qualified source commit hash/URL.
+- `local commit`: leave unpushed commits on the feature branch.
+- `reviewable PR`: follow `references/routine-writes.md`, verify non-protected feature head branch, push, open one PR per docs repo without merging, read back PR metadata/files, and return coverage map, per-file status (`Updated`, `Current`, `Polished`, `Skipped`, `Blocked`), and commit/PR refs.

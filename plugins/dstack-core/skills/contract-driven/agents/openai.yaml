@@ -1,5 +1,5 @@
 interface:
   display_name: "Contract Driven"
-  short_description: "Use when crossing a public API boundary, guarding complex invariants, or hardening untrusted input or integration seams."
+  short_description: "Use when crossing a trust or public API boundary, enforcing non-trivial preconditions/postconditions/invariants, or hardening untrusted input and stateful checkpoints."
 policy:
   allow_implicit_invocation: true

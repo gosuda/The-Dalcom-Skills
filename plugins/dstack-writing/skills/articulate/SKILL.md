@@ -6,39 +6,13 @@ disable-model-invocation: true
 
 # Articulate
 
-Say what the user means in the smallest complete form that is ready for its audience, adding nothing they did not supply.
+Express the user's thought, notes, or rough draft in the smallest complete audience-ready statement without adding unstated facts, rationale, or scope. Read-only in chat unless the user explicitly asks to overwrite a file.
 
-This skill is read-only. It makes no file, VCS, credential, paid, published, deployed, or remote change, and it works only from supplied material plus context the user has confirmed in this conversation. The answer goes to chat; an existing draft is replaced only when the user explicitly asks for that edit.
+## Procedure
 
-## Inputs
+1. Extract the invariant core in one sentence; if too fragmentary to state a core, ask for one sentence of context and stop.
+2. Use only supplied material and user-confirmed session context (perform zero external research to fill gaps).
+3. Convert every unsupported detail or unsettled fork into an explicit blank, bounded alternative set, or single clarifying question.
+4. Draft the tightest audience-ready statement preserving original scope, identity, confidence, and modality, then strip any invented goal, reason, or upgraded certainty.
 
-- The thought, fragment, notes, or draft to express.
-- The intended audience and medium, when already known.
-- Confirmed context from the current conversation.
-
-## Shaping the statement
-
-1. State the thought's invariant core in one sentence.
-2. Gather only context the user has already confirmed. Do not research to fill a blank.
-3. Turn anything unsupported into a blank, a short set of alternatives, or the one clarifying question needed to continue.
-4. Write the smallest complete audience-ready form that keeps the original scope, identity, confidence, and intent.
-5. Check every sentence against the supplied material and remove any invented goal, requirement, rationale, fact, or certainty.
-
-## Stop conditions
-
-- The thought is too fragmentary to state a core: ask for one more sentence of context instead of inventing it.
-- An invented goal or fact appears: remove it and mark the gap as a blank, never a plausible-sounding rationale.
-- The scope drifted while expressing it: restate the original scope, drop the drift, and recheck every sentence.
-- An unsupported choice reads as settled: downgrade it to an explicit blank or alternative set.
-
-## Output
-
-The completed statement, followed only when needed by `Unresolved:` and the remaining blanks or alternatives. It is done when the statement is audience-ready, every sentence is supported, the user's scope and identity are unchanged, and every unresolved fork stays visible.
-
-## Other owners
-
-- Intent or requirements still need discovering: use `askme`.
-- Several candidate ideas are wanted: use `ideate-multiple-agents`.
-- A reusable rule must be inferred from examples: use `generalize`.
-- An external concept must be taught: out of scope.
-- The meaning is already complete and only voice or polish changes: use `unslop`.
+Output the statement, followed by `Unresolved:` only when blanks or forks remain. Route adjacent jobs elsewhere: `askme` (requirements discovery), `ideate-multiple-agents` (option generation), `generalize` (rule induction), `unslop` (polishing already-complete prose).

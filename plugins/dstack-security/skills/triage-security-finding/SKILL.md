@@ -3,48 +3,16 @@ name: triage-security-finding
 description: 'Use when one concrete security finding with a source anchor needs a verdict before PoC work, or when a vulnerability report, CVE, bug-bounty submission, or scanner alert needs pre-verification triage. Not for projecting batches of findings onto a graph: use project-findings-onto-graph.'
 ---
 
-# Triage a security finding
+# Triage security finding
 
-Triage one finding at a time before deep verification or PoC work. Two paths cover the intake: source-anchored triage writes only a local single-candidate evidence packet (with optional graph annotations on the target, reversible by deleting the packet and removing annotations), and report/brocard triage runs read-only in chat over a CVE, bug-bounty submission, or unanchored alert. Neither path mutates anything remote.
+Triage exactly one security finding per invocation before deep verification or PoC work: run source-anchored triage (writing one local evidence packet + optional reversible graph annotations) when the finding binds to a working-tree `file:line`, or load `references/brocard-triage.md` for read-only chat triage of CVEs, bug-bounty reports, and unanchored alerts. Withhold reporter narrative, attribution, and claimed impact/severity from the triage brief and verdict.
 
-Load `references/brocard-triage.md` when triaging a vulnerability report, CVE, bug-bounty submission, or unanchored scanner alert before deep verification; stay on the source-anchored path below when a finding resolves to a file and line range in the working tree.
+## Cold triage pass and nine-step source-anchored packet
 
-## Isolated triage pass
+For each independent review pass, dispatch a new read-only reviewer given only the artifact, rubric, and source paths; omit author rationale and prior verdicts, never fork or resume, and never self-review. Record `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`; retry once with a new read-only reviewer on invalid, empty, timed-out, or failed output, and record `not run` if the retry fails or no reviewer is available. Emit `Blocked` (never `Promote` or `Deprioritize`) if `not run`.
 
-Run the source-anchored triage assessment in a new read-only reviewer pass, before the verdict or evidence packet is written; the report/brocard path likewise runs in a new read-only reviewer pass following `references/brocard-triage.md`. Never fork or resume an earlier reviewer and never self-review. Give the reviewer the artifact, rubric and sources only: on the source-anchored path a neutral brief holding the bindable source anchor, the source paths, the triage rubric, and any graph evidence, with the reporter's narrative account, attribution, and claimed impact withheld; strip author rationale and any claimed impact or severity.The reviewer returns the evidence packet and proposed verdict; the parent writes the packet only after confirming the reporter's account and claimed impact never entered the brief. If the reviewer fails, times out, or returns nothing, retry once with a new read-only worker; if the retry fails or no worker can run, record `not run` and emit `Blocked` with the missing reviewer named, instead of any Promote or Deprioritize verdict.
-
-## Source-anchored triage
-
-### What you hand it
-
-- Required: one finding with a bindable source anchor (SARIF result, reviewer annotation, suspicious function name, or report excerpt resolving to a file and line range in the working tree).
-- Optional: existing graph annotations on the target function or file, and graph evidence from prior runs.
-
-### Refusals that protect the verdict
-
-- Never triage more than one finding per invocation.
-- Never guess or widen the search when the anchor will not resolve; emit `Blocked`.
-- Never pick one anchor from several candidates without human input; emit `Blocked`.
-- Never promote a finding beyond its source status.
-- Never carry the reporter's account or claimed impact into a triage brief, reachability call, blast-radius estimate, or verdict; derive each from the source.
-
-### How the triage runs
-
-1. Normalize the input. Pull the source anchor (file path, line range, function name) from the finding. When the anchor will not resolve to a concrete location in the working tree, emit `Blocked` with reason `unresolvable-anchor` and stop.
-2. Bound the scope. Identify the single function, method, or code block holding the anchor. Expand past it only when the finding itself references cross-boundary behavior such as taint flow or a call chain.
-3. Collect binding evidence. Read the anchored source and record the exact code, the function signature, the containing module or class, and any direct callers or callees visible in the same file.
-4. Assess reachability. Decide whether external input (public API, request handler, CLI entry, exported function) reaches the anchored code, and record the path; otherwise mark it `internal-only`.
-5. Identify boundaries. List the trust boundaries the finding touches (input validation, authentication, authorization, serialization, file I/O, network I/O, privilege transitions) and record whether the finding's path crosses each one.
-6. Estimate blast radius. Classify it as `function`, `module`, `service`, or `system` by the scope of code affected if the finding confirms, and record why.
-7. Identify manual review targets. List every code path, configuration, or dependency needing human judgment, each with the exact question the reviewer must answer.
-8. Record limitations. List the assumptions, unread code, unobserved dynamic behavior, and untraced dependencies that bound the verdict.
-9. Emit the verdict. Choose exactly one: `Promote` for strong binding, clear reachability, defined boundaries, and a plausible attack surface (proceed to PoC work); `Needs manual review` where partial evidence needs a human ruling on one or more review targets first; `Deprioritize` for weak binding, unreachable code, or negligible blast radius (record the reasoning and stop); `Blocked` where unresolvable anchors, missing context, or analysis limits prevent triage (record the blocker and stop).
-
-### When something gives
-
-- Unresolvable anchor: emit `Blocked` with reason `unresolvable-anchor`. Do not guess or widen the search.
-- Ambiguous finding: emit `Blocked` with reason `ambiguous-anchor` and list all candidates. Do not choose one without human input.
-- Missing evidence: record the gap under limitations. When the gap prevents a verdict, emit `Blocked` with reason `insufficient-evidence`.
-- Partial result: when interrupted after the binding-evidence step, emit what was collected with verdict `Needs manual review` and reason `incomplete-analysis`.
-
-The evidence packet reads in this order: verdict, binding (source anchor, file, line range, function), reachability, boundaries, blast radius, review targets, limitations. Include the reviewer isolation fields (`parent-turn`, `host-instructions`) and any `not run` record in the packet.
+1. Resolve single source anchor (`file`, `line range`, `function`): halt `Blocked` (`unresolvable-anchor` or `ambiguous-anchor` listing candidates) without guessing or widening, and never promote beyond source status.
+2. Bound enclosing function/block (expanding only along explicit taint/call-chain references) and record exact code, signature, module, and same-file callers/callees.
+3. Trace external input reachability (`reachable` path vs `internal-only`), touched trust boundaries (validation, authn/authz, serde, file/net I/O, privilege), and blast radius (`function | module | service | system`).
+4. List specific human-judgment review targets (with exact questions) and analysis limitations (unread code, dynamic unknowns; `Needs manual review` / `incomplete-analysis` if interrupted post-binding, or `Blocked` / `insufficient-evidence`).
+5. Emit the packet in exact order: `Verdict` (`Promote`, `Needs manual review`, `Deprioritize`, or `Blocked`), `Binding`, `Reachability`, `Boundaries`, `Blast radius`, `Review targets`, `Limitations`, and two-axis isolation (or `not run`).

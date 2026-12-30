@@ -1,16 +1,16 @@
 # Assumption failure record
 
-Emit only when evidence disproves an approved premise in `spec_path` at `spec_revision` (never edit the spec; code violating a valid premise is an ordinary code defect):
+Load only when observed evidence disproves an approved premise in `spec_path` at `spec_revision`. Code violating a valid premise is a code defect—fix the code and emit no record. Inconclusive evidence disproves nothing. Never rewrite the approved spec here.
+
+When a premise is genuinely disproved, quote it verbatim, cite the contradicting evidence, pause only direct and transitive `affected_dependent_clauses`, and continue `unaffected_runnable_clauses`:
 
 ```yaml
 spec_path: <path>
 spec_revision: <revision>
 clause_id: <id>
-stated_premise: <verbatim premise>
-disproving_evidence: <contradiction>
-affected_dependent_clauses: [<direct and transitive dependents>]
-unaffected_runnable_clauses: [<independent runnable clauses>]
+stated_premise: <text>
+disproving_evidence: <text>
+affected_dependent_clauses: [<ids>]
+unaffected_runnable_clauses: [<ids>]
 handoff_target: spec-driven
 ```
-
-Pause only `affected_dependent_clauses`; continue `unaffected_runnable_clauses`.

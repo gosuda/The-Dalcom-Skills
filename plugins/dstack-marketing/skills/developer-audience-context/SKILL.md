@@ -5,33 +5,9 @@ description: 'Use when grounding developer marketing in a confirmed audience pro
 
 # Developer audience context
 
-Ground developer marketing in what you can observe about the audience: who they are, where they gather, what hurts, what else they use, and the words they use. The result is an evidence profile delivered in chat. It stores nothing and invents nothing.
+Build a 10-dimension evidence profile of how a developer audience speaks, works, and evaluates tools. Read-only in chat: touch zero files, credentials, or outreach, and prescribe zero brand voice (`TONE.md`/`VOICE.md` may be read as input, while brand voice authoring belongs to `copywriting`).
 
-## When this applies, and what it never does
+## Procedure
 
-This applies when the user asks to define, update, or apply a developer audience profile for marketing work. The work is read-only: chat output only, with optional reads of public sources. No file writes, no canonical store, no credentials, no outreach, no publication.
-
-Voice discipline matters: this skill records only observed audience evidence (how the audience speaks). How the brand should speak is prescribed by the `copywriting` voice work, not here. `TONE.md` or `VOICE.md` may be read as completed input, but never written.
-
-## Inputs
-- `product` (required): what is offered, in the user's own words or supplied docs.
-- `evidence` (required): supplied docs, READMEs, issues, docs pages, or an explicitly requested read-only research pass. Mentions of tooling such as search consoles, rank trackers, or listeners are optional evidence inputs, never required dependencies.
-
-## Building the ten-dimension profile
-
-Work through these in order; each dimension is finished only when filled from evidence or explicitly marked unknown:
-
-1. Collect all ten: product, persona, places, problems, alternatives, differentiators, verbatim language, trust signals, conversion actions, voice observations.
-2. Give every item provenance: source and observation date. Verbatim language must be exact quotes with sources; never put a paraphrase inside quotation marks.
-3. Check each trust signal against something real: docs quality, examples that run, error coverage, maintenance signs, license clarity. Each one cites the artifact observed.
-4. State conversion actions as observed or plausible paths, each naming its evidence or flagged as an assumption. Never present them as guaranteed funnels.
-5. Keep voice observations descriptive of the audience. No brand-voice prescription may appear.
-
-## Thin evidence and tempting fictions
-
-- Evidence too thin for a dimension: deliver the profile with the unknown explicit, and name the smallest evidence that would fill each gap.
-- Fictional example material supplied as a format reference: borrow its shape only. Never copy its testimonials, numbers, or names as facts.
-- Numeric claims you cannot verify (audience sizes, conversion benchmarks): mark them `UNVERIFIED` or omit them. Never let them stand as defaults.
-
-## Output
-An audience profile in chat covering all ten dimensions, with per-item provenance, explicit unknowns, and exact verbatim quotes with sources. It is one optional input among supplied sources for other work; no other skill requires it. No file is created and the working tree stays untouched.
+1. Require `product` and `evidence` (supplied docs/README/issues or explicitly requested public read-only research; external consoles/trackers are optional inputs, never dependencies; borrow format only from fictional templates, never fake quotes or stats).
+2. Populate all 10 dimensions with source + observation date, or mark `unknown` with the smallest evidence needed to fill it: `product`, `persona`, `places`, `problems`, `alternatives`, `differentiators`, `verbatim language` (exact sourced quotes only, never quoted paraphrases), `trust signals` (verified against real docs/examples/errors/maintenance/license), `conversion actions` (observed or labeled assumptions, never guaranteed funnels), and descriptive `voice observations` (audience speech only; mark unverified numbers `UNVERIFIED` or omit).

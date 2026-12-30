@@ -5,9 +5,10 @@ description: 'Use when writing, reviewing, or refactoring Gleam code on the Erla
 
 # Gleam practice
 
-Write and review Gleam against compiler `1.19` and `gleam_stdlib` `1.3` instead of removed pre-`1.0` standard library APIs.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Pins
+## Before you write
+
 Read `gleam.toml` (`name`, `version`, `gleam` requirement, `target`, `[dependencies]`, `[dev_dependencies]`, `[javascript]`, `[tools.*]`), `manifest.toml`, `src/`, `dev/`, `test/`, and `.github/workflows/test.yml`. The project's pinned version, target, and existing tools win; never raise a pin or migrate tools unless asked. `gleam.toml` uses TOML `1.1`, extra tool config goes under `[tools.<name>]` (no standalone tool config files), and modules under `src/<package>/internal` are internal by default.
 
 Grounded on 2026-12-12 against Gleam `1.19.2`, `gleam_stdlib` `1.3.1`, and Erlang/OTP `29`.
@@ -49,8 +50,9 @@ Grounded on 2026-12-12 against Gleam `1.19.2`, `gleam_stdlib` `1.3.1`, and Erlan
 - CLI and linter traps: `gleam check` has no `--warnings-as-errors` flag (use `gleam build --warnings-as-errors`). `gleam shell` starts an Erlang REPL requiring Erlang syntax. `glinter` runs after a successful build (`gleam run -m glinter`), exits non-zero only on errors (`avoid_panic`, `avoid_todo`), and warns on `assert_ok_pattern`, `thrown_away_error`, `discarded_result`, `error_context_lost`, `stringly_typed_error`, `missing_type_annotation`, `echo`, and `string.inspect`; configure rules under `[tools.glinter.rules]` and suppress with `// nolint:` on its own line above (`nolint_inline` and `nolint_unused` warn).
 - Externals: declare an opaque external type with no constructors (`pub type Buffer`), not `Dynamic`; the compiler trusts `@external` annotations without checking them.
 
-## Verify
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+## Check the work
+
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run each command under `timeout`, and prefer the project's own script or workflow step when one exists. Add `timeout 300 gleam test --target javascript` when the package compiles to JavaScript, and run `glinter` when the project lists it.
 
@@ -65,7 +67,8 @@ timeout 300 gleam test
 timeout 300 gleam run -m glinter
 ```
 
-## References
+## Reach for more only when
+
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

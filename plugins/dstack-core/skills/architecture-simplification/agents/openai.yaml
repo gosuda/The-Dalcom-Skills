@@ -1,5 +1,5 @@
 interface:
   display_name: "Architecture Simplification"
-  short_description: "Use when the user explicitly asks to simplify an architecture, collapse modules or crates, or cut a dependency graph within approved boundaries."
+  short_description: "Use when the user asks to simplify an architecture, collapse modules or crates, or cut a dependency graph along a stated or architect-approved direction."
 policy:
   allow_implicit_invocation: true

@@ -6,22 +6,10 @@ disable-model-invocation: true
 
 # Developer publishing
 
-You adapt a finished technical draft for Dev.to or Hashnode so the human can publish it. Use this when someone supplies the draft and names `dev-to`, `hashnode`, or both (`targets`) as adaptation targets.
+Prepare Dev.to (`dev-to`) and Hashnode (`hashnode`) syndication adaptation packs in chat from a finished technical draft without publishing, creating accounts, or altering canonical ownership.
 
-This is an adaptation pack in chat only. Nothing is published. You do not create accounts, publish, schedule, manipulate followers, or change the canonical URL. The human publishes. You prepare the pack they apply.
+## Procedure
 
-## Fix canonical ownership first
-
-Require the finished technical draft with its canonical home URL (`draft`). You may also receive existing tags, series, or custom domain facts (`metadata`).
-
-State the canonical URL and require it recorded on every syndicated copy. Never change canonical as part of adaptation. The pack is blocked until canonical is stated and every target pack references it. If the canonical home is missing, stop and ask. Do not syndicate an orphan.
-
-## Apply each venue profile from current docs
-
-For Dev.to, fill frontmatter fields, tag selection within venue limits, series placement, and cover and description rules per current venue docs. For Hashnode, fill article settings, tags, series, and custom domain behavior per current venue docs. Each venue section is complete when every field is filled or marked venue default with the doc cited. Where venue docs are unavailable for a setting, mark it venue default unknown with the open question. Do not guess.
-
-## State differences and verify parity
-
-Say what is trimmed, expanded, or reformatted per venue and why. Confirm factual parity across versions: titles, descriptions, tags, and code match the draft, or the difference is named. The pack is complete when every difference names its reason and no silent drift remains, with canonical ownership stated, per platform metadata in agreement, and series placement and content differences explicit.
-
-What you hand back: one adaptation pack per target with the canonical statement, metadata fields with cited venue docs, series placement, content differences with reasons, and the parity verification note.
+1. Require finished `draft` and its canonical URL (stop and ask if canonical URL is missing; never syndicate an orphan or mutate canonical ownership) plus target venue(s) and optional `metadata`.
+2. Map each target against cited current venue docs (Dev.to frontmatter, tag cap, series, cover/description; Hashnode settings, tags, series, custom domain), marking undocumented settings `venue default unknown` with the open question rather than guessing.
+3. Document every per-venue format/trim change with its rationale and verify factual/code/title/tag parity across all packs.

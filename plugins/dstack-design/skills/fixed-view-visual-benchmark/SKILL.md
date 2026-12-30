@@ -6,24 +6,10 @@ disable-model-invocation: true
 
 # Fixed-view visual benchmark
 
-Render one frozen view repeatedly and scores each render against a frozen rubric. It never offers free-form review or subjective critique.
+Render one frozen camera/scene/settings rig repeatedly under explicit human render consent and score each render independently against a frozen `0..10` weighted rubric (weights summing to `1.0` + minimum pass aggregate) until clearing threshold (`success`), plateauing (`stalled`), hitting render-interface failure (`blocked`), or exhausting the predeclared budget (`capped`). Local artifacts and `.outline/loops/fixed-view-visual-benchmark/<run_id>/receipt.json` only.
 
-Rendering needs explicit human consent, and everything else stays local and reversible: only the named local artifacts are written, rollback is undo, and nothing mutates a remote. The run ends in one named terminal class: success (the saved render clears the frozen rubric threshold), stalled (repeated renders stop improving), blocked (the rig cannot render through the specified interface), or capped (the budget runs out before the threshold clears). Budget exhaustion counts as success only when the predeclared success predicate says so. A sub-threshold render is never presented as clearing the rubric.
+## Frozen rig, reproducible render, and cold rubric scoring
 
-## Freeze the rig, the rubric, and the budget
-
-Bind all three before any mutation and freeze them there:
-
-| Element | What freezing means |
-|---|---|
-| Fixed view rig | Camera position and orientation, scene definition, and render settings (resolution, samples, lighting, post-processing) are named. Every parameter affecting the output is fixed. |
-| Rubric and threshold | Scoring dimensions (for example composition, lighting accuracy, material fidelity, geometric correctness) carry weights summing to 1.0 with a 0 to 10 scale per dimension, plus the minimum weighted-sum aggregate that defines a pass. |
-| Render budget | The maximum render attempts or time allowed, declared before work begins. |
-
-## Render with consent, score independently
-
-Ask for and record explicit human consent before rendering. Then render the fixed view through a specified rendering interface with reproducibility controls. The interface must accept the frozen rig parameters and produce a reproducible output under the frozen rig and the declared seed or averaging strategy: same camera, same scene, same settings, same strategy, same comparable result. Record the interface name, version, and the exact parameter set used. When the interface is non-deterministic (stochastic sampling, temporal effects), declare the seed or averaging strategy that makes repeated renders comparable before scoring. Renders without a declared strategy are not comparable, so never compare them.
-
-Score each render against the rubric criteria, never against the previous render. Scoring runs in a new read-only worker given the artifact, rubric and sources only: the frozen rubric, the render and the declared seed or averaging strategy; strip author rationale along with earlier scores and prior verdicts before dispatch. Record two-axis isolation (`parent-turn`: `verified` or `unverified`; `host-instructions`: `excluded` or `leaked (<carrier>)`). Retry once on failure, timeout or empty result with a new read-only worker; a second failure records the score as `not run` and blocks the terminal class. Never score inline; never self-review; never fork or resume a reviewer. Record per-dimension scores, the weighted-sum aggregate, and the threshold. Stop at success (the aggregate clears the threshold), at any non-success terminal, or at the bound, and name the terminal class reached.
-
-Persist the run record under `.outline/loops/fixed-view-visual-benchmark/<run_id>/`, emitting `receipt.json` before return with the saved render path, per-dimension scores, aggregate, threshold, and terminal class. Hand back the terminal classification with the saved render, its per-dimension scores, the aggregate, the threshold, and the run receipt. When the run yields only a partial result, emit the best render and score obtained.
+1. Freeze `Fixed view rig` (camera, scene, resolution, samples, lighting, post-processing, plus explicit seed/averaging strategy for stochastic renderers—never compare renders without one), `Rubric and threshold`, and `Render budget` before mutating anything, then obtain explicit human consent to render.
+2. Render through the named reproducible interface (recording tool, version, parameters) and score each render independently against the rubric (never relative to the prior render): For each independent review pass, dispatch a new read-only reviewer given only the artifact, rubric, and source paths; omit author rationale and prior verdicts, never fork or resume, and never self-review. Record `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`; retry once with a new read-only reviewer on invalid, empty, timed-out, or failed output, and record `not run` if the retry fails or no reviewer is available. Block terminal classification if `not run`.
+3. Stop on `success`, `stalled`, `blocked`, or `capped` (budget exhaustion is never `success` unless predeclared), write `receipt.json` (`render path`, per-dimension scores, weighted aggregate, threshold, isolation, terminal class), and return the receipt + best render/score.

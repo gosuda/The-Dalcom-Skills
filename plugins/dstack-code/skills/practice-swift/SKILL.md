@@ -5,9 +5,10 @@ description: 'Use when writing, reviewing, or refactoring Swift code, configurin
 
 # Swift practice
 
-This skill makes you write Swift 6.4 code with strict concurrency and the newer memory types, and it lists the forms that Swift 6.0 to 6.2 code still uses. You change only the files and symbols the task names, and nothing remote.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Pins
+## Before you write
+
 Grounded on 2026-12-12 against Swift 6.4.3.
 
 Read `Package.swift` (`swift-tools-version`, `swiftLanguageModes`, `swiftSettings`), `.swift-version`, `.swift-format`, `.swift-format-ignore` (unconfirmed on 2026-12-12), and `.swiftlint.yml` first. The project's pinned Swift version and settings win over this skill. Never raise a pin unasked.
@@ -84,8 +85,9 @@ func processFile(at url: URL) async throws {
 }
 ```
 
-## Verify
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+## Check the work
+
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Use the repository's own scripts or Makefile targets when they exist. Otherwise run each command under a timeout:
 
@@ -99,7 +101,8 @@ timeout 900 swift test --parallel
 - Run `swiftlint` only when `.swiftlint.yml` exists.
 - `swift format format --in-place` rewrites files. It is an edit, not a gate.
 
-## References
+## Reach for more only when
+
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

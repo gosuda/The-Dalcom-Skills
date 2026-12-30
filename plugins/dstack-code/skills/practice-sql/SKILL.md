@@ -5,9 +5,10 @@ description: 'Use when writing, reviewing, or migrating SQL, schema, or migratio
 
 # SQL practice
 
-This skill holds the rules that apply to every SQL engine, the safeguards for statements that lose data or block a live database, and the picks for new code. Engine facts live in one file per engine under `references/`; load the one that matches the project. The skill changes no server, pin, or schema by itself.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Pins
+## Before you write
+
 Find the engine and its version before you write any statement. Read, in this order: the migrations tool config (for example `atlas.hcl`, a `migrations/` directory, or a `flyway.conf`), the driver name or connection string in the application config (its scheme or driver names the engine), the image or service tag in `compose.yaml` or `Dockerfile`, and the `Makefile` or `Justfile` targets that wrap the database. Query the server's version only when the user named that server; the engine file gives the query.
 
 The project's engine, version, and tools win. When the server predates a form, use the older form and say which version the newer form needs. Never raise a pin unasked. Edit only the SQL, migration, and configuration files the task names. Nothing here authorizes a write to a server the user did not name.
@@ -56,8 +57,9 @@ Standard-level and cross-engine facts only. Each row names the engine versions i
 | MERGE with UPDATE | assuming one source row per target row | SQL Server raises an error when more than one source row matches one target row and the action is `UPDATE`; dedupe the source first | SQL Server current docs |
 | Window frames | assuming `GROUPS` frames work everywhere | SQLite supports `ROWS`, `RANGE`, and `GROUPS`, with `EXCLUDE`; MySQL 8.4 frame units are `ROWS` and `RANGE` | SQLite window functions 3.25.0, `GROUPS` and `EXCLUDE` 3.28.0; MySQL 8.4 manual |
 
-## Verify
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+## Check the work
+
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Each command runs under a time bound. A non-zero exit ends the check as failed.
 
@@ -73,7 +75,8 @@ Dialect labels: `postgres`, `mysql`, `mariadb`, `sqlite`, and `tsql` for SQL Ser
 
 `<scratch-url>` names an empty scratch database and never the live database. Forms from the Atlas dev-database page: `sqlite://dev?mode=memory` (no Docker), `docker://postgres/17/dev`, `docker://mysql/8/dev`, and `docker://sqlserver/2022-latest/dev`. The `docker://` forms need Docker running.
 
-## References
+## Reach for more only when
+
 | File | Load when |
 |---|---|
 | `references/postgresql.md` | the project's engine is PostgreSQL |

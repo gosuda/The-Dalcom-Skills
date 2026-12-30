@@ -5,9 +5,10 @@ description: 'Use when writing, reviewing, or refactoring Go code, or settling a
 
 # Go practice
 
-This skill replaces the Go 1.25 to 1.27 forms an agent writes from older memory and names the gates that prove a change.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Pins
+## Before you write
+
 Read the `go` and `toolchain` lines in `go.mod`, `go.work`, `.golangci.yml`, `gglint.toml`, the `Makefile` or `justfile`, and the CI workflows. The project's pins and existing tools win: never raise a `go` line, a tool version, or a dependency unasked, and never use a symbol newer than the file's `go` line. Reference chapters carry older review stamps, so confirm a claim from them with `go version` and the release notes.
 
 Grounded on 2026-12-12 against Go 1.27.5.
@@ -48,8 +49,9 @@ Grounded on 2026-12-12 against Go 1.27.5.
 | a `go test` that compiles with a symbol newer than the `go` line | `go test` runs the `stdversion` vet check by default, so it fails before the tests run | 1.27 |
 | In a project that already uses golangci-lint: a v1 config with `linters.disable-all` | `version: "2"`, `linters.default: none`, and formatters under `formatters:`; `golangci-lint migrate` converts a v1 file and leaves a `.bck` copy but does not migrate comments | v2 |
 
-## Verify
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+## Check the work
+
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Prefer the repo scripts (`just check`, `make test`) when they exist. Otherwise run each under a timeout:
 
@@ -64,25 +66,15 @@ timeout 300 govulncheck ./...
 
 `gofmt -l` exits zero even when it lists files, so the `test -z` form is the one that fails. Column alignment changed in 1.27, so a first run on older code may list files once; format them, then re-run. `-race` is unsupported on `freebsd/arm64` and `windows/arm64`.
 
-## Diagnosing a Go failure or false pass
+## Diagnosing failures and `gglint` status
 
-Keep the original command, working directory, revision, local edits, output and exit status. Record `go version`, module and workspace selection, GOROOT, cache and scratch roots, tool pins, target, CGO, tags, experiments, race mode, overlays and runtime limits. Compare the exact base with the candidate under the same conditions, reusing evidence when it matches, and change one suspected cause at a time.
+- Compare base vs candidate under matched `go version`, `GOROOT`, `GOBIN`, module/workspace, tags, `CGO_ENABLED`, `GOEXPERIMENT`, and `-race` settings. Verify `go version -m <binary>`; install missing pinned tools into private scratch (`GOBIN="$scratch" go install <cmd>@<ver>`) without touching global binaries.
+- `exit status 128` VCS stamping: inspect ancestor Git/worktree/ceiling state and empty `.git` dirs (`git status --porcelain` == 128), check free bytes/inodes, and point `TMPDIR` and `GOTMPDIR` to writable scratch outside `HOME`/repos—never add `-buildvcs=false`. Isolate scenario sourcing to subshells so temporary `HOME` overrides never corrupt `GOCACHE`/`GOMODCACHE` or `gh`/Git identity.
+- Toolchain/module issues: check generated `zdefaultcc.go` (bare compiler name) and `zbootstrap.go` (`DefaultCGO_ENABLED == ""`), rebuilding with `GOENV=off GOTOOLCHAIN=local` and testing `TestScript` with `-count=1`. Drop workstation-local `replace` paths via `go mod edit -dropreplace` + `go get <mod>@<ver>` + `go mod tidy`.
+- `gglint` exit codes: `0` clean, `1` findings, `2` usage/config error, `3` package-load/analyzer failure (capture raw exit code before piping; never treat empty output without `0` as clean, never suppress `typecheck` errors, and use `-fix` only when edits are authorized).
 
-Check which code and tools ran before attributing a failure to the patch. Follow `go version -m <binary>` and `go env GOBIN` against the build recipe, tool pin and active release; if a pinned tool is missing or mismatched, build it into fresh scratch with `GOBIN="$scratch" go install <command>@<version>` when authorized, verify both versions, and prepend that directory to `PATH` for the original target and the baseline, never replacing a global binary. For standard packages that resolve inside an outer module, run the tree's own `bin/go list -export -f '{{.Export}}' "$GOROOT/src/bytes"` with matching PWD and GOROOT, and test a disposable symlink under a directory with no enclosing module, removing only the temporary link.
+## Reach for more only when
 
-For `error obtaining VCS status: exit status 128`, check the actual failing child directory and its ancestors for Git repository, worktree, index, common-directory, config and ceiling overrides, and treat an empty `.git` marker as a candidate only when `git status --porcelain` exits 128 and the marker is an empty directory. Check free bytes and inodes, then set both `TMPDIR` and `GOTMPDIR` to a private directory on a writable scratch parent outside `HOME` and all repositories. Keep VCS stamping enabled and other gate settings unchanged; never add `-buildvcs=false`, edit home metadata, or change permissions. A separate approved quarantine needs a fresh emptiness check; stop on access denial.
-
-After sourcing a scenario file in a persistent shell, check `HOME` first: a temporary home can hide global Git config, break hooks, change the account visible to `gh` and redirect `go env GOCACHE GOMODCACHE`. Compare `git config --global --get user.email >/dev/null`, cache paths and the failing output against a clean shell running the same revision; never override Git identity to compensate, and source trusted scenario files only in a subshell with their consumer.
-
-For Go toolchain tests that disagree with intended defaults, inspect the generated files in the tree that produced the binary: `src/cmd/go/internal/cfg/zdefaultcc.go` (`DefaultCC` should be a bare compiler name for automatic discovery, not an absolute path), `src/internal/buildcfg/zbootstrap.go` (`DefaultCGO_ENABLED` should be `""` for automatic selection, not `"1"`) and the generated `GOEXPERIMENT` defaults. Rebuild from `src` with an explicit environment (intended `PATH`, real `HOME`, valid scratch and cache paths, required `GOROOT_BOOTSTRAP`, `GOENV=off`, `GOTOOLCHAIN=local`) and read both files back; for a missing-compiler test repeat the narrowed `PATH` with `CC=` and `CGO_ENABLED=`. For a `TestScript` rerun use `-count=1` and require the named `--- PASS: TestScript/...` line.
-
-For a module-replacement failure, inventory the graph first, use a module-aware parser for single and grouped `replace` directives, and drop only offending workstation paths with version-aware `go mod edit -dropreplace`, then tidy and compare selected versions and major paths with the replaced graph. Request a needed newer version explicitly with `go get <module>@<version>` rather than a local path. Never report a required check as passing because a diagnostic run passed.
-
-## Lint exit status and matched controls
-
-`gglint` exits `0` for no findings after configured filtering, `1` for remaining findings, `2` for usage or configuration errors, and `3` for a package-load, analyzer, tool or interruption failure; any other status is reported unchanged. Capture stdout, stderr and the scanner's actual exit status before piping or formatting, and never treat empty output or an empty `findings` array as clean without exit `0`. A package-load failure is not a clean scan. Read `gglint rules -selected` and the effective `gglint.toml` (discovery walks upward to a Git boundary or world-writable directory) and preserve mode, enabled and disabled rules, test coverage, build tags, complexity limits and exclusions during repairs. `typecheck` findings cannot be suppressed; fix the compiler or type error. Use `-fix` only when source edits are authorized and understood, never in a read-only scan; after a repair or approved exception, rerun the original scan with the same package patterns, config, mode and filtering flags.
-
-## References
 | File | Load when |
 |---|---|
 | `references/index.md` | the topic is not named in this skill and you need the chapter map for one of 200+ topics |

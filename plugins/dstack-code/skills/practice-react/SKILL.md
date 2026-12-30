@@ -5,9 +5,10 @@ description: 'Use when writing, reviewing, or refactoring React 19 components, h
 
 # React practice
 
-This skill changes how you write React 19: the compiler owns memoization, `ref` is a prop, context is a component, and effects synchronize only with systems outside React.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
-## Pins
+## Before you write
+
 Read `package.json`, the lockfile, and the Vite or framework config before the first edit. The project's pinned React version wins. Language tooling (TypeScript, formatter, test runner) follows the project's language setup; see practice-typescript.
 
 Grounded on 2026-12-22 against React 19.3.1 and React Compiler 1.0.0.
@@ -64,8 +65,9 @@ Grounded on 2026-12-22 against React 19.3.1 and React Compiler 1.0.0.
 | `import '@testing-library/jest-dom'` in a Vitest setup | `import '@testing-library/jest-dom/vitest'` in a `setupFiles` entry | jest-dom 8.0 with Vitest 5 |
 | Component tests in the default Vitest environment | Set `test.environment: 'jsdom'`; Vitest defaults to `node` | Vitest config default (undated) |
 
-## Verify
-On an untrusted checkout, such as a contributor pull request, read the `package.json` scripts first. Run them only with the user's consent or in a credential-free sandbox: a script runs with your process access, and `timeout` bounds only duration.
+## Check the work
+
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the project scripts when they exist. Run the type check and unit tests from practice-typescript. Run these under a timeout:
 
@@ -74,7 +76,8 @@ timeout 120 pnpm exec eslint .
 timeout 300 pnpm exec vite build
 ```
 
-## References
+## Reach for more only when
+
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

@@ -5,50 +5,31 @@ description: 'Use when the user asks for autonomous end-to-end work from request
 
 # Autowatch
 
-Run autonomous end-to-end delivery to an open PR/MR, or watch and repair open PRs/MRs, bounded GitHub stacks, or named Main CI within a finite deadline. Never merge, enqueue, enable auto-merge, force-push, or push to default or protected refs.
+Orchestrate end-to-end delivery to an open PR/MR or deadline-bounded watch-and-repair across single PRs/MRs, native GitHub stacks, named sets, all open PRs/MRs, Main CI, or all eight gates. Never merges, enqueues, enables auto-merge, force-pushes, or pushes to main/default/protected refs.
 
-## Invocation and tokens
+## 1. Tokens, authority, and provider pacing
 
-Strip `/skill:<name>` routing hints and parse control tokens first; print `subject: <what> (<how found>)` as line 1 (or stop with `autowatch needs a request, a plan path, or a verified repository for the default all-open watch.` when no subject or verified repository resolves):
+Strip control tokens (`budget:<n>`, required finite `deadline:<duration>`, `continuous`, `interval:<sec>`, concurrency-only `width:<n>`, `parallel`/`parallel:open`, `include-merged` requiring positive `limit:<N>` and/or timezone-bearing `since:<ISO-8601>` and rejected with stack scope before host contact, plus eight-gate triggers `autoresolve`/`full loop`/`all gates`/`slow ci`/`slow build`/`slow tests`/`drift`) and `/skill:<name>` hints. Print `subject: <what> (<how found>)` first, or stop with `autowatch needs a request, a plan path, or a verified repository for the default all-open watch.` Require a finite `deadline:<duration>` before dispatching any watch; stop at expiry without claiming clean.
 
-| Token | Effect |
-|---|---|
-| `deadline:<duration>` | Required finite overall expiry before any explicit watch dispatches |
-| `budget:<n>` | Max watch ticks/cycles within `deadline` |
-| `continuous` | Keep watching across clean ticks within `deadline` (stays inside frozen stack or named set when bounded) |
-| `interval:<sec>` | Wake interval passed to `review-fix-loop` (never shell `sleep`) |
-| `width:<n>` | Max concurrent isolated worktree lanes (caps concurrency only, never discovery coverage) |
-| `parallel` / `parallel:open` | Default concurrent open-PR/MR watch in the verified repository |
-| `include-merged` + `limit:<N>` / `since:<ISO-8601>` | Bounded `parallel:merged` follow-up lane (requires positive `limit` and/or timezone-bearing `since`; rejected with stack scope) |
-| `autoresolve` / `full loop` / `all gates` / `slow ci` / `slow build` / `slow tests` / `drift` | Run all eight gates in parallel on the pinned candidate |
+Initial request fixes routine-write authority (load `references/routine-writes.md` before hosted writes): delivery and watch-repair requests authorize verified fast-forward feature pushes, PR/MR create/update, and read-back-ordered repair push -> reply -> resolve (`After a merge` reconciles mid-run merges via 1:1 follow-up). Local/read-only/`check` requests and configured remotes grant zero remote writes. Distinguish missing scope (unrequested write; finish local, name unperformed outcome) from missing permission (host refusal; keep local candidate, name confirmed cause/owner, continue other lanes). Ask only for scope changes, out-of-scope external consumer breaks, destructive/paid/credential actions, new forks, releases/deployments, landing/queueing, new issue/formal-review filings. External assessments require approval.
 
-## Authority and provider pacing
+Pass each provider response through `python3 scripts/provider_pacing.py`; serialize per host (`>=1s` between GitHub mutations; `>=60s` on deadline-free GitHub secondary throttle; never shell `sleep`). On 401, halt all outward writes; on 429, rate limit, abuse, or bare/unexplained 403, halt all writes to that host (never reclassify bare 403 as push-only denial) and read back uncertain writes before retry.
 
-Load `references/routine-writes.md` before any hosted write. Delivery and watch-repair requests authorize in-scope routine writes (fast-forward push to verified non-default, unprotected feature or `ci-fix/<default>-<short-sha>` refs, PR/MR create/update, and reply-then-resolve after live-head and reply read-backs). `check`, local-only, and read-only requests perform zero remote writes (missing scope; never prompt to cure it). Host denials keep the verified commit local and report cause and owner (missing permission). External assessments require explicit approval.
+## 2. Routing and isolated execution
 
-Before each provider call, pass the prior response metadata to `python3 scripts/provider_pacing.py` (offline check: `--self-check`). Serialize calls per host, space GitHub mutations by >= 1s (60s on secondary throttle without `Retry-After`), never busy-poll, and halt all writes to a host on 401, bare/unexplained 403, 429, or abuse signals. Read back uncertain writes before retrying.
+- Delivery routes: ready plan -> `autopilot`/plan owner; bug report -> `grill-core`; unsettled fork -> `decide`; ambiguous product shape -> `askme`/`autoplan`; non-code ask -> owning skill. Simplify non-trivial diffs, then run cold diff review before shipping (For each independent review pass, dispatch a new read-only reviewer given only the artifact, rubric, and source paths; omit author rationale and prior verdicts, never fork or resume, and never self-review. Record `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`; retry once with a new read-only reviewer on invalid, empty, timed-out, or failed output, and record `not run` if the retry fails or no reviewer is available.). Commit eligible fixes, record residuals durably, and run `compound` non-interactively only when explicitly granted. Publish via `commit-push-pr` (`no-pull-request` for push-only; `--body-file`/`--description-file` for PR/MR).
+- Stack watch (`https://github.com/OWNER/REPO/stack/N` or `stack:N`, checked 2026-12-18): discover via `scripts/list-pr-targets.py --provider github --state open --stack <...> --include-drafts --include-all-open`; freeze ordered membership and trunk `stack.base_ref`, refresh only the same stack selector on wakes (never widening to all-open or Main CI), exclude merged/closed members at their frozen positions, schedule `execution_waves` parent-before-child, and pass bound snapshots to single-tick `watch-and-repair-pr`.
+- Single-PR, named-set, or default all-open sweep (`scripts/list-pr-targets.py --provider <github|gitlab> --state open --include-drafts --include-all-open`, plus separate `--state merged` call when `include-merged` is validly bounded; optional named Main CI via `scripts/inspect_branch_ci.py --json`): isolate each mutating lane in its own git worktree; keep forks and unpinned contributor heads in `skipped_untrusted_heads` (read-only `blocked-with-owner`) unless `--trust-head ID:FULL_HEX_SHA` (same-repo) or `--sandboxed` (credential-free, network-denied sandbox; `--include-forks` for forks).
 
-## Routing
+## 3. Eight-gate dispatch, convergence, and close-out
 
-- End-to-end build/fix: plan route verifies plan readiness (or runs planning once if absent) and implements via its owning skill; defect route diagnoses and repairs root cause; unsettled judgments run `decide` first. Simplify non-trivial diffs (>10 lines, non-docs).
-- Independent diff review: dispatch a new read-only reviewer with the branch diff, plan (if any), and cited source paths only. Retry once with a new read-only reviewer on failure; if the reviewer fails or is unavailable, record `not run` and block the dependent verdict. Never self-review. Apply eligible fixes and record unapplied residuals durably in the PR/MR body or `DONE` report. Capture learnings via non-interactive `compound` only when explicitly granted.
-- Stack watch (`stack:N` or stack URL): reject `include-merged` / `parallel:merged`. Discover via `python3 scripts/list-pr-targets.py --provider github --state open --stack <url-or-N> [--repo OWNER/REPO] --include-drafts --include-all-open`, freeze ordered `stack.members` and `stack.base_ref` trunk, refresh the same selector each wake, order parents before children, and delegate one member per cycle to `watch-and-repair-pr` with its bound snapshot.
-- Single PR/MR, named set, or default all-open sweep: discover open targets via `python3 scripts/list-pr-targets.py --provider <github|gitlab> --state open --include-drafts --include-all-open` (complete pagination; untrusted forks and unpinned contributor heads stay in `skipped_untrusted_heads` unless covered by `--trust-head ID:FULL_HEX_SHA` on same-repo heads or a credential-free, network-denied sandbox `--sandboxed` [`--include-forks` for forks]). If an assigned target is already `MERGED` or merges mid-run, apply `After a merge` in `references/routine-writes.md`.
-- Main CI (only when explicitly named): inspect every tick via `python3 scripts/inspect_branch_ci.py --provider <github|gitlab> --json`; on `failed`, reuse eligible `existing_ci_fix_prs`/`mrs` or branch `ci-fix/<default>-<short-sha>` in an isolated worktree, fix via `ci-fix`, push fast-forward, and open a 1:1 fix PR/MR.
+Delegate watch scheduling to `review-fix-loop` with the explicit overall expiry (each tick delegates one open-head cycle to `watch-and-repair-pr`; act on posted feedback before CI):
+1. Review comments -> `grill-core` (`pr-mr-feedback.md` / `parallel-pr-resolve.md`), push -> reply (citing SHA) -> resolve.
+2. Conflicts / clean `BEHIND` -> additive `git merge --no-commit --no-ff origin/<base>` (`resolve-merge-conflicts` on conflicts), local verification, unchanged-head check, fast-forward push (never host update-branch, rebase, or force-push).
+3. PR CI -> `ci-fix` (`inspect_pr_checks.py` / `inspect_mr_checks.py`), root repair (no rerun-as-fix, no permission widening or `pull_request_target`).
+4. Main CI (named scope only) -> `inspect_branch_ci.py`, reuse eligible `existing_ci_fix_*` or branch `ci-fix/<default>-<short-sha>` and open 1:1 fix PR/MR.
+5. Slow CI / builds / tests -> `reduce-ci-time`, `reduce-compile-time`, `reduce-testing-time` against project targets/baselines (never invent thresholds or drop tests).
+6. Drifts -> `drift-detect`, `sync-docs`, `docs-practices`, and `references/drift.md`.
+7. Protection & merge queue/train -> read-only inspection (GitHub `mergeQueueEntry` / `merge-async`; GitLab `merge_trains`; `git merge-tree` local rehearsal for lowest eligible stack PR with linear ancestry; never push to queued heads or enqueue).
 
-## Publication, watch loop, and gates
-
-Publish via `commit-push-pr` (`no-pull-request` for push-only, full mode for PR/MR delivery; with no `origin`, finish local commits and report the missing remote without claiming `DONE`). Once open PRs/MRs exist, schedule single-tick cycles via `review-fix-loop` -> `watch-and-repair-pr` with the explicit overall `deadline`.
-
-| Gate | Owner / check | Action |
-|---|---|---|
-| Review comments | `grill-core` (`references/pr-mr-feedback.md`, `references/parallel-pr-resolve.md`) | Repair in isolated worktree, verify, push, reply with SHA, resolve after read-back |
-| Target conflicts / `BEHIND` | `resolve-merge-conflicts` (`git merge --no-commit --no-ff origin/<base>`) | Additive merge in isolated worktree (never rebase/force-push), regenerate lockfiles safely, verify, fast-forward push |
-| CI failures | `ci-fix` (`scripts/inspect_pr_checks.py`, `scripts/inspect_mr_checks.py`, `scripts/inspect_branch_ci.py`) | Root-cause fix (never rerun-as-fix or `pull_request_target`), local proof, fast-forward push |
-| Slow CI / build / tests | `reduce-ci-time`, `reduce-compile-time`, `reduce-testing-time` | Measured critical-path win against repo baseline (never delete tests or invent thresholds) |
-| Drifts | `drift-detect`, `sync-docs`, `docs-practices` (`references/drift.md`) | Classify five-field drift and apply safe doc/contract syncs |
-| Protection & merge queue | Read-only GraphQL `mergeQueueEntry` / GitLab `merge_trains` | Report `blocked-with-owner` or queue/train IDs; never push to queued heads or enqueue |
-
-## Output
-
-Report `subject`, route, active gates, per-target head/base SHAs, local checks, confirmed remote receipts (commits, PR/MR URLs, replies, resolutions), skipped untrusted heads, open residuals with owners, and terminal status (`DONE`, `blocked-with-owner`, `awaiting-external`, or missing-scope/permission local completion).
+Key failed repair attempts by `(target, base, tree_oid, normalized_cause)` (never patch ID; idle/pending/readiness wakes add no fingerprint); stop recurring lanes as `non-converged` (`blocked-with-owner`). Close with `DONE` (URL or unmet remote destination, watch decision `mergeable`/`blocked-with-owner`/`handed-off`/`awaiting-external`/unwatched, CI state, receipts or missing-scope/permission classifications, residuals, learning outcome) or exact halt reason.

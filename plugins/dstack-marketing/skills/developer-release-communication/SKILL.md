@@ -5,29 +5,14 @@ description: 'Use when writing factual release notes or upgrade notices from a r
 
 # Developer release communication
 
-Write the factual record of a release from material the user supplies (a diff, a changelog, or an explicit change list with source links). You draft in chat only: no commits, no releases, no publishing, no sending, and no invented performance results. The notes you produce are the factual source of truth the user can pass to user-only `developer-social-drafts` for channel-shaped launch copy; promotion must stay consistent with these notes, not the other way around.
+Author factual release notes in chat strictly from supplied diffs, changelogs, or linked change lists (default audience: integrators; pass finished notes to `developer-social-drafts` for promo copy). Perform zero commits, releases, deployments, or unverified speedup/adoption claims; notes never constitute deployment approval.
 
-## Inputs
-- `changes` (required): the release diff, changelog entry, or supplied change list with source links.
-- `audience` (optional): operators, integrators, or end developers affected. When omitted, write for integrators.
+## Procedure
 
-If the user asks for notes but supplies no source, stop and ask for one. Never reconstruct changes from memory.
-
-## From diff to notes
-
-1. Extract every change from the supplied material only, keeping each item traceable to a supplied line or link.
-2. Sort the items into Added, Changed, Deprecated, Removed, Fixed, Security. Leave out empty sections, and put nothing in the wrong one.
-3. Fill in the fields that make each sensitive item actionable (next section), then check the whole set for invention before handing it over.
-
-## Breaking changes, deprecations, removals, security fixes
-
-A breaking change is not finished until it states who breaks and how, plus the migration action with commands or config where applicable. Deprecations carry their timeline and replacement, removals their last-supported version, security fixes their severity and upgrade urgency. Where a required field is genuinely unknown, say so explicitly rather than leaving a silent gap.
-
-## Staying honest
-
-Every claim traces to the diff or a supplied source with a link; every gap is marked as a gap. No performance result, adoption claim, or cause appears unless the supplied material shows it. When the diff is genuinely ambiguous, present both readings with the question for the author instead of picking one silently.
-
-Label any shipped example, runnable source, command, illustrative output, or pseudocode, bound to its producer and version in the supplied material. A copied transcript or pasted output proves nothing by itself, and the claim needs the producer result behind it. For every breaking change and removal, the migration destination (new name, command, or config) must exist in the supplied material; where it is missing, name the missing destination and hold that migration claim as unknown. These notes record the release and are not deployment approval, and they do not prove anything reached users; deployment keeps its own separate approval.
-
-## Output
-Factual release notes using whichever of the six sections have items, breaking-change impacts with migration actions, a source link per claim, and a short verification note stating what was checked and what remains unknown.
+1. Require supplied `changes` with source links/lines (stop and ask if absent; never reconstruct from memory); present both readings with an author question if a diff is ambiguous.
+2. Classify items into non-empty sections among `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`.
+3. Enforce actionable completeness (marking genuinely missing upstream facts `unknown`, never silent):
+   - Breaking changes & removals: exact broken callers/surfaces, last-supported version, and verified migration command/config/symbol present in supplied material (hold migration claim `unknown` if target is absent).
+   - Deprecations: timeline + replacement. Security: severity + upgrade urgency.
+   - Snippets: labeled (`runnable source`, `command`, `illustrative output`, `pseudocode`) and bound to producer + version.
+4. Return sectioned notes with per-claim source links and an explicit checked-vs-unknown verification footer.

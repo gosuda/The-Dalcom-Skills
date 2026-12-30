@@ -5,9 +5,7 @@ description: 'Use when writing, reviewing, or refactoring Kotlin code. Not for A
 
 # Kotlin practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-This skill moves Kotlin code to Kotlin 2.4 and 2.5 forms, with context parameters, typed errors, and the standard toolchain, and it changes only the code the task names.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Before you write
 
@@ -42,8 +40,6 @@ kotlin {
 | Code generation | KSP2 | KAPT | processors read a stable symbol API; KAPT is for legacy processors only |
 | Dates in shared code | `kotlinx.datetime` | `java.time` | one API outside the JVM |
 
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
-
 ## What changed
 
 | Stale form | Current form | Since |
@@ -77,7 +73,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 
 ## Check the work
 
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run each step under a timeout, from the project root:
 
@@ -89,10 +85,6 @@ timeout 900 ./gradlew test
 ```
 
 Use the project script when one wraps these tasks. To fix findings, run `ktlint --format` or `./gradlew detekt --auto-correct`, then run the check again; both rewrite files, so they never count as the check.
-
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

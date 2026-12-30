@@ -5,9 +5,7 @@ description: 'Use when writing, reviewing, or refactoring Hono web applications,
 
 # Hono practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-This framework skill changes how you write Hono v5 routes, middleware, validators, streaming endpoints, RPC clients, and tests.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Before you write
 
@@ -27,8 +25,6 @@ Grounded on 2026-12-22 against hono 5.0.5. For new code, use 5.0.5 or later, or 
 | Local inspection | `@hono/cli` (`hono routes`, `hono request`, `hono batch`) | a background dev server plus `curl` | loads the app in process and prints JSON; its Node.js floor is in `references/versions-and-sources.md` |
 | Router | default `SmartRouter` | `hono/quick`, `hono/tiny` | `hono/quick` (LinearRouter) only for one-shot per-request environments; `hono/tiny` (PatternRouter) only under a bundle budget below 15 KB |
 
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
-
 ## What changed
 
 Chain every route onto one expression, and export its type as `AppType`. Discarding an intermediate return drops routes from `hc<AppType>` and `testClient(app)`:
@@ -45,8 +41,6 @@ const books = new Hono().post(
 const app = new Hono().route('/books', books)
 export type AppType = typeof app
 ```
-
-Each row gives the stale or wrong form, the current form, and the version where it changed. `Always` marks a rule with no version.
 
 | Stale or wrong form | Current form | Since |
 |---|---|---|
@@ -105,7 +99,7 @@ Each row gives the stale or wrong form, the current form, and the version where 
 
 ## Check the work
 
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Smoke-check the routes you changed without a server, each under a timeout:
 
@@ -115,10 +109,6 @@ timeout 30 pnpm exec hono request /books src/app.ts
 ```
 
 Each `@hono/cli` command prints `{ "ok": true, "data": ... }` on exit 0, except `snapshot`, which prints batch JSONL lines; check `ok` in the output, not only the exit code.
-
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

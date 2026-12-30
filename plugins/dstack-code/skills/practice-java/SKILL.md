@@ -5,9 +5,7 @@ description: 'Use when writing, reviewing, or refactoring Java code, from record
 
 # Java practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-This skill moves Java code to JDK 25 and 27 forms and to checks the compiler runs before tests, and it changes only the code the task names.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Before you write
 
@@ -17,15 +15,13 @@ Read the project pins first: `pom.xml`, or the Gradle build scripts with `settin
 
 | Job | Pick | Replaces | Why |
 |---|---|---|---|
-| New project JDK | JDK 25 LTS | JDK 21 LTS, or non-LTS JDK 27 | Oracle premier support for the 25 line runs to September 2030; JDK 26 left premier support in September 2026 |
+| New project JDK | JDK 25 LTS | JDK 21 LTS, or non-LTS JDK 27 | Oracle premier support for the 25 line runs to September 2030; JDK 26 left premier support in September 2030 |
 | Formatter | Spotless 8.12.0 (Gradle) or 3.12.0 (Maven), with palantir-java-format 2.103.0 | editor-only formatting | `spotlessCheck` and `spotless:check` fail the build on drift, with one config for both build tools |
 | Static analysis | Error Prone 2.54.0 with NullAway 0.14.4 | `javac -Xlint` warnings | findings become compile errors that block the build instead of warnings nobody reads |
 | Nullness | JSpecify 1.0.1 (`@NullMarked`, `@Nullable`), checked by NullAway | `javax.annotation` and Checker Framework annotations | the consensus annotations that NullAway reads in JSpecify mode |
 | Test stack | JUnit 6.1.3 with Mockito 5.25.0 and AssertJ 3.27.7 | JUnit 4 with Hamcrest | JUnit 6 needs Java 17 or newer |
 | Property testing | ph-unittest-property 12.9.1: `new PropertyChecker().forAll(generator, property)` inside a JUnit test | jqwik 1.10 or newer, and hand-rolled random loops | jqwik 1.10 or newer is banned: its guide says the project is not meant for any AI coding agent, and each run prints instruction text aimed at AI agents to stdout. `PropertyChecker.forAll` shrinks failures and throws `PropertyFailedError`, which extends `AssertionError` |
 | JSON | Jackson 3.3.0 (`tools.jackson`) | Jackson 2 (`com.fasterxml.jackson`) and `org.json` | the maintained databind; 3.1 is the LTS line |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -56,7 +52,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 
 ## Check the work
 
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run each step under a timeout, through the project wrapper or scripts when they exist:
 
@@ -67,10 +63,6 @@ timeout 900 ./gradlew test
 ```
 
 Maven: `timeout 300 mvn spotless:check`, `timeout 600 mvn -B compile`, `timeout 900 mvn -B test`. Compilation runs Error Prone and NullAway, so their findings stop the build before tests run. To fix format drift, run `spotlessApply` (or `spotless:apply`) and then the check again.
-
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

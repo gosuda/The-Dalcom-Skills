@@ -24,7 +24,7 @@
 
 ## B
 
-- Backward compatibility → api-design.md#backward-compat (safe vs breaking changes, deprecation headers)
+- Backward compatibility → api-design.md#backward-compat (atomic in-scope breaking cutovers vs external /v2 & Deprecation headers)
 - Backward compatibility (Go) → supply-chain-security.md#godebug (GODEBUG knobs for compat)
 - Batch operations → api-design.md#bulk-operations (bulk create/update API patterns)
 - Benchmarking → testing.md#benchmarks (writing benchmarks, b.ReportAllocs)

@@ -6,9 +6,9 @@ An agent brief is the authoritative specification an agent works from when an it
 
 Durability over precision. The item may sit in `ready-for-agent` for days or weeks while the codebase changes, so write the brief to stay useful: describe interfaces, types, and behavioral contracts; name the types, function signatures, or configuration shapes the agent should look for or change. Never reference file paths or line numbers; they go stale.
 
-Behavioral, never procedural. Describe what the system should do, never how to implement it. Good: the configuration type accepts an optional schedule field of a stated shape. Bad: open a named file and edit a named line.
+Behavioral and invariant-driven, never procedural. Describe the end-state consumer contract, what untrusted inputs are parsed at the trust boundary, and which interior invariants must fail fast rather than degrade silently, never line-by-line patch steps. Good: parse the schedule at config load into a validated type, panic on impossible unvalidated interior states, and migrate all in-scope schedule callers cleanly with no legacy shim. Bad: open a named file, edit a named line, and add a fallback default.
 
-Complete acceptance criteria. Every brief carries concrete, independently testable criteria. Good: the list command with a stated flag returns well-formed output on success and error paths with unchanged exit codes. Bad: the feature works correctly.
+Complete acceptance and rejection criteria. Every brief carries concrete, consumer-seam criteria with independent oracles that survive breaking-driven internal rebuilds, plus explicit rejection of compatibility shims, silent fallbacks, or mock-echo tests. Good: the list command with a stated flag returns well-formed output on success and typed rejection on invalid input with unchanged exit codes, and zero callers of the superseded shape remain. Bad: the feature works correctly.
 
 Explicit scope boundaries. State what is out of scope so the agent never gold-plates or assumes adjacent features.
 
@@ -31,9 +31,13 @@ What happens after the work is complete. Specific edge cases and error condition
 - `functionName()` return type: current versus desired behavior
 - Configuration shape: any new options needed
 
+**Invariants and boundary rules:**
+- Trust boundary: what external input is parsed and rejected explicitly
+- Interior invariant: what impossible states fail fast with zero silent fallback or compatibility shim
+
 **Acceptance criteria:**
-- [ ] Specific, testable criterion 1
-- [ ] Specific, testable criterion 2
+- [ ] Specific consumer-seam criterion 1 with independent oracle
+- [ ] Specific consumer-seam criterion 2 (and zero legacy callers or shims remaining when replacing an in-scope shape)
 
 **Out of scope:**
 - Thing that must not be changed or addressed here

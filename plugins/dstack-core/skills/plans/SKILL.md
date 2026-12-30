@@ -28,6 +28,7 @@ Reuse a valid existing spec or plan: resume or deepen it in place, keep its stab
 ## Rules that keep the plan honest
 
 - Enforce breaking-driven replacement, offensive programming, and real entropy reduction: plan direct cutovers across interior and in-scope exported surfaces with all in-scope callers migrated in the same change and zero compatibility shims, expand-contract phases, or deprecation cycles; place parsing at trust boundaries with fail-fast internal invariants; cut states, branches, and duplicate owners rather than wrapping them.
+- Specify end-state contracts, invariants, and rejection criteria per unit rather than line-by-line procedural patch scripts that freeze accidental structure.
 - Sequence verifiable units: break work into small units that each end in a verifiable state, check each before the next, and order delivery so the sequence proves itself to a reviewer.
 - For UI scope, state places, affordances, and connections only. Never pixel positions, field lists, or ticket breakdowns.
 - Name concrete verification for each claim against reusable inputs. Never generic run-the-tests text, never an invented command, dependency, or unsupported claim, and never assert what a fixture oracle contains.

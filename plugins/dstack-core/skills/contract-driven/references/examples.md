@@ -23,7 +23,7 @@ pub fn withdraw(&mut self, amount: u64) -> Result<u64, Error> {
     assert!(amount <= self.balance, "PRE: insufficient funds");
     let old_balance = self.balance;
     self.balance -= amount;
-    debug_assert!(self.balance == old_balance - amount, "POST: balance delta");
+    assert!(self.balance == old_balance - amount, "POST: balance delta");
     // INV: non-negative balance is enforced by the u64 type itself.
     Ok(amount)
 }
@@ -80,7 +80,7 @@ public int Withdraw(int amount) {
     Guard.Against.OutOfRange(amount, nameof(amount), 0, Balance);
     var oldBalance = Balance;
     Balance -= amount;
-    Debug.Assert(Balance == oldBalance - amount, "POST: balance delta");
+    if (Balance != oldBalance - amount) throw new InvalidOperationException("POST: balance delta");
     return amount;
 }
 ```
@@ -119,7 +119,7 @@ func withdraw(_ amount: Int) -> Int {
     precondition(amount <= balance, "PRE: insufficient funds")
     let oldBalance = balance
     balance -= amount
-    assert(balance == oldBalance - amount, "POST: balance delta")
+    precondition(balance == oldBalance - amount, "POST: balance delta")
     return amount
 }
 ```

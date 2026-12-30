@@ -13,7 +13,7 @@ Clean breaking cutovers of internal and in-scope exported code APIs are expected
 Flag actual contract defects:
 
 1. An exported signature, return type, or error type changed or removed while in-repo callers or documented entry points still invoke the old contract.
-2. Narrowed inputs or widened outputs at an untrusted external boundary that existing callers or wire clients fail to handle.
+2. Narrowed inputs or widened outputs at an untrusted external boundary that existing callers or wire clients fail to handle, or missing boundary validation letting invalid external data cross into trusted types.
 3. Serialization, schema, or enum changes that corrupt or strand stored data at rest or break an active wire protocol with no migration or explicit approval.
 4. Silent behavior drift under an unchanged signature that breaks caller invariants while the type checker stays green.
 5. Leftover compatibility shims, deprecation wrappers, or dual paths kept behind after every caller in scope already moved to the new contract.

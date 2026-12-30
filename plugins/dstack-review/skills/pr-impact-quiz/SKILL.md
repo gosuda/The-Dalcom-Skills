@@ -30,7 +30,7 @@ When a stack is named, the count stays three in total, never three per member. E
 
 - Each question targets a specific area of this codebase, not a generic concern.
 - Each question demands a concrete answer. Anything answerable with yes, no, or "I checked" fails the bar and is rewritten or dropped.
-- The three questions probe different impact axes: call-site behavior, data invariants, backward compatibility (or the target-branch compatibility probe when GitLab MR context is present).
+- The three questions probe different impact axes: migrated call-site behavior and zero-shim cutover completeness, fail-fast data and state invariants, and persisted-data or external-consumer boundary impact (or the target-branch integration probe when GitLab MR context is present).
 
 Rewrite draft questions that are generic, redundant, or yes-or-no answerable. If the supplied material cannot support three questions with the properties above, the completion bar does not hold: present none and report the run as non-converged.
 

@@ -47,7 +47,7 @@ Track train pipeline ID/SHA separately from MR head pipeline checks. On uncertai
 Local serial preview only (grants no authority; forbidden when native policy is `required` or `unknown`; at most one candidate in flight):
 1. Fetch pinned `<BASE_OID>` and `<HEAD_OID>` into a clean disposable checkout detached at `<BASE_OID>` (sandboxed if untrusted; never touch user checkout or auto-install deps).
 2. Compute `TREE_OID=$(git merge-tree --write-tree <BASE_OID> <HEAD_OID>)` (`0` = clean tree OID, `1` = conflict -> blocked, other = error -> blocked).
-3. Materialize without hooks: `git -c core.hooksPath=/dev/null read-tree -m -u <TREE_OID>`, requiring `git write-tree` == `<TREE_OID>` and `git diff --quiet` exit `0` (for `HEAD`-sensitive builds only, detach at disposable `git commit-tree <TREE_OID> -p <BASE_OID> -m synthetic-preview` after verifying `HEAD^{tree} == <TREE_OID>`; never push it).
+3. Materialize without hooks: `git -c core.hooksPath=/dev/null read-tree -m -u <TREE_OID>`, requiring `git write-tree` == `<TREE_OID>` and `git diff --quiet` exit `0` (for `HEAD`-sensitive builds only, create disposable `git commit-tree <TREE_OID> -p <BASE_OID> -m synthetic-preview`, detach at it, then verify `git rev-parse HEAD^{tree}` == `<TREE_OID>`; never push it).
 4. Run repo build + tests on `<TREE_OID>`. Re-read live `base_oid`, `head_oid`, and policy right before merge/enqueue; any base move stales the candidate and requires recomputation + retest.
 
 ## 5. Offline decision CLI (`python3 scripts/merge-queue.py`)

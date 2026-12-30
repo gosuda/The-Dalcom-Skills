@@ -5,13 +5,11 @@ description: 'Use when the user asks "how does X work" and wants an architecture
 
 # How a code path really works
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Choose one branch from the phrasing before reading. A question about present behavior takes the current path trace. A question about why something was chosen takes the historical decision trail. A question that mixes both gets both reports separately, and present code never supplies past intent. This skill changes nothing: no file, VCS, credential, paid, published, deployed, or remote state. The only side effect is the chat report.
 
 ## Start from what they named
 
-You need the specific target: path, function, module, class, symbol, configuration key, threshold, or subsystem, plus the user's full phrasing, because the phrasing sets the scope and the branch.
+Require the specific target: path, function, module, class, symbol, configuration key, threshold, or subsystem, plus the user's full phrasing, because the phrasing sets the scope and the branch.
 
 Pin the target down before reading further. If the name fits more than one place, ask which one they mean and wait. Never walk several candidates at once. If it fits nothing in the tree or its history, stop and say so plainly as `no-evidence`, naming exactly what you searched instead of guessing a nearby location.
 
@@ -37,12 +35,10 @@ Keep three categories distinct in the answer. Cited record: what the authors act
 
 Never infer past intent from present code. Present behavior may be reported alongside the trail, labeled as present behavior, but it does not fill a historical gap.
 
-## When the evidence runs out
-
+## Stop conditions
 Sometimes the target sits behind something you cannot see through: a binary blob, generated code with no source, an external service, a shallow clone, a squash commit with an empty body, or an unreachable ticket. Say the evidence is unavailable and end with `inconclusive` rather than reconstructing behavior or intent from names. For a historical question where the trail runs out, report whatever citations you verified, name the exact boundary where the trail stopped, and close with `inconclusive`.
 
-## What you hand back
-
+## Output
 For present behavior, a chat report with the entry point and control flow, the data moving through it, the seams and their consequences, and the gotchas.
 
 For a historical question, a chat report in chronological order covering the introducing decision, each subsequent turning point, cited tradeoffs and evidence, labeled inferences, and explicit gaps in the record.

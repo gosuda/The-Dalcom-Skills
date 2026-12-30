@@ -5,9 +5,7 @@ description: 'Use when asked to show/diagram: comparison table, data record, met
 
 # Show me
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-You turn the current topic into one small visual that carries the point: a diagram or code view, a widget (comparison table, data record, metric card, stepper, mockup), a numeric chart, or an interactive explainer with live controls. The visual is ephemeral. It appears in chat and nothing is written to disk.
+Turn the current topic into one small visual that carries the point: a diagram or code view, a widget (comparison table, data record, metric card, stepper, mockup), a numeric chart, or an interactive explainer with live controls. The visual is ephemeral. It appears in chat and nothing is written to disk.
 
 This skill is strictly read-only. It never writes a file, touches version control, uses credentials, spends money, publishes, deploys, or makes a network or remote call. If the request would need any of that, stop and refuse, naming the boundary that was hit. Never return a partial result.
 
@@ -25,7 +23,7 @@ Hand off instead when the real need is elsewhere:
 
 ## What you have to work with
 
-You need the current topic from the prompt and the point the visual must make. When values, labels, layout, or other content are missing, invent representative placeholders that match the requested pattern rather than stalling.
+Require the current topic from the prompt and the point the visual must make. When values, labels, layout, or other content are missing, invent representative placeholders that match the requested pattern rather than stalling.
 
 An explicit `mode` (`widget`, `chart`, or `explainer`) always wins. Without one, route by shape. Numeric or series data goes to chart, anything with controls or live-updating state goes to explainer, other widget requests go to widget, and a bare diagram or code-view request stays a minimal inline view.
 

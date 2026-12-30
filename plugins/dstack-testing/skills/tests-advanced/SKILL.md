@@ -5,8 +5,6 @@ description: 'Use when a test needs metamorphic relations, a differential compar
 
 # Advanced testing
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Name the behavior, the fault the check should catch and the evidence that would settle it. Choose by that evidence, not by the language or the executable. For each requested case, load only the matching procedure. A CLI that starts a service does not make a load test a CLI reproduction.
 
 ## Choose the check
@@ -40,9 +38,9 @@ Start a new read-only reviewer for each of these decisions. The parent runs the 
 | After minimizing a difference | Classify the minimized input and paired observations against the comparison contract, specification and documented exceptions. Do not suggest which side is right. |
 | Before changing a failed formal check or blaming the code | Compare the property, bounds and counterexample with the current source, covered changes and contract. Distinguish an implementation defect from an obsolete check. |
 
-Send the artifact, rubric and sources only, limited to the row above. Strip author rationale, preferred answers, discussion and prior verdicts. Include a verdict only when the task is to audit it. Never fork or resume a conversation. Never self-review. Obtain separate authorization for external sends.
+Send the artifact, rubric and sources only, limited to the row above. Strip author rationale, preferred answers, discussion and prior verdicts. Include a verdict only when the task is to audit it. Never self-review. Obtain separate authorization for external sends.
 
-Check the launch settings and inherited instructions. Report `parent-turn: verified` or `parent-turn: unverified` separately from `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. Accept only verified turn separation and at most neutral conventions. If dispatch fails, times out, returns nothing or lacks verified isolation, retry once with a new reviewer and the same neutral input. Treat biased or unknown instructions as failed isolation. If the retry fails or no reviewer is available, record `not run`, retain partial evidence and block the dependent decision. Never retry a disagreement or count missing coverage as a pass.
+Check the launch settings and inherited instructions.If dispatch fails, times out, returns nothing or lacks verified isolation, retry once with a new reviewer and the same neutral input. Treat biased or unknown instructions as failed isolation. If the retry fails or no reviewer is available, record `not run`, retain partial evidence and block the dependent decision. Never retry a disagreement or count missing coverage as a pass.
 
 ## Run and report
 

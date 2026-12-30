@@ -1,11 +1,10 @@
 # Agent evals
 
-An agent does not give the same answer twice, so one good run proves nothing and one bad run proves little. An eval replaces the impression with a measurement: a fixed set of tasks, a grader for each, several trials per task, and a pass rate you can compare before and after a change. You build the smallest eval that can answer the question asked, run it, and read the transcripts behind the numbers.
+An eval replaces the impression with a measurement: a fixed set of tasks, a grader for each, several trials per task, and a pass rate you can compare before and after a change. You build the smallest eval that can answer the question asked, run it, and read the transcripts behind the numbers.
 
-You write task definitions, graders, and result files, and you run the agent under test in an isolated local environment. Every run spends model calls. Run only against the model access the user already uses for this work, never start a paid judge or a paid service the user did not name, and never let a trial write to a remote system. Do not edit the prompt, skill or agent under test. A failing task is a finding.
+Write task definitions, graders, and result files, and you run the agent under test in an isolated local environment. Every run spends model calls. Run only against the model access the user already uses for this work, never start a paid judge or a paid service the user not name, and never let a trial write to a remote system. Do not edit the prompt, skill or agent under test. A failing task is a finding.
 
-## What you need before starting
-
+## Inputs
 | Input | Requirement |
 |---|---|
 | The thing under test | A prompt, skill, or agent with a command that runs it on one task and returns its transcript. |
@@ -48,9 +47,9 @@ See each grader fail once: give it a wrong outcome and confirm it says fail. A g
 
 ## Audit the task set and rubric
 
-Before trials, start a new read-only reviewer to audit the task set and rubric. Send the artifact, rubric and sources only: the frozen tasks, graders, requirements and example cases. Ask which behaviors lack a task, which correct answers would fail and which wrong outcomes would pass. Strip author rationale, commentary, preferred answers and prior debate. Omit prior verdicts unless auditing that verdict. Never fork or resume a conversation. Never self-review. This check does not authorize model grading, spending or external sends. Obtain separate authorization for an external send.
+Before trials, start a new read-only reviewer to audit the task set and rubric. Send the artifact, rubric and sources only: the frozen tasks, graders, requirements and example cases. Ask which behaviors lack a task, which correct answers would fail and which wrong outcomes would pass. Strip author rationale, commentary, preferred answers and prior debate. Omit prior verdicts unless auditing that verdict. Never self-review. This check does not authorize model grading, spending or external sends. Obtain separate authorization for an external send.
 
-Check how the reviewer started and what instructions it inherited. Report `parent-turn: verified` or `parent-turn: unverified` separately from `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. Accept only verified separation and at most neutral conventions. If dispatch fails, times out, returns nothing or shows unverified separation, bias or unknown influence, retry once with a new reviewer and the same neutral input. If the retry fails or no reviewer is available, record `not run`, keep partial evidence and block acceptance of the task set and trials that depend on it. Never retry a disagreement or count missing results as a pass.
+If dispatch fails, times out, returns nothing or shows unverified separation, bias or unknown influence, retry once with a new reviewer and the same neutral input. If the retry fails or no reviewer is available, record `not run`, keep partial evidence and block acceptance of the task set and trials that depend on it. Never retry a disagreement or count missing results as a pass.
 
 Resolve supported defects and submit any revised tasks or rubric to a new reviewer before trials. Keep this audit separate from the trial grades.
 
@@ -64,6 +63,5 @@ Report two numbers for the task set, because they answer different questions. Th
 
 Read the transcripts of the failures, and of a few passes, before drawing any conclusion: a task can fail because the criterion was wrong, and pass for a reason that will not hold. For a before-and-after comparison, run both versions on the same tasks with the same trial count, and count the tasks that one version passed in every trial and the other did not, in each direction. Before the first trial, write down how large a difference would count as a real change for this task set. Report both counts and the number of tasks, and report `inconclusive` when the difference is smaller than that: a set this small detects large changes only.
 
-## What you hand back
-
+## Output
 The budget, allowed against spent, with the model and settings. One row per task: its criterion, its grader kind, trials passed, and both pass measures. The failures, each classified as agent failure, task defect, or grader defect, with the transcript evidence. For a comparison, the two versions side by side and whether the difference is distinguishable. The task files and the command that reruns the eval. One overall result: `answers-the-question`, `inconclusive`, or `budget-spent`.

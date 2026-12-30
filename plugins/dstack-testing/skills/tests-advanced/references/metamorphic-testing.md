@@ -2,10 +2,9 @@
 
 Some programs have no known correct output. Nobody can say what the right top ten results are for a query, or the exact output of a simulation. Metamorphic testing checks such a program without one: you cannot say what one output should be, but you can say how two outputs must relate. Narrow a search filter and the full set of matches can only shrink. Convert the input units and the answer converts with them. A broken relation is a candidate bug, found with no expected value at all; check the relation and its tolerance against the requirement before you blame the program.
 
-You write test files that hold the relations and their input generators. Product source stays untouched: a violated relation is a finding, never a patch. Everything is local and reversible.
+Write test files that hold the relations and their input generators. Product source stays untouched: a violated relation is a finding, never a patch. Everything is local and reversible.
 
-## What you need before starting
-
+## Inputs
 | Input | Requirement |
 |---|---|
 | The function or feature | Reachable through a public seam, and runnable many times cheaply. |
@@ -26,9 +25,9 @@ When a line is spent with work outstanding, stop and report `budget-spent`: the 
 
 ## Derive the relations
 
-Before generating inputs, start a new read-only reviewer to derive the relations. Send the artifact, rubric and sources only: the requirements, input domain and public contract. Withhold the implementation, observed outputs and proposed relations. Strip author rationale, preferred answers and prior debate. Omit prior verdicts unless auditing that verdict. Never fork or resume a conversation. Never self-review. External sends need separate authorization.
+Before generating inputs, start a new read-only reviewer to derive the relations. Send the artifact, rubric and sources only: the requirements, input domain and public contract. Withhold the implementation, observed outputs and proposed relations. Strip author rationale, preferred answers and prior debate. Omit prior verdicts unless auditing that verdict. Never self-review. External sends need separate authorization.
 
-Check launch settings and inherited instructions. Report `parent-turn: verified` or `parent-turn: unverified` separately from `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. Accept only verified separation and at most neutral conventions. If dispatch fails, times out, returns nothing or shows unverified separation, bias or unknown influence, retry once with a new reviewer and the same neutral input. If the retry fails or no reviewer is available, record `not run`, keep partial evidence and block the affected relations and their tests. Never retry a disagreement or count missing coverage as a pass.
+Check launch settings and inherited instructions.If dispatch fails, times out, returns nothing or shows unverified separation, bias or unknown influence, retry once with a new reviewer and the same neutral input. If the retry fails or no reviewer is available, record `not run`, keep partial evidence and block the affected relations and their tests. Never retry a disagreement or count missing coverage as a pass.
 
 Give the reviewer the relation families below as the rubric. The parent selects and tests the returned candidates within the budget.
 
@@ -43,7 +42,7 @@ A relation has three parts: a source input, a transformation that makes the foll
 | Inversion | Undoing the input undoes the output | Decoding an encoded value returns it |
 | Subset | A part of the input gives a part of the output | Every match for a narrower date range is a match for the wider one |
 
-Keep a relation only when you can justify it from the requirement in one sentence. A relation over a truncated output, such as the first ten results, needs its own justification: removing one result can promote another into view. A relation read off the current behavior turns today's bug into tomorrow's check. Rank the candidates by the fault each would expose and take the top of the ranking up to the relation budget. This step is done when every kept relation has its three parts, its justification, and one named fault it would catch.
+Keep a relation only when you can justify it from the requirement in one sentence. A relation over a truncated output, such as the first ten results, needs its own justification: removing one result can promote another into view. A relation read off the current behavior turns today's bug into tomorrow's check. Rank the candidates by the fault each would expose and take the top of the ranking up to the relation budget.
 
 ## Reject relations that catch no fault
 
@@ -70,6 +69,5 @@ Shrink the violating input while it still breaks the rule, keep the smallest inp
 
 Never loosen a relation or a tolerance only to make a run pass.
 
-## What you hand back
-
+## Output
 The budget, allowed against spent. One row per relation: the transformation, the rule, the requirement sentence behind it, the fault it would catch, inputs run, and violations. Each triaged violation with its minimized input pair, both outputs, and its class. The violations not triaged, with their input seeds. For a sampled relation, the passes out of the trials, the threshold, the settings, and the kept output pairs. One overall result: `relations-hold`, `violations-found`, or `budget-spent`. Relations that hold on the inputs run never prove the program correct.

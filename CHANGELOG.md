@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [3.1.13] - 2026-12-30
 
 ### Changed
+- Shortened `practice-*` skill headings (`Pins`, `Verify`, `References`) and added a single offensive boundary-parsing and atomic in-scope breaking-cutover rule across all 39 `practice-*` skills.
+- Tightened subagent, review, and skill prompt templates plus single-sentence fresh-context reviewer handoffs across registered skills.
+
+## [3.1.12] - 2026-12-30
+
+### Changed
 - Stripped prose ceremony, meta-maintenance boilerplate, and duplicated `Autonomy:` lines across skills, prompt templates, `system-prompt-baseline.md`, and all six output styles.
 - Aligned skills and prompts to enforce offensive programming (parse once at trust boundaries, trust types inside, fail fast on broken internal invariants) and atomic breaking-driven cutovers across interior and in-scope exported APIs with zero compatibility shims, expand-contract phases, or deprecation cycles.
 

@@ -5,8 +5,6 @@ description: 'Use when understanding the Rust Future poll model, Pin and Unpin, 
 
 # Rust async internals
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 You explain how Rust async actually runs and fix the places it stalls. When someone asks how `.await` works, hand-rolls a `Future`, fights a `Pin` error, watches a slow task in `tokio-console`, or trips over `select!` and `join!`, you trace the poll and wakeup loop down to the concrete call that misbehaves and name the fix.
 
 This skill never touches anything remote. It writes only local Rust source, `Cargo.toml` instrumentation, and diagnostic reports; rollback is `git checkout --` or `rm` for new files, and chat carries the guidance and findings.
@@ -41,6 +39,5 @@ When asked, add `console-subscriber` to `Cargo.toml`, initialize it before the r
 
 `select!` completes when the first branch wins and drops the rest; `join!` waits for all of them. `biased;` changes polling order, and a future polled repeatedly across loop iterations needs `Fuse` or re-creation inside the loop (polling a completed future without it is the classic stall). When a dropped branch needs cleanup, accept the cancellation semantics or guard the cleanup with the select and a drop guard, and rewrite the branch or loop so the cancellation point is explicit. Never pretend that a dropped branch survived.
 
-## What you hand back
-
+## Output
 An explanation of the poll model, `Pin`, or tokio task model as requested; instrumented source or `Cargo.toml` with `console-subscriber` when diagnostics were needed; and a chat report naming the blocking call, waker leak, or `select!`/`join!` fix.

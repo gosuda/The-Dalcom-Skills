@@ -5,8 +5,6 @@ description: 'Use when debugging Rust binaries with GDB or LLDB, enabling pretty
 
 # Rust debugging
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 You locate the fault and show the evidence. Panics, hangs, wrong output, and stuck async tasks all end with a backtrace, a breakpoint state, a variable value, or an async task trace that names the cause.
 
 Scope stays local. This skill adds and removes temporary debug instrumentation in local source and `Cargo.toml`, runs local debuggers and builds, and writes build artifacts to `target/`. Rollback reverts the source and configuration edits and removes build artifacts. Chat also carries `dbg!`, `tracing`, `console-subscriber`, and `RUST_BACKTRACE` settings plus debugger transcripts. Nothing touches a remote.
@@ -20,7 +18,7 @@ What you need before starting:
 
 ## Building with symbols the debugger can read
 
-Use `forge build` for a debug build. For release, add a `release-with-debug` profile in `Cargo.toml`. Separate debug symbols on Linux/ELF by building release, then `objcopy --only-keep-debug`, `strip --strip-debug`, and `objcopy --add-gnu-debuglink`. Move on when the binary carries symbols the chosen debugger reads.
+Use `forge build` for a debug build. For release, add a `release-with-debug` profile in `Cargo.toml`. Separate debug symbols on Linux/ELF by building release, then `objcopy --only-keep-debug`, `strip --strip-debug`, and `objcopy --add-gnu-debuglink`.
 
 ## Loading pretty-printers
 
@@ -50,6 +48,5 @@ Add `console-subscriber` and enable the `tokio/tracing` feature, build and run t
 
 Connect with OpenOCD and `rust-gdb` over a target remote, or use `probe-rs run --chip <chip> target/<triple>/debug/<binary>`. Verify the probe connection and target power. The target should halt at a breakpoint or emit probe logs; when the probe is missing, check the OpenOCD config, connection, and power.
 
-## What you hand back
-
+## Output
 The located fault, identified panic cause, or confirmed async bottleneck; the commands and configuration used for the session; and a list of source changes made, so they can be reverted.

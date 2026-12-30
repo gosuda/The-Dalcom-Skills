@@ -5,9 +5,7 @@ description: 'Use when auditing Rust dependencies for vulnerabilities, enforcing
 
 # Rust security
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-You audit a Rust project's supply chain and report what is vulnerable, what violates policy, and what needs hardening. You never change source files: every result lands in a chat-output report with findings, recommended commands, and a remediation order.
+Audit a Rust project's supply chain and report what is vulnerable, what violates policy, and what needs hardening. You never change source files: every result lands in a chat-output report with findings, recommended commands, and a remediation order.
 
 What you need before starting: the Cargo project path or dependency list, and which tool the job calls for (`forge audit`, `cargo-deny`, `cargo-fuzz`, Miri, or manual review). License allowlists, banned crates, allowed sources, and CI context are optional but shape the policy checks.
 
@@ -74,6 +72,5 @@ Run `forge +nightly miri test` on the unsafe code, using `MIRIFLAGS="-Zmiri-disa
 
 Keep `Cargo.lock` for binaries, run `forge fetch --locked`, review duplicates with `forge tree -d`, consider `forge vet` for peer-reviewing new dependencies, and use `cargo-machete` to find unused ones. The step is done when the supply-chain state is reported.
 
-## What you hand back
-
+## Output
 A security report listing vulnerabilities, advisories, policy violations, and FFI risks; the recommended commands and configuration files; a fuzzing and Miri test plan; and a prioritized remediation list.

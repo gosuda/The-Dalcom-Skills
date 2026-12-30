@@ -5,15 +5,13 @@ description: 'Use when writing, reviewing, or auditing unsafe Rust, or understan
 
 # Rust unsafe
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-You review unsafe Rust and say exactly which invariants each block depends on and where the proof is missing. The `unsafe` keyword unlocks five capabilities, and everything starts by matching the code against them. You never change source files: the result is a chat-output guidance report with pointers into `references/unsafe-patterns.md`.
+Review unsafe Rust and say exactly which invariants each block depends on and where the proof is missing. The `unsafe` keyword unlocks five capabilities, and everything starts by matching the code against them. You never change source files: the result is a chat-output guidance report with pointers into `references/unsafe-patterns.md`.
 
 What you need before starting: the unsafe Rust code or diff under review. An audit focus (raw pointers, transmute, `UnsafeCell`, FFI, `Send`/`Sync`, or safe abstraction) and whether to plan a Miri run are optional and narrow the review. Keep the required `/// # Safety` comments intact in the source under review; do not supply separate author rationale such as design notes, commit messages, PR discussion, or prior verdicts.
 
 ## Isolated review pass
 
-Run the assessment in a new read-only reviewer pass: never fork or resume an earlier reviewer, and never self-review. Give the reviewer the artifact, rubric and sources only: the unsafe Rust source or diff with its required `/// # Safety` comments kept intact, the audit focus, the checklist, and paths to referenced sources; strip author rationale such as commit messages, design notes, prior review verdicts, and PR discussion. Report `parent-turn: verified` or `parent-turn: unverified` separately from `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. The reviewer returns the report, and the assessment never edits the source or its required SAFETY comments. If the reviewer fails, times out, or returns nothing, retry once with a new read-only worker; if the retry fails or no worker can run, record `not run` and return no verdict.
+Run the assessment in a new read-only reviewer pass: never fork or resume an earlier reviewer, and never self-review. Give the reviewer the artifact, rubric and sources only: the unsafe Rust source or diff with its required `/// # Safety` comments kept intact, the audit focus, the checklist, and paths to referenced sources; strip author rationale such as commit messages, design notes, prior review verdicts, and PR discussion.The reviewer returns the report, and the assessment never edits the source or its required SAFETY comments. If the reviewer fails, times out, or returns nothing, retry once with a new read-only worker; if the retry fails or no worker can run, record `not run` and return no verdict.
 
 ## The five things unsafe unlocks
 
@@ -55,6 +53,5 @@ For ABI parity between JIT and Rust, script-compare CLIF `param_types` with the 
 
 Prove each safe-API finding as a defensive regression with a scratch crate under `$TMPDIR` using `#![forbid(unsafe_code)]`, path dependencies on the workspace crates, a copy of the repository `Cargo.lock` and its own `CARGO_TARGET_DIR`; print before and after values or the exit code, such as a safe `invoke` that trusts a frame register count the verifier never ties to the runtime frame or a safe `pub fn` that links caller-supplied object bytes with unchecked relocation offsets. Stop at a safe-only consumer demonstrating the broken invariant; add no exploit, reproduction against a live target, or offensive procedure. Check napi behavior in the registry source (`~/.cargo/registry/src/*/napi-*`) for a `JsDeferred` `Drop` and a worker-loop `catch_unwind`, because a panic that kills the worker thread leaves later calls rejected. For long cargo builds use a background job without a fixed timeout, expect shared-host load to stretch builds, and re-grep logs before claiming a result line is missing. Rate only confirmed findings High or Critical, and state plainly when Windows-only code, Miri on JIT or sanitizers cannot run.
 
-## What you hand back
-
+## Output
 A structured report naming each unsafe operation, its invariants, and missing documentation; a checklist result per `unsafe` block; a test plan naming Miri or sanitizer commands; and pointers to `references/unsafe-patterns.md` for raw pointer, `NonNull`, transmute, and stacked borrows patterns. Include the reviewer isolation fields (`parent-turn`, `host-instructions`) and any `not run` record.

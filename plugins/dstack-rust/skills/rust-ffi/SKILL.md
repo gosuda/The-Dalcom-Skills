@@ -5,11 +5,9 @@ description: 'Use when calling C libraries from Rust, generating bindings with b
 
 # Rust FFI
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Rust calls C through `unsafe extern` blocks and exports to C through `extern "C"` functions. Keep unsafe code at the boundary; everything behind it is a safe API.
 
-Scope stays local and reversible. This skill writes only the target crate's `Cargo.toml`, `build.rs`, wrapper header, source files, and the generated C header inside the project, with version control as the rollback. bindgen output lands in `OUT_DIR`; cbindgen output lands at the named header path. The work is done when `forge build` succeeds, the boundary is declared or generated, and every unsafe call sits behind a safe wrapper or an exported `extern "C"` function.
+Scope stays local and reversible. This skill writes only the target crate's `Cargo.toml`, `build.rs`, wrapper header, source files, and the generated C header inside the project, with version control as the rollback. bindgen output lands in `OUT_DIR`; cbindgen output lands at the named header path.
 
 What you need before starting:
 
@@ -166,6 +164,5 @@ This step lands when the generated header exists at the configured path.
 
 Emit link directives from `build.rs` (`cargo:rustc-link-lib=static=name`, `dylib=name`, or `framework=name` on macOS, plus `cargo:rustc-link-search=` for nonstandard paths). `forge build` should link without unresolved `-l` errors. Then build the crate, confirm the generated bindings or header exist, and exercise one call across the boundary. The call should return the expected result. When the boundary stays unproven, files already written remain and the report names the failed step with its command output, with version control as the rollback.
 
-## What you hand back
-
+## Output
 A crate that builds with a verified call across the FFI boundary, plus a report listing files written, the safe API, and the link directives emitted.

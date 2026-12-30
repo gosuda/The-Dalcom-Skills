@@ -5,9 +5,7 @@ description: 'Use when writing, reviewing, or refactoring LoGOs code in .lgo fil
 
 # LoGOs practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-This skill makes an agent write `.lgo` code in the shipped forms, keep module and package kinds pure, and prove the result with `logos` commands. LoGOs is a fork of the Go toolchain: one binary runs as `go` or `logos`, and every valid Go program keeps its Go meaning.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Before you write
 
@@ -40,11 +38,7 @@ Grounded on 2026-12-12 against LoGOs go1.27.5.
 
 Support packages: `logos/rt`, `logos/sync`, `logos/arena`, `logos/io`, `logos/enum`, `logos/json`, and the virtual `comptime` package. The lowered forms call them, so no wrapper layer is needed.
 
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
-
 ## What changed
-
-Each row is a form an agent writes from Go or older LoGOs memory, the form to write instead, and the milestone that shipped it (`logos-doc/IMPLEMENTATION.md` milestone index) or `current` when no milestone applies.
 
 | Form an agent writes | Write instead | Since |
 |---|---|---|
@@ -112,7 +106,7 @@ Each row is a form an agent writes from Go or older LoGOs memory, the form to wr
 
 ## Check the work
 
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the project's own targets when they exist. Otherwise run each under a timeout:
 
@@ -141,10 +135,6 @@ timeout 3600 ./run.bash --no-rebuild
 ```
 
 `./make.bash` installs `bin/go` and `bin/logos`. When `command -v go` finds a LoGOs build, set `upstream_go` to the path of an upstream Go binary instead, because the bootstrap line uses the GOROOT of whichever `go` it is given. A cached `go test` result is not evidence; run a single script test with `go test -count=1 cmd/go -run 'Script/^logos_<name>$'`, a compiler run with `go test -count=1 cmd/internal/testdir -run 'Test/logos/'`, and one package with `go test -count=1 -short <pkg>`.
-
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

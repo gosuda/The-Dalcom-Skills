@@ -5,9 +5,7 @@ description: 'Use when writing, reviewing, or refactoring PHP code. Not for othe
 
 # PHP practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-This skill makes you write PHP 8.6 code and avoid the forms that PHP 8.3 and 8.4 code still uses. You change only the code the task names, plus its tests and config, and nothing remote.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Before you write
 
@@ -24,8 +22,6 @@ Read `composer.json` and `composer.lock` first, then `phpunit.xml`, `phpstan.neo
 | Formatter: PHP-CS-Fixer 3.95.33 with `@PER-CS` | `PHP_CodeSniffer` 4.0.4 | `@PER-CS` tracks the PER Coding Style (php-fig.org publishes PER Coding Style 3.1; PHP-CS-Fixer 3.95.33 aliases `@PER-CS` to `@PER-CS3x0`, which its rule-set docs call PER 3.0) that replaces PSR-12; `PHP_CodeSniffer` 4.0.4 ships PSR-1, PSR-2, and PSR-12 with no PER standard |
 | Property testing: Eris 1.4.0 | `innmind/black-box` 7.0.1 | 298k monthly downloads against black-box's 28k |
 | Upgrade codemods: Rector 2.9.4; `vendor/bin/rector src --dry-run` first, then drop `--dry-run` to apply | manual version upgrades | automates version upgrades |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -77,7 +73,7 @@ Deprecations and renamed functions:
 
 ## Check the work
 
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Prefer the project's Composer scripts when they exist. Otherwise run each command under a timeout:
 
@@ -92,10 +88,6 @@ timeout 600 vendor/bin/phpunit --no-coverage
 - `php-cs-fixer fix` rewrites files; use `check` as the gate.
 - `phpstan analyse -l max src tests` runs the strictest level when the config does not set one.
 - `phpunit` selects subsets with `--testsuite`, `--filter`, and `--group`.
-
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

@@ -5,9 +5,7 @@ description: 'Use when writing, reviewing, or refactoring Mojo code, including G
 
 # Mojo practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-Write and review Mojo against the `1.3` syntax, standard library paths, and CLI instead of removed pre-`1.0` spellings.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Before you write
 
@@ -30,8 +28,6 @@ Grounded on 2026-12-22 against Mojo `1.3.0` (MAX `26.8.0`).
 | Typed error structs with `raises ParseError` | bare `raises` (`Error` message strings) | callers match the type instead of parsing text |
 | `mojo precompile` to `$PREFIX/lib/mojo/<name>.mojoc` via `rattler-build` | `.mojopkg`, wheels, source-only delivery | `.mojopkg` was removed in `1.1` and `.mojoc` is compiler-locked to a conda pin |
 | `std.benchmark.run()` and the `max` package (`TileTensor`) | hand-rolled timing loops, `std.gpu.*` | `std.benchmark` handles statistics and accelerator APIs left `std` in `26.5` |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -101,7 +97,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 
 ## Check the work
 
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run each command under `timeout` from the project root inside `pixi shell`. Prefer the project's own recipe, `justfile`, or pre-commit hook when one exists. `mojo format` documents no check-only flag, so format a temporary copy and diff it against the tree.
 
@@ -113,10 +109,6 @@ timeout 300 mojo run -I src test/test_<module>.mojo --skip-all
 timeout 600 mojo run -I src test/test_<module>.mojo
 timeout 900 mojo build --sanitize address -g src/main.mojo -o /tmp/app
 ```
-
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

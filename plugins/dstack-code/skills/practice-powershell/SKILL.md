@@ -5,9 +5,7 @@ description: 'Use when writing, reviewing, or refactoring PowerShell scripts, mo
 
 # PowerShell practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-This skill lists only the PowerShell 7.2 to 7.7, Windows PowerShell 5.1, PSScriptAnalyzer, Pester, and PSResourceGet changes an agent would miss, and it changes no pin or remote system.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Before you write
 
@@ -27,8 +25,6 @@ Target PowerShell 7.6 LTS for new code unless the project pins 7.7. PowerShell 7
 | Formatting | `Invoke-Formatter` with the `CodeFormatting` preset, or another named preset | Hand formatting, or an editor setting that CI cannot read | The formatter takes a string and returns text. It never writes a file, so CI compares its output with the source |
 | Strict mode | `Set-StrictMode -Version 3.0` | `Set-StrictMode -Version Latest` | A version above 3 means Latest, and Latest tightens when newer releases add rules |
 | Native failures | `$PSNativeCommandUseErrorActionPreference = $true` with `$ErrorActionPreference = 'Stop'`, in 7.4 and later | Checking `$LASTEXITCODE` after each native call by hand | With the default `$false`, `Stop` does not stop on a failing native command. Keep `$LASTEXITCODE` checks in code that must also run on 5.1 |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -65,7 +61,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 
 ## Check the work
 
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Each check runs in its own child process with a deadline, inside a PowerShell runner. `Invoke-Check` waits with `WaitForExit` and kills the process tree at the deadline, so a hung check fails instead of blocking. Bound the whole runner too, above the sum of the inner deadlines: 1500 seconds for the checks below, 1620 with the Windows PowerShell 5.1 check. Save the runner as `tools/check.ps1` and run it from the project root.
 
@@ -105,10 +101,6 @@ $results += Invoke-Check 'parse-51' '$t = $null; $e = $null; [void][System.Manag
 ```
 
 A new check needs a case that fails before it counts: the lint canary for the settings, an unformatted file for the formatter, and a broken test for a new suite.
-
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

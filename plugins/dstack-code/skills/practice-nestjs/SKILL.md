@@ -5,9 +5,7 @@ description: 'Use when writing, reviewing, or refactoring NestJS backends built 
 
 # NestJS practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-This framework skill changes how you write NestJS modules, controllers, providers, validation, serialization, and errors.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Before you write
 
@@ -30,11 +28,7 @@ Grounded on 2026-12-12 against NestJS 12.6.3; the 12.7.0 through 12.7.4 release 
 | Test runner in CommonJS projects | Jest on Node.js 24.24.0 or later, or 26.15.1 or later | Vitest | CommonJS projects load ESM-only v12 packages through Jest only from Node.js 24.9 (older versions fail with `ERR_REQUIRE_ASYNC_MODULE`); releases before 24.24.0 and 26.15.1 have high or critical advisories |
 | E2E driver | `supertest` on `app.getHttpServer()`, or `app.inject()` on the Fastify and Node adapters | a listening port | no server binds, so the test stays in process |
 
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
-
 ## What changed
-
-Each row gives the stale or wrong form, the current form, and the version where it changed. `Always` marks a rule with no version. Rows marked "class-validator" apply only to projects that still use class-validator DTOs.
 
 | Stale or wrong form | Current form | Since |
 |---|---|---|
@@ -74,7 +68,7 @@ Each row gives the stale or wrong form, the current form, and the version where 
 
 ## Check the work
 
-On an untrusted checkout, such as a contributor pull request, read the `package.json` scripts first. Run them only with the user's consent or in a credential-free sandbox: a script runs with your process access, and `timeout` bounds only duration.
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the project's `lint`, `test`, and `test:e2e` scripts when `package.json` defines them. Each command runs under a timeout, with the project's package manager:
 
@@ -83,10 +77,6 @@ timeout 600 pnpm run test:e2e
 ```
 
 Each changed handler needs an e2e case through `supertest` or `app.inject()`.
-
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

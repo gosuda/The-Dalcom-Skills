@@ -5,9 +5,7 @@ description: 'Use when writing, reviewing, or refactoring Next.js 16 App Router 
 
 # Next.js practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-This skill changes how you write Next.js 16 App Router code: `proxy.ts` replaces middleware, request APIs are awaited, and caching is opt-in through Cache Components.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Before you write
 
@@ -23,8 +21,6 @@ Grounded on 2026-12-22 against Next.js 16.5.3 (Active LTS line 16). Use 16.5.2 o
 | End-to-end tests | Playwright 1.66 | Cypress | The official guide covers async Server Components and App Router navigation, which Vitest cannot run. |
 | ORM | Drizzle ORM 0.45 | Prisma | Stable 0.45.4 is on `latest`; Prisma's `latest` tag points at 8.0.0-rc.45 on 2026-12-22. |
 | Error boundary | `catchError` from `next/error` | hand-written React error boundary | Passes `notFound` and `redirect` through, which a React boundary catches; offers `retry()`. |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -122,7 +118,7 @@ A hand-written boundary catches the errors that `notFound()` and `redirect()` th
 
 ## Check the work
 
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run these under a timeout. `next typegen` must run before `tsc`, because `PageProps` and root-param types are generated.
 
@@ -134,10 +130,6 @@ timeout 600 pnpm build
 ```
 
 `next build` type-checks and prerenders; it does not lint. Lint with the ESLint command in practice-react.
-
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

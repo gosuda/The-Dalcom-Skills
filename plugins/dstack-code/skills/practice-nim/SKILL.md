@@ -5,9 +5,7 @@ description: 'Use when writing, reviewing, or refactoring Nim code and toolchain
 
 # Nim practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-This skill changes how an agent writes Nim for the 2.4 compiler: the 2.4 string and thread APIs, explicit import cycles, and the compiler gates that prove the result.
+Follow project pins and existing tools without unasked upgrades. Parse untrusted input at boundaries, assert internal invariants fail-fast, and cut over in-scope callers atomically with zero compatibility shims.
 
 ## Before you write
 
@@ -29,8 +27,6 @@ Read `.nimble`, `nim.cfg`, `config.nims`, the lock file, and `tests/` before cha
 | Expected errors | `Result[T, E]` from `results` | exceptions alone | The signature carries the failure; exceptions leave `Defect` untracked. |
 | CLI parsing | `cligen` `dispatch` | `std/parseopt` | Typed proc parameters generate parsing and help at compile time. |
 | Property testing | seeded `std/random` loops in `std/unittest` | `npbt`, `proptest` | No new dependency; `npbt` is work in progress and `proptest` has little adoption. |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -56,7 +52,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 
 ## Check the work
 
-On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
+On untrusted checkouts, inspect build/test scripts first and execute only with user consent or inside a credential-free sandbox.
 
 Run the project's scripts first when they exist. Otherwise run these under `timeout`.
 
@@ -66,10 +62,6 @@ Run the project's scripts first when they exist. Otherwise run these under `time
 - `timeout 300 nim c -r tests/tmain.nim`
 
 Never use `-d:danger` in a gate: it disables every runtime check. After changing the requirements in `.nimble`, run `timeout 120 nimble lock`. To move existing pins to newer releases, run `timeout 120 nimble lock --refresh`. Update dependencies in no other way, and review the lock file after either command.
-
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
 
 ## Reach for more only when
 

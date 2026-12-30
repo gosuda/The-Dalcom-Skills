@@ -23,9 +23,9 @@ Read surrounding code for touched files; report nothing you did not ground in so
 - `2` (trust boundary): unvalidated untrusted input reaching a sink, missing authz, or leaked secret.
 - `3` (failure/invariant): leaked resource, swallowed error, partial write without rollback, or silent defensive fallback hiding a broken internal invariant instead of failing fast.
 - `4` (concurrency): lock-order violation, unguarded shared mutation, or await across dependent read/write.
-- `5` (cutover drift): changed signature/wire field/config key with unmigrated callers (`grep` tree-wide) or lingering compatibility shims when all callers are in scope.
+- `5` (cutover drift): changed signature/wire field/config key with unmigrated callers (`grep` tree-wide) or lingering compatibility shims when all callers are in scope (tree-wide structural evidence is sufficient for dead shims).
 - `6` (duplicate mechanism): introduces a second way to do what an existing repo path already owns (cite existing path).
-- `tests`: behavior change lacking an invariant/adversarial test that fails without it (or using SUT mocks/snapshot pins).
+- `tests`: behavior change lacking a consumer-seam invariant/adversarial test that fails without it and survives internal rebuilds (or using SUT mocks/snapshot pins).
 </gates>
 
 <return>
@@ -33,7 +33,7 @@ Emit one block per finding, or exactly `no findings`:
 
   class: <scope | 1 | 2 | 3 | 4 | 5 | 6 | tests>
   where: <file:line>
-  reachable: <input/state causing failure>
+  reachable: <input/state causing failure, or structural witness for dead shim residue, convention duplication, scope, or missing tests>
   design fault: <root structural or invariant fault in one sentence>
   repair: <general-case fix and every file it touches>
 </return>

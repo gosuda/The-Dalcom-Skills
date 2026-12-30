@@ -4,7 +4,7 @@ Run on every depth review. Verify changed code computes the right result across 
 
 Hunt:
 1. Off-by-one bounds, inverted predicates, operator/precedence/sign bugs.
-2. Ignored `Result`/`Option`/errors, silent default coercions, or swallowed exceptions masking broken invariants.
+2. Ignored `Result`/`Option`/errors, silent default coercions, swallowed exceptions, or catch-all recovery past a validated boundary masking broken invariants or corrupted state instead of failing fast.
 3. Uninitialized reads, wrong state transitions, or stale synchronized state copies.
 4. Boundary values: empty collections, zero, extrema, overflow/underflow, truncation.
 

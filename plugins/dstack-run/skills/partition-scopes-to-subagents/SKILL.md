@@ -9,7 +9,7 @@ Execute user-partitioned non-overlapping scopes via dedicated per-scope implemen
 
 ## 1. Enforce disjoint write ownership and briefs
 
-Verify every scope owns disjoint files (including orchestrator writes and one exclusive owner for shared manifests/integration surfaces) before dispatch; halt and ask if scopes overlap without explicit approval. Mark cross-scope discoveries `REPORT, DO NOT EDIT`. Adopt the user's DAG or a flat map and write one path-referenced brief per scope: goal, owned paths, parent constraints, assigned in-scope caller migrations for atomic breaking cutovers, dependencies, non-goals, verification commands, report path, and completion predicate (forbidding placeholder stubs or unintegrated interface-only edits).
+Verify every scope owns disjoint files (including orchestrator writes and one exclusive owner for shared manifests/integration surfaces) before dispatch; halt and ask if scopes overlap without explicit approval. Mark cross-scope discoveries `REPORT, DO NOT EDIT`. Adopt the user's DAG or a flat map and write one path-referenced contract brief per scope (never a line-by-line procedural patch script): end-state goal, owned paths, parent constraints and offensive invariants (parse once at trust boundaries, fail fast inside, zero compatibility shims or silent fallbacks), assigned in-scope caller migrations for atomic breaking cutovers, dependencies, non-goals, consumer-seam verification commands, report path, and completion predicate (forbidding placeholder stubs or unintegrated interface-only edits).
 
 ## 2. Implement, review in isolation, fix, and verify integration
 

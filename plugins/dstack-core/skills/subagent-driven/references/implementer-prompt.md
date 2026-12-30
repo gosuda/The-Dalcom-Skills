@@ -21,7 +21,7 @@ Subagent:
     ## Execution rules
     1. Implement the exact contract in [BRIEF_FILE] with zero speculative extras.
     2. Enforce offensive programming and breaking-driven cutovers: parse untrusted input once at trust boundaries, trust validated types inside, fail fast (assert/panic/typed error) on violated internal invariants, migrate all in-scope callers atomically, and leave zero compatibility shims, silent fallbacks, or dead branches.
-    3. Admit only invariant or adversarial tests at public seams with independent oracles (TDD red-green-refactor when required; never mock the system under test or pin snapshots).
+    3. Admit only invariant or adversarial tests at confirmed public consumer seams with independent oracles that survive breaking-driven rebuilds (TDD red-green-refactor when required; never mock the system under test, pin snapshots, or couple to private helpers).
     4. Run focused checks while iterating, then run [EXACT COMMAND] once before committing and capture exact command, exit code, and full verbatim stdout/stderr.
     5. Commit one tested concern (`--no-verify` forbidden; a failing hook returns BLOCKED).
     6. Audit your own diff for scope creep, orphaned callers, dead imports, swallowed errors, or unnecessary file splits (`DONE_WITH_CONCERNS` if structure outgrows the plan; never split outside the plan). Re-verify after any fix.

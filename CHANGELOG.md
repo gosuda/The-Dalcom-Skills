@@ -5,6 +5,11 @@ All notable changes to The Dalcom Skills will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.13] - 2026-12-30
+
+### Changed
+- Cut remaining prose ceremony, redundant framing, and filler across all 40 `practice-*` skills, large workflow/git/writing skills, `AGENTS.md`, `system-prompt-baseline.md`, output-style preambles, and verbose non-practice `references/*.md` files while preserving routing, CLI contracts, schemas, isolation blocks, and offensive breaking-driven cutover rules.
+
 ## [3.1.12] - 2026-12-30
 
 ### Changed

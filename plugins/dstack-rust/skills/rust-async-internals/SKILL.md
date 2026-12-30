@@ -5,42 +5,13 @@ description: 'Use when understanding the Rust Future poll model, Pin and Unpin, 
 
 # Rust async internals
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+Explain and repair Rust `Future::poll` / `Waker` execution, self-referential `Pin<P>` invariants, `tokio` cooperative scheduling (Rust 1.100.1 default), `tokio-console` instrumentation, and `select!`/`join!` cancellation hazards. Local source/`Cargo.toml`/report edits only (VCS rollback).
 
-You explain how Rust async actually runs and fix the places it stalls. When someone asks how `.await` works, hand-rolls a `Future`, fights a `Pin` error, watches a slow task in `tokio-console`, or trips over `select!` and `join!`, you trace the poll and wakeup loop down to the concrete call that misbehaves and name the fix.
+## Poll/Pin mechanics, runtime non-blocking, and cancellation guards
 
-This skill never touches anything remote. It writes only local Rust source, `Cargo.toml` instrumentation, and diagnostic reports; rollback is `git checkout --` or `rm` for new files, and chat carries the guidance and findings.
+1. Inspect `rustc --version` and `forge tree -i tokio`. Trace `.await` to `Future::poll(Pin<&mut Self>, &mut Context<'_>) -> Poll<T>`: custom futures store state, clone/wake `cx.waker()` on readiness transitions, and compile/pass `forge test`. Pin self-referential state machines before polling (`std::pin::pin!` on stack, `Box::pin` on heap).
+2. Eliminate runtime-thread blocking: use `tokio::spawn` for async tasks, `tokio::task::spawn_blocking` for synchronous I/O or CPU work, `tokio::time::sleep` / `tokio::fs` instead of `std::thread::sleep` / `std::fs`, `yield_now` for long cooperative loops, and `LocalSet` for `!Send` futures.
+3. Background-task factory cancellation safety: arm a non-awaiting, non-blocking `Drop` cleanup guard across every fallible/cancellable `.await` during construction, disarming only on final ownership transfer; test pending cancellation, failure, and transfer through the public factory seam (verifying actual task exit/drop after a start rendezvous, not just token cancellation).
+4. Live diagnostics & `select!`/`join!`: initialize `console-subscriber` before runtime startup under `RUSTFLAGS="--cfg tokio_unstable" forge run` for `tokio-console`. Remember `select!` drops losing branches at their `.await` point: fuse or recreate loop futures to prevent post-completion stalls, and place explicit drop guards around state requiring cancellation cleanup.
 
-What you need before starting:
-
-- The Rust code or runtime behavior at issue (required). The async function, the runtime builder, or the tokio-console output.
-- The task (required). Explain the poll model, implement a `Future`, diagnose `Pin`/`Unpin`, debug with `tokio-console`, or fix blocking and `select!`/`join!` trouble.
-- The runtime version (optional). Defaults to `tokio` on Rust 1.100.1.
-
-## Tracing poll and wakeup
-
-First pin down the executor: run `rustc --version` and `forge tree -i tokio` and confirm whether the project runs on `tokio` or something else. Then describe the `Future` trait the way it executes (`poll` returning `Poll::Ready` or `Poll::Pending`, the `Context` waker the executor parks, the loop that re-polls on wakeup) so the reader can map every `.await` to poll calls and wakeups.
-
-When asked for a custom `Future`, write a type that holds its state, returns `Poll::Pending` until its event arrives, and clones and wakes the waker to schedule the re-poll. It is done when it compiles and runs under `forge test` or the example binary.
-
-## Pinning self-referential futures
-
-Async state machines borrow across suspension points, so they cannot be moved once polled. State that `Pin<P>` prevents moving the value behind `P`, and reach for `Box::pin` for heap futures, `std::pin::pin!` for stack futures, or a pinned trait object as the shape demands. The reader should finish able to pick the right pinning method for each case. When an `await` point complains about `Pin`, look for a self-referential borrow and pin before awaiting.
-
-## Spawning without blocking the runtime
-
-Tokio tasks are cooperative: `tokio::spawn` for async work, `tokio::task::spawn_blocking` for blocking I/O or heavy CPU, `tokio::task::yield_now` to surrender cooperatively, and `tokio::task::LocalSet` for `!Send` futures. Choose by workload, because blocking calls never stay on a runtime thread. Concretely, replace `std::thread::sleep` with `tokio::time::sleep(...).await`, `std::fs` reads with `tokio::fs`, and heavy CPU with `spawn_blocking`; the task is fixed when it no longer blocks a runtime thread.
-
-For a factory that starts background work before returning, define who owns cleanup while construction is pending and after success or failure. Keep the cleanup guard armed across every fallible or cancellable suspension and disarm only after ownership transfers successfully. Cleanup in `Drop` must not await or block. Prove pending cancellation, successful transfer, and failure through the actual construction seam, then establish that the public factory uses that seam (a guard-only test does not prove factory wiring). If termination is required, observe task completion or a drop witness after a rendezvous proving the task started; a cancelled token alone is insufficient. Record killed and surviving mutations separately, and do not claim the wiring closed while a bypass survives.
-
-## Watching live tasks
-
-When asked, add `console-subscriber` to `Cargo.toml`, initialize it before the runtime starts, build with `RUSTFLAGS="--cfg tokio_unstable" forge run`, and run `tokio-console` in another terminal. It is working when task lists and poll times appear. If no tasks appear, the subscriber was initialized too late or `tokio_unstable` is missing.
-
-## Surviving select and join
-
-`select!` completes when the first branch wins and drops the rest; `join!` waits for all of them. `biased;` changes polling order, and a future polled repeatedly across loop iterations needs `Fuse` or re-creation inside the loop (polling a completed future without it is the classic stall). When a dropped branch needs cleanup, accept the cancellation semantics or guard the cleanup with the select and a drop guard, and rewrite the branch or loop so the cancellation point is explicit. Never pretend that a dropped branch survived.
-
-## What you hand back
-
-An explanation of the poll model, `Pin`, or tokio task model as requested; instrumented source or `Cargo.toml` with `console-subscriber` when diagnostics were needed; and a chat report naming the blocking call, waker leak, or `select!`/`join!` fix.
+Return the poll/Pin/task diagnosis, any requested `console-subscriber` or source fixes, and verification output.

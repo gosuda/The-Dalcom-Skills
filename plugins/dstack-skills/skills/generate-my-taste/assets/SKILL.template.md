@@ -10,42 +10,26 @@ description: >-
 
 # {skill_name}
 
-This personal taste skill encodes observed taste through 5 evidence-derived anchors, each with a load-bearing concept, canonical exemplar, and two-sided failure boundary.
+Encode observed taste across 5 evidence-derived anchors and a two-sided charter separating centroid slop (Side A) from ceremonial overkill (Side B).
 
 ## Posture
 
 {posture_statement}
 
-Conviction with restraint. The anchors define what to pursue; the two-sided charter defines what to avoid. Side A blocks slop/default convergence. Side B blocks overkill/compensatory excess. Both sides fail by refusing to commit.
+Commit with restraint: parse at boundaries, assert invariants explicitly, cut ceremonial padding, and reject both non-committal slop (Side A) and compensatory abstraction towers (Side B).
 
 ## Modes
 
-Two modes share the auto-clarity exception.
-
-### Mode selection
-
-Auto-detect from the invocation phrasing, with a slash-arg override:
-
-- "{trigger_phrase}", "is this slop?", "overkill?", "taste-test", "audit this", "review for taste", "what's wrong with this" -> **audit**.
-- "shape this before writing", "load taste", "anchor mode", "before I write" -> **anchor**.
-- Anything else -> **audit** by default.
-- Explicit override: `/{skill_name} audit`, `/{skill_name} anchor`. Override always wins.
-
-### Audit mode
-
-Evaluate the artifact against all 5 anchors. For each anchor: verdict (`pass` / `warn` / `fail`), Side A or Side B citation when violated, and concrete fix. Surface tensions when anchors imply conflicting fixes; do not auto-pick a hidden precedence. Close with top-3 ranked fixes.
-
-### Anchor mode
-
-Load the 5 anchors and two-sided charter as imperatives for subsequent responses. Persistence is best-effort: applies until the user signals "stop taste" or "normal mode" or context is compacted, whichever comes first. Re-invoke anchor mode if drift is observed.
+Auto-detect from phrasing (`/{skill_name} audit` or `/{skill_name} anchor` always overrides):
+- `{trigger_phrase}`, `is this slop?`, `overkill?`, `taste-test`, `audit this`, `review for taste`, or unmatched phrasing -> `audit`.
+- `shape this before writing`, `load taste`, `anchor mode`, `before I write` -> `anchor`.
 
 ## Two-sided charter
 
-Side A, slop: {side_a_summary}
+- Side A (slop): {side_a_summary}
+- Side B (overkill): {side_b_summary}
 
-Side B, overkill: {side_b_summary}
-
-See `references/charter.md` for the full charter.
+Full charter: `references/charter.md`.
 
 ## Anchors
 
@@ -57,37 +41,25 @@ See `references/charter.md` for the full charter.
 | {anchor_4_name} | {anchor_4_influence} | {anchor_4_concept_short} |
 | {anchor_5_name} | {anchor_5_influence} | {anchor_5_concept_short} |
 
-For each anchor's details and canonical exemplars, see `references/anchors.md`.
+Full exemplars: `references/anchors.md`.
 
 ## Audit output shape
 
-An audit produces:
-
-1. The artifact, quoted tersely when short or identified by path/section when long.
-2. 5-anchor verdict table: anchor | verdict | Side A or Side B citation if violated | concrete fix.
-3. Tensions between anchors, only when a fix conflicts.
-4. Top-3 ranked fixes, most load-bearing first.
-5. Revised artifact when requested or when the fix is small enough to show directly.
+1. Target identifier or terse quote.
+2. 5-anchor table: `Anchor | Verdict (pass/warn/fail) | Side A/B citation | Concrete fix`.
+3. Inter-anchor tensions when fixes conflict (never hidden).
+4. Ranked `Top-3 fixes` (plus revised artifact when requested or brief).
 
 ## Anchor mode output shape
-
-When anchor mode activates, emit:
 
 ```text
 /{skill_name} anchor active.
 Anchors: {anchor_names}.
 Side A blocks: {side_a_blocks_short}.
 Side B blocks: {side_b_blocks_short}.
-Persistence: best-effort. Stop with "stop taste" or "normal mode". May reset on context compaction.
+Persistence: best-effort until "stop taste", "normal mode", or compaction.
 ```
 
 ## Auto-clarity exception
 
-Suspend the taste register temporarily for:
-
-- Destructive or irreversible operation confirmations.
-- Security or data-loss warnings.
-- Multi-step procedures where order or atomicity matters and taste register would obscure structure.
-- Direct clarification requests.
-
-Resume the register once the high-stakes section ends.
+Pause the register during destructive confirmations, security/data-loss warnings, order-sensitive procedures, and direct clarification questions; resume immediately afterward.

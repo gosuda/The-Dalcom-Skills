@@ -5,47 +5,26 @@ description: 'Use when a test needs metamorphic relations, a differential compar
 
 # Advanced testing
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
+Select advanced verification procedures by the exact behavioral evidence and fault class required, loading only the matching reference per requested case:
 
-Name the behavior, the fault the check should catch and the evidence that would settle it. Choose by that evidence, not by the language or the executable. For each requested case, load only the matching procedure. A CLI that starts a service does not make a load test a CLI reproduction.
-
-## Choose the check
-
-| What the check must establish | Procedure |
+| Evidence required | Procedure |
 |---|---|
-| A pure transformation, parser or ranking has no practical expected value, but its outputs on related inputs must obey a rule | [Metamorphic relations](references/metamorphic-testing.md) |
-| A parser, port, build or other implementation must match a pinned reference on the same corpus | [Differential comparison](references/differential-testing.md) |
-| Real stateful or concurrent code must preserve invariants under repeatable schedules and faults drawn from one seed | [Deterministic simulation](references/simulation-testing.md) |
-| A protocol or design needs a bounded TLA+, Quint or Alloy model, or a TLC or Apalache trace needs interpretation | [Model checking](references/writing-tla-plus-specs.md) |
-| One property of existing code needs a reusable project-local verification skill, or its check needs upkeep | [Formal verification](references/formal-verification-skill.md) |
-| A running service must meet latency and error targets at a given arrival rate, ramp, spike or soak | [Open-loop load](references/load-testing.md) |
-| A disposable system must keep or recover a measurable steady state under a real fault | [Fault injection](references/chaos-testing.md) |
-| A charter calls for unscripted exploration and reproduced findings, not a scripted journey | [Exploratory session](references/exploratory-testing.md) |
-| A change needs a quick check of the real critical path with shortcuts to setup and an explicit list of skips | [Light journey](references/e2e-light.md) |
-| A single CLI run needs a reproduction transcript, a check of the observed output or a profile, even if the command is interactive | [One-off CLI reproduction](references/control-cli.md) |
-| A nondeterministic model feature, prompt, skill or tool-using agent needs graded tasks and repeated trials | [Agent evals](references/agent-evals.md) |
+| Output relations across transformed inputs without a ground-truth oracle | [Metamorphic relations](references/metamorphic-testing.md) |
+| Equivalence against a pinned reference implementation on a shared corpus | [Differential comparison](references/differential-testing.md) |
+| Stateful/concurrent invariant preservation under seeded deterministic schedules and faults | [Deterministic simulation](references/simulation-testing.md) |
+| Bounded TLA+, Quint, or Alloy protocol/state model checking or trace analysis | [Model checking](references/writing-tla-plus-specs.md) |
+| Reusable project-local formal property verification or proof upkeep | [Formal verification](references/formal-verification-skill.md) |
+| Service latency/error SLOs under open-loop arrival rates, ramps, spikes, or soaks | [Open-loop load](references/load-testing.md) |
+| Steady-state survival or recovery on a disposable target under injected faults | [Fault injection](references/chaos-testing.md) |
+| Time-boxed unscripted charter exploration producing reproduced defect reports | [Exploratory session](references/exploratory-testing.md) |
+| Fast critical-path journey verification with explicit setup shortcuts and skip ledger | [Light journey](references/e2e-light.md) |
+| Single interactive/non-interactive CLI reproduction transcript, output check, or profile | [One-off CLI reproduction](references/control-cli.md) |
+| Graded multi-trial evaluation of nondeterministic model features, prompts, skills, or agents | [Agent evals](references/agent-evals.md) |
 
-For a direct property or example use `tests-practices`. For random parser inputs use `fuzzing`. Use `validation-first-driven` to decide whether to model a workflow and `proof-driven` to prove a single change. For durable journeys across services use `e2e`. Evidence about one browser page or Electron belongs to `browser-testing`, a native window to `gui-testing`, and repeatable PTY input, resize or paint to `tui-testing`.
+Route unit/property tests to `tests-practices`, parser fuzzing to `fuzzing`, modeling gates to `validation-first-driven`, change proofs to `proof-driven`, full multi-service journeys to `e2e`, browser/Electron to `browser-testing`, native windows to `gui-testing`, repeatable PTY suites to `tui-testing`, CLI ergonomics to `cli-for-agents`, corpus retuning to `model-retuning`, session forensics to `retro`, smoke targets to `run-smoke-tests`, defect repairs to `grill-core`, and perf tuning to `optimize`.
 
-CLI design belongs to `cli-for-agents`, model-wide skill retuning to `model-retuning` and past session analysis to `retro`. A project smoke target needs the user's invocation of `run-smoke-tests`. Report defects and bottlenecks. Repairs belong to `grill-core` and performance changes to `optimize` under a separate request.
+## Independent assessment and sandboxed execution
 
-## Independent assessment
+Dispatch cold review at four gates: (1) before model trials (audit tasks/graders/rubric against requirements without commentary), (2) before metamorphic input generation (derive relations from public contract alone without implementation/outputs), (3) after differential minimization (classify paired observations against spec without suggesting a winner), and (4) before editing a failed formal check or blaming source (compare property/bounds/counterexample against contract). For each independent review pass, dispatch a new read-only reviewer given only the artifact, rubric, and source paths; omit author rationale and prior verdicts, never fork or resume, and never self-review. Record `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`; retry once with a new read-only reviewer on invalid, empty, timed-out, or failed output, and record `not run` if the retry fails or no reviewer is available. External sends require separate approval.
 
-Start a new read-only reviewer for each of these decisions. The parent runs the experiments and owns changes. The procedure describes the same handoff, not a second vote.
-
-| Decision | Allowed evidence and task |
-|---|---|
-| Before model trials | Audit the task set, graders and rubric against the requirements and example cases, without author commentary. Identify missing cases and wrong outcomes a grader would accept. |
-| Before generating related inputs | Derive relations from the requirements, input domain and public contract alone. Withhold the implementation, observed outputs and proposed relations. |
-| After minimizing a difference | Classify the minimized input and paired observations against the comparison contract, specification and documented exceptions. Do not suggest which side is right. |
-| Before changing a failed formal check or blaming the code | Compare the property, bounds and counterexample with the current source, covered changes and contract. Distinguish an implementation defect from an obsolete check. |
-
-Send the artifact, rubric and sources only, limited to the row above. Strip author rationale, preferred answers, discussion and prior verdicts. Include a verdict only when the task is to audit it. Never fork or resume a conversation. Never self-review. Obtain separate authorization for external sends.
-
-Check the launch settings and inherited instructions. Report `parent-turn: verified` or `parent-turn: unverified` separately from `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`. Accept only verified turn separation and at most neutral conventions. If dispatch fails, times out, returns nothing or lacks verified isolation, retry once with a new reviewer and the same neutral input. Treat biased or unknown instructions as failed isolation. If the retry fails or no reviewer is available, record `not run`, retain partial evidence and block the dependent decision. Never retry a disagreement or count missing coverage as a pass.
-
-## Run and report
-
-Before acting, record the selected procedure's scope, limits, cleanup and stopping conditions. Keep stricter project and caller constraints. Do not transfer permissions or unused budget from one procedure to another. Use only authorized local or disposable targets. Run untrusted code only in a sandbox with no credentials or network access.
-
-Return each procedure's result, evidence, budget used and gaps against the requested cases. Name any case that could not run and why. A missing case leaves coverage incomplete even if every completed check passed.
+Bind each procedure's scope, budget, cleanup, and stop rules without cross-procedure budget transfers, target only authorized local/disposable systems (running untrusted code strictly in credential-free, network-denied sandboxes), and return results, evidence, budget spent, and any `not run` coverage gaps.

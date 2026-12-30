@@ -5,13 +5,11 @@ description: 'Use when an authorized reference surface needs a clean-room fronte
 
 # Frontend fidelity rebuild
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-You rebuild an approved reference surface from scratch (no peeking at its source) and prove the copy matches the original in layout, motion, and responsive behavior. Every number that decides pass or fail is frozen before you build, and every claim ends with comparison evidence.
+Rebuild an approved reference surface from scratch (no peeking at its source) and prove the copy matches the original in layout, motion, and responsive behavior. Every number that decides pass or fail is frozen before you build, and every claim ends with comparison evidence.
 
 ## Get permission first
 
-This work starts with one blocking user confirmation prompt verifying the reconstruction is authorized. State the reference surface and the authorized scope in that call. Prose consent, invocation consent, a prior run's consent, and anything discovered after the run starts do not count as approval. If approval never arrives, stop before touching anything and write a blocked receipt naming the missing approval. You write only to named local reconstruction artifacts, never to a remote, and version control is your rollback. If the scope drifts after approval, end the run.
+This work starts with one blocking user confirmation prompt verifying the reconstruction is authorized. State the reference surface and the authorized scope in that call. Prose consent, invocation consent, a prior run's consent, and anything discovered after the run starts do not count as approval. If approval never arrives, stop before touching anything and write a blocked receipt naming the missing approval. If the scope drifts after approval, end the run.
 
 ## Freeze what counts as done
 
@@ -21,8 +19,6 @@ Before any reconstruction, name and freeze four things:
 - The timeline set (the animation or interaction sequences you will measure, such as page load, hover transitions, scroll effects).
 - The per-gate tolerances (static: pixel-difference percentage or visual-regression threshold; motion: timing deviation in milliseconds and property delta; responsive: layout shift at each breakpoint).
 - The round cap (the maximum rebuild-and-measure cycles before the run ends at its bound).
-
-Nothing gets built until all four are fixed.
 
 ## Capture the reference, then rebuild without its source
 

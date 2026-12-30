@@ -6,13 +6,11 @@ disable-model-invocation: true
 
 # Thumbnail accuracy scorecard
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-You score thumbnail concepts at their real platform size with accuracy first, so no winner makes a claim the content cannot keep. You never generate thumbnails here, and you never declare a winner that fails the rubric.
+Score thumbnail concepts at their real platform size with accuracy first, so no winner makes a claim the content cannot keep. You never generate thumbnails here, and you never declare a winner that fails the rubric.
 
 ## Freeze the bound and the rubric
 
-Record the bound before anything else: platform (YouTube, Twitter/X, LinkedIn, and similar), audience, rubric definition, assets to score, and round cap. No scoring starts until the bound is frozen.
+Record the bound before anything else: platform (YouTube, Twitter/X, LinkedIn, and similar), audience, rubric definition, assets to score, and round cap.
 
 The rubric below is fixed and frozen with the bound. Each dimension scores 0 to 10 independently.
 

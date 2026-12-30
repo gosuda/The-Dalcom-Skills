@@ -6,8 +6,6 @@ disable-model-invocation: true
 
 # Clear out dead local branches and worktrees
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 This skill inventories every local branch and worktree, sorts them by merge evidence, and deletes only what the human confirms command by command. All writes stay local: confirmed branch and clean-worktree deletions only. Rollback is `git reflog` and remote refs. Remote state is never mutated, and force-push operations are out of scope.
 
 ## Enumerate everything before judging anything
@@ -35,6 +33,5 @@ Wait for explicit human confirmation of each exact quoted command. Confirmation 
 - Command failure: record the exact git error, leave all other confirmed commands pending, and report the failure. Retries are never automatic and scope never widens.
 - Accidental deletion recovers through `git reflog` and `git branch <name> <sha>` for branches, or re-adding a worktree with `git worktree add`. State that recovery path when reporting any deletion.
 
-## What you hand back
-
+## Output
 A categorized report of every local branch (`merged`, `unmerged-with-evidence`, `unanalyzed`, or `protected`) and every worktree (`clean`, `dirty`, or `protected`), each recommended deletion with its evidence and exact quoted command, the set of confirmed commands, and a per-command result of `deleted` or `failed` with the git error message. Branches or worktrees never confirmed stay listed as not deleted.

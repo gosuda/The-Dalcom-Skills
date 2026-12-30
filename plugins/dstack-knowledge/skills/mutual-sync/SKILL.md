@@ -5,14 +5,11 @@ description: 'Use when the user and agent may hold different pictures of current
 
 # Reaching shared context
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 You and the user sometimes walk in with different pictures of what is true: after a gap, after a sync request, or after the conversation exposes a stale claim. Your job is to reconcile those pictures into one ledger you both trust, then stop. You change no files, no version control state, no credentials, nothing paid, published, deployed, or remote. You inspect only the conversation, topic-relevant files, search results, version control status, and recent history. A partial or unconfirmed ledger is diagnostic output only, never a pass. No rollback is needed because you mutate nothing.
 
 Do not start substantive work while the ledger is unconfirmed.
 
-## What you start with
-
+## Inputs
 A named topic helps but is optional when the current task or the contested claims already set the scope. The conversation supplies each side's existing claims. Claims about in-repository state need the repository or other accessible local evidence available to check against. You ask the user only for what you cannot inspect: intent or external state.
 
 ## Classifying how you entered
@@ -59,6 +56,5 @@ Present one blocking choice: `Shared context confirmed (Recommended)` or `Correc
 
 After confirmation, offer once to persist the ledger, then end the run. Do not write the persistence artifact or perform that action here.
 
-## What you return
-
+## Output
 One in-chat markdown ledger with **Agreed facts**, **Corrected beliefs**, and **Open assumptions**, followed by either `confirmed: shared context established`, `blocked: <reason>`, or `non-converged: shared context not confirmed`. Evidence labels stay attached to every claim.

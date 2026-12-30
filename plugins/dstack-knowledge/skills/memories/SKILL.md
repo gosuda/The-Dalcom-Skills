@@ -6,8 +6,6 @@ disable-model-invocation: true
 
 # Memories
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Save durable memories and audit or repair the memory store without losing confirmed entries or writing ungrounded claims. Every file under `$MEMORY_DIR` lives outside version control by default; if git would track `$MEMORY_DIR`, stop without mutating anything.
 
 Choose the mode from the user's request: `save` writes new `<type>_<slug>.md` entries and `MEMORY.md` index lines from an explicit statement or session history; `audit` scans `$MEMORY_DIR` for orphans, dangling links, schema issues, suspected credentials, near-duplicates, and stale entries.
@@ -18,11 +16,9 @@ Locate this skill's `scripts/` directory into `SCRIPTS_DIR`, honoring `MEMORIES_
 
 Stay in the target project's working directory (`pwd`) and invoke `"$SCRIPTS_DIR/resolve-paths.sh" memory_dir` and `"$SCRIPTS_DIR/resolve-paths.sh" session_history_glob` by absolute path (never `cd` into `$SCRIPTS_DIR`, so `encode-memory-path.sh` encodes the target project's working directory when env overrides are unset). Reject resolver errors, control characters, forbidden shell metacharacters, and unsafe whitespace rather than interpreting them. If git would track `$MEMORY_DIR`, stop and return `blocked: MEMORY_DIR is inside version control`.
 
-This step is done when `$MEMORY_DIR` resolves to an existing untracked directory (plus `$SESSION_HISTORY_GLOB`, or recorded unavailable for `audit`).
-
 ## Save memories
 
-You need an explicit user statement of what to remember or readable session-history JSONL files.
+Require an explicit user statement of what to remember or readable session-history JSONL files.
 
 1. Find candidates: if the user stated what to remember, draft one proposal from that statement. Otherwise run `"$SCRIPTS_DIR/scan-session.py" "$SESSION_HISTORY_GLOB"` and take its `type`, `slug`, `evidence_turn_ids`, `draft_body`, and `draft_index_entry` fields; if no history matches or the scanner fails, stop and return `blocked` with the scan result.
 2. Keep only evidence-backed proposals: confirm each cited turn supports the claim, and discard code patterns, fix recipes, git history, ephemeral task state, path-pinned rules, and ungrounded claims. If none remain, write nothing and return `blocked: no evidence-backed memory candidate`.
@@ -43,14 +39,12 @@ Every repair is human-gated by repair group before changing data at rest in `$ME
 5. Obtain separate explicit confirmation per repair group, apply only confirmed groups inside `$MEMORY_DIR`, and on partial failure stop and restore that group's touched files from the snapshot.
 6. Rerun `"$SCRIPTS_DIR/audit-memory.py"` against the same inputs and return the snapshot path, resolved scope, findings, `session_coverage`, confirmation decisions, applied/restored lists, fresh audit result, and terminal status (`complete` only on zero critical findings and complete session coverage, else `blocked` or `non-converged`).
 
-## When to stop instead
-
+## Stop conditions
 - Missing or invalid path, git-tracked `$MEMORY_DIR`, snapshot failure, or malformed audit output: stop without mutating `$MEMORY_DIR` and return `blocked`.
 - Missing, unmatched, incomplete, or unreadable session evidence during `audit`: deliver structural results and observed findings, mark session-based staleness unavailable or partial, and return `blocked` rather than claiming freshness.
 - Missing or ambiguous user confirmation: leave the affected proposals or repair groups unwritten.
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/MEMORY-FRONTMATTER.md` | Drafting or validating memory frontmatter, filenames, body sections, or `MEMORY.md` index entries |

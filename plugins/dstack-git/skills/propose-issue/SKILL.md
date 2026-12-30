@@ -6,14 +6,11 @@ disable-model-invocation: true
 
 # Propose a tracked issue
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 A human asks you to turn a reported symptom into one public issue. You investigate what the code actually does, prove the defect is real and not yet tracked, draft a tight report, and create at most one GitHub issue with `gh`. Filing is the last step and always waits on an explicit approval of the exact redacted text.
 
 Fixing the defect, triaging existing issues, and reviewing pull requests are out of scope.
 
-## What you start from
-
+## Inputs
 The reported symptom or suspected defect is required. The target repository is optional and otherwise resolves from the current checkout. Source files and history needed to investigate must be readable. Authenticated `gh` access is needed only for tracker search and issue creation. Reproduction details, affected versions, and configurations are useful supporting evidence and are never invented when absent. A missing repository, unreadable source, or unavailable search input is an honest block, never something to work around with guesses.
 
 Before any authenticated GitHub command, preview the resolved repository, the consequence of creating one public or repository visible issue, and the fact that no other remote state will change. An ambiguous repository stops the run before any remote touch.
@@ -38,6 +35,5 @@ Before any authenticated GitHub command, preview the resolved repository, the co
 
 7. Only when all six gates pass, write the approved redacted body to a temporary file and run `gh issue create --repo <target> --title "<title>" --body-file <file>` once. Accept success only when the command confirms creation with an issue URL. On an ambiguous create result, search the target for the exact title and body before anything else. With exactly one match report its URL. With none or more than one, do not retry and return a blocked result naming the ambiguity. With a confirmed creation failure and proof nothing was created, make no further remote change and return the error with the retained final draft.
 
-## What to hand back
-
+## Output
 Return exactly one terminal classification. A filed result carries the target repository and the confirmed issue URL. An aborted result carries the target repository when known, the retained draft or duplicate match when available, and the specific failed or blocked criterion. Never return both. No failure path claims completion; partial evidence and drafts may be returned, but the terminal result stays an abort until the issue URL is confirmed.

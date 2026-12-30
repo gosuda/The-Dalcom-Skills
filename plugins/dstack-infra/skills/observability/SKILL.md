@@ -5,14 +5,11 @@ description: 'Use when adding telemetry, setting up observability, reviewing ale
 
 # Observability
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 When a production feature ships, or an opaque production issue needs diagnosis, the system needs the smallest set of telemetry that still lets on-call answer what broke and why. This skill builds that setup: structured logs, RED/USE metrics, traces, symptom-based alerts, and a dashboard where every panel maps to a failure mode. It does not cover live failures, profiling, or launch runbooks.
 
 You work reversibly and locally here. Write only instrumentation code and local telemetry configuration in the working tree. Rolling back means discarding the edits. Never mutate anything remote.
 
-## What you need before you start
-
+## Inputs
 Name the target source files or endpoints to instrument and their runtime (language and framework). Useful extras when they exist: the current logging, metrics, or tracing libraries; a pinned metrics or tracing backend; SLOs or historical latency and error data to justify thresholds; the alert delivery channel and the runbook location. When no backend is pinned, write against the vendor-neutral OpenTelemetry APIs so the exporter can be configured later.
 
 ## Confirm the target
@@ -63,6 +60,5 @@ Remove any instrumentation, label, span, or panel that duplicates another or tha
 
 Run the system or a representative test and confirm the instrumentation compiles, loads, and emits: structured logs appear as JSON with the correlation ID intact (no `[object Object]`); metric series appear with the expected labels and sane values; one request traces end to end with no broken spans. If the system cannot run locally, say so plainly and mark local emission unverified. When a check fails (unstructured log output, missing or mislabeled metric series, broken spans), treat it as an instrumentation bug, fix the instrumentation, and re-run the failed checks.
 
-## What you hand back
-
+## Output
 The modified target source files carrying structured logs, metrics, tracing setup, alert definitions, and dashboard panels grouped by failure mode; the written on-call questions; the alert list with runbook links; and a local verification report marking each check pass or fail. Keep the parts that pass and list every check result in the report. Close with one of two readings: done when all local checks pass, or blocked naming the failing, unjustified, or unverifiable item. When the system cannot run locally, the edits stand but completion is not reached: blocked with telemetry unverified.

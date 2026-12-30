@@ -24,7 +24,7 @@ If the pass is invalid, biased, missing, incomplete, fails, times out, or return
 3. Grounded anchors: every cited path, symbol, command, and source line is verified against the cited revision.
 4. Independent oracle per criterion: each acceptance criterion names an independent check and a plausible fault it catches.
 5. Dependencies and writes: ordered dependencies, exclusive writes per scope, and stop conditions.
-6. Failure and limits: failure, rollback, migration, security, concurrency, and resource limits are stated.
+6. Failure and limits: trust-boundary input rejection, fail-fast internal invariants (no silent fallback masking), rollback, migration, security, concurrency, and resource limits are stated.
 7. Authority: each action follows from the request. In-scope code and exported-API cutovers with callers migrated need no extra gate. Routine publication and verified feedback resolution stay within the named targets. Stored data or history loss, unmigrated out-of-scope consumer breaks, credentials, spending, and irreversible actions require explicit consent and recovery limits. Block force-pushes, published-history rewrites and pushes to main, default, protected or unverified refs. Review alone grants no authority.
 8. No guesswork: no decision is left for the implementer to guess.
 

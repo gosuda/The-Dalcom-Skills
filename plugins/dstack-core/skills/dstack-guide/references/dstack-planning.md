@@ -1,6 +1,6 @@
 # DStack Planning
 
-DStack workflows for shaping intent into approved plans, specs, and task lists. Install it with `claude plugin install dstack-planning@dstack` in Claude Code or `codex plugin add dstack-planning@dstack` in Codex; Claude Code invokes its skills as `/dstack-planning:<slug>`. Read a skill's SKILL.md before you recommend it.
+DStack workflows for shaping intent into approved plans, specs, and task lists.
 
 ## Routes
 

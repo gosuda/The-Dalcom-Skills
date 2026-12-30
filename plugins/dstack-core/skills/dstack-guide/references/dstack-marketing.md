@@ -1,6 +1,6 @@
 # DStack Marketing
 
-DStack workflows for marketing and viral growth, from audience research to opportunity scouting. Install it with `claude plugin install dstack-marketing@dstack` in Claude Code or `codex plugin add dstack-marketing@dstack` in Codex; Claude Code invokes its skills as `/dstack-marketing:<slug>`. Read a skill's SKILL.md before you recommend it.
+DStack workflows for marketing and viral growth, from audience research to opportunity scouting.
 
 ## Routes
 

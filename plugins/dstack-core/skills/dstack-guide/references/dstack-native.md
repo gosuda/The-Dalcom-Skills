@@ -1,6 +1,6 @@
 # DStack Native
 
-DStack workflows for native systems, toolchains, and performance. Install it with `claude plugin install dstack-native@dstack` in Claude Code or `codex plugin add dstack-native@dstack` in Codex; Claude Code invokes its skills as `/dstack-native:<slug>`. Read a skill's SKILL.md before you recommend it.
+DStack workflows for native systems, toolchains, and performance.
 
 ## Routes
 

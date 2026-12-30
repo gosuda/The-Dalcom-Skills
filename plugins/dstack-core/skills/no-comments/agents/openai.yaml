@@ -1,5 +1,5 @@
 interface:
   display_name: "No Comments"
-  short_description: "Use when asked to remove source comments by replacing them with clear code or accessible documentation."
+  short_description: "Use when removing explanatory source comments and commented-out code by encoding intent in names, types, invariants, tests, or durable docs while preserving legal notices, tool directives, and public documentation contracts."
 policy:
   allow_implicit_invocation: true

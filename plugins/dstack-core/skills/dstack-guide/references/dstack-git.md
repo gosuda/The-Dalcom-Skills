@@ -1,6 +1,6 @@
 # DStack Git
 
-Git workflows for commits, branches, GitHub pull requests, GitLab merge requests, review feedback, and issues. Install it with `claude plugin install dstack-git@dstack` in Claude Code or `codex plugin add dstack-git@dstack` in Codex; Claude Code invokes its skills as `/dstack-git:<slug>`. Read a skill's SKILL.md before you recommend it.
+Git workflows for commits, branches, GitHub pull requests, GitLab merge requests, review feedback, and issues.
 
 ## Routes
 

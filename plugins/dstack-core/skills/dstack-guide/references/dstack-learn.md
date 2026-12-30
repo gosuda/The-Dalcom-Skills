@@ -1,6 +1,6 @@
 # DStack Learn
 
-DStack workflows for teaching, explaining, and onboarding. Install it with `claude plugin install dstack-learn@dstack` in Claude Code or `codex plugin add dstack-learn@dstack` in Codex; Claude Code invokes its skills as `/dstack-learn:<slug>`. Read a skill's SKILL.md before you recommend it.
+DStack workflows for teaching, explaining, and onboarding.
 
 ## Routes
 

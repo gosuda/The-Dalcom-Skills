@@ -1,6 +1,6 @@
 # DStack Design
 
-DStack workflows for interface design, prototypes, and visual fidelity. Install it with `claude plugin install dstack-design@dstack` in Claude Code or `codex plugin add dstack-design@dstack` in Codex; Claude Code invokes its skills as `/dstack-design:<slug>`. Read a skill's SKILL.md before you recommend it.
+DStack workflows for interface design, prototypes, and visual fidelity.
 
 ## Routes
 

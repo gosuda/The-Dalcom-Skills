@@ -1,5 +1,5 @@
 interface:
   display_name: "Offensive Driven"
-  short_description: "Use when replacing a broken assumption or tangled structure from its contract across code, architecture, docs, plans, or research, or when enforcing offensive fail-fast invariants instead of defensive internal guards and incremental patches."
+  short_description: "Use when replacing a broken assumption or high-entropy structure from its contract across code, architecture, docs, plans, or research, or enforcing offensive fail-fast invariants instead of defensive internal guards and incremental patches."
 policy:
   allow_implicit_invocation: true

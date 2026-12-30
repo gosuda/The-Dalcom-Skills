@@ -1,5 +1,5 @@
 interface:
   display_name: "Minimalism Driven"
-  short_description: "Use when writing or restructuring code, before adding a helper, wrapper, config key, or dependency, or when the user asks for minimal or DRY code."
+  short_description: "Use when writing or restructuring code so every helper, wrapper, config key, branch, or dependency earns its place and broken structures are replaced rather than patched."
 policy:
   allow_implicit_invocation: true

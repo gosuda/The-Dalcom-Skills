@@ -17,7 +17,7 @@ State the outcome, non-goals, affected users, permitted files and the behavior t
 
 ## Close the decisions
 
-Trace each requirement from input to result. Specify what happens on the normal path, at the boundary, on failure and on retry. For each real choice, record the selected behavior, the evidence or constraint that decides it, the affected steps and the observation that would disprove it. Resolve routine details from the existing project. Do not hand the implementer a menu.
+Trace each requirement from input to result with offensive programming and real entropy reduction in force. Separate trust-boundary parsing from trusted interiors where broken invariants fail fast with assertions or panics instead of silent fallbacks. Break and cut over superseded interior and in-scope exported contracts atomically with all in-scope callers migrated and zero compatibility shims, expand-contract scaffolding, or deprecation cycles; gate only stored data or history loss, out-of-scope consumers, credentials, spending, and irreversible actions. Specify how the design reduces or strictly bounds reachable states, branches, and owners. For each real choice, record the selected behavior, the evidence or constraint that decides it, the affected steps, and the observation that would disprove it. Resolve routine details from the existing project. Do not hand the implementer a menu.
 
 For example, "retry failed uploads" leaves a choice after a lost response. Specify which record proves acceptance, when to send again, and when to stop. A test that sees one successful response cannot rule out two stored copies. Check the stored result too.
 

@@ -36,7 +36,7 @@ This step is done when the chosen option is applied, verified, and written in th
 
 ## Decisions that need the user
 
-Stop before changing the promised outcome, crossing a trust boundary, removing behavior a consumer needs, discarding data or history, or taking an irreversible action. Name the consequence, the affected target and the recovery limit. A backup does not replace consent. Resolve the rest independently.
+Within scope, prefer options that enforce offensive fail-fast invariants, clean breaking cutovers without shims, and real state-and-concept entropy reduction over defensive wrappers or compatibility branches. Stop before changing the promised outcome, crossing a trust boundary, breaking an out-of-scope consumer you cannot migrate, discarding stored data or history, or taking an irreversible action. Name the consequence, the affected target and the recovery limit. A backup does not replace consent. Resolve the rest independently.
 
 For a requested publication or hosted repair, load `references/routine-writes.md` before the first write. The parent can push to a verified feature branch in the canonical repository or a writable fork, create or update the requested PR or MR, reply and resolve addressed threads within scope without another prompt. Verify each effect by read-back. Never force-push, push to main, default or protected refs, or rewrite published history.
 

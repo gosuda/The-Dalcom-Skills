@@ -35,16 +35,15 @@ Nothing is kept or cut without a classification.
 
 ## Separate boundary from interior
 
-Boundary surfaces each need their own explicit yes before they change:
+In-repo workspace crate or package splits, internal dependency cuts, removal of re-export shims, and exported symbol cutovers whose callers all live in this repository and migrate in the same change need no ask: cut them over directly to reduce real build-graph entropy. External boundary surfaces each need their own explicit yes before they change:
 
-- public API and package or crate names
-- feature flags and build options downstream users set
-- the minimum supported toolchain version
-- supported targets
-- artifact formats and symbols other builds link against
+- published package, crate, or binary names consumed outside this repository
+- feature flags and build options external consumers set
+- the minimum supported toolchain version and supported target triples
+- external ABI symbols and artifact formats linked outside this repository
 - reproducibility and release-profile guarantees
 
-Present each surface with its class. A no keeps it for good; silence is not a yes; what static inspection cannot resolve counts as boundary. Interior surfaces need no ask: how code splits into units inside those surfaces, internal dependencies, dev and test profiles, and the cache and linker choice for local builds.
+Present each external boundary surface with its class. A no keeps it for good; silence is not a yes; what static inspection cannot resolve inside the repository counts as external boundary.
 
 ## Work one target at a time
 

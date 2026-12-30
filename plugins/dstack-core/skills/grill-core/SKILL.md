@@ -54,16 +54,16 @@ This step is done when one sentence names the violated invariant, wrong assumpti
 
 ## 3. Select and apply the root repair
 
-When multiple materially different repairs are plausible, compare them on evidence fit, contract compatibility, boundary ownership, simplicity, and regression proof. Choose the smallest coordinated change at the owning boundary that removes the fault class across the touched surface and migrates affected in-scope callers.
+When multiple materially different repairs are plausible, compare them on evidence fit, real entropy reduction (fewer reachable states, branches, and duplicate owners), boundary ownership, offensive fail-fast clarity, and regression proof. Choose the coordinated breaking-driven repair at the owning boundary that removes the fault class across the touched surface, breaks and updates flawed in-scope signatures rather than layering around them, and migrates all affected in-scope callers in the same change.
 
-Refuse symptom patches and unrelated churn:
+Refuse symptom patches, fake defense, and fake entropy reduction:
 
-- No input-specific conditional, downstream catcher wrapper, compatibility shim, or selector flag that leaves the design fault intact.
+- No input-specific conditional, downstream catcher wrapper, compatibility shim, expand-contract bridge, deprecation alias, or selector flag that leaves the design fault or extra state space intact.
 - No ignore comment, disabled lint, deleted test, wider timeout, retry, or quarantine to force a green check.
-- No silent fallback that swallows a broken invariant.
-- No adjacent reformatting, renames, or unrequested refactors outside the named scope.
+- No silent fallback, default coercion, or defensive guard past a validated boundary that masks a broken invariant; parse untrusted input at the edge and fail fast on broken internal invariants.
+- No cosmetic line-golfing or adjacent reformatting outside the named scope.
 
-When a repair requires widening scope to external consumers, changing an unapproved public contract, or migrating stored data, stop and ask before editing that surface while completing any independent authorized items.
+When a repair requires breaking out-of-scope consumers you cannot migrate, discarding or migrating stored data at rest, or taking an irreversible action, stop and ask before editing that surface while completing any independent authorized items.
 
 This step is done when the owning boundary holds the invariant and the diff touches only lines required for the root repair.
 

@@ -47,7 +47,9 @@ The requested outcome sets the scope. Decide routine steps from evidence. A skil
 
 For requested publication or hosted repair, verify the account, actual destination, branch protection, full revision and discussion state. The parent automatically pushes a new or fast-forward feature branch on the canonical repository or an existing writable fork, opens or updates the requested PR or MR, replies and resolves addressed threads without another prompt. Check for duplicates and read back each effect. Keep disputes open. [Tony Hoare]
 
-Block pushes to main, default, protected or unverified refs. Obtain a decision on critical changes to scope, public contracts, data, access, cost, external disclosure, landing or release before acting. [Tony Hoare]
+Block pushes to main, default, protected or unverified refs. Obtain a decision on critical changes to scope, unmigrated external consumers, stored data or history, access, cost, external disclosure, landing or release before acting. [Tony Hoare]
+
+Enforce offensive programming, breaking-driven cutovers across in-scope surfaces, and real state-and-concept entropy reduction across skills and prompts; reject internal defensive fallbacks, compatibility shims, deprecation cycles, and cosmetic line-count reductions. [Claude Shannon]
 
 Keep native development and toolchains in `dstack-native`, Rust in `dstack-rust`, and hardware performance in `dstack-performance`; fold singleton systems and Zig skills into `dstack-native`. The Apple plugin has no retained skills and is retired. [Tony Hoare]
 
@@ -77,7 +79,7 @@ Change generated output through its generator or catalog input, regenerate with 
 
 Declare only harness components that defaults do not resolve: Kimi needs inline `mcpServers` and `skills`, and Claude Code, Codex, Grok, Antigravity, omp, and Devin need `mcpServers` where a plugin ships dotless `mcp.json`. [Tony Hoare]
 
-Keep every plugin and marketplace version aligned with `releaseVersion` in `catalog/plugins.json`, currently `3.1.10`. [Tony Hoare]
+Keep every plugin and marketplace version aligned with `releaseVersion` in `catalog/plugins.json`, currently `3.1.11`. [Tony Hoare]
 
 Bump `releaseVersion` by one patch when shipping a skill, output style, manifest, or attribution change; bump the minor version only on explicit request. [Tony Hoare]
 

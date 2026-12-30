@@ -31,7 +31,7 @@ A reference supplies principles and failure modes. The one-change rule, the same
 
 ## Make one change and measure it twice
 
-4. Apply one complete targeted change. A cache, an index, a pagination strategy, or a memoization layer are examples only: each needs its own evidence and preserved semantics. Move on once the one change is fully coded.
+4. Apply one complete targeted change that earns any added state against real entropy: prefer data-layout tightening, single-pass work removal, and fail-fast boundary checks before adding caches or extra state owners, and delete superseded paths with zero compatibility shims. A cache, index, pagination strategy, or memoization layer must earn its added state entropy with a measured win past noise. Move on once the one change is fully coded.
 5. Re-measure with the same metric, method, workload, and conditions. One change at a time. Move on once the after-measurement under identical conditions is recorded.
 6. Claim a speedup only when the median gain exceeds `max(baseline spread, candidate spread, predeclared noise floor)`, where each spread is max minus min over repeated runs under identical conditions; smaller or equal gain is inconclusive; the ordinary measured path reverts neutral and inconclusive changes; rule out skipped, cached, or failed work before comparing, and keep run count and limiter evidence in the ledger. Keep the change only with required behavior and repository checks passing. Revert regressions and wins obtained by dropping required work. Correctness gates the metric. Move on once the change is kept past noise and green, or reverted with its reason.
 

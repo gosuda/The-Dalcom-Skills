@@ -26,7 +26,7 @@ Find the checks that assert the path's results, and run them once before any edi
 A change is admitted only when all three hold, and you state each in one line:
 
 - Less work by construction: name the passes, allocations, calls, copies, or complexity class that go away. Count the work the change adds as well, on every input shape the path takes, the empty one included.
-- No added complexity: no new abstraction, wrapper, flag, cache layer, indirection, or shared state.
+- Non-increasing real entropy: no new reachable state, abstraction, wrapper, compatibility shim, flag, cache layer, indirection, or shared mutable owner, and no defensive internal fallback past a validated boundary.
 - Same behavior: results, ordering, error semantics, and side effects are unchanged.
 
 A change whose balance of work is unclear is a hypothesis, not an edit. Changes of the admitted kind:

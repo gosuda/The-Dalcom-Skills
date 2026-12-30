@@ -86,7 +86,6 @@ const PAIRS = [
     "plugins/dstack-core/skills/ci-fix/scripts/inspect_pr_checks.py",
     "plugins/dstack-git/skills/watch-and-repair-pr/scripts/inspect_pr_checks.py",
   ],
-
   [
     "plugins/dstack-core/skills/ci-fix/scripts/inspect_mr_checks.py",
     "plugins/dstack-core/skills/audit-project/scripts/inspect_mr_checks.py",
@@ -103,7 +102,6 @@ const PAIRS = [
     "plugins/dstack-core/skills/ci-fix/scripts/inspect_mr_checks.py",
     "plugins/dstack-core/skills/review-fix-loop/scripts/inspect_mr_checks.py",
   ],
-
   [
     "plugins/dstack-core/skills/ci-fix/scripts/inspect_mr_checks.py",
     "plugins/dstack-git/skills/modernize/scripts/inspect_mr_checks.py",
@@ -116,7 +114,6 @@ const PAIRS = [
     "plugins/dstack-core/skills/ci-fix/scripts/inspect_mr_checks.py",
     "plugins/dstack-git/skills/gate-and-merge/scripts/inspect_mr_checks.py",
   ],
-
   [
     "plugins/dstack-core/skills/ci-fix/scripts/inspect_mr_checks.py",
     "plugins/dstack-run/skills/implement-spec/scripts/inspect_mr_checks.py",
@@ -125,7 +122,6 @@ const PAIRS = [
     "plugins/dstack-core/skills/ci-fix/scripts/inspect_mr_checks.py",
     "plugins/dstack-infra/skills/ci-cd/scripts/inspect_mr_checks.py",
   ],
-
   [
     "plugins/dstack-core/skills/grill-core/scripts/gitlab-mr.py",
     "plugins/dstack-core/skills/reviews/scripts/gitlab-mr.py",
@@ -198,29 +194,27 @@ const errors = [];
 const baseline = readFileSync(join(ROOT, "system-prompt-baseline.md"), "utf8");
 const rules = baseline.match(/^Autonomy: .+$/gm);
 if (rules?.length !== 1) throw new Error("Expected one Autonomy line in the baseline");
-const [autonomy] = rules;
 for (const entry of loadCatalog().entries) {
   for (const slug of skillRows(entry)) {
     const rel = `${entry.directory}/skills/${slug}/SKILL.md`;
     const path = join(ROOT, rel);
     if (!lstatSync(path).isFile()) throw new Error(`Expected a regular skill file: ${rel}`);
     const text = readFileSync(path, "utf8");
-    const title = /^---(\r?\n)(?:(?!---\r?\n)[^\r\n]*\r?\n)+---\r?\n(?:\r?\n)?# [^\r\n]+\r?\n\r?\n/.exec(text);
+    const title = /^---(\r?\n)(?:(?!---\r?\n)[^\r\n]*\r?\n)+---\r?\n(?:\r?\n)?# [^\r\n]+\r?\n(?:\r?\n)?/.exec(text);
     if (!title) {
       errors.push(`${rel}: missing skill title after frontmatter`);
       continue;
     }
     const start = title[0].length;
-    const newline = title[1];
-    const body = text.slice(start).replace(/^Autonomy: [^\r\n]*\r?\n\r?\n/, "");
+    const body = text.slice(start).replace(/^Autonomy: [^\r\n]*\r?\n(?:\r?\n)?/, "");
     if (/^Autonomy:/m.test(body)) {
-      errors.push(`${rel}: misplaced or duplicate Autonomy line`);
+      errors.push(`${rel}: duplicated Autonomy boilerplate line`);
       continue;
     }
-    const expected = `${text.slice(0, start)}${autonomy}${newline}${newline}${body}`;
+    const expected = `${text.slice(0, start)}${body}`;
     if (expected === text) continue;
     if (check) {
-      drifted.push(`${rel} (autonomy)`);
+      drifted.push(`${rel} (duplicated Autonomy boilerplate)`);
       continue;
     }
     writeFileSync(path, expected);

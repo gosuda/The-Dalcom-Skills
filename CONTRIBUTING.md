@@ -7,13 +7,13 @@ Rules for humans and agents who change this repository. Agent-behavior rules liv
 
 Make persona and doctrine changes in `system-prompt-baseline.md`, not in the generated output-style tails. [Tony Hoare]
 
-Keep one `Autonomy:` line in the baseline. Run `just render` to copy it below each skill title. Edit the skill's own limits in its body, not in the generated line. [Tony Hoare]
+Keep one `Autonomy:` line in `system-prompt-baseline.md` and do not duplicate it across `SKILL.md` files; `just render` strips duplicated `Autonomy:` boilerplate so skills state only their local limits. [Dieter Rams]
 
 Replace the embedded span in each output style by running `python3 scripts/sync-baseline.py`, which replaces each style from its second `<role>` through EOF while preserving the persona preamble above it; stage and commit the canonical file and all six styles together. [Tony Hoare]
 
 Verify alignment with `python3 scripts/sync-baseline.py --check` before committing; exit 0 means all styles match, exit 1 names drifted files, and exit 2 means the canonical file or a required two-`<role>` layout is missing. [Tony Hoare]
 
-Never hand-edit `plugins/dstack-core/output-styles/benchmark.md`; changing its runner preamble requires explicit user authorization, and baseline regeneration may change only the embedded cascade below that preamble. [Tony Hoare]
+Change the runner preamble of `plugins/dstack-core/output-styles/benchmark.md` only with explicit user authorization; baseline regeneration updates the embedded cascade below that preamble. [Tony Hoare]
 
 ## Submodule publishing
 
@@ -49,7 +49,7 @@ For requested publication or hosted repair, verify the account, actual destinati
 
 Block pushes to main, default, protected or unverified refs. Obtain a decision on critical changes to scope, unmigrated external consumers, stored data or history, access, cost, external disclosure, landing or release before acting. [Tony Hoare]
 
-Enforce offensive programming, breaking-driven cutovers across in-scope surfaces, and real state-and-concept entropy reduction across skills and prompts; reject internal defensive fallbacks, compatibility shims, deprecation cycles, and cosmetic line-count reductions. [Claude Shannon]
+Keep skills and prompts minimal and ceremony-free while enforcing offensive programming, atomic breaking-driven cutovers across in-scope surfaces, and real state-and-concept entropy reduction. [Claude Shannon]
 
 Keep native development and toolchains in `dstack-native`, Rust in `dstack-rust`, and hardware performance in `dstack-performance`; fold singleton systems and Zig skills into `dstack-native`. The Apple plugin has no retained skills and is retired. [Tony Hoare]
 
@@ -79,7 +79,7 @@ Change generated output through its generator or catalog input, regenerate with 
 
 Declare only harness components that defaults do not resolve: Kimi needs inline `mcpServers` and `skills`, and Claude Code, Codex, Grok, Antigravity, omp, and Devin need `mcpServers` where a plugin ships dotless `mcp.json`. [Tony Hoare]
 
-Keep every plugin and marketplace version aligned with `releaseVersion` in `catalog/plugins.json`, currently `3.1.11`. [Tony Hoare]
+Keep every plugin and marketplace version aligned with `releaseVersion` in `catalog/plugins.json`, currently `3.1.12`. [Tony Hoare]
 
 Bump `releaseVersion` by one patch when shipping a skill, output style, manifest, or attribution change; bump the minor version only on explicit request. [Tony Hoare]
 

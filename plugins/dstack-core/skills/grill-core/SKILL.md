@@ -54,16 +54,16 @@ This step is done when one sentence names the violated invariant, wrong assumpti
 
 ## 3. Select and apply the root repair
 
-When multiple materially different repairs are plausible, compare them on evidence fit, contract compatibility, boundary ownership, state-space entropy collapse, and regression proof. Enforce offensive programming and breaking-driven interior replacement: parse untrusted input once at the owning trust boundary, encode invariants in types and data layout, fail fast (assert or panic) on impossible internal states, and re-derive a bloated or patch-entangled interior from its boundary contract when another conditional patch would preserve structural entropy, migrating every affected in-scope caller in the same change.
+When multiple materially different repairs are plausible, compare them on evidence fit, real entropy reduction (fewer reachable states, branches, and duplicate owners), boundary ownership, offensive fail-fast clarity, and regression proof. Choose the coordinated breaking-driven repair at the owning boundary that removes the fault class across the touched surface, breaks and updates flawed in-scope signatures rather than layering around them, and migrates all affected in-scope callers in the same change.
 
-Refuse symptom patches and unrelated churn:
+Refuse symptom patches, fake defense, and fake entropy reduction:
 
-- No input-specific conditional, downstream catcher wrapper, compatibility shim, or selector flag that leaves the design fault intact.
+- No input-specific conditional, downstream catcher wrapper, compatibility shim, expand-contract bridge, deprecation alias, or selector flag that leaves the design fault or extra state space intact.
 - No ignore comment, disabled lint, deleted test, wider timeout, retry, or quarantine to force a green check.
-- No silent fallback, default substitution, catch-all handler, or redundant defensive check past a validated boundary that masks a broken internal invariant instead of failing fast.
-- No adjacent reformatting, renames, or unrequested refactors outside the named scope.
+- No silent fallback, default coercion, or defensive guard past a validated boundary that masks a broken invariant; parse untrusted input at the edge and fail fast on broken internal invariants.
+- No cosmetic line-golfing or adjacent reformatting outside the named scope.
 
-When a repair requires widening scope to external consumers, changing an unapproved public contract, or migrating stored data, stop and ask before editing that surface while completing any independent authorized items.
+When a repair requires breaking out-of-scope consumers you cannot migrate, discarding or migrating stored data at rest, or taking an irreversible action, stop and ask before editing that surface while completing any independent authorized items.
 
 This step is done when the owning boundary holds the invariant and the diff touches only lines required for the root repair.
 
@@ -71,7 +71,7 @@ This step is done when the owning boundary holds the invariant and the diff touc
 
 Before any temporary mutation used for diagnosis or negative control, snapshot the exact bytes of every file it touches, including uncommitted sibling edits, and restore from those snapshots rather than `HEAD`.
 
-Add or update a regression test at the confirmed public consumer seam derived from the governing contract with an independent oracle so it survives breaking-driven internal rebuilds, covering the reported failure plus at least one independent boundary variant. Demonstrate fail-before and pass-after on the unfixed and fixed code. For intermittent or flaky failures, use the predeclared `N` consecutive comparable full runs in `references/diagnosis-paths.md`. For security findings, run and attach the 7-row protocol in `references/security-proof-matrix.md`.
+Add or update a regression test derived from the governing contract, covering the reported failure plus at least one independent boundary variant. Demonstrate fail-before and pass-after on the unfixed and fixed code. For intermittent or flaky failures, use the predeclared `N` consecutive comparable full runs in `references/diagnosis-paths.md`. For security findings, run and attach the 7-row protocol in `references/security-proof-matrix.md`.
 
 Remove all tagged probes and temporary instrumentation, rerun the original reproduction and targeted checks, then run the repository-native verification suite over the final tree. When an untouched path fails, verify on base and candidate under matched conditions (same runner, input, configuration, and environment) rather than assuming it is pre-existing. Re-read the changed surface with its neighbors to confirm zero shims or incidental edits remain.
 

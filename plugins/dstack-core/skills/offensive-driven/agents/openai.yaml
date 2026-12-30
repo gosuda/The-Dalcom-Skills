@@ -1,5 +1,5 @@
 interface:
   display_name: "Offensive Driven"
-  short_description: "Use when enforcing offensive programming (parse once at trust boundaries, fail fast on interior invariants, purge fake defense) and replacement-first entropy collapse on a target or as an active stance across code, architecture, docs, plans, or research."
+  short_description: "Use when replacing a broken assumption or tangled structure from its contract across code, architecture, docs, plans, or research, or when enforcing offensive fail-fast invariants instead of defensive internal guards and incremental patches."
 policy:
   allow_implicit_invocation: true

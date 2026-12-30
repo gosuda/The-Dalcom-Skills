@@ -7,7 +7,9 @@ description: 'Use when writing, reviewing, or refactoring Go code, or settling a
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-This skill replaces the Go 1.25 to 1.27 forms an agent writes from older memory and names the gates that prove a change.
+This skill replaces the Go 1.25 to 1.27 forms an agent writes from older memory, enforces offensive programming and breaking-driven cutovers for real entropy reduction, and names the gates that prove a change.
+
+Parse and validate untrusted inputs once at the boundary, trust typed invariants inside, and fail fast on broken internal invariants rather than masking bugs behind silent fallbacks (degraded responses in `references/errors-and-resilience.md` apply only to transient external dependency outages explicitly contracted by the product). For internal and in-scope Go packages, break and cut over exported signatures directly and rewrite all callers in the same change (`go fix ./...` inlines and deletes temporary `//go:fix inline` wrappers immediately), leaving zero `Legacy` or `// Deprecated:` shims; apply the Go 1 additive compatibility and `/v2` rules in `references/api-design.md` only when publishing an external module under an explicit non-breaking constraint.
 
 ## Before you write
 

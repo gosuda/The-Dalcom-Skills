@@ -1,74 +1,67 @@
 ---
 name: breaking-driven
-description: 'Use when bloated code needs clean re-derivation, or the user says "this module is bloated" or "break it and rebuild". Not for untracked data or changes without VCS rollback.'
+description: 'Use when bloated or high-entropy code needs breaking-driven re-derivation from its contract, demolishing old implementations and cutting over interior and in-scope exported APIs without shims or deprecation cycles, or when the user says "this module is bloated" or "break it and rebuild". Not for untracked data or changes without VCS rollback.'
 ---
 
 # Breaking-driven development
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-Some modules are past patching: layers of buildup, defensive fallbacks for impossible states, duplicated branches, and indirection that no longer serves any caller. This skill demolishes such a module's interior and re-derives it from its consumer contract so accumulated entropy cannot reproduce itself under fresh names. Every rebuild must deliver real entropy reduction: fewer representable invalid states, special cases collapsed into the general law, one source of truth per state item, and offensive fail-fast enforcement inside the trust boundary. It runs on one target at a time, deletes everything the contract does not require, and commits each target atomically with its essential behaviors tested at the public seam.
+Some modules are past patching: layers of buildup, compatibility flags, defensive fallbacks, and indirection that multiply reachable states. This skill rebuilds such a module from its consumer contract instead of refactoring its old shape, targeting real entropy reduction: fewer live states, branches, concepts, and owners, never cosmetic line shortening or wrapper reshuffling. It works one target at a time, breaks and cuts over both interior and in-scope exported code surfaces directly, migrates all in-scope callers atomically, deletes everything the contract does not require, and verifies essential behaviors and fail-fast invariants.
 
-It works only where version control can undo it: every mutation touches VCS-tracked targets, the exact set is shown before anything is deleted, and nothing is pushed anywhere. There is no remote mutation in this skill. Before the first deletion, the target paths must have no uncommitted changes; if they do, stop and report those paths, because reverting to the last green commit would also discard them.
+It runs only where version control can undo it: every mutation touches VCS-tracked targets, and nothing is pushed remotely. Before the first deletion, the target paths must have no uncommitted changes; if they do, stop and report those paths, because reverting to the last green commit would discard them.
 
 ## Name the target
 
-A named path goes straight to work. When the user stacks this skill with other directives as a standing stance and the current work has identifiable targets, apply it only to those targets. Do not start a repo-wide survey.
+A named path goes straight to work. When the user stacks this skill with other directives as a standing stance and the current work has identifiable targets, apply it only to those targets without starting a repo-wide survey.
 
-Outside that case, a blank invocation or explicit repo-wide wording is the only license to survey: rank candidates by structural entropy signal (representable illegal states, synchronized state copies, defensive fallback layers, duplication, indirection depth, and branch density), then work the list in order, one target committed before the next begins. Anything identifiable scopes to itself. Each invocation is one run with no standing cadence; a recurring sweep needs a cadence request in that invocation. Never escalate a named grievance into a whole-tree campaign, and never treat a trigger phrase alone as a request for a sweep.
+Outside that case, a blank invocation or explicit repo-wide wording is the only license to survey: rank candidates by real entropy signal (state multiplication, incompatible flags or modes, duplicate sources of truth, defensive fallback masks, indirection depth, and branch density rather than raw line count alone), then work the list in order, one target committed before the next begins. Never escalate a named target into a whole-tree campaign.
 
-## Separate interior from boundary
+## Separate in-scope cutovers from gated boundaries
 
-Inventory the target's consumers and mark each surface as one of:
+Inventory the target's consumers and classify every surface into one of two classes:
 
-*   Interior: every caller is in-tree, nothing persisted or shipped.
-*   Boundary: public API, wire or on-disk format, config running in someone else's deployment, plugin point, anything a version was promised against.
+*   In-scope cutover: internal code and exported or public code APIs whose callers live inside the authorized scope and can be migrated in the same VCS-recoverable change. Demolish and cut these over directly without compatibility shims, expand-contract phases, or deprecation cycles, and without pausing for extra confirmation.
+*   Gated external or persisted boundary: on-disk or wire data formats at rest where breaking would discard or strand stored data, unresolved external or dynamic consumers outside the authorized scope that cannot be migrated in this change, operator credentials, spending, or irreversible effects.
 
-Interior is a conclusion, not a default: every consumer channel static analysis cannot resolve (reflection, string dispatch, generated code, external integrations, operator runbooks) carries boundary class until evidence or an explicit yes moves it. An empty grep over dynamic dispatch is not evidence; unresolved means boundary. Nothing below proceeds on an unclassified surface.
+Every consumer channel that static analysis cannot resolve inside scope (external integrations, unmigrated downstream repositories, persisted schemas at rest, dynamic string dispatch reaching outside the tree) stays in the gated boundary class until evidence resolves all callers in scope or an explicit yes authorizes the cut. Switch to non-breaking preservation on in-scope exported APIs only when the user explicitly asks not to break the API.
 
 ## Write the contract, then look away
 
-State what the target owes its callers, sourced from call-site usage, consumer-seam tests, and the public signature (never from the target's own internals), and build the replacement from that statement alone. Taking the contract from the old structure would carry the buildup into the replacement.
-
-Design the replacement for real entropy reduction and offensive invariant enforcement:
-
-1. Lay out types and data structures first so illegal state combinations cannot be constructed, deriving dependent values rather than synchronizing mutable copies.
-2. Validate untrusted inputs strictly once at the boundary surface, then trust validated types inside and assert or panic offensively on violated interior invariants rather than carrying defensive null checks, silent defaults, or catch-all fallbacks.
-3. Collapse special-case branches into one general mechanism instead of re-encoding old branches behind cleaner helper names.
+State what the target owes its callers, sourced from call-site usage, existing behavioral tests, and required domain invariants (never from the target's old internals), and build the replacement from that contract alone. Enforce offensive programming in the new design: parse untrusted inputs once at the trust boundary, represent valid states directly in types, and fail fast with assertions or panics on broken internal invariants instead of carrying forward defensive null guards or silent fallbacks.
 
 ## Walk every old behavior
 
-Go through the old implementation function by function, branch by branch within a single function, and for each behavior name where it lives in the replacement or classify it. Read for behavior rather than structure: branches, guards, early returns, side effects, ordering guarantees, error and failure semantics, state transitions. This audit is the only backstop in the method (nothing executable proves the replacement equivalent), so a behavior never read is a feature deleted by accident, and the walk is exhaustive, not impressionistic. Classify each behavior with a one-line reason as one of:
+Go through the old implementation function by function and branch by branch, and classify each behavior before cutting. Read for observable obligations rather than old structure: branches, boundary validations, side effects, ordering guarantees, error semantics, and state transitions. Classify each behavior with a one-line reason as one of:
 
-*   Essential: fold it into the replacement.
-*   Residue: cut it (including defensive guards for states the new representation or boundary parser excludes).
+*   Essential: fold it into the general case of the replacement so special cases collapse rather than branch.
+*   Residue: cut it (dead flags, compatibility shims, deprecation aliases, defensive checks for type-excluded states, swallowed-error fallbacks, and obsolete branches).
 
-Performance characteristics are out of scope; benchmark separately when the target is hot. Nothing is cut or kept without its classification.
+Performance tuning beyond structural simplification is out of scope; benchmark separately when the target is hot. Nothing is cut or kept without its classification.
 
-## Ask before touching the boundary
+## Gate only persisted data and unmigrated external boundaries
 
-Present every boundary surface and get an explicit answer before touching it. Interior surfaces need no ask; demolish them. Each boundary surface carries a recorded answer:
+In-scope cutover surfaces need no ask: demolish the old shape and migrate every in-scope caller to the cleaner contract in the same change. For any gated external or persisted boundary surface, present the surface, its unmigrated external consumer or stored-data consequence, and recovery limits, and record an explicit human answer before touching it:
 
-*   Yes: cut it.
-*   No: keep it permanently. It is contract, not residue.
+*   Yes: cut or migrate it as approved.
+*   No: keep that external or persisted contract intact and isolate it cleanly at the edge.
 
-Cut none on silence or after a no. A general instruction such as no defer or do all of it is never a recorded answer for a boundary surface. Each boundary surface needs its own yes or no after it has been presented with its class.
+Cut no gated surface on silence or after a no. A blanket phrase such as `do all of it` never authorizes discarding stored data or breaking an unmigrated external consumer; each gated boundary needs its own yes or no.
 
-## Demolish, test, commit
+## Demolish, migrate, test, commit
 
-Delete the old implementation and every surface reachable only from it. Do not write an adapter, compatibility shim, or forwarding wrapper from the new shape back to the old: that resurrects the demolished entropy under a new name. Delete or rewrite implementation-coupled tests whose only failure is pinning demolished interior helpers, and cover every behavior classified essential at the confirmed consumer seam with an independent oracle. Run the repo's existing test suite. Commit this target atomically before starting the next. A search for every symbol classified residue must return nothing (no unused imports, deps, types, or files survive), while surfaces kept essential or refused at the boundary gate keep their identifiers: they are the contract, not leftovers. Half-demolished is the forbidden state: finish a target or revert it via version control to the last green commit, never ship the middle.
+Delete the old implementation, every surface reachable only from it, and every compatibility adapter, alias, or deprecation wrapper. Writing an adapter from the new shape back to the old resurrects the demolished entropy under a new name and is forbidden. Migrate all in-scope callers, run the repository's verification suite, and cover every essential behavior and boundary or fail-fast invariant with invariant or adversarial tests. Commit each target atomically before starting the next. A search for every symbol classified residue must return nothing (no unused imports, deps, types, flags, or files survive). Half-demolished is the forbidden state: finish a target with all in-scope callers migrated or revert it via version control to the last green commit.
 
 ## When it goes wrong
 
-- Residue remains: symbols, imports, config keys, or doc references classified residue still resolve. Delete them; do not ship until the search is empty.
-- Cosmetic rename without entropy collapse: the replacement still carries the old state-space degrees of freedom, defensive fallbacks, or synchronized copies under new names. Re-derive the data representation before committing.
-- Verifier red: the repo's own tests or build fail against the replacement. Fix the replacement (or replace a test proved to pin demolished internals rather than consumer behavior) or revert the target; never ship red or swallow the failure.
-- Campaign stalled mid-target: a target is half old, half new. Finish it or revert it to the last green commit rather than widen scope or invent evidence; never leave or ship the middle.
-- Divergence unclassified: old behavior neither folded in as essential nor cut as residue. Complete the walk before proceeding.
-- Boundary cut without an answer: a published surface was destroyed on silence or after a no. Restore it from version control and settle the question.
+- Residue remains: symbols, imports, shims, config keys, or doc references classified residue still resolve. Delete them; do not finish until the search is empty.
+- Verifier red: the repository's tests or build fail against the replacement or migrated callers. Fix the replacement and caller migration or revert the target; never ship red or swallow the failure.
+- Campaign stalled mid-target: a target is half old, half new. Finish it inside scope or revert it to the last green commit; never ship the middle.
+- Divergence unclassified: old behavior was neither folded in as essential nor cut as residue. Complete the walk before proceeding.
+- Gated boundary cut without an answer: stored data or an unmigrated out-of-scope consumer contract was broken on silence or after a no. Restore it from version control and settle the gate.
 - Scope exceeded: a repo-wide sweep ran off a named target. Revert the untargeted work.
 - Never report the work as done while any of these conditions holds.
 
 ## What you hand back
 
-Each target produces a clean demolition: consumer contract restated, replacement derived from it with concrete state-space and offensive-invariant improvements named, every old behavior classified essential or residue, residue deleted, essential behaviors tested at the public seam, target committed atomically with the verifier green. A repo-wide campaign produces one such commit per target in ranked order.
+Each target produces a clean breaking cutover: consumer contract restated, replacement derived with offensive fail-fast invariants and reduced real state-and-branch entropy, every old behavior classified essential or residue, all in-scope callers and exported surfaces migrated with zero shims or deprecation cycles, residue deleted, essential behaviors verified, and target committed atomically with the verifier green.

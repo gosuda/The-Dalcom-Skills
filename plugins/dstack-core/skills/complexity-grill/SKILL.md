@@ -7,7 +7,7 @@ description: 'Use when a user wants to identify the true sources of complexity q
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-Name what makes a region of code hard to live with before anyone reaches for a number. The output is a ranked qualitative report of where the complexity lives and what effort each source forces. Metrics may confirm the ranking afterward; they never set it.
+Name where real entropy lives in a region of code before anyone reaches for a line count or cyclomatic score. Real entropy is state multiplication, invariant scatter, compatibility branches, defensive internal fallbacks masking broken invariants, duplicate sources of truth, and coupling across modules; fake reductions that merely shorten lines or wrap branches leave that entropy untouched. The output is a ranked qualitative report of true entropy sources and the effort each forces. Metrics may confirm the ranking afterward; they never set it.
 
 ## Stay read-only
 

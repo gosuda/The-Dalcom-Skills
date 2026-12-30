@@ -7,7 +7,7 @@ description: 'Use when codebase-wide design or refactoring needs a cut-first dec
 
 Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
 
-Start by removing needless structure. Keep four jobs distinct: this skill handles codebase-wide design and refactoring; `tasty-abstraction` classifies supplied wrappers in chat as `useful`, `bad`, `busy`, or `unclassified` without editing files; `architect` covers module interfaces, seams, dependency ports, and testability; `organize-directories` handles directory layout and moves that preserve history.
+Start by reducing real structural entropy: cut reachable states, branches, duplicate owners, defensive internal wrappers, and compatibility shims rather than splitting files cosmetically. Enforce offensive programming (parse once at trust boundaries, trust types inside, fail fast on broken invariants) and breaking-driven cutovers across in-scope interfaces. Keep four jobs distinct: this skill handles codebase-wide design and refactoring; `tasty-abstraction` classifies supplied wrappers in chat as `useful`, `bad`, `busy`, or `unclassified` without editing files; `architect` covers module interfaces, seams, dependency ports, and testability; `organize-directories` handles directory layout and moves that preserve history.
 
 ## Four checks
 

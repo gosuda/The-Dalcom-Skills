@@ -5,8 +5,6 @@ description: 'Use when non-trivial code needs a design, codebase architecture ne
 
 # Architect
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Design work before code: sketch a new unit cleanly, survey a grown codebase for shallow modules and deepen the best candidate, or narrow one module's interface until it earns its keep. Read-only until the request clearly allows edits, and then only inside the named files. Nothing here rewrites history, touches credentials or payment, publishes, deploys, or reaches a remote.
 
 ## When this fits, and when to walk away
@@ -92,8 +90,7 @@ Hand back, in the reply rather than a file unless the user asks for one, a desig
 
 Record only material that a future reader needs to reuse or avoid repeating the work: established domain terms in the local glossary, and a decision record only when the rejection reason is load-bearing. Never invent a mandatory report or log for its own sake.
 
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/survey-ranking.md` | Surveying an existing codebase and scoring or formatting shallow-module candidates |

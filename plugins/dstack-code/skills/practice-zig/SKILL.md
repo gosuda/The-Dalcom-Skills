@@ -5,12 +5,9 @@ description: 'Use when writing, reviewing, or refactoring Zig code against the c
 
 # Zig practice
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 This skill changes how an agent writes Zig for the 0.17 toolchain: the `Init`, `Io`, unmanaged container, and builtin forms that replaced the 0.14 APIs, and the gates that prove the result.
 
-## Before you write
-
+## Pins
 Grounded on 2026-12-12 against Zig 0.17.1.
 
 Read `build.zig`, `build.zig.zon`, and `src/root.zig` first. The `.minimum_zig_version` field and the pinned toolchain win over this skill. Never raise a pin unless asked.
@@ -28,8 +25,6 @@ Read `build.zig`, `build.zig.zon`, and `src/root.zig` first. The `.minimum_zig_v
 | Property testing | `std.testing.fuzz` with `std.testing.Smith` | `minish`, `zigcheck` | Part of the standard library, and the init template teaches it. Both others are third-party packages. |
 | CLI parsing | `zig-clap` (the version in `references/versions-and-sources.md`) | hand-rolled argument loops | The standard library ships no argument parser. |
 | C interop | The official ZSF `translate-c` package | `@cImport`, `b.addTranslateC` | `@cImport` was removed and `std.Build.Step.TranslateC` is deprecated in 0.17. |
-
-Picks cover new code and projects. In existing projects, follow the project's choice, say so once, and do not migrate unasked.
 
 ## What changed
 
@@ -65,8 +60,7 @@ Picks cover new code and projects. In existing projects, follow the project's ch
 | `findProgram` at configure time for a vendored tool | `findProgramLazy` at make time; only `findProgram` poisons the configure cache | 0.17 |
 | `error.SkipZigTest` inside a fuzz case, expected to stop the fuzzer | Discards that input; the fuzzer keeps running | 0.17.1 std source |
 
-## Check the work
-
+## Verify
 On an untrusted checkout, such as a contributor pull request, read the build, test, and task scripts first. Run them only with the user's consent or in a credential-free sandbox: they run project code with your process access, and a timeout bounds only duration.
 
 Run the project's own steps when they exist. Otherwise run each line under `timeout`.
@@ -79,12 +73,7 @@ Run the project's own steps when they exist. Otherwise run each line under `time
 
 Notes: `--fuzz` with no limit runs forever and turns on the web interface, so a gate always passes a limit (suffixes and the target list: see `references/testing.md`).
 
-## Keep this skill current
-
-When the grounding date is over 90 days old or a command fails as written, open the release pages in references/versions-and-sources.md, correct the facts, and update the date.
-
-## Reach for more only when
-
+## References
 | File | Load when |
 |---|---|
 | `references/practices.md` | the task reviews existing code or designs a public API |

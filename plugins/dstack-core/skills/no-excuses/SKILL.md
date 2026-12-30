@@ -5,8 +5,6 @@ description: 'Use when a material claim rests on missing proof, an untested assu
 
 # No excuses
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 A reachable evidence gap is work to finish, not a disclaimer to append. Each material obligation ends resolved with decisive evidence, or narrowed to a precise blocker naming the missing prerequisite or approval. Hedged wording never substitutes for reachable evidence.
 
 ## When this applies
@@ -17,8 +15,7 @@ Something you must conclude or complete depends on an untested assumption, a mis
 
 The underlying assignment sets what you may do. Authorized reads and observations are always available. Reversible local repairs are allowed only when the assignment authorizes implementation. A research, review, or plan-only assignment stays read-only. Nothing here grants installing tools, using credentials, incurring charges, publishing, deploying, mutating remote state, or changing a public or data contract. Explicit prohibitions on tests, gates, or other actions remain in force.
 
-## What you work from
-
+## Inputs
 - The weak claim (required): the precise statement, the decision or acceptance criterion depending on it, and the observation that would support or contradict it. Uncertainty that cannot affect the requested result gets set aside.
 - The task, repository, and available tools (as available): these set the evidence sources, access limits, and prohibitions bounding the investigation.
 
@@ -41,6 +38,5 @@ Name the exact unresolved question and the claim it prevents, the required sourc
 - Rewording a material claim as likely, appending not verified, or reporting a failing check does not close an obligation while an authorized informative action remains.
 - A genuine blocker is reported as blocked with its precise prerequisite. Invented certainty never hides it.
 
-## What to hand back
-
+## Output
 The resolved conclusion or the completed authorized repair, with the decisive evidence and the limits of that evidence. Observed facts, supported inferences, and unresolved obligations stay distinguished. When blocked, state the precise prerequisite, the affected result, and what enables continuation. Never claim the whole task complete while a material obligation stays open.

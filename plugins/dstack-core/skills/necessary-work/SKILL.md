@@ -5,16 +5,13 @@ description: 'Use when work is about to grow past the ask, the task may already 
 
 # Necessary work
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
-Decide what work actually closes the contract gap and reduces or bounds real entropy before anyone writes code. Write down the outcome and the smallest proof that shows it, admit only actions that close a real gap or cut obsolete paths in scope (rejecting compatibility shims, deprecation cycles, defensive internal fallbacks past validated boundaries, and speculative flags), and stop once the minimum set is identified. This skill classifies scope. It changes nothing.
+Decide what work is actually needed before anyone does it. Write down the outcome and the smallest proof that would show it, admit only actions that close a real gap, and stop once the minimum set is identified. This skill classifies scope. It changes nothing.
 
 ## Authority you have here
 
 Read-only. No file, version control, credential, paid, published, deployed, or remote change of any kind. Read the request, the environment, the binding policies, and the available evidence, assess them, and produce a scope decision. Nothing else.
 
-## What you work from
-
+## Inputs
 - The request and whatever evidence already shows its current state.
 - Binding environmental limits or authoritative policies that constrain the outcome.
 - Existing measurements only. When the delete test proves a new one is necessary, admit it as an action instead of taking it here.
@@ -39,6 +36,5 @@ Read-only. No file, version control, credential, paid, published, deployed, or r
 
 A partial classification is acceptable only with its unresolved items named. It counts as success only when the done condition above holds.
 
-## What to hand back
-
+## Output
 A scope decision ordered by the steps that produced it: the outcome, the minimum proof, the admitted actions (each with the contract gap it closes), the rejected candidates (each with its delete-test result), and a status of `sufficient`, `already done`, or `blocked`.

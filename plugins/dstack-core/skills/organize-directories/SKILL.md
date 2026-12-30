@@ -5,8 +5,6 @@ description: 'Use when a directory layout needs deciding, when a directory tree 
 
 # Rebuild the directory tree from its consumers
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 A directory layout is a contract with its consumers: which features change together, who references which paths, what a newcomer must find, and which paths outsiders depend on. State that contract first, derive the target tree from it alone, then replace the old tree one subtree at a time. The target tree is elegant, well organized, readable, and easy to reach; the three tests and the elegance check below judge it. A tree that already passes every test is sound structure and stays.
 
 ## State the consumer contract
@@ -96,12 +94,10 @@ Then, for each target:
 5. Commit the target. Prove `git log --follow -- <new-path>` reaches the earlier history recorded in step 1; pass the same `-M<n>` threshold if step 4 lowered it. If the history still does not match, revert this target's commit to the last green state before starting another target.
 6. After the commit, search every old path and every residue name; each must return nothing.
 
-Half-moved is the forbidden state. A target that cannot finish reverts to the last green commit; it is never shipped half old, half new. Nothing in this skill pushes to a remote.
+Half-moved is the forbidden state. A target that cannot finish reverts to the last green commit; it is never shipped half old, half new.
 
-## Keep the limits
-
+## Stop conditions
 Leave a tree that already passes the organization, readability, and reachability tests alone: offense does not apply to sound structure. Delete dead code rather than moving it. Keep a boundary path that has no yes where it is. A named subtree stays a subtree; widen to a repository-wide replacement only when the request names the repository.
 
-## Hand back the result
-
+## Output
 Return the consumer contract, the target tree with its test results, the per-directory classification with reasons, every boundary path with its answer, and the per-subtree commits with their build, link, rename, and history proofs plus the empty old-path and residue searches.

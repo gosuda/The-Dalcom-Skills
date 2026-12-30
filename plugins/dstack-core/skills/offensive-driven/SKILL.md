@@ -5,8 +5,6 @@ description: 'Use when replacing a broken assumption or tangled structure from i
 
 # Offensive driven
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Replace broken structure from its contract and enforce offensive programming across the surviving surface. State the contract, expose the broken assumption, parse and validate untrusted input once at the trust boundary, fail fast on broken internal invariants with zero defensive fallbacks, re-derive the smallest valid replacement to reduce real entropy, cut the obsolete structure, migrate every in-scope dependent in the same change, and prove the delta. Offense attacks broken assumptions, compatibility shims, and fake internal defense; it never rewrites sound structure, erases trust-boundary validation, or widens authority.
 
 ## When this applies

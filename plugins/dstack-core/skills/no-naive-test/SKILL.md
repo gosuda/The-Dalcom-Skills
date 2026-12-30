@@ -5,8 +5,6 @@ description: 'Use when writing, updating, or auditing tests so every test reduce
 
 # No naive tests
 
-Autonomy: Within the requested scope and this skill's authority, decide routine details from evidence, act and verify without asking permission. Ask only when a material decision cannot be inferred or a required checkpoint applies. Respect read-only limits and explicit stops.
-
 Every test adds code, maintenance cost, and coupling potential. A test reduces real system entropy only when it eliminates genuine behavioral uncertainty by ruling out a plausible consumer-visible fault at a public contract seam. Naive tests do the opposite: they inflate line counts, lock accidental internal structure in place, block breaking-driven rebuilds, and pass while real invariants break.
 
 This stance governs any task that writes, updates, or reviews tests. All mutations stay local and reversible within authorized source and test files, with version control as rollback and zero remote mutation.
@@ -41,8 +39,6 @@ Bind every test strictly to the confirmed consumer contract (public signatures, 
 2. During a breaking-driven replacement or offensive pass, never add compatibility shims, dead adapters, or exposed private hooks merely to keep an implementation-coupled test alive. Delete or rewrite tests whose only failure is pinning demolished residue, while keeping every consumer-contract test intact.
 3. Never weaken a real contract assertion, alter an independent oracle, or silence an error check to force a green run. Fix the implementation or stop and ask before changing an external contract.
 
-This step is complete when every surviving or new test touches only the consumer seam and zero production shims exist solely for test access.
-
 ## Prove each test discriminates a named fault
 
 Every admitted test must pay for its presence with concrete fault evidence:
@@ -50,8 +46,5 @@ Every admitted test must pay for its presence with concrete fault evidence:
 1. Name the exact consumer-visible fault the test attacks (such as an off-by-one bound, dropped error, non-idempotent retry, stale read under reorder, or unvalidated boundary input) and its independent oracle.
 2. Confirm fault discrimination. Observe the test fail for the predicted reason on the unfixed defect or on one isolated, byte-restored fault probe in the target logic, and pass on the sound implementation. Save exact pre-probe file bytes before any temporary fault injection and restore those exact bytes immediately afterward, verifying a clean diff and passing rerun. Compilation errors, empty test selections, and setup crashes do not count as behavioral detection.
 
-This step is complete when each added or modified test has a named fault, an independent oracle, and verified red-to-green or fault-probe discrimination with clean byte restoration.
-
-## What to hand back
-
+## Output
 Report the invariants moved into types or offensive assertions, the contract laws and concrete faults covered at public seams, any naive or implementation-coupled tests removed during an authorized rebuild, and the executed test commands with their observed discrimination results.

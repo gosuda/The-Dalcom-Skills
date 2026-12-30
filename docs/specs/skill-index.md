@@ -22,7 +22,7 @@
 | benchmark-checklist | dstack-performance | Coding | Use when vetting a benchmark number, speedup, regression claim, measurement harness, or library or config comparison before reporting or acting on it. |
 | blockchain-vulnerability-scanner | dstack-security | Security | Use when an Algorand, Cairo, Cosmos SDK, Solana, Substrate, or TON codebase needs vulnerability scanning with reachability-backed findings. |
 | brainstorm | dstack-core | Coding | Use when capturing or refining notes, a transcript, a brain dump, or an existing idea, or when a concrete visual question is clearer shown in a local browser. |
-| breaking-driven | dstack-core | Coding | Use when bloated code needs clean re-derivation, or the user says "this module is bloated" or "break it and rebuild". |
+| breaking-driven | dstack-core | Coding | Use when bloated or high-entropy code needs breaking-driven re-derivation from its contract, demolishing old implementations and cutting over interior and in-scope exported APIs without shims or deprecation cycles, or when the user says "this module is bloated" or "break it and rebuild". |
 | browser-testing | dstack-testing | Coding | Use when building, debugging, or verifying browser or Electron UI behavior with live before-and-after evidence, or running browser tests for PR- or branch-affected pages. |
 | buzzword-hijack | dstack-marketing | Marketing | Use when a user wants to choose and execute a bounded positioning move that rides a jargon wave. |
 | c-hardening-baseline | dstack-native | Coding | Use when C code is written or audited and needs a pure-C baseline: standard, undefined behavior, integer and buffer safety, sanitizers, fuzzing, build flags. |
@@ -141,7 +141,6 @@
 | inits | dstack-core | Coding | Use when onboarding to a repository, capturing costly conventions, constraints, or rationale, or improving AGENTS.md. |
 | interrogate | dstack-review | Coding | Use when asked to "interrogate" or run an adversarial multi-model review of a supplied code artifact, where only findings proven by a run survive. |
 | kernel-internals | dstack-native | Coding | Use when diagnosing scheduler latency, kmalloc vs vmalloc, page cache, meminfo under pressure, or OOM victim choice, or when reading kernel/sched, mm, or fs source. |
-| learn-foundational | dstack-learn | Productivity | Use when the operator asks to learn foundational engineering principles, domain know-how, or real entropy-reduction mechanics from an active session, diff, or pull request from first principles, or invokes learn-foundational, learn-me, or learn-human-from-session. |
 | let-fate-decide | dstack-planning | Productivity | Use when the user invokes /let-fate-decide to break a tie between valid options with a Tarot draw. |
 | make | dstack-native | Coding | Use when writing or debugging Makefiles, understanding pattern rules and automatic dependency generation, managing CFLAGS/LDFLAGS, or diagnosing incremental build, phony targets, or recursive make. |
 | map-corpus | dstack-learn | Productivity | Use when the user points to a study-material folder and asks to make it teachable. |
@@ -161,12 +160,10 @@
 | no-comments | dstack-core | Coding | Use when asked to remove source comments by replacing them with clear code or accessible documentation. |
 | no-excuses | dstack-core | Coding | Use when a material claim rests on missing proof, an untested assumption, or unresolved counterevidence that investigation can still settle. |
 | no-hide | dstack-review | Coding | Use when the user asks to detect clever-concealment patterns that obscure real code structure. |
-| no-micromanage | dstack-core | Coding | Use when executing or delegating engineering work without step-by-step confirmation prompts, routine tactical check-ins, or procedural worker scripts, driving offensive and breaking-driven changes by contract and invariants. |
-| no-naive-test | dstack-core | Coding | Use when writing, updating, or auditing tests so every test reduces real behavioral uncertainty through an independent oracle at a public seam, rejects mock echoes and snapshot pins, and survives breaking-driven internal rebuilds. |
 | nodejs-internals-diagnosis | dstack-typescript | Coding | Use when Node.js segfaults, addon crashes, leaks, event-loop anomalies, thread-pool saturation, V8 deoptimizations, or binding.gyp failures need diagnosis. |
 | nodejs-service-foundations | dstack-typescript | Coding | Use when asked to set up or harden Node.js service foundations (env validation, logging, typed errors, type stripping, shutdown wiring) or implement graceful SIGTERM/SIGINT connection draining and health-check signaling. |
 | observability | dstack-infra | Infrastructure | Use when adding telemetry, setting up observability, reviewing alerts, instrumenting a production feature as it ships, or adding the telemetry needed to diagnose a production issue that current signals cannot explain. |
-| offensive-driven | dstack-core | Coding | Use when the user explicitly asks for a replacement-first pass such as "rebuild it clean", "replace-first", or "offensive pass on <target>" spanning code, docs, plans, or research. |
+| offensive-driven | dstack-core | Coding | Use when replacing a broken assumption or tangled structure from its contract across code, architecture, docs, plans, or research, or when enforcing offensive fail-fast invariants instead of defensive internal guards and incremental patches. |
 | offer-page-brief | dstack-marketing | Marketing | Use when designing an evidence-led offer, alternative, or comparison page brief from confirmed facts before writing final copy. |
 | onboard | dstack-learn | Productivity | Use when the user asks for onboarding, orientation, a repository tour, or where to start. |
 | open-source-adoption | dstack-marketing | Marketing | Use when planning open-source adoption through README quality, contributor funnel, and sustainable maintenance. |
@@ -235,7 +232,7 @@
 | reduce-ci-time | dstack-core | Coding | Use when CI wall time, queue wait, or build minutes are too high and the pipeline needs measured tuning or a contract-first rebuild, or when auditing workflow capacity, duplication, runner compatibility, and required-check safety (mode: audit-only). |
 | reduce-compile-time | dstack-core | Coding | Use when a local or CI build takes too long and its dependency graph, build units, profile, linker, cache (sccache/ccache), Cranelift dev backend, or debug info need rebuilding or retuning from the toolchain timing report. |
 | reduce-testing-time | dstack-core | Coding | Use when test wall time, per-test cost, or serial bottlenecks need reduction without weakening assertions or dropping invariants. |
-| refactor-break-compat | dstack-core | Coding | Use when modernizing APIs, removing compat shims, killing feature flags, or rewriting a subsystem cleanly. |
+| refactor-break-compat | dstack-core | Coding | Use when modernizing APIs, breaking and cutting over exported or internal contracts, removing compat shims, deprecation cycles, or feature flags, or rewriting a subsystem cleanly with zero dual paths. |
 | reframe | dstack-learn | Productivity | Use when a user wants the established expert terms for what they are building, analogies from neighboring fields that solved the same shape of problem, and their description rewritten with verified citations. |
 | release-and-deploy | dstack-infra | Infrastructure | Use when shipping a merged or ready change to running users: release gating, publishing or deploying through the repository mechanism, live verification of the destination, and rollback. |
 | reorder | dstack-writing | Writing | Use when asked to reorder a drifted listing under one stated principle, moving items only and rewording nothing. |

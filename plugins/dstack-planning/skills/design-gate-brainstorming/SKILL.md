@@ -17,6 +17,6 @@ Ask the user to pick if ambiguous:
 
 ## 2. Cold architectural review and human approval gate
 
-For `Architectural` specs, run an independent review against acceptance criteria before handoff: For each independent review pass, dispatch a new read-only reviewer given only the artifact, rubric, and source paths; omit author rationale and prior verdicts, never fork or resume, and never self-review. Record `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`; retry once with a new read-only reviewer on invalid, empty, timed-out, or failed output, and record `not run` if the retry fails or no reviewer is available. Revise on supported findings with a fresh reviewer each pass; halt and report blockers if `not run` or non-convergent.
+For `Architectural` specs, run an independent review against acceptance criteria before handoff: For each independent review pass, dispatch a new read-only reviewer with only the artifact, rubric, and source paths (no author rationale or prior verdicts); never fork or resume, never self-review, and record `not run` if unavailable or failed after one retry. Revise on supported findings with a fresh reviewer each pass; halt and report blockers if `not run` or non-convergent.
 
 Present the finished design/recommendation and record explicit human `approved`, `approved-with-changes`, or `rejected` (revising and re-asking on changes/rejection; zero implementation runs before `approved`).

@@ -21,6 +21,6 @@ Audit a performance number, before/after PR claim, regression report, or library
 
 ## Independent claim audit and verdict
 
-Audit non-ballpark speedup/regression claims independently: For each independent review pass, dispatch a new read-only reviewer given only the artifact, rubric, and source paths; omit author rationale and prior verdicts, never fork or resume, and never self-review. Record `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`; retry once with a new read-only reviewer on invalid, empty, timed-out, or failed output, and record `not run` if the retry fails or no reviewer is available. Do not issue a verdict if `not run`.
+Audit non-ballpark speedup/regression claims independently: For each independent review pass, dispatch a new read-only reviewer with only the artifact, rubric, and source paths (no author rationale or prior verdicts); never fork or resume, never self-review, and record `not run` if unavailable or failed after one retry. Do not issue a verdict if `not run`.
 
 Assign one verdict (`faster`, `slower`, `no measurable difference`, `supported`, `one-run ballpark`, or `inconclusive` whenever the limiter is unnamed, a side ran untuned, physical/Amdahl limits broke, checks 4 or 7 failed/went unverified, or contention prevented interleaving), leading with the verdict, primary metric (`median`, `N` alternating runs, `range`, `limiter`), per-check evidence, and two-axis isolation.

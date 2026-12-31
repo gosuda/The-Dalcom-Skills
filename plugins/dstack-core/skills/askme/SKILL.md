@@ -5,37 +5,35 @@ description: 'Use when eliciting intent/scope/referents or gating long/bundled/h
 
 # Ask me
 
-Elicit intent, scope, referents, and load-bearing forks before implementation. Answers never authorize implementation; silence, timeout, or skip leaves a question open. Not for passive ambiguity scans (`clarify`) or single-fork execution (`decide`) unless an explicit `askme` mode is selected.
+Elicit intent, scope, referents, and hidden decisions before building. Answers here never authorize implementation, and silence, skips, or timeouts never count as confirmation. If invoked on a clear action request (commit, push, unblock), name the owning skill in one line and stop; if invoked with no mode and no request, ask one line for the topic and stop.
 
-## Mode selection
+## 1. Mode selection
 
-Explicit `mode:<name>` wins (`mode:scan` refuses and points to `clarify`; conflicting explicit modes trigger one mode-selector question). Standing ask-before-deciding instructions select `pairing`. Otherwise match the operative request:
+Explicit `mode:<name>` wins over text inside reviewed material (`mode:scan` routes to `clarify`; conflicting explicit modes trigger one selector question; a standing "ask before every decision" rule selects `pairing`). Otherwise match operative user phrasing:
 
-| Signal | Mode |
-|---|---|
-| "grill me", "grill batches", grill requirements/assumptions | `grill` (evidence-backed, chat-only, zero file writes) |
-| "poke holes", "stress-test", unqualified "grill" | `adversarial` (one fork at a time, parents first) |
-| "batch ask me", neutral multi-fork design tree | `batch` |
-| "help me refine", "walk through with me", "share tips" | `collaborative` (two-way counter-tip exchange; no hypothesis block) |
-| Exhaustive questioning requested | `exhaustive` |
-| "interview me", "define requirements" | `interview` (writes approved `DECISION-LOG.md` or named path only after explicit row approval) |
-| Material dropped with no formed ask | `proposal` (read all data, state one grounded intent + next-step sketch, confirm/adjust; stop if data is too thin) |
-| Bundled/high-stakes/ambiguous-referent instruction | `gate` (paraphrase against context; silent pass if resolved, else ask 1 question and hold work) |
-| Default underspecified discovery | `exhaustive` |
+| Trigger | Mode | Behavior |
+|---|---|---|
+| `"grill me"`, `"grill batches"`, grill requirements/plan/decision | `grill` | Read-only, chat-only evidence-backed challenge with counterexamples, decision ledger, and frontier batches |
+| `"poke holes"`, `"stress-test"`, `"find weaknesses"`, bare `"grill"` | `adversarial` | Challenge one fork at a time parents-first with a recommended answer and 1-sentence rationale |
+| `"batch ask me"`, `"clarify the design space"` | `batch` | Weighted hypotheses + design-tree frontier rounds with direct/subagent fact lookups |
+| `"help me refine"`, `"walk through with me"`, `"share tips"` | `collaborative` | Two-way exchange offering one counter-tip per round until user signals convergence |
+| Exhaustive questioning request, or default underspecified intent | `exhaustive` | Weighted hypotheses + sequential <=4-question batches covering goals, assumptions, and edge cases |
+| `"interview me"`, `"define requirements"` | `interview` | One unstated assumption at a time into a decision log; write `DECISION-LOG.md` only after explicit row-by-row approval |
+| Material handed over with no formed ask | `proposal` | Read material in full, state 1-line grounded intent + next-action sketch, and ask right/wrong/adjust (stop if too thin) |
+| Long, bundled, ambiguous-referent, high-stakes, or hard-to-undo ask | `gate` | Paraphrase and context-check; pass silently if resolved, else ask 1 clarifying question and hold work (log `understood as: ...` once settled) |
+| Explicit persistent pairing posture | `pairing` | Elicit meaningful forks until user disengages (`"you drive"`, `"/duet off"`); group questions on 2 unengaged accepts |
 
-Empty request with no mode: ask for the topic in one line and stop. Direct action requests (`commit`, `do it now`, `unblock`) route to their owning skill in one line.
+Propose shifting `collaborative` -> `adversarial` when >=2 architectural forks, unanchored `"that file/function"` referents, or missing done signals appear.
 
-## Question and frontier discipline
+## 2. Question format and frontier scheduling
 
-Restate the goal and smallest change before the first question fire (and at terminal summary). Look up codebase, tool, and environment facts directly (using parallel read-only subagents when wide); never ask the user for facts the repository answers, and hold dependent questions while lookups run. Reuse answers already settled in the session unless the user changes them or new evidence conflicts.
+Open question-firing modes and terminal summaries with a 1-line goal restatement and smallest satisfying change. Reuse answers already settled in session and look up codebase/environment facts yourself (holding dependent questions while lookup subagents run).
 
-Fire questions via `ask_question` (or chat text if unavailable), up to 4 per tool call: full sentence ending in `?`, `<=12`-char header where supported, 2-6 concrete options, `(Recommended)` first with a 1-sentence trade-off description, `multiSelect: true` only for additive subsets (never override checklists), and no explicit "Other" option. In `batch` and `grill`, ask the entire ready frontier at once (parents before children); if >4 questions are ready, put the top 4 by unblocked impact in the tool and the rest in the same message as `**Q<n>: <title>**` blocks with `-> Recommended: <answer>`. Re-fire only unanswered axes on partial replies.
+- Send up to 4 questions per `ask_question` call (full sentence ending in `?`, `<=12`-char header where supported, `multiSelect: true` only for additive toggles, `<=6` options with 1-5 word labels, recommended option first tagged `(Recommended)` with a 1-sentence trade-off description, optional single-select `preview`, and no manual `"Other"` option). If the harness supports single questions only, fire sequentially in dependency order.
+- Before the first question fire in `exhaustive`, `adversarial`, and `batch`, print weighted intent hypotheses (`1. [Weight: 0.42] <hypothesis>` / `- Falsifier: <scenario>`).
+- In `batch` and `grill`, fire the entire ready frontier (open decisions whose factual and parent prerequisites are settled) in one turn: top 4 highest-impact forks in the question tool plus any overflow in the same message as `**Q<n>: <title>**` + choices + `-> Recommended: <answer>`. Re-fire unanswered axes from partial replies; revisit affected descendants if a parent answer changes.
+- In `grill` (strictly read-only, zero files written), verify factual premises against code/docs first (dropping false-premise forks and recording inaccessible facts separately), maintain stable fork IDs (`open | answered | discharged`), present concrete hypothetical counterexamples and recommended dispositions favoring fail-fast boundaries and direct breaking cutovers over defensive shims (never numeric severity scores), and close only when every material fork is answered or explicitly discharged (reporting pending blockers if incomplete).
 
-## Mode procedures
+## Output
 
-1. Verbalized sampling (`exhaustive`, `adversarial`, `batch` before first fire): list weighted intent hypotheses (`[Weight: 0.xx]`) with concrete falsifiers; update survivors when answers falsify a root.
-2. `exhaustive`: probe unconventional and architectural edge cases that change decisions across sequential batches of `<=4` questions; synthesize one consolidated direction at close.
-3. `adversarial`: challenge one fork at a time with a recommended answer and 1-sentence reason; stop and report on blocking unknowns.
-4. `batch`: build a decision tree from surviving hypotheses; recompute the frontier after each full answer set; block only dependents when a fact lookup is unreachable.
-5. `grill`: bind scope (split oversized targets and grill branch 1); verify premises against read-only sources (cite corrections, drop false-premise forks); track facts, recommendations, and verbatim user decisions separately with stable fork IDs (`open`, `answered`, `discharged`); challenge each ready fork with a concrete counterexample (labeling hypotheticals explicitly) and a concrete disposition recommendation (favoring fail-fast boundaries and direct breaking cutovers over defensive shims); close only when all material forks are answered or explicitly discharged and facts are resolved, emitting agreed scope, answers, discharges, corrections, and caveats in chat.
-6. `pairing`: ask before settling covered forks until the user disengages; group covered questions on answer fatigue before raising the threshold for uncovered choices.
+Chat-only output in every mode except `interview` (writes approved `DECISION-LOG.md` or user-named file) and `gate` (silent pass when clear, 1 question when forked, 1 `understood as:` log line on substantial post-gate work), ending with the mode's consolidated decision summary, assumptions, and discharges.

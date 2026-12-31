@@ -19,6 +19,6 @@ Admit extracted contracts/ADRs only for lasting cross-boundary guarantees (proto
 - Docs -> code: ignore superseded ADRs; trace active guarantees to live code owners, callers, fail-fast enforcement, and tests.
 - Code -> docs: flag intentional breaking cutovers that left specs/ADRs stale, duplicate invariants, or dead compatibility shims/tests without rewriting contracts to excuse code bugs. Separate source reads from executed checks.
 
-For each independent review pass, dispatch a new read-only reviewer given only the artifact, rubric, and source paths; omit author rationale and prior verdicts, never fork or resume, and never self-review. Record `parent-turn: verified` or `parent-turn: unverified` and `host-instructions: excluded` or `host-instructions: leaked (<carrier>)`; retry once with a new read-only reviewer on invalid, empty, timed-out, or failed output, and record `not run` if the retry fails or no reviewer is available.
+For each independent review pass, dispatch a new read-only reviewer with only the artifact, rubric, and source paths (no author rationale or prior verdicts); never fork or resume, never self-review, and record `not run` if unavailable or failed after one retry.
 
 Classify each finding as `VIOLATION`, `DRIFT`, `UNVERIFIED`, `CONSISTENT`, or `NO-OP` with exact doc/code/test citations and smallest next step.
